@@ -1,3 +1,4 @@
 id,quantity,reason
 cci-1,"OR exact|AFE","Exact odds-ratio limits: mStats solves the defining equations to full precision (tail probability 0.05 at its limits, 0.0500004 and 0.050013 at Stata's), so printed digits differ from the 4th-6th."
 cc-1,"exact strata","Exact odds-ratio limits: mStats solves the defining equations to full precision (tail probability 0.025 at its limits, 0.025005 and 0.024852 at Stata's)."
+anova-1,"empty cell SS","With an empty cell, partial sums of squares for main effects depend on how the design is coded; mStats warns. The model, residual, total and interaction values agree."
