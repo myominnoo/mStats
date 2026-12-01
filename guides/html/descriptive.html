@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Describing data: Stata and mStats side by side</title>
+<style>body { font-family: system-ui, "Segoe UI", sans-serif; line-height: 1.5;
+  max-width: 76rem; margin: 0 auto; padding: 1.5rem; color: #1d2733;
+  background: #fff; }
+h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+h2 { font-size: 1.25rem; border-top: 2px solid #d9dee5; padding-top: 1rem;
+  margin-top: 2.2rem; }
+h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em;
+  color: #596779; margin: .8rem 0 .3rem; }
+pre { background: #f4f6f9; border: 1px solid #dfe4ea; border-radius: 6px;
+  padding: .7rem .9rem; overflow-x: auto; font-size: .85rem; line-height: 1.35;
+  margin: 0; }
+pre.output { background: #fbfcfd; max-height: 28rem; overflow: auto; }
+.pair { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem; align-items: start; }
+@media (max-width: 50rem) { .pair { grid-template-columns: minmax(0, 1fr); } }
+table { border-collapse: collapse; margin-top: .9rem; font-size: .9rem; }
+th, td { border: 1px solid #dfe4ea; padding: .35rem .6rem; text-align: left;
+  vertical-align: top; }
+th { background: #eef1f5; }
+table.values { width: 100%; }
+table.values td:nth-child(2), table.values td:nth-child(3) {
+  font-family: Consolas, ui-monospace, monospace; font-size: .82rem; }
+span.match, span.gap, span.differs { font-size: .75rem; font-weight: 600;
+  border-radius: 1rem; padding: .1rem .6rem; white-space: nowrap; }
+.match { background: #e3f3e6; color: #1d6b32; }
+.gap { background: #fff1d6; color: #7a5200; }
+.differs { background: #fbe0e0; color: #9b1c1c; }
+.note { color: #596779; font-size: .9rem; }
+.gapnote { background: #fff8ea; border-left: 4px solid #e0a52a;
+  padding: .5rem .8rem; }</style>
+</head>
+<body>
+<h1>Describing data: Stata and mStats side by side</h1>
+<p>Follows <a href="https://stats.oarc.ucla.edu/stata/modules/descriptive-information-and-statistics/">UCLA OARC, Stata Learning Modules: Descriptive information and statistics</a>. Open that page alongside to see Stata's full output; only the values compared are repeated here.</p>
+<p class="note">The page uses an older copy of Stata's auto data: it calls three variables hdroom, displ and gratio (now headroom, displacement and gear_ratio) and its rows are in a different order. The comparisons here use the current file from Stata Press.</p>
+<p><strong>166 of 166 values match</strong>. Built 2026-12-01 with R version 4.6.2 (2026-10-29 ucrt). Stata was not run.</p>
+<table class="contents"><tr><th>Step</th><th>Stata command</th><th>Result</th></tr><tr><td><a href="#load">Load the data</a></td><td><code>sysuse auto</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#describe">Overview of the file</a></td><td><code>describe</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#codebook">Codebook</a></td><td><code>codebook</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#inspect">Quick check of values</a></td><td><code>inspect</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#list">List observations</a></td><td><code>list make price mpg rep78 foreign in 1/10</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#tabulate">One-way tables</a></td><td><code>tabulate rep78<br>tabulate foreign</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#tab1">Several one-way tables</a></td><td><code>tab1 rep78 foreign</code></td><td><span class="gap">Not built in</span></td></tr><tr><td><a href="#plot">Table with a bar plot</a></td><td><code>tabulate rep78, plot</code></td><td><span class="gap">Not built in</span></td></tr><tr><td><a href="#twoway">Two-way table</a></td><td><code>tabulate rep78 foreign</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#column">Column percentages</a></td><td><code>tabulate rep78 foreign, column<br>tabulate rep78 foreign, column nofreq</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#summarize">Summary statistics</a></td><td><code>summarize mpg</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#detail">Detailed summary</a></td><td><code>summarize mpg, detail</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#by">Summaries by group</a></td><td><code>sort foreign<br>by foreign: summarize mpg</code></td><td><span class="match">Values match</span></td></tr><tr><td><a href="#tabsum">Table of summaries</a></td><td><code>tabulate foreign, summarize(mpg)<br>tabulate rep78, summarize(price)</code></td><td><span class="gap">Not built in</span></td></tr></table>
+<section id="load"><h2>Load the data <span class="match">Values match</span></h2><p>R keeps data in a named object, so each command takes it as its first argument.</p><div class="pair"><div><h3>Stata</h3><pre>sysuse auto</pre></div><div><h3>mStats</h3><pre>library(mStats)
+auto &lt;- haven::read_dta("auto.dta")</pre></div></div><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>observations</td><td>74</td><td>74</td><td class="match">yes</td></tr><tr><td>variables</td><td>12</td><td>12</td><td class="match">yes</td></tr></table></section>
+<section id="describe"><h2>Overview of the file <span class="match">Values match</span></h2><p>Lists the size of the data and each variable.</p><div class="pair"><div><h3>Stata</h3><pre>describe</pre></div><div><h3>mStats</h3><pre>x &lt;- describe(auto)
+x</pre></div></div><h3>mStats output</h3><pre class="output">Contains data
+ Observations: 74
+    Variables: 12
+Label: 1978 automobile data
+----------------------------------------------------------------------------
+Variable      Storage  Value
+name          type     labels  Variable label
+----------------------------------------------------------------------------
+make          str17            Make and model
+price         double           Price
+mpg           double           Mileage (mpg)
+rep78         double           Repair record 1978
+headroom      double           Headroom (in.)
+trunk         double           Trunk space (cu. ft.)
+weight        double           Weight (lbs.)
+length        double           Length (in.)
+turn          double           Turn circle (ft.)
+displacement  double           Displacement (cu. in.)
+gear_ratio    double           Gear ratio
+foreign       double   2       Car origin
+----------------------------------------------------------------------------</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>observations</td><td>74</td><td>74</td><td class="match">yes</td></tr><tr><td>variables</td><td>12</td><td>12</td><td class="match">yes</td></tr></table><ul class="note"><li>Storage types read as double: haven converts Stata's byte, int and float.</li><li>The value-label column shows how many labels there are, not the label's name.</li></ul></section>
+<section id="codebook"><h2>Codebook <span class="match">Values match</span></h2><p>Shown for five variables to keep this short; codebook(auto) covers all.</p><div class="pair"><div><h3>Stata</h3><pre>codebook</pre></div><div><h3>mStats</h3><pre>x &lt;- codebook(auto, price, mpg, rep78, headroom, foreign)
+x</pre></div></div><h3>mStats output</h3><pre class="output">----------------------------------------------------------------------------
+price                                                                  Price
+----------------------------------------------------------------------------
+          Type: Numeric (double)
+         Range: [3291,15906]
+         Units: 1
+ Unique values: 74
+       Missing: 0/74
+          Mean: 6165.257
+     Std. dev.: 2949.496
+
+    Percentiles:
+       10%     25%     50%     75%     90%
+      3895    4195  5006.5    6342   11385
+
+----------------------------------------------------------------------------
+mpg                                                            Mileage (mpg)
+----------------------------------------------------------------------------
+          Type: Numeric (double)
+         Range: [12,41]
+         Units: 1
+ Unique values: 21
+       Missing: 0/74
+          Mean: 21.2973
+     Std. dev.: 5.785503
+
+    Percentiles:
+    10%  25%  50%  75%  90%
+     14   18   20   25   29
+
+----------------------------------------------------------------------------
+rep78                                                     Repair record 1978
+----------------------------------------------------------------------------
+          Type: Numeric (double)
+ Unique values: 5
+       Missing: 5/74
+
+    Tabulation:
+    Freq.  Value
+        2  1
+        8  2
+       30  3
+       18  4
+       11  5
+        5  .
+
+----------------------------------------------------------------------------
+headroom                                                      Headroom (in.)
+----------------------------------------------------------------------------
+          Type: Numeric (double)
+ Unique values: 8
+       Missing: 0/74
+
+    Tabulation:
+    Freq.  Value
+        4  1.5
+       13  2
+       14  2.5
+       13  3
+       15  3.5
+       10  4
+        4  4.5
+        1  5
+
+----------------------------------------------------------------------------
+foreign                                                           Car origin
+----------------------------------------------------------------------------
+          Type: Numeric (double)
+ Unique values: 2
+       Missing: 0/74
+
+    Tabulation:
+    Freq.  Value
+       52  0  Domestic
+       22  1  Foreign
+</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>price: range</td><td>3291, 15906</td><td>3291, 15906</td><td class="match">yes</td></tr><tr><td>price: unique, missing</td><td>74, 0</td><td>74, 0</td><td class="match">yes</td></tr><tr><td>price: mean, sd</td><td>6165.26, 2949.5</td><td>6165.26, 2949.5</td><td class="match">yes</td></tr><tr><td>price: percentiles</td><td>3895, 4195, 5006.5, 6342, 11385</td><td>3895, 4195, 5006.5, 6342, 11385</td><td class="match">yes</td></tr><tr><td>mpg: mean, sd</td><td>21.2973, 5.7855</td><td>21.2973, 5.7855</td><td class="match">yes</td></tr><tr><td>rep78: unique, missing</td><td>5, 5</td><td>5, 5</td><td class="match">yes</td></tr><tr><td>rep78: frequencies</td><td>2, 8, 30, 18, 11</td><td>2, 8, 30, 18, 11</td><td class="match">yes</td></tr><tr><td>headroom: frequencies</td><td>4, 13, 14, 13, 15, 10, 4, 1</td><td>4, 13, 14, 13, 15, 10, 4, 1</td><td class="match">yes</td></tr></table></section>
+<section id="inspect"><h2>Quick check of values <span class="match">Values match</span></h2><p>Counts negative, zero, positive, whole and missing values.</p><div class="pair"><div><h3>Stata</h3><pre>inspect</pre></div><div><h3>mStats</h3><pre>x &lt;- inspect(auto, price, mpg, rep78, headroom, foreign)
+x</pre></div></div><h3>mStats output</h3><pre class="output">
+price: Price
+---------------------------------------
+         | Total  Integers  Nonintegers
+---------------------------------------
+Negative |     0         0            0
+Zero     |     0         0            0
+Positive |    74        74            0
+Total    |    74        74            0
+Missing  |     0                       
+All      |    74                       
+---------------------------------------
+ 3291 ####################
+ 5814 #####
+ 8337 ###
+10860 ##
+13380 ##
+(74 unique values)
+
+mpg: Mileage (mpg)
+---------------------------------------
+         | Total  Integers  Nonintegers
+---------------------------------------
+Negative |     0         0            0
+Zero     |     0         0            0
+Positive |    74        74            0
+Total    |    74        74            0
+Missing  |     0                       
+All      |    74                       
+---------------------------------------
+  12 ###########
+17.8 ####################
+23.6 ##########
+29.4 ####
+35.2 #
+(21 unique values)
+
+rep78: Repair record 1978
+---------------------------------------
+         | Total  Integers  Nonintegers
+---------------------------------------
+Negative |     0         0            0
+Zero     |     0         0            0
+Positive |    69        69            0
+Total    |    69        69            0
+Missing  |     5                       
+All      |    74                       
+---------------------------------------
+  1 ##
+1.8 ######
+2.6 ####################
+3.4 ############
+4.2 ########
+(5 unique values)
+
+headroom: Headroom (in.)
+---------------------------------------
+         | Total  Integers  Nonintegers
+---------------------------------------
+Negative |     0         0            0
+Zero     |     0         0            0
+Positive |    74        37           37
+Total    |    74        37           37
+Missing  |     0                       
+All      |    74                       
+---------------------------------------
+1.5 #############
+2.2 ##########
+2.9 ####################
+3.6 ########
+4.3 ####
+(8 unique values)
+
+foreign: Car origin
+---------------------------------------
+         | Total  Integers  Nonintegers
+---------------------------------------
+Negative |     0         0            0
+Zero     |    52        52            0
+Positive |    22        22            0
+Total    |    74        74            0
+Missing  |     0                       
+All      |    74                       
+---------------------------------------
+  0 ####################
+0.2 
+0.4 
+0.6 
+0.8 #########
+(2 unique values)</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>price: unique</td><td>74</td><td>74</td><td class="match">yes</td></tr><tr><td>mpg: unique</td><td>21</td><td>21</td><td class="match">yes</td></tr><tr><td>rep78: total, missing, unique</td><td>69, 5, 5</td><td>69, 5, 5</td><td class="match">yes</td></tr><tr><td>headroom: integers, non-integers</td><td>37, 37</td><td>37, 37</td><td class="match">yes</td></tr><tr><td>foreign: zero, positive</td><td>52, 22</td><td>52, 22</td><td class="match">yes</td></tr></table></section>
+<section id="list"><h2>List observations <span class="match">Values match</span></h2><p>in 1/10 becomes rows = 1:10. The page's file is sorted differently, so its ten cars are looked up by name.</p><div class="pair"><div><h3>Stata</h3><pre>list make price mpg rep78 foreign in 1/10</pre></div><div><h3>mStats</h3><pre>list_obs(auto, make, price, mpg, rep78, foreign, rows = 1:10)
+
+# the ten cars the page shows, found by name
+cars &lt;- c("Dodge Magnum", "Datsun 510", "Ford Mustang",
+          "Linc. Versailles", "Plym. Sapporo", "Plym. Arrow",
+          "Cad. Eldorado", "AMC Spirit", "Pont. Catalina",
+          "Chev. Nova")
+shown &lt;- match(cars, auto$make)
+x &lt;- list_obs(auto, make, price, mpg, rep78, foreign,
+              rows = shown, nolabel = TRUE)
+x</pre></div></div><h3>mStats output</h3><pre class="output">+-----------------------------------------------
+|    |          make  price  mpg  rep78   foreign
++-----------------------------------------------
+|  1 |   AMC Concord   4099   22      3  Domestic
+|  2 |     AMC Pacer   4749   17      3  Domestic
+|  3 |    AMC Spirit   3799   22      .  Domestic
+|  4 | Buick Century   4816   20      3  Domestic
+|  5 | Buick Electra   7827   15      4  Domestic
++-----------------------------------------------
+|  6 | Buick LeSabre   5788   18      3  Domestic
+|  7 |    Buick Opel   4453   26      .  Domestic
+|  8 |   Buick Regal   5189   20      3  Domestic
+|  9 | Buick Riviera  10372   16      3  Domestic
+| 10 | Buick Skylark   4082   19      3  Domestic
++-----------------------------------------------
++-------------------------------------------------
+|    |             make  price  mpg  rep78  foreign
++-------------------------------------------------
+| 22 |     Dodge Magnum   5886   16      2        0
+| 58 |       Datsun 510   5079   24      4        1
+| 25 |     Ford Mustang   4187   21      3        0
+| 28 | Linc. Versailles  13466   14      3        0
+| 45 |    Plym. Sapporo   6486   26      .        0
++-------------------------------------------------
+| 42 |      Plym. Arrow   4647   28      3        0
+| 12 |    Cad. Eldorado  14500   14      2        0
+|  3 |       AMC Spirit   3799   22      .        0
+| 47 |   Pont. Catalina   5798   18      4        0
+| 19 |       Chev. Nova   3955   19      3        0
++-------------------------------------------------</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>price of the ten cars</td><td>5886, 5079, 4187, 13466, 6486, 4647, 14500, 3799, 5798, 3955</td><td>5886, 5079, 4187, 13466, 6486, 4647, 14500, 3799, 5798, 3955</td><td class="match">yes</td></tr><tr><td>mpg of the ten cars</td><td>16, 24, 21, 14, 26, 28, 14, 22, 18, 19</td><td>16, 24, 21, 14, 26, 28, 14, 22, 18, 19</td><td class="match">yes</td></tr><tr><td>rep78 where recorded</td><td>2, 4, 3, 3, 3, 2, 4, 3</td><td>2, 4, 3, 3, 3, 2, 4, 3</td><td class="match">yes</td></tr></table></section>
+<section id="tabulate"><h2>One-way tables <span class="match">Values match</span></h2><p>tabulate is tab(). The page's file has no value labels, so nolabel = TRUE shows 0 and 1.</p><div class="pair"><div><h3>Stata</h3><pre>tabulate rep78
+tabulate foreign</pre></div><div><h3>mStats</h3><pre>x &lt;- tab(auto, rep78)
+x
+y &lt;- tab(auto, foreign, nolabel = TRUE)
+y</pre></div></div><h3>mStats output</h3><pre class="output">------------------------------
+rep78 | Freq.  Percent    Cum.
+------------------------------
+    1 |     2     2.90    2.90
+    2 |     8    11.59   14.49
+    3 |    30    43.48   57.97
+    4 |    18    26.09   84.06
+    5 |    11    15.94  100.00
+------------------------------
+Total |    69   100.00        
+------------------------------
+--------------------------------
+foreign | Freq.  Percent    Cum.
+--------------------------------
+      0 |    52    70.27   70.27
+      1 |    22    29.73  100.00
+--------------------------------
+  Total |    74   100.00        
+--------------------------------</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>rep78: frequencies</td><td>2, 8, 30, 18, 11</td><td>2, 8, 30, 18, 11</td><td class="match">yes</td></tr><tr><td>rep78: percent</td><td>2.90, 11.59, 43.48, 26.09, 15.94</td><td>2.90, 11.59, 43.48, 26.09, 15.94</td><td class="match">yes</td></tr><tr><td>rep78: cumulative</td><td>2.90, 14.49, 57.97, 84.06, 100.00</td><td>2.90, 14.49, 57.97, 84.06, 100.00</td><td class="match">yes</td></tr><tr><td>foreign: frequencies</td><td>52, 22</td><td>52, 22</td><td class="match">yes</td></tr><tr><td>foreign: percent</td><td>70.27, 29.73</td><td>70.27, 29.73</td><td class="match">yes</td></tr></table></section>
+<section id="tab1"><h2>Several one-way tables <span class="gap">Not built in</span></h2><p>A loop over the variable names gives the same tables.</p><p class="gapnote">mStats has no tab1; use a loop.</p><div class="pair"><div><h3>Stata</h3><pre>tab1 rep78 foreign</pre></div><div><h3>mStats</h3><pre>for (name in c("rep78", "foreign")) {
+  print(tab(auto, all_of(name), nolabel = TRUE))
+}</pre></div></div><h3>mStats output</h3><pre class="output">------------------------------
+rep78 | Freq.  Percent    Cum.
+------------------------------
+    1 |     2     2.90    2.90
+    2 |     8    11.59   14.49
+    3 |    30    43.48   57.97
+    4 |    18    26.09   84.06
+    5 |    11    15.94  100.00
+------------------------------
+Total |    69   100.00        
+------------------------------
+--------------------------------
+foreign | Freq.  Percent    Cum.
+--------------------------------
+      0 |    52    70.27   70.27
+      1 |    22    29.73  100.00
+--------------------------------
+  Total |    74   100.00        
+--------------------------------</pre><p class="note">No values compared for this step.</p></section>
+<section id="plot"><h2>Table with a bar plot <span class="gap">Not built in</span></h2><p>The counts are in x$table, so one line draws the bars.</p><p class="gapnote">tab() has no plot option.</p><div class="pair"><div><h3>Stata</h3><pre>tabulate rep78, plot</pre></div><div><h3>mStats</h3><pre>x &lt;- tab(auto, rep78)
+cat(paste0(x$table$value, " | ", strrep("*", x$table$freq)), sep = "\n")</pre></div></div><h3>mStats output</h3><pre class="output">1 | **
+2 | ********
+3 | ******************************
+4 | ******************
+5 | ***********</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>bar lengths</td><td>2, 8, 30, 18, 11</td><td>2, 8, 30, 18, 11</td><td class="match">yes</td></tr></table></section>
+<section id="twoway"><h2>Two-way table <span class="match">Values match</span></h2><p>Two variables give a cross-tabulation: first down, second across.</p><div class="pair"><div><h3>Stata</h3><pre>tabulate rep78 foreign</pre></div><div><h3>mStats</h3><pre>x &lt;- tab(auto, rep78, foreign, nolabel = TRUE)
+x</pre></div></div><h3>mStats output</h3><pre class="output">Columns: foreign
+---------------------
+rep78 |  0   1  Total
+---------------------
+    1 |  2   0      2
+    2 |  8   0      8
+    3 | 27   3     30
+    4 |  9   9     18
+    5 |  2   9     11
+---------------------
+Total | 48  21     69
+---------------------</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>counts, row by row</td><td>2, 0, 8, 0, 27, 3, 9, 9, 2, 9</td><td>2, 0, 8, 0, 27, 3, 9, 9, 2, 9</td><td class="match">yes</td></tr></table></section>
+<section id="column"><h2>Column percentages <span class="match">Values match</span></h2><p>Stata's column option is col = TRUE; nofreq = TRUE keeps only percentages. Argument order does not matter.</p><div class="pair"><div><h3>Stata</h3><pre>tabulate rep78 foreign, column
+tabulate rep78 foreign, column nofreq</pre></div><div><h3>mStats</h3><pre>x &lt;- tab(auto, rep78, foreign, nolabel = TRUE, col = TRUE)
+x
+tab(auto, rep78, foreign, nolabel = TRUE, col = TRUE, nofreq = TRUE)</pre></div></div><h3>mStats output</h3><pre class="output">Key: frequency, column percentage
+Columns: foreign
+------------------------------
+rep78 |      0       1   Total
+------------------------------
+    1 |      2       0       2
+      |   4.17    0.00    2.90
+------------------------------
+    2 |      8       0       8
+      |  16.67    0.00   11.59
+------------------------------
+    3 |     27       3      30
+      |  56.25   14.29   43.48
+------------------------------
+    4 |      9       9      18
+      |  18.75   42.86   26.09
+------------------------------
+    5 |      2       9      11
+      |   4.17   42.86   15.94
+------------------------------
+Total |     48      21      69
+      | 100.00  100.00  100.00
+------------------------------
+Columns: foreign
+------------------------------
+rep78 |      0       1   Total
+------------------------------
+    1 |   4.17    0.00    2.90
+    2 |  16.67    0.00   11.59
+    3 |  56.25   14.29   43.48
+    4 |  18.75   42.86   26.09
+    5 |   4.17   42.86   15.94
+------------------------------
+Total | 100.00  100.00  100.00
+------------------------------</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>column percentages, row by row</td><td>4.17, 0.00, 16.67, 0.00, 56.25, 14.29, 18.75, 42.86, 4.17, 42.86</td><td>4.17, 0.00, 16.67, 0.00, 56.25, 14.29, 18.75, 42.86, 4.17, 42.86</td><td class="match">yes</td></tr></table></section>
+<section id="summarize"><h2>Summary statistics <span class="match">Values match</span></h2><p>summarize is summ(), because summarise() already belongs to dplyr.</p><div class="pair"><div><h3>Stata</h3><pre>summarize mpg</pre></div><div><h3>mStats</h3><pre>x &lt;- summ(auto, mpg)
+x</pre></div></div><h3>mStats output</h3><pre class="output">--------------------------------------------
+Variable | Obs     Mean  Std. dev.  Min  Max
+--------------------------------------------
+     mpg |  74  21.2973   5.785503   12   41
+--------------------------------------------</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>obs, mean, sd, min, max</td><td>74, 21.2973, 5.785503, 12, 41</td><td>74, 21.2973, 5.785503, 12, 41</td><td class="match">yes</td></tr></table></section>
+<section id="detail"><h2>Detailed summary <span class="match">Values match</span></h2><p>Adds percentiles, extreme values, variance, skewness and kurtosis.</p><div class="pair"><div><h3>Stata</h3><pre>summarize mpg, detail</pre></div><div><h3>mStats</h3><pre>x &lt;- summ(auto, mpg, detail = TRUE)
+x</pre></div></div><h3>mStats output</h3><pre class="output">
+Mileage (mpg)
+----------------------------------------------------
+     Percentiles  Smallest
+ 1%           12        12
+ 5%           14        12
+10%           14        14      Obs               74
+25%           18        14      Sum             1576
+50%           20                Mean         21.2973
+                   Largest      Std. dev.   5.785503
+75%           25        34
+90%           29        35      Variance    33.47205
+95%           34        35      Skewness   0.9487176
+99%           41        41      Kurtosis    3.975005
+----------------------------------------------------</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>percentiles 1 to 99</td><td>12, 14, 14, 18, 20, 25, 29, 34, 41</td><td>12, 14, 14, 18, 20, 25, 29, 34, 41</td><td class="match">yes</td></tr><tr><td>four smallest</td><td>12, 12, 14, 14</td><td>12, 12, 14, 14</td><td class="match">yes</td></tr><tr><td>four largest</td><td>34, 35, 35, 41</td><td>34, 35, 35, 41</td><td class="match">yes</td></tr><tr><td>variance, skewness, kurtosis</td><td>33.47205, .9487176, 3.975005</td><td>33.47205, 0.9487176, 3.975005</td><td class="match">yes</td></tr></table></section>
+<section id="by"><h2>Summaries by group <span class="match">Values match</span></h2><p>by foreign: becomes dplyr::group_by(). No sorting is needed.</p><div class="pair"><div><h3>Stata</h3><pre>sort foreign
+by foreign: summarize mpg</pre></div><div><h3>mStats</h3><pre>x &lt;- auto |&gt;
+  dplyr::group_by(foreign) |&gt;
+  summ(mpg)
+x</pre></div></div><h3>mStats output</h3><pre class="output">
+-&gt; foreign = 0
+---------------------------------------------
+Variable | Obs      Mean  Std. dev.  Min  Max
+---------------------------------------------
+     mpg |  52  19.82692   4.743297   12   34
+---------------------------------------------
+
+-&gt; foreign = 1
+---------------------------------------------
+Variable | Obs      Mean  Std. dev.  Min  Max
+---------------------------------------------
+     mpg |  22  24.77273   6.611187   14   41
+---------------------------------------------</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>domestic: obs, mean, sd, min, max</td><td>52, 19.82692, 4.743297, 12, 34</td><td>52, 19.82692, 4.743297, 12, 34</td><td class="match">yes</td></tr><tr><td>foreign: obs, mean, sd, min, max</td><td>22, 24.77273, 6.611187, 14, 41</td><td>22, 24.77273, 6.611187, 14, 41</td><td class="match">yes</td></tr></table></section>
+<section id="tabsum"><h2>Table of summaries <span class="gap">Not built in</span></h2><p>tabstat() with by gives the same mean, standard deviation and count.</p><p class="gapnote">tab() has no summarize() option; tabstat() gives the same numbers in a different layout.</p><div class="pair"><div><h3>Stata</h3><pre>tabulate foreign, summarize(mpg)
+tabulate rep78, summarize(price)</pre></div><div><h3>mStats</h3><pre>x &lt;- tabstat(auto, mpg, statistics = c("mean", "sd", "n"), by = foreign)
+x
+y &lt;- tabstat(auto, price, statistics = c("mean", "sd", "n"), by = rep78)
+y</pre></div></div><h3>mStats output</h3><pre class="output">-------------------
+foreign  |      mpg
+-------------------
+Domestic |         
+  mean   | 19.82692
+  sd     | 4.743297
+  n      |       52
+-------------------
+Foreign  |         
+  mean   | 24.77273
+  sd     | 6.611187
+  n      |       22
+-------------------
+Total    |         
+  mean   |  21.2973
+  sd     | 5.785503
+  n      |       74
+-------------------
+-----------------
+rep78  |    price
+-----------------
+1      |         
+  mean |   4564.5
+  sd   | 522.5519
+  n    |        2
+-----------------
+2      |         
+  mean | 5967.625
+  sd   | 3579.357
+  n    |        8
+-----------------
+3      |         
+  mean | 6429.233
+  sd   |  3525.14
+  n    |       30
+-----------------
+4      |         
+  mean |   6071.5
+  sd   | 1709.608
+  n    |       18
+-----------------
+5      |         
+  mean |     5913
+  sd   | 2615.763
+  n    |       11
+-----------------
+Total  |         
+  mean | 6146.043
+  sd   |  2912.44
+  n    |       69
+-----------------</pre><table class="values"><tr><th>Compared</th><th>Stata (on the page)</th><th>mStats</th><th>Same?</th></tr><tr><td>mpg means: domestic, foreign, total</td><td>19.826923, 24.772727, 21.297297</td><td>19.826923, 24.772727, 21.297297</td><td class="match">yes</td></tr><tr><td>mpg standard deviations</td><td>4.7432972, 6.6111869, 5.7855032</td><td>4.7432972, 6.6111869, 5.7855032</td><td class="match">yes</td></tr><tr><td>price means by rep78, then total</td><td>4564.5, 5967.625, 6429.2333, 6071.5, 5913, 6146.0435</td><td>4564.5, 5967.625, 6429.2333, 6071.5, 5913, 6146.0435</td><td class="match">yes</td></tr><tr><td>price standard deviations</td><td>522.55191, 3579.3568, 3525.1398, 1709.6083, 2615.7628, 2912.4403</td><td>522.55191, 3579.3568, 3525.1398, 1709.6083, 2615.7628, 2912.4403</td><td class="match">yes</td></tr></table></section>
+</body>
+</html>
