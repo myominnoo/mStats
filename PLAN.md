@@ -32,8 +32,11 @@ Read old code without switching branches, for example
   (`summarize`, `table`, `merge`). Suggested: `summ()` and `tab()`.
 - **Arguments:** data first, bare variable names, Stata options as arguments,
   and `by` for stratifying.
-- **Output:** print a Stata-like table and invisibly return the numbers as a
-  tibble.
+- **Output:** return a result object that prints a Stata-like report and holds
+  the numbers as data frames.
+- **Tidyverse-compatible (decided):** work in pipes with tibbles, choose
+  variables with `tidyselect`, and honour `dplyr::group_by()`, without
+  depending on the whole tidyverse. No C++ until a measured need.
 - **Correctness:** test against base R, established packages and published
   values, plus Stata reference output where available.
 - **Originality:** write our own code and help text; copy no Stata code, manual

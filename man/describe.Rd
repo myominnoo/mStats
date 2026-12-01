@@ -1,6 +1,7 @@
 \name{describe}
 \alias{describe}
 \alias{print.mstats_describe}
+\alias{as.data.frame.mstats_describe}
 \title{Describe the variables in a data frame}
 \description{
 Modelled on Stata's \code{describe} for data in memory. Reports the number of
@@ -12,12 +13,16 @@ describe(data, ..., short = FALSE, simple = FALSE,
          numbers = FALSE, fullnames = FALSE)
 
 \method{print}{mstats_describe}(x, ...)
+
+\method{as.data.frame}{mstats_describe}(x, row.names = NULL,
+              optional = FALSE, ...)
 }
 \arguments{
   \item{data}{A data frame.}
-  \item{...}{For \code{describe}, variables to report, as bare names or
-    strings, in the order wanted. All variables when empty. For \code{print},
-    ignored.}
+  \item{...}{For \code{describe}, variables to report, in the order wanted,
+    using \pkg{tidyselect} syntax such as bare names, strings or
+    \code{starts_with()}. All variables when empty. Otherwise ignored.}
+  \item{row.names, optional}{Ignored.}
   \item{short}{Print only the number of observations and variables, and the
     dataset label.}
   \item{simple}{Print only variable names. Cannot be combined with other
@@ -34,7 +39,7 @@ followed by the length in bytes of its longest value. The \dQuote{Value labels}
 column counts factor levels or \code{labels} attribute entries.
 
 Not covered: \code{describe using}, \code{replace}, sort order, display
-formats, variable ranges and wildcards.
+formats.
 
 mStats is not affiliated with or endorsed by StataCorp.
 }

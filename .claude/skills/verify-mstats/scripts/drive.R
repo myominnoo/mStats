@@ -35,4 +35,27 @@ x <- journey("describe-labels", describe(cohort))
 stopifnot(x$variables$type[1] == "str4", x$variables$value_labels[2] == 2)
 journey("describe-fullnames", describe(cohort, fullnames = TRUE))
 
+x <- journey("codebook-detail", codebook(airquality, Ozone, Month))
+ozone <- airquality$Ozone[!is.na(airquality$Ozone)]
+stopifnot(x$variables$obs[1] == length(ozone),
+          x$variables$missing[1] == sum(is.na(airquality$Ozone)),
+          all.equal(x$variables$mean[1], mean(ozone)),
+          all.equal(x$variables$p50[1], median(ozone)),
+          identical(x$values$freq, as.vector(table(airquality$Month))))
+
+journey("codebook-labels", codebook(cohort, header = TRUE))
+x <- journey("codebook-compact", codebook(iris, compact = TRUE))
+stopifnot(identical(x$variables$unique,
+                    unname(vapply(iris, function(v) length(unique(v)), 1L))))
+journey("codebook-select", codebook(mtcars, starts_with("d"), compact = TRUE))
+visits <- data.frame(site = c(" north", "south east", "south east"),
+                     day = as.Date("2026-03-01") + 0:2, flag = 1)
+journey("codebook-types", codebook(visits))
+journey("codebook-problems", codebook(visits, problems = TRUE))
+
+grouped <- dplyr::group_by(mtcars, am)
+x <- journey("codebook-groups", codebook(grouped, mpg, compact = TRUE))
+stopifnot(all.equal(x$variables$mean,
+                    as.vector(tapply(mtcars$mpg, mtcars$am, mean))))
+
 cat("\nAll journeys completed\n")

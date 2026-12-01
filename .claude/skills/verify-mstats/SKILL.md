@@ -6,8 +6,8 @@ description: Verify the mStats R package the way a user meets it (build, install
 # Verify mStats
 
 mStats is an R library, so the surface is its exported functions called from a
-fresh R session against an installed package. It needs R only: no CRAN
-packages, Rtools, pandoc or LaTeX.
+fresh R session against an installed package. It needs R plus `rlang`,
+`tidyselect`, `dplyr` and `tibble` from CRAN; no Rtools, pandoc or LaTeX.
 
 ## Launch
 

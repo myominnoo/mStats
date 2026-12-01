@@ -15,4 +15,11 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:
     R (>= 4.1.0)
+Imports:
+    rlang,
+    stats,
+    tidyselect (>= 1.2.0)
+Suggests:
+    dplyr,
+    tibble
 URL: https://myominnoo.github.io/mStats/

@@ -110,15 +110,30 @@ test("works at the end of a pipe", {
 })
 
 test("unknown variable is named in the error", {
-  expect_error_like(describe(mtcars, mpgg), "variable 'mpgg' not found")
+  expect_error_like(describe(mtcars, mpgg), "mpgg")
+})
+
+test("tidyselect helpers, ranges and external vectors", {
+  wanted <- c("cyl", "hp")
+  stopifnot(
+    identical(describe(mtcars, starts_with("d"))$variables$name,
+              c("disp", "drat")),
+    identical(describe(mtcars, mpg:disp)$variables$name,
+              c("mpg", "cyl", "disp")),
+    identical(describe(mtcars, all_of(wanted))$variables$name, wanted))
+})
+
+test("result converts to a data frame", {
+  x <- describe(mtcars)
+  stopifnot(identical(as.data.frame(x), x$variables))
 })
 
 test("misspelled option is rejected", {
   expect_error_like(describe(mtcars, shrt = TRUE), "unknown argument 'shrt'")
 })
 
-test("expressions are not variable names", {
-  expect_error_like(describe(mtcars, mpg + 1), "variable names")
+test("arithmetic is not a selection", {
+  expect_error_like(describe(mtcars, mpg + 1), "mpg")
 })
 
 test("input must be a data frame", {

@@ -5,7 +5,7 @@ verifying a command.
 
 ## Baseline preconditions
 
-- R 4.1 or later.
+- R 4.1 or later, with `rlang`, `tidyselect`, `dplyr` and `tibble`.
 - Working directory is the repository root.
 - Packages under test come from the temporary library the script installs into.
 
@@ -23,3 +23,4 @@ verifying a command.
 ## Features
 
 - [describe](./describe.md): overview of a data frame and its variables.
+- [codebook](./codebook.md): contents of each variable.

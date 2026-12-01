@@ -32,12 +32,12 @@ Preconditions: none beyond the baseline.
 
 ## Gotchas
 
-- Not in scope: `describe using`, `replace`, sort order, display formats,
-  variable ranges and wildcards.
+- Not in scope: `describe using`, `replace`, sort order and display formats.
+- Variables are chosen with tidyselect syntax.
 - Storage types are R's (`double`, `int`), not Stata's (`byte`, `float`).
 - Stata names a value label; R labels have no name, so a count is shown.
 - Abbreviation and layout follow general knowledge of Stata, not captured Stata
   output.
 - `psych` and `Hmisc` also export `describe`; whichever loads last masks the
   others.
-- Selecting a variable through an R variable (`v <- "mpg"`) is not supported.
+- Select through an R variable with `all_of(v)`.
