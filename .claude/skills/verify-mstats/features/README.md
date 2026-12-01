@@ -25,3 +25,4 @@ verifying a command.
 - [describe](./describe.md): overview of a data frame and its variables.
 - [codebook](./codebook.md): contents of each variable.
 - [phase 1](./phase1.md): summ, inspect, count_obs, list_obs, tab, tabstat.
+- [phase 2](./phase2.md): data management commands.

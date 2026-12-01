@@ -40,11 +40,8 @@ summary_row <- function(x, name, rows, detail) {
   )
   if (!detail) return(row)
   sorted <- sort(as.numeric(values))
-  extremes <- c(sorted[1:4], sorted[length(sorted) - 3:0])
-  extremes[is.na(extremes)] <- NA_real_
-  if (length(sorted) < 4L) {
-    extremes <- c(sorted[1:4], rep(NA_real_, 4L - length(sorted)), sorted)
-  }
+  # smallest 1 to 4, then largest 4 to 1; missing where there are too few
+  extremes <- c(sorted[1:4], rev(rev(sorted)[1:4]))
   row$sum <- or_na(values, sum(values))
   row$variance <- sd_of(values)^2
   row$skewness <- skewness_of(values)

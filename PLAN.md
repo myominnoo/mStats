@@ -42,6 +42,19 @@ Read old code without switching branches, for example
 - **Originality:** write our own code and help text; copy no Stata code, manual
   text or datasets; state that mStats is not affiliated with StataCorp.
 
+## Progress (1 December 2026)
+
+Phases 1 and 2 are implemented and tested; none has been compared with real
+Stata output. Phase 0's command inventory from the guide is still to do.
+
+Names that differ from Stata, to avoid clashes with R or dplyr: `summ`, `tab`,
+`count_obs`, `list_obs`, `recode_vars`, `label_data`, `label_variable`,
+`label_define`, `label_values`, `merge_data`, `append_data`, `collapse_data`,
+`reshape_long`, `reshape_wide`.
+
+Not covered yet: weights; `tab` with `gamma`, `taub`, `tab1`, `tab2`, `tabi`;
+some `egen` functions; `m:m` merges; several `codebook` and `describe` options.
+
 ## Phases
 
 | Phase | Scope | Commands |

@@ -69,6 +69,7 @@ by_group <- function(data, summarise) {
 
 print_report <- function(x, lines) {
   width <- getOption("width")
+  if (!length(x$reports)) cat("no observations\n")
   for (report in x$reports) {
     if (nzchar(report$title)) {
       cat("", wrap_text(paste("->", report$title), width), sep = "\n")
