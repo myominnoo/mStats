@@ -102,6 +102,12 @@ against <- function(quantity, reference, actual, tolerance = 1e-6) {
          worst <= tolerance)
 }
 
+# Stata's default storage type for generated variables is float
+single <- function(x) {
+  readBin(writeBin(as.numeric(x), raw(), size = 4), "numeric", length(x),
+          size = 4)
+}
+
 # data -------------------------------------------------------------------------
 
 stata_data <- function(name) {

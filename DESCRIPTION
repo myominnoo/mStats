@@ -18,8 +18,11 @@ Depends:
 Imports:
     rlang,
     stats,
-    tidyselect (>= 1.2.0)
+    survival,
+    tidyselect (>= 1.2.0),
+    utils
 Suggests:
     dplyr,
+    MASS,
     tibble
 URL: https://myominnoo.github.io/mStats/
