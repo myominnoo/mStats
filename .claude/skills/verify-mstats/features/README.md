@@ -1,0 +1,25 @@
+# mStats verification map
+
+The maintained list of user-facing behaviour. Read the matching file before
+verifying a command.
+
+## Baseline preconditions
+
+- R 4.1 or later.
+- Working directory is the repository root.
+- Packages under test come from the temporary library the script installs into.
+
+## Driving conventions
+
+- Call exported functions only, as a user would; never `mStats:::`.
+- Use datasets that ship with R, or small data frames built in the script.
+- Check results against base R.
+
+## Proof and skip reporting
+
+- `drive.log` shows each command and its output; `summary.txt` shows the result.
+- Report anything not driven, including comparison with real Stata output.
+
+## Features
+
+- [describe](./describe.md): overview of a data frame and its variables.
