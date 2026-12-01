@@ -171,11 +171,14 @@ ml_fit <- function(start, loglik, score, w, scale, iterate = 200L) {
   }
   gradient <- function(t) colSums(w * score(t))
   information <- function(t) {
-    h <- 1e-5 / pmax(scale, 1e-8)
+    h <- 1e-4 / pmax(scale, 1e-8)
     m <- matrix(0, p, p)
     for (j in seq_len(p)) {
       step <- replace(numeric(p), j, h[j])
-      m[, j] <- (gradient(t - step) - gradient(t + step)) / (2 * h[j])
+      # five-point central difference of the analytic gradient
+      m[, j] <- (gradient(t + 2 * step) - 8 * gradient(t + step) +
+                   8 * gradient(t - step) - gradient(t - 2 * step)) /
+        (12 * h[j])
     }
     (m + t(m)) / 2
   }

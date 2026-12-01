@@ -95,7 +95,7 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
   default <- switch(fit$command, regress = "xb", logit = "pr",
                     logistic = "pr", ologit = "pr", mlogit = "pr",
                     poisson_reg = "n", nbreg = "n", glm_reg = "mu",
-                    clogit_reg = "xb")
+                    clogit_reg = "xb", stcox = "hr", streg = "time")
   if (is.null(type)) type <- default
   allowed <- switch(fit$command,
     regress = c("xb", "stdp", "stdf", "residuals", "rstandard", "rstudent",
@@ -103,7 +103,9 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
     logit = , logistic = c("pr", "xb", "stdp"),
     ologit = c("pr", "xb", "stdp"), mlogit = "pr",
     poisson_reg = , nbreg = c("n", "ir", "xb", "stdp"),
-    glm_reg = c("mu", "xb", "stdp"), clogit_reg = c("xb", "stdp"))
+    glm_reg = c("mu", "xb", "stdp"), clogit_reg = c("xb", "stdp"),
+    stcox = c("hr", "xb", "stdp"),
+    streg = c("time", "surv", "hr", "xb", "stdp"))
   if (!type %in% allowed) {
     stop("'type' must be one of ", paste(allowed, collapse = ", "),
          call. = FALSE)
@@ -112,6 +114,9 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
   check_data(data)
   x <- design_matrix(fit, data)
   b <- fit$coefficients
+  if (fit$command %in% c("stcox", "streg")) {
+    return(predict_survival(fit, data, type, x, b))
+  }
   if (categorical && type == "pr") {
     p <- category_probabilities(fit, x, b)
     if (is.null(outcome)) return(as.data.frame(p, optional = TRUE))

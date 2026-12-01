@@ -1,0 +1,106 @@
+library(mStats)
+source("harness/helpers.R")
+options(width = 80)
+ok <- function(...) stopifnot(...)
+
+lung <- survival::lung
+lung$dead <- lung$status - 1
+s <- stset(lung, time, failure = dead)
+
+test("stset builds the survival columns", {
+  ok(identical(s$`_t`, as.numeric(lung$time)), all(s$`_t0` == 0),
+     sum(s$`_d`) == sum(lung$dead))
+  d <- data.frame(t = c(5, 0, NA, 8), x = c(1, 1, 1, NA))
+  y <- stset(d, t, failure = x)
+  ok(identical(y$`_st`, c(1L, 0L, 0L, 1L)), y$`_d`[4] == 0)
+})
+
+test("records of one subject chain together and stop at the failure", {
+  d <- data.frame(id = c(1, 1, 1, 2), t = c(2, 5, 9, 4), e = c(0, 1, 0, 1))
+  y <- stset(d, t, failure = e, id = id)
+  ok(identical(y$`_t0`, c(0, 2, NA, 0)), identical(y$`_st`, c(1L, 1L, 0L, 1L)))
+  all <- stset(d, t, failure = e, id = id, exit = Inf)
+  ok(sum(all$`_st`) == 4)
+  expect_error_like(stset(rbind(d, d[1, ]), t, failure = e, id = id),
+                    "same time")
+})
+
+test("splitting keeps time at risk, failures and the model fit", {
+  d <- transform(lung, id = seq_along(time))
+  y <- stset(d, time, failure = dead, id = id)
+  z <- stsplit(y, band, every = 100)
+  ok(near(sum(z$`_t` - z$`_t0`), sum(y$`_t` - y$`_t0`)),
+     sum(z$`_d`) == sum(y$`_d`), nrow(z) > nrow(y))
+  ok(near(coef(stcox(z, age, sex)), coef(stcox(y, age, sex))),
+     near(coef(streg(z, age, sex)), coef(streg(y, age, sex))),
+     near(sts_list(z)$table$estimate, sts_list(y)$table$estimate),
+     near(sts_test(z, sex)$stats$chi2, sts_test(y, sex)$stats$chi2))
+})
+
+test("Cox models agree with survival", {
+  a <- stcox(s, age, sex)
+  r <- survival::coxph(survival::Surv(time, dead) ~ age + sex, lung,
+                       ties = "breslow")
+  ok(near(coef(a), coef(r)), near(a$table$estimate, unname(exp(coef(r)))))
+  ok(nrow(stcox(s, age, strata = sex)$table) == 1)
+  v <- stcox(s, age, sex, vce = "robust")
+  ok(v$stats$test == "Wald")
+  e <- stcox(s, age, ties = "exactp")
+  ok(is.finite(e$stats$ll))
+  p <- predict(a)
+  ok(length(p) == nrow(lung), near(p[1], exp(sum(coef(a) * c(74, 1)))))
+})
+
+test("parametric models predict sensible values", {
+  for (name in c("exponential", "weibull", "gompertz", "lognormal",
+                 "loglogistic")) {
+    x <- streg(s, age, sex, distribution = name)
+    median <- predict(x, type = "time")
+    surv <- predict(x, type = "surv")
+    ok(all(median > 0), all(surv > 0 & surv <= 1))
+    # the survivor probability at the median is one half
+    d <- s
+    d$`_t` <- median
+    ok(near(predict(x, newdata = d, type = "surv"), rep(0.5, nrow(d))))
+  }
+  expect_error_like(streg(s, age, distribution = "gompertz", time = TRUE),
+                    "no accelerated")
+})
+
+test("survivor functions handle requested times and groups", {
+  x <- sts_list(s, by = sex, at = c(0, 100, 500))
+  ok(nrow(x$table) == 6, x$table$estimate[1] == 1)
+  r <- summary(survival::survfit(survival::Surv(time, dead) ~ sex, lung),
+               times = c(100, 500))
+  ok(near(x$table$estimate[c(2, 3, 5, 6)], r$surv))
+  h <- sts_list(s, cumhaz = TRUE)$table
+  ok(!is.unsorted(h$estimate))
+  png(tempfile())
+  drawn <- sts_graph(s, by = sex, ci = TRUE)
+  sts_graph(s, cumhaz = TRUE, main = "Hazard")
+  dev.off()
+  ok(nrow(drawn) > 0)
+})
+
+test("no failures, one group and empty data do not crash", {
+  d <- data.frame(t = 1:5, e = 0, g = 1)
+  y <- stset(d, t, failure = e)
+  for (x in list(sts_list(y), sts_test(y, g), strate(y), strate(y, g),
+                 sts_list(y[0, ]))) {
+    ok(length(shown(x)) > 0)
+  }
+  expect_error_like(stcox(y, g), "no failures")
+  expect_error_like(streg(y, g), "no failures")
+  expect_error_like(stcox(lung, age), "stset")
+  expect_error_like(stsplit(y, band, every = 1), "id")
+})
+
+test("reports fit narrow consoles", {
+  fits(sts_list(s, by = sex, max_rows = 3))
+  fits(sts_test(s, sex, test = "peto"))
+  fits(strate(s, sex, per = 1000))
+  fits(stcox(s, age, sex))
+  fits(streg(s, age, sex))
+})
+
+finish()
