@@ -109,4 +109,65 @@ long <- journey("reshape-long", reshape_long(small, "v", i = id, j = "wave"))
 x <- journey("reshape-wide", reshape_wide(long, "v", i = id, j = wave))
 stopifnot(identical(x$v1, small$v1), identical(x$v2, small$v2))
 
+# phase 3 ----------------------------------------------------------------------
+
+x <- journey("cs-immediate", csi(7, 12, 9, 2, or = TRUE, exact = TRUE))
+stopifnot(all.equal(x$table$estimate[2], (7 / 16) / (12 / 14)))
+births <- MASS::birthwt
+x <- journey("cc-stratified", cc(births, low, smoke, by = race))
+reference <- mantelhaen.test(table(births$smoke, births$low, births$race),
+                             correct = FALSE)
+stopifnot(all.equal(x$table$estimate[x$table$measure == "M-H combined"],
+                    unname(reference$estimate)))
+journey("tabodds", tabodds(births, low, race, or = TRUE))
+
+# phase 4 ----------------------------------------------------------------------
+
+x <- journey("ttest", ttest(mtcars, mpg, by = am))
+stopifnot(all.equal(x$stats$p,
+                    t.test(mpg ~ am, mtcars, var.equal = TRUE)$p.value))
+journey("ranksum", ranksum(mtcars, mpg, by = am))
+journey("oneway", oneway(PlantGrowth, weight, group, bonferroni = TRUE,
+                         tabulate = TRUE))
+journey("anova", anova_model(warpbreaks, breaks ~ wool * tension))
+journey("pwcorr", pwcorr(airquality, Ozone, Temp, Wind, sig = TRUE))
+journey("ci", cii_proportions(20, 2, wilson = TRUE))
+
+# phase 5 ----------------------------------------------------------------------
+
+fit <- journey("regress", regress(mtcars, mpg, wt, hp))
+stopifnot(all.equal(coef(fit), coef(lm(mpg ~ wt + hp, mtcars))))
+fit <- journey("logistic", logistic(births, low ~ age + smoke + factor(race)))
+reference <- glm(low ~ age + smoke + factor(race), binomial, births,
+                 control = glm.control(1e-14, 100))
+stopifnot(all.equal(coef(fit), coef(reference)))
+journey("test", test_parm(fit, "factor(race)"))
+journey("lincom", lincom(fit, 10 * age + smoke, eform = TRUE))
+journey("margins", margins(fit, dydx = c("age", "smoke")))
+journey("poisson", poisson_reg(MASS::quine, Days, Sex, Age, irr = TRUE))
+journey("nbreg", nbreg(MASS::quine, Days, Sex, Age))
+journey("ologit", ologit(mtcars, gear, mpg))
+journey("mlogit", mlogit(iris, Species, Sepal.Width, rrr = TRUE))
+journey("glm", glm_reg(births, low, age, smoke, family = "binomial",
+                       eform = TRUE))
+
+# phase 6 ----------------------------------------------------------------------
+
+lung <- survival::lung
+lung$dead <- lung$status - 1
+s <- stset(lung, time, failure = dead)
+journey("sts-list", sts_list(s, by = sex, at = c(100, 500)))
+x <- journey("sts-test", sts_test(s, sex))
+stopifnot(all.equal(x$stats$chi2, survival::survdiff(
+  survival::Surv(time, dead) ~ sex, lung)$chisq))
+journey("strate", strate(s, sex, per = 1000))
+fit <- journey("stcox", stcox(s, age, sex))
+stopifnot(all.equal(unname(coef(fit)), unname(coef(survival::coxph(
+  survival::Surv(time, dead) ~ age + sex, lung, ties = "breslow")))))
+journey("streg", streg(s, age, sex))
+png("sts-graph.png")
+sts_graph(s, by = sex)
+invisible(dev.off())
+stopifnot(file.size("sts-graph.png") > 0)
+
 cat("\nAll journeys completed\n")

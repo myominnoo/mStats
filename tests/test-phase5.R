@@ -118,4 +118,14 @@ test("every model prints at narrow widths", {
   }
 })
 
+test("headers show only each model's own statistics", {
+  s <- stset(transform(mtcars, dead = am), mpg, failure = dead)
+  logistic_lines <- shown(logit(mtcars, am, wt))
+  ok(has(logistic_lines, "Pseudo R2"), !has(logistic_lines, "R-squared"))
+  for (x in list(stcox(s, wt), streg(s, wt))) {
+    ok(!any(grepl("^F\\(|Prob > F", shown(x))))
+  }
+  ok(!has(shown(regress(mtcars, mpg, wt)), "Log likelihood"))
+})
+
 finish()

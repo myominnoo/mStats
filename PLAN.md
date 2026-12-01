@@ -44,16 +44,27 @@ Read old code without switching branches, for example
 
 ## Progress (1 December 2026)
 
-Phases 1 and 2 are implemented and tested; none has been compared with real
-Stata output. Phase 0's command inventory from the guide is still to do.
+Phases 1 to 6 are implemented, tested and benchmarked: see
+[benchmarks/RESULTS.md](benchmarks/RESULTS.md). Values were compared with those
+printed in Stata's manuals; Stata itself has not been run. Phase 0's command
+inventory from the guide is still to do.
 
 Names that differ from Stata, to avoid clashes with R or dplyr: `summ`, `tab`,
 `count_obs`, `list_obs`, `recode_vars`, `label_data`, `label_variable`,
 `label_define`, `label_values`, `merge_data`, `append_data`, `collapse_data`,
-`reshape_long`, `reshape_wide`.
+`reshape_long`, `reshape_wide`, `anova_model`, `ci_means`, `ci_proportions`,
+`ci_variances`, `poisson_reg`, `glm_reg`, `clogit_reg`, `test_parm`, `sts_list`,
+`sts_test`, `sts_graph`.
 
-Not covered yet: weights; `tab` with `gamma`, `taub`, `tab1`, `tab2`, `tabi`;
-some `egen` functions; `m:m` merges; several `codebook` and `describe` options.
+Not covered yet:
+
+- Weights outside the epidemiology and regression commands, and any weights
+  other than frequency weights.
+- `tab` with `gamma`, `taub`, `tab1`, `tab2`, `tabi`; some `egen` functions;
+  `m:m` merges; several `codebook` and `describe` options.
+- Clustered `prtest`; nested and repeated-measures ANOVA.
+- `margins` contrasts, elasticities and `over()`; most `estat` commands.
+- Smoothed hazards, frailty, ancillary-parameter and generalized gamma models.
 
 ## Phases
 

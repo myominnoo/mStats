@@ -10,13 +10,24 @@ model_formula <- function(expressions, env) {
     stop("unknown argument '", named[1], "'", call. = FALSE)
   }
   first <- expressions[[1]]
-  if (rlang::is_call(first, "~")) {
+  # a formula held in a variable
+  if (length(expressions) == 1L && is.symbol(first)) {
+    held <- get0(as.character(first), envir = env)
+    if (inherits(held, "formula")) {
+      first <- held
+      env <- environment(held)
+    }
+  }
+  if (rlang::is_call(first, "~") || inherits(first, "formula")) {
     if (length(expressions) > 1L) {
       stop("give either a formula or variable names", call. = FALSE)
     }
     if (length(first) != 3L) stop("the formula needs an outcome",
                                   call. = FALSE)
-    return(stats::as.formula(first, env = env))
+    if (!inherits(first, "formula")) {
+      first <- stats::as.formula(first, env = env)
+    }
+    return(first)
   }
   right <- if (length(expressions) == 1L) 1 else {
     Reduce(function(a, b) call("+", a, b), expressions[-1])
@@ -170,15 +181,19 @@ ml_fit <- function(start, loglik, score, w, scale, iterate = 200L) {
     if (is.finite(value)) value else -Inf
   }
   gradient <- function(t) colSums(w * score(t))
-  information <- function(t) {
-    h <- 1e-4 / pmax(scale, 1e-8)
+  # Differences of the analytic gradient. The quicker two-point form guides the
+  # steps; the five-point form gives the reported variance.
+  information <- function(t, precise = FALSE) {
+    h <- (if (precise) 1e-4 else 1e-5) / pmax(scale, 1e-8)
     m <- matrix(0, p, p)
     for (j in seq_len(p)) {
       step <- replace(numeric(p), j, h[j])
-      # five-point central difference of the analytic gradient
-      m[, j] <- (gradient(t + 2 * step) - 8 * gradient(t + step) +
-                   8 * gradient(t - step) - gradient(t - 2 * step)) /
-        (12 * h[j])
+      m[, j] <- if (precise) {
+        (gradient(t + 2 * step) - 8 * gradient(t + step) +
+           8 * gradient(t - step) - gradient(t - 2 * step)) / (12 * h[j])
+      } else {
+        (gradient(t - step) - gradient(t + step)) / (2 * h[j])
+      }
     }
     (m + t(m)) / 2
   }
@@ -213,7 +228,9 @@ ml_fit <- function(start, loglik, score, w, scale, iterate = 200L) {
     }
     converged <- ridge == 0 && (gain < 1e-11 || size < 1e-10 && gain < 1e-6)
   }
-  vcov <- if (p) scaled_inverse(information(theta)) else matrix(0, 0, 0)
+  vcov <- if (p) {
+    scaled_inverse(information(theta, precise = TRUE))
+  } else matrix(0, 0, 0)
   if (is.null(vcov)) {
     stop("the variance matrix is singular; check for perfect prediction or ",
          "collinear variables", call. = FALSE)
@@ -297,27 +314,27 @@ fit_header <- function(x, width) {
   }
   lines <- c(
     x$title,
-    number("Number of obs", s$n),
-    number("Number of clusters", s$clusters),
-    if (!is.null(s$f)) {
-      c(number(paste0("F(", s$df_model, ", ", s$df_residual, ")"), s$f, 2),
-        number("Prob > F", s$p, 4))
+    number("Number of obs", s[["n"]]),
+    number("Number of clusters", s[["clusters"]]),
+    if (!is.null(s[["f"]])) {
+      c(number(paste0("F(", s[["df_model"]], ", ", s[["df_residual"]], ")"), s[["f"]], 2),
+        number("Prob > F", s[["p"]], 4))
     },
-    if (!is.null(s$chi2)) {
-      c(number(paste0(s$test, " chi2(", s$df_model, ")"), s$chi2, 2),
-        number("Prob > chi2", s$p, 4))
+    if (!is.null(s[["chi2"]])) {
+      c(number(paste0(s[["test"]], " chi2(", s[["df_model"]], ")"), s[["chi2"]], 2),
+        number("Prob > chi2", s[["p"]], 4))
     },
-    number("Log likelihood", s$ll),
-    number("Pseudo R2", s$r2_pseudo, 4),
-    number("R-squared", s$r2, 4),
-    number("Adj R-squared", s$r2_adjusted, 4),
-    number("Root MSE", s$root_mse),
-    number("Residual df", s$df_deviance),
-    number("Deviance", s$deviance),
-    number("Pearson", s$pearson),
-    number("Scale parameter", s$dispersion),
-    number("AIC", s$aic),
-    number("BIC", s$bic))
+    if (x$command != "regress") number("Log likelihood", s[["ll"]]),
+    number("Pseudo R2", s[["r2_pseudo"]], 4),
+    number("R-squared", s[["r2"]], 4),
+    number("Adj R-squared", s[["r2_adjusted"]], 4),
+    number("Root MSE", s[["root_mse"]]),
+    number("Residual df", s[["df_deviance"]]),
+    number("Deviance", s[["deviance"]]),
+    number("Pearson", s[["pearson"]]),
+    number("Scale parameter", s[["dispersion"]]),
+    number("AIC", s[["aic"]]),
+    number("BIC", s[["bic"]]))
   unlist(lapply(lines, fit_text, width = width))
 }
 

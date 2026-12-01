@@ -5,7 +5,7 @@ verifying a command.
 
 ## Baseline preconditions
 
-- R 4.1 or later, with `rlang`, `tidyselect`, `dplyr` and `tibble`.
+- R 4.1 or later, with `rlang`, `tidyselect`, `survival`, `MASS`, `dplyr` and `tibble`.
 - Working directory is the repository root.
 - Packages under test come from the temporary library the script installs into.
 
@@ -26,3 +26,7 @@ verifying a command.
 - [codebook](./codebook.md): contents of each variable.
 - [phase 1](./phase1.md): summ, inspect, count_obs, list_obs, tab, tabstat.
 - [phase 2](./phase2.md): data management commands.
+- [phase 3](./phase3.md): epidemiology.
+- [phase 4](./phase4.md): statistical tests.
+- [phase 5](./phase5.md): regression and post-estimation.
+- [phase 6](./phase6.md): survival analysis.

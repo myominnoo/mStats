@@ -7,7 +7,7 @@ description: Verify the mStats R package the way a user meets it (build, install
 
 mStats is an R library, so the surface is its exported functions called from a
 fresh R session against an installed package. It needs R plus `rlang`,
-`tidyselect`, `dplyr` and `tibble` from CRAN; no Rtools, pandoc or LaTeX.
+`tidyselect`, `survival`, `MASS`, `dplyr` and `tibble`; no Rtools, pandoc or LaTeX.
 
 ## Launch
 
@@ -52,9 +52,11 @@ log per step, the tarball and the `mStats.Rcheck` folder. `drive.log` holds each
 command followed by its printed output. Read it: passing assertions do not show
 that a report is readable.
 
-Checks in `drive.R` compare results with base R, not with mStats itself.
-Nothing here compares against real Stata output; treat layout fidelity as
-unverified until someone supplies Stata reference output.
+Checks in `drive.R` compare results with base R and `survival`, not with mStats
+itself. Comparisons with values printed in Stata's manuals and with NIST
+certified data live in `benchmarks/` (`Rscript benchmarks/run.R`); run it after
+changing a calculation. Stata itself has not been run, so treat layout fidelity
+as unverified.
 
 ## Cleanup
 

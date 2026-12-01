@@ -59,7 +59,8 @@ say("PASS doctor (", R.version.string, ", mStats ", version, ", mode ", mode, ")
 stage <- file.path(tempdir(), "mStats")
 dir.create(stage)
 entries <- setdiff(list.files(root, all.files = TRUE, no.. = TRUE),
-                   c(".git", ".github", ".claude", ".verify"))
+                   c(".git", ".github", ".claude", ".verify",
+                     "benchmarks", "u.pdf"))
 copied <- file.copy(file.path(root, entries), stage, recursive = TRUE)
 if (!all(copied)) fail(paste("stage:", paste(entries[!copied], collapse = ", ")))
 setwd(run)

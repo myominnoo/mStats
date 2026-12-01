@@ -375,7 +375,7 @@ mlogit <- function(data, ..., base = NULL, rrr = FALSE, vce = "default",
   probabilities <- function(t) {
     eta <- matrix(0, n, k)
     eta[, others] <- x %*% matrix(t, p, k - 1L)
-    top <- apply(eta, 1, max)
+    top <- eta[cbind(seq_len(n), max.col(eta, ties.method = "first"))]
     scaled <- exp(eta - top)
     list(eta = eta, log_total = top + log(rowSums(scaled)),
          p = scaled / rowSums(scaled))

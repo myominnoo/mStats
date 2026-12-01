@@ -84,7 +84,10 @@ stcox <- function(data, ..., ties = "breslow", nohr = FALSE, strata = NULL,
   }
   result <- do.call(survival::coxph, arguments)
   b <- stats::setNames(as.numeric(result$coefficients), colnames(x))
-  v <- as.matrix(result$var)[seq_along(b), seq_along(b), drop = FALSE]
+  # a model without predictors has no variance matrix at all
+  v <- if (length(b)) {
+    as.matrix(result$var)[seq_along(b), seq_along(b), drop = FALSE]
+  } else matrix(0, 0, 0)
   dimnames(v) <- list(colnames(x), colnames(x))
   clusters <- NULL
   if (m$type != "default") {

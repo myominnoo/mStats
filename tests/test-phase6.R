@@ -95,6 +95,14 @@ test("no failures, one group and empty data do not crash", {
   expect_error_like(stsplit(y, band, every = 1), "id")
 })
 
+test("a Cox model without usable predictors reports the null model", {
+  null <- stcox(s)
+  ok(length(coef(null)) == 0, is.finite(null$stats$ll),
+     length(shown(null)) > 0)
+  constant <- stcox(transform(s, one = 1), one)
+  ok(has(shown(constant), "(omitted)"), near(constant$stats$ll, null$stats$ll))
+})
+
 test("reports fit narrow consoles", {
   fits(sts_list(s, by = sex, max_rows = 3))
   fits(sts_test(s, sex, test = "peto"))
