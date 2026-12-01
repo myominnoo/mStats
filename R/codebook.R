@@ -55,7 +55,7 @@ as.data.frame.mstats_codebook <- function(x, row.names = NULL,
   x$variables
 }
 
-# arguments and groups ---------------------------------------------------------
+# arguments --------------------------------------------------------------------
 
 check_codebook_options <- function(options, tabulate) {
   check_flags(options)
@@ -73,24 +73,6 @@ data_name <- function(expression) {
   text <- deparse(expression, nlines = 2L)
   if (identical(text, ".")) return("<piped data>")
   if (length(text) == 1L) text else "<expression>"
-}
-
-# Row numbers for each dplyr group, or one set holding every row.
-group_rows <- function(data) {
-  if (!inherits(data, "grouped_df")) {
-    return(list(keys = NULL, rows = list(seq_len(nrow(data)))))
-  }
-  if (!requireNamespace("dplyr", quietly = TRUE)) {
-    stop("grouped data needs the dplyr package", call. = FALSE)
-  }
-  groups <- as.data.frame(dplyr::group_data(data))
-  list(keys = groups[names(groups) != ".rows"], rows = groups$.rows)
-}
-
-group_title <- function(keys, g) {
-  if (is.null(keys)) return("")
-  values <- vapply(keys, function(key) format(key[g]), character(1))
-  paste(names(keys), values, sep = " = ", collapse = ", ")
 }
 
 # summarising ------------------------------------------------------------------
@@ -309,26 +291,7 @@ bind_reports <- function(reports, keys, part) {
   result
 }
 
-with_keys <- function(keys, rows) {
-  # keep a grouping column distinct from a summary column of the same name
-  clash <- names(keys) %in% names(rows)
-  names(keys)[clash] <- paste0("group_", names(keys)[clash])
-  rownames(keys) <- NULL
-  cbind(keys, rows)
-}
-
 # printing ---------------------------------------------------------------------
-
-format_values <- function(x) {
-  if (is.character(x)) return(x)
-  vapply(x, function(value) {
-    if (is.na(value)) return(".")
-    # no thousands separator: it would be ambiguous in ranges and wrong in IDs
-    format(value, digits = 7, trim = TRUE)
-  }, character(1))
-}
-
-one_line <- function(x) gsub("[\r\n\t]+", " ", x)
 
 dataset_lines <- function(x, width) {
   unlist(lapply(c(

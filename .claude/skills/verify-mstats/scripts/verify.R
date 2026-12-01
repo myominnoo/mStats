@@ -71,9 +71,12 @@ step("install", r, c("CMD", "INSTALL", paste0("--library=", shQuote(lib)),
 Sys.setenv(R_LIBS = lib)
 
 # tests against the installed package
+# run from tests/ so that files can source harness/helpers.R
 for (file in list.files(file.path(root, "tests"), "\\.R$", full.names = TRUE)) {
   name <- tools::file_path_sans_ext(basename(file))
+  setwd(file.path(root, "tests"))
   log <- step(name, rscript, shQuote(file))
+  setwd(run)
   say("     ", utils::tail(grep("passed", readLines(log), value = TRUE), 1))
 }
 

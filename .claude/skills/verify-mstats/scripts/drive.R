@@ -58,4 +58,26 @@ x <- journey("codebook-groups", codebook(grouped, mpg, compact = TRUE))
 stopifnot(all.equal(x$variables$mean,
                     as.vector(tapply(mtcars$mpg, mtcars$am, mean))))
 
+# phase 1 ----------------------------------------------------------------------
+
+x <- journey("summ", summ(airquality, Ozone, Wind))
+stopifnot(all.equal(x$table$mean, c(mean(airquality$Ozone, na.rm = TRUE),
+                                    mean(airquality$Wind))))
+journey("summ-detail", summ(mtcars, mpg, detail = TRUE))
+journey("inspect", inspect(airquality, Ozone))
+x <- journey("count", count_obs(airquality, Ozone > 50))
+stopifnot(x$table$n == sum(airquality$Ozone > 50, na.rm = TRUE))
+journey("list", list_obs(mtcars, mpg, cyl, wt, rows = 1:7, mean = TRUE))
+x <- journey("tab-oneway", tab(mtcars, cyl))
+stopifnot(identical(x$table$freq, as.vector(table(mtcars$cyl))))
+x <- journey("tab-twoway", tab(mtcars, am, gear, row = TRUE, chi2 = TRUE,
+                               exact = TRUE))
+reference <- suppressWarnings(chisq.test(table(mtcars$am, mtcars$gear),
+                                         correct = FALSE))
+stopifnot(all.equal(x$stats$chi2, unname(reference$statistic)),
+          all.equal(x$stats$p, reference$p.value))
+journey("tabstat", tabstat(mtcars, mpg, wt, hp,
+                           statistics = c("n", "mean", "sd", "median"),
+                           by = am))
+
 cat("\nAll journeys completed\n")
