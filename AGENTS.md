@@ -12,3 +12,19 @@ and push without waiting to be asked.
 4. Report the commit hash and branch. If the commit or push fails, say so.
 
 Do not force-push.
+
+## Vignettes and examples
+
+When a vignette follows a Stata tutorial, teach the same ideas the R way. Do
+not translate it line by line.
+
+- Write idiomatic tidyverse code: pipes (`|>`), `dplyr` verbs such as
+  `filter()`, `mutate()`, `group_by()` and `select()`, and tidyselect helpers.
+- Keep each step as one readable pipeline. Prefer explicit names to
+  positional indexing.
+- Explain where R behaves differently from Stata, such as how `NA` is handled
+  in comparisons.
+- Put the explanations in our own words and link to the source tutorial. Do not
+  copy its text or output.
+- Follow industry practice for data science code: the tidyverse style guide,
+  reproducible examples, no `attach()`, no `setwd()`, no global side effects.

@@ -1,7 +1,7 @@
 Package: mStats
 Type: Package
 Title: Stata-Style Commands for Epidemiological and Statistical Analysis
-Version: 3.9.0.9000
+Version: 4.0.0
 Authors@R:
     c(person(given = "Myo Minn",
              family = "Oo",

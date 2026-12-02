@@ -1,0 +1,172 @@
+---
+title: "Working with subsets of data"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Working with subsets of data}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# The example data come from Stata Press. Without haven, dplyr or a connection
+# the vignette still builds, showing the code without running it.
+auto <- NULL
+if (requireNamespace("haven", quietly = TRUE) &&
+    requireNamespace("dplyr", quietly = TRUE)) {
+  auto <- tryCatch(
+    haven::read_dta("https://www.stata-press.com/data/r19/auto.dta"),
+    error = function(e) NULL)
+}
+knitr::opts_chunk$set(eval = !is.null(auto))
+```
+
+In Stata, most commands take an `if` qualifier that limits them to some of the
+observations. mStats has no `if` argument. Filter the data with
+`dplyr::filter()` and pipe the result into the command. This vignette covers
+the ideas in UCLA OARC's module
+[Using if with Stata commands](https://stats.oarc.ucla.edu/stata/modules/using-if-with-stata-commands/).
+
+```{r, eval = is.null(auto), echo = FALSE, results = "asis"}
+cat("> The data could not be downloaded when this vignette was built, so the",
+    "code below is shown without its output.\n")
+```
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta") |>
+  select(make, price, mpg, rep78, foreign)
+```
+
+## Filter, then run the command
+
+`tabulate rep78 foreign if rep78 >= 4` becomes a filter followed by `tab()`:
+
+```{r tab-if}
+auto |>
+  filter(rep78 >= 4) |>
+  tab(rep78, foreign)
+```
+
+Options work as usual. This adds column percentages and drops the counts:
+
+```{r tab-if-col}
+auto |>
+  filter(rep78 >= 4) |>
+  tab(rep78, foreign, col = TRUE, nofreq = TRUE)
+```
+
+Because the filter is its own step, you can name a subset once and reuse it:
+
+```{r reuse}
+reliable <- auto |> filter(rep78 >= 4)
+
+reliable |> summ(price, mpg)
+reliable |> count_obs()
+```
+
+## Missing values: the main difference from Stata
+
+Stata treats a missing value as larger than any number. So in Stata,
+`list if rep78 >= 4` also lists the five cars with no repair record, and you
+have to add `& !missing(rep78)` to leave them out.
+
+R works the other way. A comparison with `NA` gives `NA`, and `filter()` keeps
+only rows where the condition is `TRUE`. So missing values drop out on their
+own:
+
+```{r missing}
+auto |>
+  filter(rep78 >= 4) |>
+  count_obs()
+```
+
+That gives 29 cars, the answer Stata only gets with `!missing(rep78)`.
+
+When you do want the missing rows, ask for them explicitly:
+
+```{r missing-keep}
+auto |>
+  filter(rep78 >= 4 | is.na(rep78)) |>
+  count_obs()
+```
+
+One case still needs care. `!=` also returns `NA` for missing values, so
+`filter(rep78 != 3)` leaves out cars with no record. Add `| is.na(rep78)` if
+they belong in the result.
+
+## Combining conditions
+
+Use `|` for "or" and `&` for "and", as in Stata. `filter()` also accepts
+several conditions separated by commas, which are combined with "and".
+
+```{r or}
+auto |>
+  filter(rep78 == 1 | rep78 == 2) |>
+  summ(price)
+```
+
+For a list of values, `%in%` is shorter and clearer than a chain of `|`:
+
+```{r in}
+auto |>
+  filter(rep78 %in% 3:5) |>
+  summ(price)
+```
+
+Stata's `inrange(rep78, 3, 5)` is `dplyr::between()`:
+
+```{r between}
+auto |>
+  filter(between(rep78, 3, 5)) |>
+  summ(price)
+```
+
+All three give the same 59 cars. Commas combine conditions with "and":
+
+```{r and}
+auto |>
+  filter(foreign == 1, price < 6000) |>
+  list_obs(make, price, mpg)
+```
+
+## Summaries for each subset
+
+To repeat a summary over every level of a variable, group the data rather than
+writing one filter per level:
+
+```{r grouped}
+auto |>
+  filter(!is.na(rep78)) |>
+  group_by(rep78) |>
+  summ(price)
+```
+
+## Taking a random sample
+
+Stata's `sample` command keeps a random share of the rows. In R, use
+`slice_sample()`, and set the seed first so the result can be reproduced:
+
+```{r sample}
+set.seed(2026)
+
+auto |>
+  slice_sample(prop = 0.25) |>
+  summ(price, mpg)
+```
+
+## Quick reference
+
+| Stata | R with mStats |
+|---|---|
+| `cmd if x >= 4` | `data \|> filter(x >= 4) \|> cmd()` |
+| `if x >= 4 & !missing(x)` | `filter(x >= 4)` (missing values drop out) |
+| `if x >= 4` keeping missing | `filter(x >= 4 \| is.na(x))` |
+| `if x == 1 \| x == 2` | `filter(x %in% c(1, 2))` |
+| `if inrange(x, 3, 5)` | `filter(between(x, 3, 5))` |
+| `if a == 1 & b < 6000` | `filter(a == 1, b < 6000)` |
+| `by x: cmd` | `data \|> group_by(x) \|> cmd()` |
+| `sample 25` | `slice_sample(prop = 0.25)` |
