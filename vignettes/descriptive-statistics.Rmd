@@ -1,0 +1,202 @@
+---
+title: "Describing data with mStats"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Describing data with mStats}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# The example data come from Stata Press. Without haven or a connection the
+# vignette still builds, showing the code without running it.
+auto <- NULL
+if (requireNamespace("haven", quietly = TRUE)) {
+  auto <- tryCatch(
+    haven::read_dta("https://www.stata-press.com/data/r19/auto.dta"),
+    error = function(e) NULL)
+}
+knitr::opts_chunk$set(eval = !is.null(auto))
+```
+
+This vignette works through the commands in UCLA OARC's Stata learning module
+[Descriptive information and statistics](https://stats.oarc.ucla.edu/stata/modules/descriptive-information-and-statistics/).
+Each section gives the Stata command, then the mStats code that does the same
+job.
+
+```{r, eval = is.null(auto), echo = FALSE, results = "asis"}
+cat("> The data could not be downloaded when this vignette was built, so the",
+    "code below is shown without its output.\n")
+```
+
+## Loading the data
+
+The module uses Stata's `auto` data, which has 74 cars and 12 variables.
+Stata loads it with `sysuse auto`. In R, read the file from Stata Press with
+haven:
+
+```{r load}
+library(mStats)
+auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
+```
+
+R keeps data in a named object, so every mStats command takes the data as its
+first argument. The UCLA page uses an older copy of the file: there,
+`headroom`, `displacement` and `gear_ratio` are called `hdroom`, `displ` and
+`gratio`, and the rows come in a different order.
+
+## Getting an overview of the file
+
+### `describe`
+
+`describe` reports how many observations and variables there are, then lists
+each variable with its type and label.
+
+```{r describe}
+describe(auto)
+```
+
+### `codebook`
+
+`codebook` gives a summary of each variable: its range, number of unique and
+missing values, and either a frequency table or the mean, standard deviation
+and percentiles. Here it is shown for five variables. Use `codebook(auto)` to
+cover every variable.
+
+```{r codebook}
+codebook(auto, price, mpg, rep78, headroom, foreign)
+```
+
+### `inspect`
+
+`inspect` counts how many values of each variable are negative, zero,
+positive, whole numbers or missing. It is a fast way to spot odd values.
+
+```{r inspect}
+inspect(auto, price, mpg, rep78, headroom, foreign)
+```
+
+### `list`
+
+Stata's `list make price mpg rep78 foreign in 1/10` becomes `list_obs()`.
+`in 1/10` becomes `rows = 1:10`.
+
+```{r list}
+list_obs(auto, make, price, mpg, rep78, foreign, rows = 1:10)
+```
+
+## Creating tables
+
+### One-way tables
+
+`tabulate` is `tab()` in mStats. It shows the count, percentage and cumulative
+percentage for each value. Missing values of `rep78` are left out, as in Stata.
+
+```{r tab-oneway}
+tab(auto, rep78)
+tab(auto, foreign)
+```
+
+`foreign` has value labels, so the table shows Domestic and Foreign. Add
+`nolabel = TRUE` to see the codes 0 and 1 instead.
+
+### Several one-way tables
+
+Stata's `tab1 rep78 foreign` makes one table per variable. mStats has no
+`tab1`, but a loop does the same:
+
+```{r tab1}
+for (name in c("rep78", "foreign")) {
+  print(tab(auto, all_of(name)))
+}
+```
+
+### Table with a bar plot
+
+`tabulate rep78, plot` draws a bar of stars next to each value. `tab()` has no
+plot option, but the counts are kept in `$table`, so one line draws the bars:
+
+```{r tab-plot}
+x <- tab(auto, rep78)
+cat(paste0(x$table$value, " | ", strrep("*", x$table$freq)), sep = "\n")
+```
+
+### Two-way tables
+
+Give two variables for a cross-tabulation. The first one runs down the rows and
+the second across the columns.
+
+```{r tab-twoway}
+tab(auto, rep78, foreign)
+```
+
+### Column percentages
+
+Stata's `column` option is `col = TRUE`. Add `nofreq = TRUE` to show only the
+percentages. As in Stata, the order of the options makes no difference.
+
+```{r tab-column}
+tab(auto, rep78, foreign, col = TRUE)
+tab(auto, rep78, foreign, col = TRUE, nofreq = TRUE)
+tab(auto, rep78, foreign, nofreq = TRUE, col = TRUE)
+```
+
+## Summary statistics
+
+### `summarize`
+
+`summarize` is `summ()`, since `summarise()` already belongs to dplyr. It gives
+the number of observations, mean, standard deviation, minimum and maximum.
+
+```{r summ}
+summ(auto, mpg)
+summ(auto, mpg, price)
+```
+
+### Detailed summary
+
+`summarize mpg, detail` becomes `detail = TRUE`. It adds percentiles, the four
+smallest and largest values, variance, skewness and kurtosis.
+
+```{r summ-detail}
+summ(auto, mpg, detail = TRUE)
+```
+
+### Summaries by group
+
+In Stata you `sort foreign` and then run `by foreign: summarize mpg`. In R,
+group the data with `dplyr::group_by()` first. No sorting is needed.
+
+```{r summ-by, eval = !is.null(auto) && requireNamespace("dplyr", quietly = TRUE)}
+auto |>
+  dplyr::group_by(foreign) |>
+  summ(mpg)
+```
+
+### Table of summaries
+
+`tabulate foreign, summarize(mpg)` gives the mean, standard deviation and count
+of one variable for each group. `tab()` has no `summarize()` option, but
+`tabstat()` with `by` gives the same numbers:
+
+```{r tabstat}
+tabstat(auto, mpg, statistics = c("mean", "sd", "n"), by = foreign)
+tabstat(auto, price, statistics = c("mean", "sd", "n"), by = rep78)
+```
+
+## Quick reference
+
+| Stata | mStats |
+|---|---|
+| `describe` | `describe(auto)` |
+| `codebook` | `codebook(auto)` |
+| `inspect` | `inspect(auto)` |
+| `list make mpg in 1/10` | `list_obs(auto, make, mpg, rows = 1:10)` |
+| `tabulate rep78` | `tab(auto, rep78)` |
+| `tab1 rep78 foreign` | a loop over `tab()` |
+| `tabulate rep78 foreign, column` | `tab(auto, rep78, foreign, col = TRUE)` |
+| `summarize mpg, detail` | `summ(auto, mpg, detail = TRUE)` |
+| `by foreign: summarize mpg` | `auto \|> dplyr::group_by(foreign) \|> summ(mpg)` |
+| `tabulate foreign, summarize(mpg)` | `tabstat(auto, mpg, statistics = c("mean", "sd", "n"), by = foreign)` |
