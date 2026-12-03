@@ -1,0 +1,158 @@
+# mStats status and handoff
+
+Where the project stands, what changed, and where it goes next. Read this
+first when you pick up work. Last updated 2 December 2026, at release 4.2.0
+(`main`, tag `v4.2.0`).
+
+Related documents:
+
+- [PLAN.md](PLAN.md): design rules, phases and release specs.
+- [NEWS.md](NEWS.md): user-facing changes per release.
+- [guides/command-inventory.md](guides/command-inventory.md): every entry in
+  Stata's [D], [R] and [ST] manuals, with its status in mStats.
+- [benchmarks/RESULTS.md](benchmarks/RESULTS.md): accuracy against Stata's
+  printed output.
+- [AGENTS.md](AGENTS.md): rules for working in this repository.
+
+## Where things stand
+
+| | |
+|---|---|
+| Version | 4.2.0, on `main`; tags `v4.1.0` and `v4.2.0` |
+| Branches | `main` only. `gh-pages` holds the built website; leave it to the pkgdown workflow |
+| Website | <https://myominnoo.github.io/mStats/>, rebuilt on every push to `main` |
+| CI | `R CMD check` on Windows, macOS and Ubuntu (release, devel, oldrel-1) |
+| Accuracy | 1775 benchmark checks: 1745 match, 30 known differences, 0 unexplained |
+| CRAN | Not submitted. CRAN still has an old 3.x release |
+
+## What has been done
+
+### 4.0.0: the rebuild
+
+The 3.x package was rebuilt so that each command follows its Stata help page,
+with output that reads like Stata's. Code written for 3.x needs changes; NEWS
+lists the renames.
+
+- Data: `describe`, `codebook`, `inspect`, `count_obs`, `list_obs`,
+  `duplicates`, `encode`/`decode`, `label_*`, `recode_vars`, `egen`,
+  `merge_data`, `append_data`, `collapse_data`, `reshape_long`/`reshape_wide`.
+- Summaries and tests: `summ`, `tab`, `tabstat`, `correlate`, `pwcorr`,
+  `ttest`, `prtest`, `ranksum`, `signrank`, `oneway`, `anova_model`, `ci_*`.
+- Epidemiology: `cs`, `cc`, `ir`, `mcc` and their immediate forms, `tabodds`,
+  `mhodds`, `dstdize`, `istdize`.
+- Models: `regress`, `logit`, `logistic`, `poisson_reg`, `nbreg`, `glm_reg`,
+  `ologit`, `mlogit`, `clogit_reg`, with `predict`, `margins`, `lincom`,
+  `test_parm`.
+- Survival: `stset`, `stsplit`, `sts_list`, `sts_test`, `sts_graph`,
+  `strate`, `stcox`, `streg`.
+- Speed: analytic information matrices made `logit`, `mlogit`, `nbreg` and
+  `streg` two to four and a half times faster.
+- 22 vignettes follow UCLA OARC's Stata Learning Modules with tidyverse code.
+
+### 4.1.0: model checking and Table 1
+
+`estat_gof` (Pearson and Hosmer–Lemeshow), `estat_classification`, `lroc`,
+`lsens`, `estat_ic`, `estat_vif`, `estat_phtest`, `dtable`, and new
+`predict()` residual types (Pearson, deviance, Pregibon's dbeta, Cox–Snell,
+martingale, Schoenfeld). Vignette: "Checking a logistic model".
+
+### 4.2.0: specification, agreement, ROC, survival
+
+`linktest`, `estat_ovtest`, `estat_hettest`, `kap`, `roctab`, `roccomp`,
+`stci`, `stcrreg`, `marginsplot`, and `contrast`/`over` in `margins`. Also the
+pkgdown site, the command inventory and this document.
+
+## Decisions to keep
+
+These were settled with the owner; don't reopen them without asking.
+
+- **Grouping is `dplyr::group_by()`.** Stata's `by varlist:` becomes grouped
+  data. `tab()` gives one-way tables; a two-way table is
+  `group_by(col) |> tab(row)`. `dtable()` takes its columns from the last
+  grouping variable. `by =` stays only where it defines a comparison or strata
+  (`ttest`, `prtest`, `ranksum`, `cc`, `cs`, `ir`, `dstdize`, `istdize`,
+  `stci`).
+- **Post-estimation takes the fit first**: `estat_gof(fit)`, never a global
+  "last estimates", so commands work in pipes. Stata's `estat x` becomes
+  `estat_x()`.
+- **Names clash-free**: Stata's name unless it clashes with base R or dplyr
+  (`summ`, `tab`, `poisson_reg`, `merge_data`, ...).
+- **Match Stata's numbers**, including its conventions: covariate patterns in
+  logistic diagnostics, Stata's percentiles for Hosmer–Lemeshow groups, the
+  approximate-variance PH test, Kruskal–Wallis without the ties correction in
+  `dtable`, G/(G−1) scaling of robust variances.
+- **Vignettes teach the R way** with tidyverse code, never a line-by-line
+  translation of the Stata tutorial (see AGENTS.md).
+- **Few dependencies**: imports are `graphics`, `rlang`, `stats`,
+  `survival`, `tidyselect`, `utils`. Graphs use base graphics. No C++.
+- **Originality**: our own code and help text; no Stata manual text, code or
+  datasets are copied into the package. Benchmark data are downloaded and
+  checked against hashes in `benchmarks/sources.csv`.
+
+## How the code is organised
+
+- `R/`: one file per family. Shared machinery is in `model-core.R` (fits,
+  `new_fit`, coefficient tables), `tables.R` (`new_report`, `print_report`,
+  `table_lines`, `group_rows`, `by_group`) and `utils.R`.
+- **Fits** are `mstats_fit` objects made by `new_fit()`; `fit$model` holds the
+  design matrix `x`, `y`, weights `w`, estimation `rows`, `data` and `terms`.
+  **Reports** are `mstats_report` objects made by `new_report()`; they print
+  like Stata and keep numbers in `table`/`stats` data frames.
+- **Help pages are written by hand** in `man/*.Rd`, and `NAMESPACE` is
+  edited by hand. There is no roxygen. A new exported function needs an
+  `export()` line, an `S3method(print, ...)` line for its report class, an Rd
+  page with examples, and an entry in `_pkgdown.yml`.
+- **Tests** are plain R scripts in `tests/test-*.R` using
+  `tests/harness/helpers.R`. Each phase has its own file.
+- **Benchmarks**: `benchmarks/cases/phase*.R` holds `block()`s comparing
+  results with values printed in Stata's manuals. Explained mismatches go in
+  `benchmarks/known-differences.csv`. New datasets go in `make-sources.R` and
+  `sources.csv` with their SHA-256.
+- **Journeys**: `.claude/skills/verify-mstats/scripts/drive.R` runs each
+  command the way a user would.
+
+## How to verify a change
+
+```sh
+Rscript .claude/skills/verify-mstats/scripts/verify.R full   # build, tests, journeys, R CMD check
+Rscript benchmarks/run.R                                     # accuracy and speed; rewrites RESULTS.md
+Rscript -e 'pkgdown::check_pkgdown()'                        # every help page is in the site index
+```
+
+`benchmarks/run.R accuracy` skips the timings but rewrites `RESULTS.md`
+without its speed section; run the full form before committing results.
+
+## Known gaps and differences
+
+- `stcrreg()` robust standard errors agree with Stata's to 3–4 significant
+  digits; coefficients match exactly. No delayed entry.
+- `anova_model()` partial sums of squares can differ from Stata's with an
+  empty cell (it warns).
+- `margins()` has no elasticities, contrasts only against the first level,
+  and `over` must be a variable in the model.
+- Weights other than frequency weights are not supported; many test and
+  survival commands take none.
+- The PDF manual cannot be built on the owner's Mac (no LaTeX); check with
+  `--no-manual` locally. CI builds it.
+
+## Where we go next
+
+In order of value. Each new command follows the same cycle: find the
+example printed in the Stata manual, add a benchmark block, write the
+command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
+
+1. **Vignettes for 4.2.0**: agreement and diagnostic accuracy (`kap`,
+   `roctab`, `roccomp`); competing risks (`stcrreg`, `stci`).
+2. **4.3.0 for epidemiologists**: `binreg` (risk ratios and differences),
+   Stata's `table`, `stdescribe`, `stsum`, `stir`, `stptime`, `stmh`,
+   `ltable`, `sts generate`, `nptrend`, `reri`.
+3. **More models**: `probit`, `oprobit`, `cloglog`, `zip`, `zinb`, `tobit`,
+   `intreg`.
+4. **CRAN**: the check is clean. Submitting is the owner's decision, since
+   it publishes under their name. Prepare `cran-comments.md` and run a
+   win-builder check first.
+5. **Close known differences**: Stata's exact variance for `stcrreg`.
+
+The full candidate list is the "next" rows of the
+[command inventory](guides/command-inventory.md). When something here is
+done, update this file in the same commit.
