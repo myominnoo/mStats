@@ -92,6 +92,7 @@ generalized-linear and ordered-response likelihood machinery.
 `sts_generate` returns record-aligned Kaplan--Meier or Nelson--Aalen values.
 `zip` and `zinb` add zero-inflated count models with an intercept-only
 structural-zero equation.
+`tobit` and `intreg` fit censored-normal and interval-normal regressions.
 
 ## Decisions to keep
 
@@ -173,8 +174,8 @@ example printed in the Stata manual, add a benchmark block, write the
 command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
 
 1. **4.3.0 for epidemiologists**: Stata's `table`, `stmh`.
-2. **More models**: `tobit`, `intreg`; extend `zip` and `zinb` with covariates
-   in the inflation equation when a Stata-compatible interface is designed.
+2. **More models**: extend `zip` and `zinb` with covariates in the inflation
+   equation when a Stata-compatible interface is designed.
 3. **CRAN**: the check is clean. Submitting is the owner's decision, since
    it publishes under their name. `cran-comments.md` is prepared; a win-builder
    R-devel check was submitted on 3 December 2026. Review its emailed result

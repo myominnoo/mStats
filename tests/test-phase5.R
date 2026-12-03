@@ -115,6 +115,18 @@ test("zero-inflated count models return fitted count and inflation parameters", 
      b$distribution == "nbinomial")
 })
 
+test("Tobit and interval regression fit censored normal outcomes", {
+  set.seed(73)
+  d <- data.frame(x = rnorm(100))
+  d$y <- pmax(0, 1 + 0.5 * d$x + rnorm(100))
+  a <- tobit(d, y, x, ll = 0)
+  b <- intreg(transform(d, lo = y, hi = y), lo, hi, x)
+  ok(inherits(a, "mstats_fit"), inherits(b, "mstats_fit"),
+     is.finite(logLik(a)), is.finite(logLik(b)),
+     "/lnsigma" %in% a$table$term,
+     abs(coef(b)["x"] - 0.5) < 0.35)
+})
+
 test("marginal effects match their formulas", {
   x <- logit(mtcars, am, wt)
   p <- predict(x)

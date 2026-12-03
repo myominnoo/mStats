@@ -21,6 +21,8 @@
 - `ltable()`: interval-based actuarial life tables after `stset()`.
 - `zip()` and `zinb()`: zero-inflated Poisson and negative-binomial count
   models with an intercept-only structural-zero equation.
+- `tobit()` and `intreg()`: normal regression for one- or two-sided censored
+  outcomes and directly observed outcome intervals.
 
 Each addition is benchmarked against examples printed in Stata's [R] and [ST]
 manuals.

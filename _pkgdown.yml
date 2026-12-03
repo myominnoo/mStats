@@ -62,6 +62,7 @@ reference:
       - cloglog
       - oprobit
       - zero-inflated
+      - censored-models
       - postestimation
       - estat
       - specification
