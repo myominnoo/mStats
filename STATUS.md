@@ -36,6 +36,16 @@ The survival help pages document every formal argument, and
 `cran-comments.md` is excluded from the source package, preventing the R CMD
 check warnings identified by the 3 December CI run.
 
+AGENTS.md now tells agents to write a "Work in progress" handoff summary here
+when they are about to hit the usage limit. No such section is open.
+
+On 3 December 2026 the full verification ran clean on a machine with Pandoc
+3.14 and the benchmark reference packages installed: `verify.R full` all
+passed, `check_pkgdown()` found no problems, and `benchmarks/run.R` reported
+1773 matches, 30 known differences and 0 unexplained, of 1803 checks. Those
+totals differ slightly from the 1775 below; the regenerated `RESULTS.md` is
+not committed until the owner confirms it.
+
 ## Where things stand
 
 | | |

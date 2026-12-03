@@ -22,6 +22,22 @@ and push without waiting to be asked.
 
 Do not force-push.
 
+## If you are about to hit the usage limit
+
+When you notice you are close to a usage or context limit, stop starting new
+work and write a handoff summary before the session ends. Put it in
+STATUS.md under a "Work in progress" heading, replacing any older one, and
+include:
+
+1. What you are doing now: the task, the files touched, and how far you got.
+2. What is left to do, as concrete ordered steps.
+3. What you verified and what you did not, with any failing command and its
+   error.
+4. Uncommitted changes and anything deliberately left out of the commit.
+
+Commit and push that update, staging only the files involved. Remove the
+"Work in progress" section once the work is finished.
+
 ## Vignettes and examples
 
 When a vignette follows a Stata tutorial, teach the same ideas the R way. Do
