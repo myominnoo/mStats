@@ -11,7 +11,7 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1455 | 1431 | 24 | 0 |
+| Stata manual | 1579 | 1549 | 30 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
 | R package or base R | 38 | 38 | 0 | 0 |
 
@@ -20,7 +20,7 @@ examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1494 | 1472 | 22 | 0 |
+| Development cases | 1618 | 1590 | 28 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -50,6 +50,7 @@ examples not used to build them.
 | `estat_classification` | Stata manual | 7 | 7 | 0 | 0 |
 | `estat_gof` | Stata manual | 8 | 8 | 0 | 0 |
 | `estat_ic` | Stata manual | 12 | 12 | 0 | 0 |
+| `estat_ovtest` | Stata manual | 17 | 17 | 0 | 0 |
 | `estat_phtest` | Stata manual | 22 | 22 | 0 | 0 |
 | `estat_vif` | Stata manual | 18 | 18 | 0 | 0 |
 | `glm_reg` | Stata manual; R package or base R | 40 | 39 | 1 | 0 |
@@ -57,11 +58,13 @@ examples not used to build them.
 | `ir` | Stata manual | 50 | 50 | 0 | 0 |
 | `iri` | Stata manual | 20 | 20 | 0 | 0 |
 | `istdize` | Stata manual | 14 | 14 | 0 | 0 |
+| `kap` | Stata manual | 20 | 20 | 0 | 0 |
 | `lincom` | Stata manual | 16 | 16 | 0 | 0 |
+| `linktest` | Stata manual | 11 | 9 | 2 | 0 |
 | `logistic` | Stata manual | 45 | 44 | 1 | 0 |
 | `logit` | Stata manual | 11 | 11 | 0 | 0 |
 | `lroc` | Stata manual | 1 | 1 | 0 | 0 |
-| `margins` | Stata manual; R package or base R | 60 | 59 | 1 | 0 |
+| `margins` | Stata manual; R package or base R | 70 | 69 | 1 | 0 |
 | `mcci` | Stata manual | 15 | 15 | 0 | 0 |
 | `merge_data` | Stata manual | 4 | 4 | 0 | 0 |
 | `mhodds` | Stata manual | 47 | 47 | 0 | 0 |
@@ -76,8 +79,12 @@ examples not used to build them.
 | `recode_vars` | Stata manual | 1 | 1 | 0 | 0 |
 | `regress` | Stata manual; NIST certified; R package or base R | 156 | 156 | 0 | 0 |
 | `reshape_long`, `reshape_wide` | Stata manual | 17 | 17 | 0 | 0 |
+| `roccomp` | Stata manual | 10 | 10 | 0 | 0 |
+| `roctab` | Stata manual | 22 | 22 | 0 | 0 |
 | `signrank` | Stata manual | 11 | 11 | 0 | 0 |
+| `stci` | Stata manual | 25 | 25 | 0 | 0 |
 | `stcox` | Stata manual | 35 | 34 | 1 | 0 |
+| `stcrreg` | Stata manual | 9 | 5 | 4 | 0 |
 | `strate` | Stata manual | 16 | 16 | 0 | 0 |
 | `streg` | Stata manual; R package or base R | 65 | 65 | 0 | 0 |
 | `sts_list` | Stata manual; R package or base R | 45 | 45 | 0 | 0 |
@@ -91,7 +98,7 @@ examples not used to build them.
 | `ttest`, `ttesti` | Stata manual | 62 | 62 | 0 | 0 |
 
 Commands with no check against an external reference:
-`decode`, `label_data`, `label_define`, `label_values`, `label_variable`, `list_obs`, `lsens`, `mcc`, `sts_graph`.
+`decode`, `estat_hettest`, `label_data`, `label_define`, `label_values`, `label_variable`, `list_obs`, `lsens`, `marginsplot`, `mcc`, `sts_graph`.
 
 Commands checked, but not against Stata output:
 none.
@@ -124,6 +131,12 @@ none.
 | glm-1 | fit [4] | 182.0233425 | 182.023342621 |
 | margins-1 | at means [4] | .1141641 | 0.114164049128 |
 | stcox-1 | coefficients [3] | .1419999 | 0.141999849995 |
+| linktest-1 | coefficients [1] | -.4127198 | -0.412720009448 |
+| linktest-1 | std. err. [1] | .6577736 | 0.657773548523 |
+| stcrreg-1 | robust SE [1] | .0178938 | 0.0178971030484 |
+| stcrreg-1 | robust SE [2] | .1271191 | 0.127098348752 |
+| stcrreg-1 | robust SE [3] | .1972067 | 0.197366381632 |
+| stcrreg-1 | Wald chi2 | 33.21 | 33.196564026 |
 
 - **hold-poisson**: Found by the held-out run. The two agree to about 7 significant digits and differ only in the last digit printed.
 - **cci-1**: Exact odds-ratio limits: mStats solves the defining equations to full precision (tail probability 0.05 at its limits, 0.0500004 and 0.050013 at Stata's), so printed digits differ from the 4th-6th.
@@ -135,6 +148,8 @@ none.
 - **glm-1**: The two agree to about 7 significant digits and differ only in the last digit printed: Stata stops its iterations at a looser tolerance. mStats agrees with the independent R implementation of this model.
 - **margins-1**: The two agree to about 7 significant digits and differ only in the last digit printed: Stata stops its iterations at a looser tolerance. mStats agrees with the independent R implementation of this model.
 - **stcox-1**: The two agree to about 7 significant digits and differ only in the last digit printed (a rounding tie).
+- **linktest-1**: _hat and _hatsq are nearly collinear (correlation above 0.99), so the regression is ill-conditioned: the _hat coefficient and its standard error agree to 6 significant digits, differing in the 7th.
+- **stcrreg-1**: Robust standard errors agree to 3-4 significant digits. The coefficients and log pseudolikelihood match exactly; Stata's variance of the Fine-Gray estimator differs slightly from the weighted Lin-Wei sandwich (also used by cmprsk::crr) in how the estimated censoring weights enter.
 
 ## NIST certified datasets
 
@@ -180,53 +195,53 @@ which usually computes less than the mStats command.
 
 | command | rows | seconds | reference |
 |---|---|---|---|
-| describe | 1000 | 0.000 |  |
+| describe | 1000 | 0.001 |  |
 | codebook | 1000 | 0.014 |  |
-| summ, detail | 1000 | 0.003 | 0.001 |
-| tab | 1000 | 0.003 | 0.000 |
+| summ, detail | 1000 | 0.002 | 0.001 |
+| tab | 1000 | 0.002 | 0.000 |
 | tabstat | 1000 | 0.004 |  |
 | collapse_data | 1000 | 0.004 | 0.001 |
-| merge_data | 1000 | 0.001 | 0.001 |
+| merge_data | 1000 | 0.002 | 0.002 |
 | cc | 1000 | 0.005 | 0.001 |
 | ttest | 1000 | 0.002 | 0.000 |
 | ranksum | 1000 | 0.001 | 0.001 |
 | anova_model | 1000 | 0.003 | 0.001 |
-| pwcorr | 1000 | 0.001 | 0.000 |
+| pwcorr | 1000 | 0.002 | 0.000 |
 | regress | 1000 | 0.001 | 0.001 |
-| logit | 1000 | 0.002 | 0.002 |
-| poisson_reg | 1000 | 0.002 | 0.002 |
-| nbreg | 1000 | 0.006 | 0.014 |
+| logit | 1000 | 0.002 | 0.001 |
+| poisson_reg | 1000 | 0.002 | 0.001 |
+| nbreg | 1000 | 0.006 | 0.015 |
 | ologit | 1000 | 0.009 | 0.008 |
 | mlogit | 1000 | 0.003 | 0.003 |
-| clogit_reg | 1000 | 0.006 |  |
+| clogit_reg | 1000 | 0.007 |  |
 | margins, dydx | 1000 | 0.002 |  |
-| stcox | 1000 | 0.004 | 0.003 |
+| stcox | 1000 | 0.004 | 0.002 |
 | streg | 1000 | 0.007 | 0.003 |
-| sts_test | 1000 | 0.002 | 0.001 |
+| sts_test | 1000 | 0.001 | 0.001 |
 | sts_list | 1000 | 0.001 | 0.001 |
 | describe | 100000 | 0.001 |  |
-| codebook | 100000 | 0.104 |  |
-| summ, detail | 100000 | 0.028 | 0.007 |
+| codebook | 100000 | 0.102 |  |
+| summ, detail | 100000 | 0.028 | 0.005 |
 | tab | 100000 | 0.014 | 0.004 |
 | tabstat | 100000 | 0.017 |  |
 | collapse_data | 100000 | 0.014 | 0.024 |
-| merge_data | 100000 | 0.046 | 0.113 |
-| cc | 100000 | 0.110 | 0.006 |
-| ttest | 100000 | 0.006 | 0.003 |
-| ranksum | 100000 | 0.017 | 0.088 |
-| anova_model | 100000 | 0.115 | 0.030 |
-| pwcorr | 100000 | 0.014 | 0.002 |
-| regress | 100000 | 0.040 | 0.021 |
-| logit | 100000 | 0.071 | 0.087 |
-| poisson_reg | 100000 | 0.096 | 0.105 |
-| nbreg | 100000 | 0.436 | 0.915 |
-| ologit | 100000 | 0.854 | 0.818 |
-| mlogit | 100000 | 0.206 | 0.392 |
-| clogit_reg | 100000 | 0.475 |  |
+| merge_data | 100000 | 0.046 | 0.112 |
+| cc | 100000 | 0.109 | 0.006 |
+| ttest | 100000 | 0.006 | 0.004 |
+| ranksum | 100000 | 0.017 | 0.087 |
+| anova_model | 100000 | 0.115 | 0.031 |
+| pwcorr | 100000 | 0.013 | 0.002 |
+| regress | 100000 | 0.039 | 0.021 |
+| logit | 100000 | 0.070 | 0.086 |
+| poisson_reg | 100000 | 0.095 | 0.108 |
+| nbreg | 100000 | 0.428 | 0.903 |
+| ologit | 100000 | 0.792 | 0.814 |
+| mlogit | 100000 | 0.204 | 0.386 |
+| clogit_reg | 100000 | 0.479 |  |
 | margins, dydx | 100000 | 0.040 |  |
-| stcox | 100000 | 0.285 | 0.164 |
-| streg | 100000 | 0.359 | 0.213 |
-| sts_test | 100000 | 0.031 | 0.087 |
+| stcox | 100000 | 0.283 | 0.164 |
+| streg | 100000 | 0.359 | 0.214 |
+| sts_test | 100000 | 0.031 | 0.090 |
 | sts_list | 100000 | 0.030 | 0.091 |
 
 ## Cases and their sources
@@ -354,12 +369,21 @@ which usually computes less than the mStats command.
 | ic-1 | estat_ic | [R] estat ic, example 1 |
 | dtable-1 | dtable | [R] dtable, tests by group (lbw data) |
 | phtest-1 | estat_phtest | [ST] stcox PH-assumption tests, example 2 |
+| linktest-1 | linktest | [R] linktest, example 1 |
+| linktest-2 | linktest | [R] linktest, example 3 (logit) |
+| ovtest-1 | estat_ovtest | [R] regress postestimation, example 10 |
+| kap-1 | kap | [R] kappa, examples 1 to 4 |
+| roctab-1 | roctab | [R] roctab, examples 1 and 2 |
+| roccomp-1 | roccomp | [R] roccomp, examples 1 and 2 |
+| stci-1 | stci | [ST] stci, single-failure data |
+| stcrreg-1 | stcrreg | [ST] stcrreg, example 1 |
+| margins-contrast-1 | margins | [R] logit postestimation, margins r.smoke, contrast |
 
 ## Package versions
 
 | Package | Version |
 |---|---|
-| mStats | 4.1.0 |
+| mStats | 4.1.0.9000 |
 | survival | 3.8.6 |
 | haven | 2.5.5 |
 | MASS | 7.3.65 |
