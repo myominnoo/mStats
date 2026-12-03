@@ -1,5 +1,13 @@
 # AGENTS.md
 
+## Start here
+
+Read [STATUS.md](https://myominnoo.github.io/mStats/STATUS.md) before
+starting work. It records what has been done, the decisions to keep, how
+the code is organised, how to verify a change, and what comes next. When
+you finish a piece of work that changes any of that, update STATUS.md in
+the same commit.
+
 ## Commit and push after every task
 
 After completing a task that changes files in this repository, always
