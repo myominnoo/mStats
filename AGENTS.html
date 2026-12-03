@@ -83,6 +83,15 @@
 </ol><p>Do not force-push.</p>
 </div>
 <div class="section level2">
+<h2 id="if-you-are-about-to-hit-the-usage-limit">If you are about to hit the usage limit<a class="anchor" aria-label="anchor" href="#if-you-are-about-to-hit-the-usage-limit"></a></h2>
+<p>When you notice you are close to a usage or context limit, stop starting new work and write a handoff summary before the session ends. Put it in STATUS.md under a “Work in progress” heading, replacing any older one, and include:</p>
+<ol style="list-style-type: decimal"><li>What you are doing now: the task, the files touched, and how far you got.</li>
+<li>What is left to do, as concrete ordered steps.</li>
+<li>What you verified and what you did not, with any failing command and its error.</li>
+<li>Uncommitted changes and anything deliberately left out of the commit.</li>
+</ol><p>Commit and push that update, staging only the files involved. Remove the “Work in progress” section once the work is finished.</p>
+</div>
+<div class="section level2">
 <h2 id="vignettes-and-examples">Vignettes and examples<a class="anchor" aria-label="anchor" href="#vignettes-and-examples"></a></h2>
 <p>When a vignette follows a Stata tutorial, teach the same ideas the R way. Do not translate it line by line.</p>
 <ul><li>Write idiomatic tidyverse code: pipes (<code>|&gt;</code>), <code>dplyr</code> verbs such as <code><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter()</a></code>, <code>mutate()</code>, <code>group_by()</code> and <code>select()</code>, and tidyselect helpers.</li>
