@@ -7,18 +7,21 @@ If you know a Stata command, you should be able to type its R twin, use
 familiar options and read familiar output. mStats is not affiliated with
 or endorsed by StataCorp.
 
-> **In development.** This branch is a rebuild that will be released as
-> 4.0.0. It is not compatible with earlier versions. The version on CRAN
-> is an older release with a different set of functions.
+> **Version 4.** 4.0.0 rebuilt the package; code written for 3.x needs
+> changes (see [NEWS](https://myominnoo.github.io/mStats/NEWS.md)). The
+> version on CRAN is an older 3.x release.
+
+Documentation, help pages and worked examples:
+<https://myominnoo.github.io/mStats/>
 
 ## Installation
 
-Install this branch from GitHub (needs R 4.1 or later):
+Install from GitHub (needs R 4.1 or later):
 
 ``` r
 
 install.packages("remotes")
-remotes::install_github("myominnoo/mStats@dev-3.6.0")
+remotes::install_github("myominnoo/mStats")
 ```
 
 Reading Stata files uses `haven`, and grouped summaries use `dplyr`:
@@ -91,6 +94,24 @@ test_parm(linear, "factor(cyl)")
 head(predict(linear))
 ```
 
+Checking a model, and a descriptive “Table 1”:
+
+``` r
+
+estat_gof(fit, group = 4)       # Hosmer-Lemeshow
+estat_classification(fit)
+lroc(fit)
+linktest(linear)
+estat_hettest(linear)
+
+cars <- transform(mtcars, cyl = factor(cyl))
+cars |>
+  dplyr::group_by(am) |>
+  dtable(mpg, wt, cyl, test = TRUE)
+
+margins(logit(cars, am ~ wt + cyl), cyl, contrast = TRUE)
+```
+
 Survival analysis:
 
 ``` r
@@ -100,7 +121,9 @@ lung$dead <- lung$status - 1
 
 s <- stset(lung, time, failure = dead)
 sts_test(s, sex)
-stcox(s, age, sex)
+stci(s, by = sex)
+cox <- stcox(s, age, sex)
+estat_phtest(cox, detail = TRUE)
 ```
 
 ## Commands
@@ -127,13 +150,38 @@ stcox(s, age, sex)
 | Regression | `regress`, `logit`, `logistic` | [`regress()`](https://myominnoo.github.io/mStats/reference/regress.md), [`logit()`](https://myominnoo.github.io/mStats/reference/regress.md), [`logistic()`](https://myominnoo.github.io/mStats/reference/regress.md) |
 |  | `poisson`, `nbreg`, `glm` | [`poisson_reg()`](https://myominnoo.github.io/mStats/reference/regress.md), [`nbreg()`](https://myominnoo.github.io/mStats/reference/regress.md), [`glm_reg()`](https://myominnoo.github.io/mStats/reference/regress.md) |
 |  | `ologit`, `mlogit`, `clogit` | [`ologit()`](https://myominnoo.github.io/mStats/reference/regress.md), [`mlogit()`](https://myominnoo.github.io/mStats/reference/regress.md), [`clogit_reg()`](https://myominnoo.github.io/mStats/reference/regress.md) |
-|  | `predict`, `test`, `lincom`, `margins` | [`predict()`](https://rdrr.io/r/stats/predict.html), [`test_parm()`](https://myominnoo.github.io/mStats/reference/postestimation.md), [`lincom()`](https://myominnoo.github.io/mStats/reference/postestimation.md), [`margins()`](https://myominnoo.github.io/mStats/reference/postestimation.md) |
+|  | `predict`, `test`, `lincom` | [`predict()`](https://rdrr.io/r/stats/predict.html), [`test_parm()`](https://myominnoo.github.io/mStats/reference/postestimation.md), [`lincom()`](https://myominnoo.github.io/mStats/reference/postestimation.md) |
+|  | `margins`, `marginsplot` | [`margins()`](https://myominnoo.github.io/mStats/reference/postestimation.md), [`marginsplot()`](https://myominnoo.github.io/mStats/reference/postestimation.md) |
+| Model checks | `estat gof`, `estat classification` | [`estat_gof()`](https://myominnoo.github.io/mStats/reference/estat.md), [`estat_classification()`](https://myominnoo.github.io/mStats/reference/estat.md) |
+|  | `lroc`, `lsens`, `linktest` | [`lroc()`](https://myominnoo.github.io/mStats/reference/estat.md), [`lsens()`](https://myominnoo.github.io/mStats/reference/estat.md), [`linktest()`](https://myominnoo.github.io/mStats/reference/specification.md) |
+|  | `estat ic`, `estat vif` | [`estat_ic()`](https://myominnoo.github.io/mStats/reference/estat.md), [`estat_vif()`](https://myominnoo.github.io/mStats/reference/estat.md) |
+|  | `estat ovtest`, `estat hettest` | [`estat_ovtest()`](https://myominnoo.github.io/mStats/reference/specification.md), [`estat_hettest()`](https://myominnoo.github.io/mStats/reference/specification.md) |
+| Diagnostic tests | `kap`, `roctab`, `roccomp` | [`kap()`](https://myominnoo.github.io/mStats/reference/kap.md), [`roctab()`](https://myominnoo.github.io/mStats/reference/roc.md), [`roccomp()`](https://myominnoo.github.io/mStats/reference/roc.md) |
+| Tables | `dtable` | [`dtable()`](https://myominnoo.github.io/mStats/reference/dtable.md) |
 | Survival | `stset`, `stsplit` | [`stset()`](https://myominnoo.github.io/mStats/reference/stset.md), [`stsplit()`](https://myominnoo.github.io/mStats/reference/stset.md) |
 |  | `sts list`, `sts test`, `sts graph` | [`sts_list()`](https://myominnoo.github.io/mStats/reference/sts.md), [`sts_test()`](https://myominnoo.github.io/mStats/reference/sts.md), [`sts_graph()`](https://myominnoo.github.io/mStats/reference/sts.md) |
-|  | `strate`, `stcox`, `streg` | [`strate()`](https://myominnoo.github.io/mStats/reference/sts.md), [`stcox()`](https://myominnoo.github.io/mStats/reference/stcox.md), [`streg()`](https://myominnoo.github.io/mStats/reference/stcox.md) |
+|  | `stci`, `strate` | [`stci()`](https://myominnoo.github.io/mStats/reference/stci.md), [`strate()`](https://myominnoo.github.io/mStats/reference/sts.md) |
+|  | `stcox`, `estat phtest`, `streg`, `stcrreg` | [`stcox()`](https://myominnoo.github.io/mStats/reference/stcox.md), [`estat_phtest()`](https://myominnoo.github.io/mStats/reference/estat.md), [`streg()`](https://myominnoo.github.io/mStats/reference/stcox.md), [`stcrreg()`](https://myominnoo.github.io/mStats/reference/stcox.md) |
 
 Each command has a help page, for example
-[`?tab`](https://myominnoo.github.io/mStats/reference/tab.md).
+[`?tab`](https://myominnoo.github.io/mStats/reference/tab.md). The
+[command
+inventory](https://myominnoo.github.io/mStats/guides/command-inventory.md)
+lists every entry in Stata’s \[D\], \[R\] and \[ST\] manuals and where
+mStats stands on it.
+
+## Vignettes
+
+- *Checking a logistic model*: Table 1, goodness of fit, classification,
+  ROC and influence, on the low birth weight data.
+- 22 vignettes following UCLA OARC’s Stata Learning Modules the R way,
+  with tidyverse code: describing data, subsets, missing values, labels,
+  dates, combining and reshaping data, statistical tests, and graphics
+  with ggplot2.
+
+Browse them on the
+[website](https://myominnoo.github.io/mStats/articles/) or with
+`browseVignettes("mStats")`.
 
 ## How it differs from Stata
 
@@ -158,10 +206,16 @@ results](https://myominnoo.github.io/mStats/benchmarks/RESULTS.md) and
 made](https://myominnoo.github.io/mStats/benchmarks/README.md).
 
 Stata itself has not been run, so agreement is shown only for the
-examples and options checked. One known mismatch: with an empty cell,
+examples and options checked. Known mismatches are listed with their
+reasons in
+[known-differences.csv](https://myominnoo.github.io/mStats/benchmarks/known-differences.csv).
+Two to note: with an empty cell,
 [`anova_model()`](https://myominnoo.github.io/mStats/reference/oneway.md)
 partial sums of squares for main effects can differ greatly from
-Stata’s, and it warns. Check important results independently.
+Stata’s, and it warns;
+[`stcrreg()`](https://myominnoo.github.io/mStats/reference/stcox.md)
+standard errors agree with Stata’s to three or four significant digits.
+Check important results independently.
 
 There is also a pilot [side-by-side
 walk-through](https://myominnoo.github.io/mStats/guides/html/descriptive.md)
@@ -175,26 +229,34 @@ walk-through](https://myominnoo.github.io/mStats/guides/html/descriptive.md)
 - `tab1`, `tab2`, `tabi`, and the `gamma` and `taub` options of
   `tabulate`.
 - Clustered `prtest`; nested and repeated-measures ANOVA.
-- `margins` contrasts and `over()`; most `estat` commands.
-- Frailty, ancillary-parameter and generalized gamma survival models.
+- `margins` elasticities and contrasts other than against the first
+  level.
+- `probit`, `binreg`, zero-inflated and censored models, and Stata’s
+  `table`.
+- Frailty, ancillary-parameter and generalized gamma survival models;
+  [`stcrreg()`](https://myominnoo.github.io/mStats/reference/stcox.md)
+  with delayed entry.
 
-[PLAN.md](https://myominnoo.github.io/mStats/PLAN.md) has the roadmap.
+[PLAN.md](https://myominnoo.github.io/mStats/PLAN.md) has the roadmap,
+and the inventory’s “next” list the commands planned after 4.2.0.
 
 ## Development
 
-From the repository root, on Windows with R 4.6.2 (change the path to
-suit):
+From the repository root:
 
-``` powershell
-& "C:\Program Files\R\R-4.6.2\bin\Rscript.exe" .claude/skills/verify-mstats/scripts/verify.R full
+``` sh
+Rscript .claude/skills/verify-mstats/scripts/verify.R full
 ```
 
 That builds the package, runs the tests and example commands, and runs
 `R CMD check`. After changing a calculation, also run the benchmarks:
 
-``` powershell
-& "C:\Program Files\R\R-4.6.2\bin\Rscript.exe" benchmarks/run.R
+``` sh
+Rscript benchmarks/run.R
 ```
+
+Work happens on `main`; CI runs `R CMD check` on five platforms for
+every push, and the website rebuilds from `main`.
 
 ## Licence
 

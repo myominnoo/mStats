@@ -10,8 +10,12 @@ predict(object, newdata = NULL, type = NULL,
         outcome = NULL, ...)
 test_parm(fit, ...)
 lincom(fit, expression, eform = FALSE, level = 95)
-margins(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE, outcome = NULL,
-        level = 95)
+margins(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE, over = NULL,
+        contrast = FALSE, outcome = NULL, level = 95)
+marginsplot(x, ...)
+
+# S3 method for class 'mstats_margins_contrast'
+print(x, ...)
 ```
 
 ## Arguments
@@ -42,7 +46,8 @@ margins(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE, outcome = NULL,
 - ...:
 
   For `test_parm`, coefficient names, a term, or equalities as text. For
-  `margins`, variables whose levels get predictive margins.
+  `margins`, variables whose levels get predictive margins. For
+  `marginsplot`, graphical parameters.
 
 - expression:
 
@@ -65,14 +70,29 @@ margins(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE, outcome = NULL,
 
   Evaluate at the means of the predictors.
 
+- over:
+
+  Name of a variable in the model: margins are computed within each of
+  its groups, as Stata's `over()` does.
+
+- contrast:
+
+  Compare each level of the variables in `...` with the first, as
+  Stata's `margins r.x, contrast` does, with a joint Wald test per
+  variable.
+
+- x:
+
+  For `marginsplot`, the result of `margins`.
+
 - level:
 
   Confidence level in percent.
 
 ## Details
 
-`margins` uses the delta method and covers predictive margins and
-marginal effects only; it has no contrasts, elasticities or `over()`.
+`margins` uses the delta method. It covers predictive margins, marginal
+effects, reference contrasts and `over()`; it has no elasticities.
 
 ## Value
 
@@ -102,4 +122,21 @@ margins(fit, dydx = "wt")
 #> -------------------------------------------------------------------
 #> d wt | -0.3595962  0.05714647  -6.29  0.000  -0.4716012  -0.2475912
 #> -------------------------------------------------------------------
+fit2 <- logit(transform(mtcars, cyl = factor(cyl)), am ~ wt + cyl)
+margins(fit2, cyl, contrast = TRUE)
+#> Contrasts of predictive margins (delta method)
+#> 
+#> ----------------------
+#>     | df  chi2  P>chi2
+#> ----------------------
+#> cyl |  2  8.24  0.0162
+#> ----------------------
+#> 
+#> ------------------------------------------------------------
+#> Contrast of  |  Contrast   Std. err.   [95% conf.  interval]
+#> ------------------------------------------------------------
+#> cyl (6 vs 4) | 0.1196151   0.0772999  -0.03188993  0.2711201
+#> cyl (8 vs 4) | 0.2530739  0.09000787   0.07666174  0.4294861
+#> ------------------------------------------------------------
+marginsplot(margins(fit2, cyl))
 ```

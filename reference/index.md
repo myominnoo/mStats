@@ -85,6 +85,14 @@ Stata’s \[D\] and \[R\] commands for a first look at a dataset.
   [`cii_proportions()`](https://myominnoo.github.io/mStats/reference/ci.md)
   [`cii_variances()`](https://myominnoo.github.io/mStats/reference/ci.md)
   : Confidence intervals
+- [`kap()`](https://myominnoo.github.io/mStats/reference/kap.md)
+  [`print(`*`<mstats_kap>`*`)`](https://myominnoo.github.io/mStats/reference/kap.md)
+  : Interrater agreement
+- [`roctab()`](https://myominnoo.github.io/mStats/reference/roc.md)
+  [`roccomp()`](https://myominnoo.github.io/mStats/reference/roc.md)
+  [`print(`*`<mstats_roctab>`*`)`](https://myominnoo.github.io/mStats/reference/roc.md)
+  [`print(`*`<mstats_roccomp>`*`)`](https://myominnoo.github.io/mStats/reference/roc.md)
+  : Nonparametric ROC analysis
 
 ## Epidemiology
 
@@ -122,6 +130,8 @@ Stata’s \[Epi\] tables.
   [`test_parm()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
   [`lincom()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
   [`margins()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
+  [`marginsplot()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
+  [`print(`*`<mstats_margins_contrast>`*`)`](https://myominnoo.github.io/mStats/reference/postestimation.md)
   : After estimation
 - [`estat_gof()`](https://myominnoo.github.io/mStats/reference/estat.md)
   [`estat_classification()`](https://myominnoo.github.io/mStats/reference/estat.md)
@@ -138,6 +148,12 @@ Stata’s \[Epi\] tables.
   [`print(`*`<mstats_vif>`*`)`](https://myominnoo.github.io/mStats/reference/estat.md)
   [`print(`*`<mstats_phtest>`*`)`](https://myominnoo.github.io/mStats/reference/estat.md)
   : Checking a fitted model
+- [`linktest()`](https://myominnoo.github.io/mStats/reference/specification.md)
+  [`estat_ovtest()`](https://myominnoo.github.io/mStats/reference/specification.md)
+  [`estat_hettest()`](https://myominnoo.github.io/mStats/reference/specification.md)
+  [`print(`*`<mstats_ovtest>`*`)`](https://myominnoo.github.io/mStats/reference/specification.md)
+  [`print(`*`<mstats_hettest>`*`)`](https://myominnoo.github.io/mStats/reference/specification.md)
+  : Specification and heteroskedasticity tests
 
 ## Survival analysis
 
@@ -151,8 +167,12 @@ Stata’s \[ST\] commands.
   [`sts_graph()`](https://myominnoo.github.io/mStats/reference/sts.md)
   [`strate()`](https://myominnoo.github.io/mStats/reference/sts.md) :
   Survivor functions, tests and rates
+- [`stci()`](https://myominnoo.github.io/mStats/reference/stci.md)
+  [`print(`*`<mstats_stci>`*`)`](https://myominnoo.github.io/mStats/reference/stci.md)
+  : Percentiles and means of survival time
 - [`stcox()`](https://myominnoo.github.io/mStats/reference/stcox.md)
-  [`streg()`](https://myominnoo.github.io/mStats/reference/stcox.md) :
+  [`streg()`](https://myominnoo.github.io/mStats/reference/stcox.md)
+  [`stcrreg()`](https://myominnoo.github.io/mStats/reference/stcox.md) :
   Survival regression
 
 ## Helpers

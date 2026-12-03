@@ -1,6 +1,6 @@
 # Survival regression
 
-Modelled on Stata's `stcox` and `streg`.
+Modelled on Stata's `stcox`, `streg` and `stcrreg`.
 
 ## Usage
 
@@ -9,6 +9,7 @@ stcox(data, ..., ties = "breslow", nohr = FALSE, strata = NULL,
       vce = "default", cluster = NULL, level = 95)
 streg(data, ..., distribution = "weibull", time = FALSE, nohr = FALSE,
       vce = "default", cluster = NULL, noconstant = FALSE, level = 95)
+stcrreg(data, ..., compete, noshr = FALSE, level = 95)
 ```
 
 ## Arguments
@@ -51,6 +52,15 @@ streg(data, ..., distribution = "weibull", time = FALSE, nohr = FALSE,
 
   Leave out the constant.
 
+- compete:
+
+  An expression marking competing events, such as `compete = type == 2`.
+  Competing events must be censored in `stset`.
+
+- noshr:
+
+  Report coefficients instead of subhazard ratios.
+
 - level:
 
   Confidence level in percent.
@@ -59,6 +69,11 @@ streg(data, ..., distribution = "weibull", time = FALSE, nohr = FALSE,
 
 Time-varying covariates by option, frailty, ancillary-parameter models,
 generalized gamma and weights are not supported.
+
+`stcrreg` fits Fine and Gray's proportional subhazards model with
+[`survival::finegray()`](https://rdrr.io/pkg/survival/man/finegray.html)
+and robust standard errors. It does not support delayed entry; its
+standard errors can differ from Stata's in the fourth significant digit.
 
 ## Value
 
@@ -113,4 +128,22 @@ streg(s, age, sex, distribution = "weibull")
 #>         1/p |   0.8512867
 #> -------------------------
 #> Subjects = 228, failures = 165, time at risk = 69593
+mgus <- survival::mgus2
+mgus$etime <- with(mgus, ifelse(pstat == 1, ptime, futime))
+mgus$event <- with(mgus, ifelse(pstat == 1, 1, 2 * death))
+s2 <- stset(mgus, etime, failure = event, failure_values = 1)
+stcrreg(s2, age, sex, compete = event == 2)
+#> Competing-risks regression
+#> Number of obs = 1384
+#> Wald chi2(2) = 10.56
+#> Prob > chi2 = 0.0051
+#> Log likelihood = -789.9624
+#> -----------------------------------------------------------------
+#> Term |       SHR    Std. err.      z  P>|.|    [95% CI          ]
+#> -----------------------------------------------------------------
+#>  age | 0.9828481  0.005605201  -3.03  0.002  0.9719232  0.9938957
+#> sexM | 0.7712822    0.1431858  -1.40  0.162  0.5360321   1.109777
+#> -----------------------------------------------------------------
+#> Robust standard errors
+#> Failed = 115, competing = 860, censored = 409
 ```

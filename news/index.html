@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mStats</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/myominnoo/mStats/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -60,9 +61,39 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-
+      <small>Source: <a href="https://github.com/myominnoo/mStats/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="4.2.0" id="mstats-420">mStats 4.2.0<a class="anchor" aria-label="anchor" href="#mstats-420"></a></h2>
+<p>Each addition is benchmarked against examples printed in Stata’s [R] and [ST] manuals.</p>
+<div class="section level3">
+<h3 id="new-commands-4-2-0">New commands<a class="anchor" aria-label="anchor" href="#new-commands-4-2-0"></a></h3>
+<ul><li>
+<code><a href="../reference/specification.html">linktest()</a></code>, <code><a href="../reference/specification.html">estat_ovtest()</a></code> and <code><a href="../reference/specification.html">estat_hettest()</a></code>: link test, Ramsey’s RESET test and the Breusch–Pagan/Cook–Weisberg test, with <code>rhs</code> and multiple-testing adjustments.</li>
+<li>
+<code><a href="../reference/kap.html">kap()</a></code>: Cohen’s kappa for two raters, with Stata’s <code>w</code> and <code>w2</code> weights or your own matrix.</li>
+<li>
+<code><a href="../reference/roc.html">roctab()</a></code> and <code><a href="../reference/roc.html">roccomp()</a></code>: nonparametric ROC area with DeLong standard errors, and the test comparing correlated areas.</li>
+<li>
+<code><a href="../reference/stci.html">stci()</a></code>: percentiles, restricted and extended means of survival time.</li>
+<li>
+<code><a href="../reference/stcox.html">stcrreg()</a></code>: Fine and Gray’s competing-risks regression.</li>
+<li>
+<code><a href="../reference/postestimation.html">marginsplot()</a></code>: plot margins and contrasts.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-4-2-0">Changes<a class="anchor" aria-label="anchor" href="#changes-4-2-0"></a></h3>
+<ul><li>
+<code><a href="../reference/postestimation.html">margins()</a></code> gains <code>contrast = TRUE</code> (each level against the first, with a joint Wald test, as <code>margins r.x, contrast</code> does) and <code>over =</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-4-2-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-4-2-0"></a></h3>
+<ul><li>The README is rewritten for version 4, and the website at <a href="https://myominnoo.github.io/mStats/" class="uri">https://myominnoo.github.io/mStats/</a> groups help pages by Stata manual.</li>
+<li>
+<code>guides/command-inventory.md</code> lists every entry in Stata’s [D], [R] and [ST] manuals and whether mStats, base R or the tidyverse covers it.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="4.1.0" id="mstats-410">mStats 4.1.0<a class="anchor" aria-label="anchor" href="#mstats-410"></a></h2>
 <p>Model checking and a descriptive Table 1. Values are checked against the examples printed in Stata’s manuals (see <code>benchmarks/RESULTS.md</code>).</p>

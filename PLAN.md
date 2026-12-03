@@ -72,14 +72,14 @@ Not covered yet:
 - `tab` with `gamma`, `taub`, `tab1`, `tab2`, `tabi`; some `egen`
   functions; `m:m` merges; several `codebook` and `describe` options.
 - Clustered `prtest`; nested and repeated-measures ANOVA.
-- `margins` contrasts, elasticities and `over()`; most `estat` commands.
+- `margins` elasticities; contrasts other than against the first level.
 - Smoothed hazards, frailty, ancillary-parameter and generalized gamma
   models.
 
 ## Next release: 4.1.0, model checking and Table 1
 
-Status: implemented, 2 December 2026. Every command is benchmarked
-against values printed in the manuals.
+Status: released 2 December 2026 (tag `v4.1.0`). Every command is
+benchmarked against values printed in the manuals.
 
 4.0.0 can fit models but not check them. 4.1.0 adds the checks every
 applied analysis runs after `logistic` and `stcox`, plus the descriptive
@@ -193,6 +193,21 @@ survey models, `linktest`, `estat ovtest`, `estat hettest`, `kdensity`
 and the graphs of residuals (users can draw these with ggplot2 from
 [`predict()`](https://rdrr.io/r/stats/predict.html)).
 
+## Next release: 4.2.0
+
+Status: released 2 December 2026 (tag `v4.2.0`), from the “next” list in
+the command inventory. Added `linktest`, `estat_ovtest`,
+`estat_hettest`, `kap`, `roctab`, `roccomp`, `stci`, `stcrreg`,
+`marginsplot`, and contrasts and `over` in `margins`. All are
+benchmarked against the manuals (`benchmarks/cases/phase8.R`). `stcrreg`
+standard errors agree with Stata to 3-4 significant digits (see
+`benchmarks/known-differences.csv`).
+
+Still on the “next” list: `probit`, `oprobit`, `cloglog`, `binreg`,
+`zip`, `zinb`, `tobit`, `intreg`, `table`, `nptrend`, `symmetry`,
+`reri`, `esize`, `icc`, `stdescribe`, `stsum`, `stir`, `stptime`,
+`stmh`, `stmc`, `ltable`, `sts generate`, `stcurve` and `stvary`.
+
 ## Phases
 
 | Phase | Scope | Commands |
@@ -217,7 +232,8 @@ first, and newer additions go under “Later”.
 
 ## Branch and release
 
-- Build fresh on `dev-3.6.0`.
+- Built on `dev-3.6.0`, merged into `main` with 4.1.0 and 4.2.0; work
+  now happens on `main`, and the `dev*` branches were removed.
 - Release the rebuild as **4.0.0**, since renaming or removing functions
   breaks existing users.
 - First milestone: phases 0 and 1, with `codebook` as the model for the

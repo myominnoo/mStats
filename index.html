@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">mStats</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,6 +71,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/myominnoo/mStats/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -84,15 +85,16 @@
 <p>Stata-style commands for exploring data and for epidemiological and statistical analysis in R.</p>
 <p>If you know a Stata command, you should be able to type its R twin, use familiar options and read familiar output. mStats is not affiliated with or endorsed by StataCorp.</p>
 <blockquote>
-<p><strong>In development.</strong> This branch is a rebuild that will be released as 4.0.0. It is not compatible with earlier versions. The version on CRAN is an older release with a different set of functions.</p>
+<p><strong>Version 4.</strong> 4.0.0 rebuilt the package; code written for 3.x needs changes (see <a href="NEWS.html">NEWS</a>). The version on CRAN is an older 3.x release.</p>
 </blockquote>
+<p>Documentation, help pages and worked examples: <a href="https://myominnoo.github.io/mStats/" class="uri">https://myominnoo.github.io/mStats/</a></p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Install this branch from GitHub (needs R 4.1 or later):</p>
+<p>Install from GitHub (needs R 4.1 or later):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"myominnoo/mStats@dev-3.6.0"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"myominnoo/mStats"</span><span class="op">)</span></span></code></pre></div>
 <p>Reading Stata files uses <code>haven</code>, and grouped summaries use <code>dplyr</code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"haven"</span>, <span class="st">"dplyr"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -140,14 +142,30 @@
 <span><span class="va">linear</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/regress.html">regress</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="va">mpg</span>, <span class="va">wt</span>, <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/postestimation.html">test_parm</a></span><span class="op">(</span><span class="va">linear</span>, <span class="st">"factor(cyl)"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">linear</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Survival analysis:</p>
+<p>Checking a model, and a descriptive “Table 1”:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/estat.html">estat_gof</a></span><span class="op">(</span><span class="va">fit</span>, group <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>       <span class="co"># Hosmer-Lemeshow</span></span>
+<span><span class="fu"><a href="reference/estat.html">estat_classification</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/estat.html">lroc</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/specification.html">linktest</a></span><span class="op">(</span><span class="va">linear</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/specification.html">estat_hettest</a></span><span class="op">(</span><span class="va">linear</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">cars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">mtcars</span>, cyl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cars</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">am</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/dtable.html">dtable</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="va">wt</span>, <span class="va">cyl</span>, test <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/postestimation.html">margins</a></span><span class="op">(</span><span class="fu"><a href="reference/regress.html">logit</a></span><span class="op">(</span><span class="va">cars</span>, <span class="va">am</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">cyl</span><span class="op">)</span>, <span class="va">cyl</span>, contrast <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>Survival analysis:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lung</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span></span>
 <span><span class="va">lung</span><span class="op">$</span><span class="va">dead</span> <span class="op">&lt;-</span> <span class="va">lung</span><span class="op">$</span><span class="va">status</span> <span class="op">-</span> <span class="fl">1</span></span>
 <span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/stset.html">stset</a></span><span class="op">(</span><span class="va">lung</span>, <span class="va">time</span>, failure <span class="op">=</span> <span class="va">dead</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/sts.html">sts_test</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">sex</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/stcox.html">stcox</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">age</span>, <span class="va">sex</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/stci.html">stci</a></span><span class="op">(</span><span class="va">s</span>, by <span class="op">=</span> <span class="va">sex</span><span class="op">)</span></span>
+<span><span class="va">cox</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/stcox.html">stcox</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">age</span>, <span class="va">sex</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/estat.html">estat_phtest</a></span><span class="op">(</span><span class="va">cox</span>, detail <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="commands">Commands<a class="anchor" aria-label="anchor" href="#commands"></a>
@@ -343,11 +361,70 @@
 <tr>
 <td></td>
 <td>
-<code>predict</code>, <code>test</code>, <code>lincom</code>, <code>margins</code>
+<code>predict</code>, <code>test</code>, <code>lincom</code>
 </td>
 <td>
-<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="reference/postestimation.html">test_parm()</a></code>, <code><a href="reference/postestimation.html">lincom()</a></code>, <code><a href="reference/postestimation.html">margins()</a></code>
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="reference/postestimation.html">test_parm()</a></code>, <code><a href="reference/postestimation.html">lincom()</a></code>
 </td>
+</tr>
+<tr>
+<td></td>
+<td>
+<code>margins</code>, <code>marginsplot</code>
+</td>
+<td>
+<code><a href="reference/postestimation.html">margins()</a></code>, <code><a href="reference/postestimation.html">marginsplot()</a></code>
+</td>
+</tr>
+<tr>
+<td>Model checks</td>
+<td>
+<code>estat gof</code>, <code>estat classification</code>
+</td>
+<td>
+<code><a href="reference/estat.html">estat_gof()</a></code>, <code><a href="reference/estat.html">estat_classification()</a></code>
+</td>
+</tr>
+<tr>
+<td></td>
+<td>
+<code>lroc</code>, <code>lsens</code>, <code>linktest</code>
+</td>
+<td>
+<code><a href="reference/estat.html">lroc()</a></code>, <code><a href="reference/estat.html">lsens()</a></code>, <code><a href="reference/specification.html">linktest()</a></code>
+</td>
+</tr>
+<tr>
+<td></td>
+<td>
+<code>estat ic</code>, <code>estat vif</code>
+</td>
+<td>
+<code><a href="reference/estat.html">estat_ic()</a></code>, <code><a href="reference/estat.html">estat_vif()</a></code>
+</td>
+</tr>
+<tr>
+<td></td>
+<td>
+<code>estat ovtest</code>, <code>estat hettest</code>
+</td>
+<td>
+<code><a href="reference/specification.html">estat_ovtest()</a></code>, <code><a href="reference/specification.html">estat_hettest()</a></code>
+</td>
+</tr>
+<tr>
+<td>Diagnostic tests</td>
+<td>
+<code>kap</code>, <code>roctab</code>, <code>roccomp</code>
+</td>
+<td>
+<code><a href="reference/kap.html">kap()</a></code>, <code><a href="reference/roc.html">roctab()</a></code>, <code><a href="reference/roc.html">roccomp()</a></code>
+</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td><code>dtable</code></td>
+<td><code><a href="reference/dtable.html">dtable()</a></code></td>
 </tr>
 <tr>
 <td>Survival</td>
@@ -370,15 +447,34 @@
 <tr>
 <td></td>
 <td>
-<code>strate</code>, <code>stcox</code>, <code>streg</code>
+<code>stci</code>, <code>strate</code>
 </td>
 <td>
-<code><a href="reference/sts.html">strate()</a></code>, <code><a href="reference/stcox.html">stcox()</a></code>, <code><a href="reference/stcox.html">streg()</a></code>
+<code><a href="reference/stci.html">stci()</a></code>, <code><a href="reference/sts.html">strate()</a></code>
+</td>
+</tr>
+<tr>
+<td></td>
+<td>
+<code>stcox</code>, <code>estat phtest</code>, <code>streg</code>, <code>stcrreg</code>
+</td>
+<td>
+<code><a href="reference/stcox.html">stcox()</a></code>, <code><a href="reference/estat.html">estat_phtest()</a></code>, <code><a href="reference/stcox.html">streg()</a></code>, <code><a href="reference/stcox.html">stcrreg()</a></code>
 </td>
 </tr>
 </tbody>
 </table>
-<p>Each command has a help page, for example <code><a href="reference/tab.html">?tab</a></code>.</p>
+<p>Each command has a help page, for example <code><a href="reference/tab.html">?tab</a></code>. The <a href="guides/command-inventory.html">command inventory</a> lists every entry in Stata’s [D], [R] and [ST] manuals and where mStats stands on it.</p>
+</div>
+<div class="section level2">
+<h2 id="vignettes">Vignettes<a class="anchor" aria-label="anchor" href="#vignettes"></a>
+</h2>
+<ul>
+<li>
+<em>Checking a logistic model</em>: Table 1, goodness of fit, classification, ROC and influence, on the low birth weight data.</li>
+<li>22 vignettes following UCLA OARC’s Stata Learning Modules the R way, with tidyverse code: describing data, subsets, missing values, labels, dates, combining and reshaping data, statistical tests, and graphics with ggplot2.</li>
+</ul>
+<p>Browse them on the <a href="https://myominnoo.github.io/mStats/articles/">website</a> or with <code>browseVignettes("mStats")</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-it-differs-from-stata">How it differs from Stata<a class="anchor" aria-label="anchor" href="#how-it-differs-from-stata"></a>
@@ -400,7 +496,7 @@
 <h2 id="accuracy">Accuracy<a class="anchor" aria-label="anchor" href="#accuracy"></a>
 </h2>
 <p>Results are compared with values printed in Stata’s manuals, with NIST certified datasets and with other R packages. See the <a href="benchmarks/RESULTS.html">benchmark results</a> and <a href="benchmarks/README.html">how they were made</a>.</p>
-<p>Stata itself has not been run, so agreement is shown only for the examples and options checked. One known mismatch: with an empty cell, <code><a href="reference/oneway.html">anova_model()</a></code> partial sums of squares for main effects can differ greatly from Stata’s, and it warns. Check important results independently.</p>
+<p>Stata itself has not been run, so agreement is shown only for the examples and options checked. Known mismatches are listed with their reasons in <a href="benchmarks/known-differences.csv">known-differences.csv</a>. Two to note: with an empty cell, <code><a href="reference/oneway.html">anova_model()</a></code> partial sums of squares for main effects can differ greatly from Stata’s, and it warns; <code><a href="reference/stcox.html">stcrreg()</a></code> standard errors agree with Stata’s to three or four significant digits. Check important results independently.</p>
 <p>There is also a pilot <a href="guides/html/descriptive.html">side-by-side walk-through</a> (download the file and open it in a browser).</p>
 </div>
 <div class="section level2">
@@ -414,18 +510,21 @@
 <code>tab1</code>, <code>tab2</code>, <code>tabi</code>, and the <code>gamma</code> and <code>taub</code> options of <code>tabulate</code>.</li>
 <li>Clustered <code>prtest</code>; nested and repeated-measures ANOVA.</li>
 <li>
-<code>margins</code> contrasts and <code>over()</code>; most <code>estat</code> commands.</li>
-<li>Frailty, ancillary-parameter and generalized gamma survival models.</li>
+<code>margins</code> elasticities and contrasts other than against the first level.</li>
+<li>
+<code>probit</code>, <code>binreg</code>, zero-inflated and censored models, and Stata’s <code>table</code>.</li>
+<li>Frailty, ancillary-parameter and generalized gamma survival models; <code><a href="reference/stcox.html">stcrreg()</a></code> with delayed entry.</li>
 </ul>
-<p><a href="PLAN.html">PLAN.md</a> has the roadmap.</p>
+<p><a href="PLAN.html">PLAN.md</a> has the roadmap, and the inventory’s “next” list the commands planned after 4.2.0.</p>
 </div>
 <div class="section level2">
 <h2 id="development">Development<a class="anchor" aria-label="anchor" href="#development"></a>
 </h2>
-<p>From the repository root, on Windows with R 4.6.2 (change the path to suit):</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="op">&amp;</span> <span class="st">"C:\Program Files\R\R-4.6.2\bin\Rscript.exe"</span> <span class="op">.</span><span class="fu">claude</span><span class="op">/</span>skills<span class="op">/</span>verify-mstats<span class="op">/</span>scripts<span class="op">/</span>verify<span class="op">.</span><span class="fu">R</span> full</span></code></pre></div>
+<p>From the repository root:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="ex">Rscript</span> .claude/skills/verify-mstats/scripts/verify.R full</span></code></pre></div>
 <p>That builds the package, runs the tests and example commands, and runs <code>R CMD check</code>. After changing a calculation, also run the benchmarks:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="op">&amp;</span> <span class="st">"C:\Program Files\R\R-4.6.2\bin\Rscript.exe"</span> benchmarks<span class="op">/</span>run<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="ex">Rscript</span> benchmarks/run.R</span></code></pre></div>
+<p>Work happens on <code>main</code>; CI runs <code>R CMD check</code> on five platforms for every push, and the website rebuilds from <code>main</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
@@ -437,6 +536,8 @@
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
 <li><a href="https://cloud.r-project.org/package=mStats" class="external-link">View on CRAN</a></li>
+<li><a href="https://github.com/myominnoo/mStats/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/myominnoo/mStats/issues" class="external-link">Report a bug</a></li>
 </ul>
 </div>
 

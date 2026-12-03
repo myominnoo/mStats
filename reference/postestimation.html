@@ -9,7 +9,7 @@ margins."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mStats</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,7 @@ margins."></head><body>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/myominnoo/mStats/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -78,8 +79,12 @@ margins."></head><body>
 <span>        outcome <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span><span class="fu">test_parm</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span>
 <span><span class="fu">lincom</span><span class="op">(</span><span class="va">fit</span>, <span class="va">expression</span>, eform <span class="op">=</span> <span class="cn">FALSE</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
-<span><span class="fu">margins</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span>, dydx <span class="op">=</span> <span class="cn">NULL</span>, at <span class="op">=</span> <span class="cn">NULL</span>, atmeans <span class="op">=</span> <span class="cn">FALSE</span>, outcome <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>        level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">margins</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span>, dydx <span class="op">=</span> <span class="cn">NULL</span>, at <span class="op">=</span> <span class="cn">NULL</span>, atmeans <span class="op">=</span> <span class="cn">FALSE</span>, over <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>        contrast <span class="op">=</span> <span class="cn">FALSE</span>, outcome <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
+<span><span class="fu">marginsplot</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'mstats_margins_contrast'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -108,7 +113,8 @@ margins."></head><body>
 
   <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>For <code>test_parm</code>, coefficient names, a term, or equalities as
-    text. For <code>margins</code>, variables whose levels get predictive margins.</p></dd>
+    text. For <code>margins</code>, variables whose levels get predictive margins.
+    For <code>marginsplot</code>, graphical parameters.</p></dd>
 
   <dt id="arg-expression">expression<a class="anchor" aria-label="anchor" href="#arg-expression"></a></dt>
 <dd><p>A linear combination of coefficients. Put backticks
@@ -126,14 +132,26 @@ margins."></head><body>
   <dt id="arg-atmeans">atmeans<a class="anchor" aria-label="anchor" href="#arg-atmeans"></a></dt>
 <dd><p>Evaluate at the means of the predictors.</p></dd>
 
+  <dt id="arg-over">over<a class="anchor" aria-label="anchor" href="#arg-over"></a></dt>
+<dd><p>Name of a variable in the model: margins are computed within
+    each of its groups, as Stata's <code>over()</code> does.</p></dd>
+
+  <dt id="arg-contrast">contrast<a class="anchor" aria-label="anchor" href="#arg-contrast"></a></dt>
+<dd><p>Compare each level of the variables in <code>...</code> with the
+    first, as Stata's <code>margins r.x, contrast</code> does, with a joint Wald
+    test per variable.</p></dd>
+
+  <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
+<dd><p>For <code>marginsplot</code>, the result of <code>margins</code>.</p></dd>
+
   <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
 <dd><p>Confidence level in percent.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>margins</code> uses the delta method and covers predictive margins and marginal
-effects only; it has no contrasts, elasticities or <code>over()</code>.</p>
+    <p><code>margins</code> uses the delta method. It covers predictive margins, marginal
+effects, reference contrasts and <code>over()</code>; it has no elasticities.</p>
     </div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -163,6 +181,24 @@ effects only; it has no contrasts, elasticities or <code>over()</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------------------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> d wt | -0.3595962  0.05714647  -6.29  0.000  -0.4716012  -0.2475912</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------------------------</span>
+<span class="r-in"><span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="regress.html">logit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">mtcars</span>, cyl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span>, <span class="va">am</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">cyl</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">margins</span><span class="op">(</span><span class="va">fit2</span>, <span class="va">cyl</span>, contrast <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Contrasts of predictive margins (delta method)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     | df  chi2  P&gt;chi2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cyl |  2  8.24  0.0162</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Contrast of  |  Contrast   Std. err.   [95% conf.  interval]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cyl (6 vs 4) | 0.1196151   0.0772999  -0.03188993  0.2711201</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cyl (8 vs 4) | 0.2530739  0.09000787   0.07666174  0.4294861</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------</span>
+<span class="r-in"><span><span class="fu">marginsplot</span><span class="op">(</span><span class="fu">margins</span><span class="op">(</span><span class="va">fit2</span>, <span class="va">cyl</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="postestimation-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

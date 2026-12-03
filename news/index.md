@@ -1,5 +1,47 @@
 # Changelog
 
+## mStats 4.2.0
+
+Each addition is benchmarked against examples printed in Stata’s \[R\]
+and \[ST\] manuals.
+
+### New commands
+
+- [`linktest()`](https://myominnoo.github.io/mStats/reference/specification.md),
+  [`estat_ovtest()`](https://myominnoo.github.io/mStats/reference/specification.md)
+  and
+  [`estat_hettest()`](https://myominnoo.github.io/mStats/reference/specification.md):
+  link test, Ramsey’s RESET test and the Breusch–Pagan/Cook–Weisberg
+  test, with `rhs` and multiple-testing adjustments.
+- [`kap()`](https://myominnoo.github.io/mStats/reference/kap.md):
+  Cohen’s kappa for two raters, with Stata’s `w` and `w2` weights or
+  your own matrix.
+- [`roctab()`](https://myominnoo.github.io/mStats/reference/roc.md) and
+  [`roccomp()`](https://myominnoo.github.io/mStats/reference/roc.md):
+  nonparametric ROC area with DeLong standard errors, and the test
+  comparing correlated areas.
+- [`stci()`](https://myominnoo.github.io/mStats/reference/stci.md):
+  percentiles, restricted and extended means of survival time.
+- [`stcrreg()`](https://myominnoo.github.io/mStats/reference/stcox.md):
+  Fine and Gray’s competing-risks regression.
+- [`marginsplot()`](https://myominnoo.github.io/mStats/reference/postestimation.md):
+  plot margins and contrasts.
+
+### Changes
+
+- [`margins()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
+  gains `contrast = TRUE` (each level against the first, with a joint
+  Wald test, as `margins r.x, contrast` does) and `over =`.
+
+### Documentation
+
+- The README is rewritten for version 4, and the website at
+  <https://myominnoo.github.io/mStats/> groups help pages by Stata
+  manual.
+- `guides/command-inventory.md` lists every entry in Stata’s \[D\],
+  \[R\] and \[ST\] manuals and whether mStats, base R or the tidyverse
+  covers it.
+
 ## mStats 4.1.0
 
 Model checking and a descriptive Table 1. Values are checked against the
