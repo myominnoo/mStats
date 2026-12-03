@@ -82,6 +82,12 @@ journey("tabstat", tabstat(dplyr::group_by(mtcars, am), mpg, wt, hp,
 journey("table_stat", table_stat(dplyr::group_by(mtcars, am), cyl, var = mpg,
                                  statistic = c("n", "mean")))
 
+journey("lrtest", lrtest(logit(mtcars, am ~ wt), logit(mtcars, am ~ wt + hp)))
+journey("epi_curve", epi_curve(data.frame(onset = as.Date("2024-03-01") + c(0, 1, 1, 4)),
+                               onset))
+journey("estat_brant", estat_brant(ologit(mtcars, gear ~ mpg + wt)))
+journey("power_twoproportions", power_twoproportions(0.25, 0.15, power = 0.8))
+
 # phase 2 ----------------------------------------------------------------------
 
 small <- data.frame(id = 1:4, site = c("b", "a", "b", "a"),

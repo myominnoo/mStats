@@ -46,6 +46,15 @@ index of all lessons (excluded from the package build), the navbar has a
 "Learn" item, and each lesson ends with a "Next" link along the main path.
 Add a new lesson to `learn.Rmd` and to the path.
 
+Four helpers for the Epicalc-based lesson series are in: `lrtest()`,
+`estat_brant()`, `epi_curve()` and `power_twomeans()`/`power_twoproportions()`/
+`power_cox()` (see PLAN.md, "Command work for the Epicalc series"). Tests are in
+`tests/test-epi-tools.R`. `lrtest()` and the power commands agree with base R
+(`anova`, `power.t.test`, `power.prop.test`); no Stata-manual benchmark exists
+for them yet. `nbreg()` already reports the LR test of `alpha = 0`. Lessons must
+call epiDisplay data with `data(x, package = "epiDisplay")`, never attach it; a
+test enforces this. `nlcom` is deferred.
+
 AGENTS.md also tells agents to write a "Work in progress" handoff summary here
 when they are about to hit the usage limit. No such section is open.
 

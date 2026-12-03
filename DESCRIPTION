@@ -26,6 +26,7 @@ Imports:
     utils
 Suggests:
     dplyr,
+    brant,
     Epi,
     ggplot2,
     haven,

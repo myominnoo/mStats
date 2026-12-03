@@ -1,5 +1,12 @@
 # mStats (development version)
 
+- `lrtest()`: likelihood-ratio test of nested models, with Stata's layout.
+- `estat_brant()`: Brant's test of the proportional-odds assumption for
+  `ologit()`; per-variable statistics match the brant package.
+- `epi_curve()`: onsets counted by hour, day, week, month or year, with empty
+  intervals listed, for epidemic curves.
+- `power_twomeans()`, `power_twoproportions()` and `power_cox()`: power and
+  sample size, solving for either.
 - The website has a Learn page that groups every lesson by topic, a shorter
   Articles menu that links to its sections, and "Next" links at the end of
   each lesson. The home page links to Learn and to a first lesson.
