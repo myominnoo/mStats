@@ -1,4 +1,4 @@
-# mStats 4.1.0.9000 (development, toward 4.2.0)
+# mStats 4.2.0
 
 Each addition is benchmarked against examples printed in Stata's [R] and [ST]
 manuals.
@@ -20,6 +20,13 @@ manuals.
 
 - `margins()` gains `contrast = TRUE` (each level against the first, with a
   joint Wald test, as `margins r.x, contrast` does) and `over =`.
+
+## Documentation
+
+- The README is rewritten for version 4, and the website at
+  <https://myominnoo.github.io/mStats/> groups help pages by Stata manual.
+- `guides/command-inventory.md` lists every entry in Stata's [D], [R] and
+  [ST] manuals and whether mStats, base R or the tidyverse covers it.
 
 # mStats 4.1.0
 

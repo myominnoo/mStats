@@ -1,7 +1,7 @@
 Package: mStats
 Type: Package
 Title: Stata-Style Commands for Epidemiological and Statistical Analysis
-Version: 4.1.0.9000
+Version: 4.2.0
 Authors@R:
     c(person(given = "Myo Minn",
              family = "Oo",
@@ -35,4 +35,5 @@ Suggests:
     tibble,
     tidyr
 VignetteBuilder: knitr
-URL: https://myominnoo.github.io/mStats/
+URL: https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats
+BugReports: https://github.com/myominnoo/mStats/issues

@@ -63,12 +63,12 @@ Not covered yet:
 - `tab` with `gamma`, `taub`, `tab1`, `tab2`, `tabi`; some `egen` functions;
   `m:m` merges; several `codebook` and `describe` options.
 - Clustered `prtest`; nested and repeated-measures ANOVA.
-- `margins` contrasts, elasticities and `over()`; most `estat` commands.
+- `margins` elasticities; contrasts other than against the first level.
 - Smoothed hazards, frailty, ancillary-parameter and generalized gamma models.
 
 ## Next release: 4.1.0, model checking and Table 1
 
-Status: implemented, 2 December 2026. Every command is benchmarked
+Status: released 2 December 2026 (tag `v4.1.0`). Every command is benchmarked
 against values printed in the manuals.
 
 4.0.0 can fit models but not check them. 4.1.0 adds the checks every applied
@@ -169,7 +169,7 @@ graphs of residuals (users can draw these with ggplot2 from `predict()`).
 
 ## Next release: 4.2.0
 
-Status: implemented on `dev-3.6.0`, 2 December 2026, from the "next" list in
+Status: released 2 December 2026 (tag `v4.2.0`), from the "next" list in
 the command inventory. Added `linktest`, `estat_ovtest`, `estat_hettest`,
 `kap`, `roctab`, `roccomp`, `stci`, `stcrreg`, `marginsplot`, and contrasts
 and `over` in `margins`. All are benchmarked against the manuals
@@ -205,7 +205,8 @@ and newer additions go under "Later".
 
 ## Branch and release
 
-- Build fresh on `dev-3.6.0`.
+- Built on `dev-3.6.0`, merged into `main` with 4.1.0 and 4.2.0; work now
+  happens on `main`, and the `dev*` branches were removed.
 - Release the rebuild as **4.0.0**, since renaming or removing functions breaks
   existing users.
 - First milestone: phases 0 and 1, with `codebook` as the model for the rest.
