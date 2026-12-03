@@ -476,7 +476,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `ctset` | later |  |
 | `cttost` | later |  |
 | `estat gofplot` | later |  |
-| `ltable` | next |  |
+| `ltable` | mStats | `ltable` |
 | `snapspan` | later |  |
 | `stbase` | later |  |
 | `stci` | mStats | `stci` |

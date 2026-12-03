@@ -2,6 +2,7 @@
 \alias{stdescribe}
 \alias{stsum}
 \alias{stir}
+\alias{ltable}
 \alias{stptime}
 \title{Describe, summarize and compare survival-time data}
 \description{Survival-time summaries modelled on Stata's \code{stdescribe},
@@ -10,6 +11,7 @@
 stdescribe(data)
 stsum(data, by = NULL)
 stir(data, exposure, level = 95)
+ltable(data, interval = 1)
 stptime(data, by = NULL, at = NULL, trim = FALSE, per = 1, level = 95)
 }
 \arguments{

@@ -35,4 +35,13 @@ test("stir and stptime use events and person-time from stset", {
   expect_error_like(stir(s, time), "two levels")
 })
 
+test("ltable calculates actuarial interval survival", {
+  d <- stset(data.frame(time = c(1, 2, 3, 4), dead = c(1, 0, 1, 0)), time,
+             failure = dead)
+  x <- ltable(d, interval = 2)
+  ok(nrow(x$table) == 2, x$table$risk[1] == 4,
+     x$table$fail[1] == 1, x$table$survival[1] > 0,
+     x$table$survival[2] <= x$table$survival[1])
+})
+
 finish()

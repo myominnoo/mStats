@@ -150,6 +150,43 @@ stir <- function(data, exposure, level = 95) {
              exposure = names(data)[at], level = level), list())
 }
 
+ltable <- function(data, interval = 1) {
+  check_data(data)
+  check_numbers(interval)
+  if (length(interval) != 1L || interval <= 0) {
+    stop("'interval' must be one positive number", call. = FALSE)
+  }
+  st <- st_data(data)
+  rows <- which(st$use)
+  if (!length(rows)) stop("no observations", call. = FALSE)
+  end <- ceiling(max(st$t[rows]) / interval) * interval
+  lower <- seq(0, end - interval, by = interval)
+  pieces <- lapply(lower, function(start) {
+    finish <- start + interval
+    risk <- sum(st$t0[rows] < finish & st$t[rows] >= start)
+    fail <- sum(st$d[rows] == 1 & st$t[rows] >= start & st$t[rows] < finish)
+    withdraw <- sum(st$d[rows] == 0 & st$t[rows] >= start & st$t[rows] < finish)
+    effective <- risk - withdraw / 2
+    data.frame(start = start, end = finish, risk = risk, fail = fail,
+               withdraw = withdraw, effective_risk = effective,
+               conditional_survival = if (effective > 0) 1 - fail / effective else NA_real_)
+  })
+  table <- do.call(rbind, pieces)
+  table$survival <- cumprod(replace(table$conditional_survival,
+                                    is.na(table$conditional_survival), 1))
+  new_report("mstats_ltable", list(table = table), list(list(title = "", table = table)))
+}
+
+print.mstats_ltable <- function(x, ...) {
+  print_report(x, function(report, width) {
+    t <- report$table
+    table_lines(list(c("Interval", paste0(t$start, "-", t$end)),
+                     c("At risk", format_values(t$risk)), c("Fail", format_values(t$fail)),
+                     c("Withdraw", format_values(t$withdraw)),
+                     c("Survival", format_fixed(t$survival, 4))), width, left = integer())
+  })
+}
+
 print.mstats_stir <- function(x, ...) {
   t <- x$table; s <- x$stats
   columns <- list(c(x$exposure, t$level), c("Failures", format_values(t$failures)),

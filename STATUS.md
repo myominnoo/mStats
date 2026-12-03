@@ -168,7 +168,7 @@ example printed in the Stata manual, add a benchmark block, write the
 command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
 
 1. **4.3.0 for epidemiologists**: Stata's `table`, `stmh`,
-   `ltable`, `reri`.
+   `reri`.
 2. **More models**: `zip`, `zinb`, `tobit`, `intreg`.
 3. **CRAN**: the check is clean. Submitting is the owner's decision, since
    it publishes under their name. `cran-comments.md` is prepared; a win-builder
