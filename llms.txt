@@ -8,8 +8,9 @@ familiar options and read familiar output. mStats is not affiliated with
 or endorsed by StataCorp.
 
 > **Version 4.** 4.0.0 rebuilt the package; code written for 3.x needs
-> changes (see [NEWS](https://myominnoo.github.io/mStats/NEWS.md)). The
-> version on CRAN is an older 3.x release.
+> changes (see [NEWS](https://myominnoo.github.io/mStats/NEWS.md)).
+> Install from GitHub for the documented version: CRAN still carries an
+> older, incompatible 3.x release.
 
 Documentation, help pages and worked examples:
 <https://myominnoo.github.io/mStats/>
@@ -465,6 +466,10 @@ Stata’s \[ST\] commands.
 
 - [Checking a logistic
   model](https://myominnoo.github.io/mStats/articles/checking-a-logistic-model.md):
+- [Agreement and diagnostic
+  accuracy](https://myominnoo.github.io/mStats/articles/agreement-and-roc.md):
+- [Competing risks: cumulative incidence and
+  regression](https://myominnoo.github.io/mStats/articles/competing-risks.md):
 
 ### Stata learning modules, the R way
 

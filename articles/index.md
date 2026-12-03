@@ -4,6 +4,10 @@
 
 - [Checking a logistic
   model](https://myominnoo.github.io/mStats/articles/checking-a-logistic-model.md):
+- [Agreement and diagnostic
+  accuracy](https://myominnoo.github.io/mStats/articles/agreement-and-roc.md):
+- [Competing risks: cumulative incidence and
+  regression](https://myominnoo.github.io/mStats/articles/competing-risks.md):
 
 ### Stata learning modules, the R way
 
