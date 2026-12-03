@@ -26,8 +26,6 @@ esize(data, outcome, by, hedges = TRUE)
   \item{outcome}{A bare numeric outcome variable.}
   \item{by}{A bare two-level grouping variable.}
   \item{hedges}{Apply Hedges' small-sample correction; otherwise report Cohen's d.}
-  \item{x}{A report.}
-  \item{...}{Ignored.}
 }
 \details{
 \code{alpha()} uses complete records and reports raw and standardized Cronbach's alpha.

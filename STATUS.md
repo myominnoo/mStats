@@ -26,6 +26,8 @@ redirect to their current locations.
 
 Explicit `Author` and `Maintainer` fields supplement `Authors@R` so current R
 CMD check versions accept the package metadata on every CI platform.
+The measurement help page has one argument entry per documented interface, so
+R CMD check no longer reports an Rd usage warning.
 
 ## Where things stand
 
