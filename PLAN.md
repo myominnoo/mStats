@@ -66,6 +66,106 @@ Not covered yet:
 - `margins` contrasts, elasticities and `over()`; most `estat` commands.
 - Smoothed hazards, frailty, ancillary-parameter and generalized gamma models.
 
+## Next release: 4.1.0, model checking and Table 1
+
+Status: spec, 3 December 2026. Not started.
+
+4.0.0 can fit models but not check them. 4.1.0 adds the checks every applied
+analysis runs after `logistic` and `stcox`, plus the descriptive "Table 1".
+Each command follows its Stata help page and is benchmarked against values
+printed in the manual, as in phases 1 to 6.
+
+### Shared rules
+
+- **Post-estimation** commands take the fitted object as the first argument,
+  as `lincom()` and `test_parm()` already do: `estat_gof(fit)`, not a global
+  "last estimates". They work in a pipe: `logistic(d, low ~ age) |> lroc()`.
+- **Names:** Stata's `estat` subcommands become `estat_<name>()`, because R has
+  no subcommands. Standalone commands keep their name (`lroc`, `lsens`).
+- **Results:** each returns an `mstats_report` that prints like Stata and holds
+  its numbers in data frames, so they can be tested and reused.
+- **Graphs:** `lroc()` and `lsens()` draw with base graphics, like
+  `sts_graph()`, so no new import. `nograph = TRUE` returns only the numbers.
+- **Supported models:** stop with a clear message for a model a command does
+  not apply to, naming the ones it does.
+
+### Commands
+
+| mStats | Stata | Models | Output |
+|---|---|---|---|
+| `estat_gof(fit, group = NULL, table = FALSE)` | `estat gof` | `logit`, `logistic`, `poisson_reg` | Pearson chi2 by covariate pattern; with `group`, Hosmer–Lemeshow chi2 over quantile groups; `table` lists observed and expected per group |
+| `estat_classification(fit, cutoff = 0.5)` | `estat classification` | `logit`, `logistic` | 2 x 2 table of classified against true, sensitivity, specificity, predictive values, correctly classified |
+| `lroc(fit, nograph = FALSE)` | `lroc` | `logit`, `logistic` | Area under the ROC curve; the curve's points in `table` |
+| `lsens(fit, nograph = FALSE)` | `lsens` | `logit`, `logistic` | Sensitivity and specificity at each cutoff |
+| `estat_ic(fit, ...)` | `estat ic` | every likelihood model, several at once | N, ll(null), ll(model), df, AIC, BIC |
+| `estat_vif(fit)` | `estat vif` | `regress` | VIF and 1/VIF per term, mean VIF |
+| `estat_phtest(fit, detail = FALSE)` | `estat phtest` | `stcox` | Global test on scaled Schoenfeld residuals; `detail` adds one row per covariate |
+| `dtable(data, ..., test = FALSE, nformat = NULL)` | `dtable` (Stata 18) | data | Table 1: mean (SD) for continuous, n (%) for categorical; columns from `group_by()`, plus Total; `test` adds the p-value column (t/ANOVA, chi-squared) |
+
+`predict()` already covers fitted values, linear predictors, standard errors,
+residuals and leverage. 4.1.0 adds the types the new commands need and users
+ask for:
+
+| `type` | Stata `predict` option | Models |
+|---|---|---|
+| `"pearson"`, `"deviance"` | `residuals` (Pearson) and `deviance` | `logit`, `logistic`, `poisson_reg`, `glm_reg` |
+| `"dbeta"`, `"dx2"` | Pregibon's influence, change in chi2 | `logit`, `logistic` |
+| `"rstandard"`, `"rstudent"`, `"cooksd"` | standardized and studentized residuals, Cook's D | `regress` |
+| `"csnell"`, `"mgale"`, `"schoenfeld"` | Cox–Snell, martingale, Schoenfeld | `stcox` |
+
+### Grouping
+
+`dtable()` follows the rule in NEWS: the last grouping variable gives the
+columns, as `dtable ..., by(group)` does. Earlier grouping variables are not
+supported in 4.1.0 and stop with a message.
+
+### Correctness
+
+| Command | Check against | Data (in `benchmarks/sources.csv` unless marked) |
+|---|---|---|
+| `estat_gof`, `estat_classification`, `lroc`, `lsens` | Examples in [R] logistic postestimation | `lbw.dta` |
+| `estat_ic` | Values in [R] estat ic | `auto.dta`, `lbw.dta` |
+| `estat_vif` | Example in [R] regress postestimation | `auto.dta` |
+| `estat_phtest` | Example in [ST] stcox PH-assumption tests | `cancer.dta` |
+| `dtable` | Examples in [R] dtable | `nhanes2l.dta` (new: add with `make-sources.R`) |
+| new `predict` types | base R (`residuals.glm`, `rstandard`, `cooks.distance`) and survival (`residuals.coxph`) | as above |
+
+Which examples and printed values to use is still to confirm against the
+current manuals; record each in a `benchmarks/cases/phase7.R` block before
+writing the command, as earlier phases did. Known differences go in
+`benchmarks/known-differences.csv` with the reason.
+
+Base R and survival give independent checks: Hosmer–Lemeshow is computed by
+hand in the test, ROC area equals the Mann–Whitney statistic, VIF equals
+1 / (1 - R²) of each predictor on the others, and the PH test should match
+`survival::cox.zph(terms = FALSE)` with `transform = "identity"` for Stata's
+default time scale (to confirm).
+
+### Order of work
+
+1. `predict()` types, since the other commands build on residuals and
+   probabilities.
+2. `estat_classification`, `lroc`, `lsens`: one shared table of cutoffs.
+3. `estat_gof`, `estat_ic`, `estat_vif`.
+4. `estat_phtest`.
+5. `dtable`: the largest piece, built on `summ()`, `tab()` and `tabstat()`.
+6. A vignette, "Checking a logistic model", following the low birth weight
+   example from start to finish, and NEWS.
+
+### Done when
+
+- Each command has a help page with examples, tests in `tests/`, a journey in
+  the verify skill's `drive.R`, and benchmark blocks with 0 unexplained
+  differences.
+- `R CMD check --as-cran` is clean and CI passes on all five platforms.
+- NEWS lists the additions under 4.1.0.
+
+### Out of scope for 4.1.0
+
+`margins` contrasts and `over()`, `estat` commands for multilevel or survey
+models, `linktest`, `estat ovtest`, `estat hettest`, `kdensity` and the
+graphs of residuals (users can draw these with ggplot2 from `predict()`).
+
 ## Phases
 
 | Phase | Scope | Commands |
