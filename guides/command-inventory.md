@@ -224,7 +224,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `dtable` | mStats | `dtable` |
 | `eivreg` | later |  |
 | `eivreg postestimation` | later |  |
-| `esize` | next |  |
+| `esize` | mStats | `esize` |
 | `estat classification` | mStats | `estat_classification` |
 | `estat gof` | mStats | `estat_gof` |
 | `estat ic` | mStats | `estat_ic` |
@@ -277,7 +277,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `hetregress` | later |  |
 | `hetregress postestimation` | later |  |
 | `histogram` | R | `ggplot2::geom_histogram()` |
-| `icc` | next |  |
+| `icc` | mStats | `icc` |
 | `intreg` | next |  |
 | `intreg postestimation` | later |  |
 | `ivfprobit` | later |  |

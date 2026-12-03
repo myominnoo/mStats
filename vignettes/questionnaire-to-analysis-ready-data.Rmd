@@ -1,0 +1,120 @@
+---
+title: "From questionnaire to analysis-ready data"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{From questionnaire to analysis-ready data}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Questionnaire data need a documented coding plan before modelling starts. This
+R-first workflow is inspired by the data-preparation and scale chapters of
+Alan C. Acock's *A Gentle Introduction to Stata* (4th ed.). The examples and
+wording here are original; they use a small simulated questionnaire rather
+than the book's data.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+```
+
+## Start with a coding plan
+
+Each row is a participant. The three items use a one-to-five response scale;
+the third is worded in the opposite direction. Missing is recorded as `NA`,
+not as a sixth response category.
+
+```{r questionnaire}
+survey <- data.frame(
+  id = 1:8,
+  programme = c("standard", "standard", "standard", "standard",
+                "enhanced", "enhanced", "enhanced", "enhanced"),
+  support_1 = c(4, 3, 5, 2, 4, 5, 3, 4),
+  support_2 = c(4, 2, 5, 2, 5, 4, NA, 4),
+  support_3_negative = c(2, 3, 1, 4, 1, 2, 3, 2)
+)
+```
+
+`mutate()` makes both the reverse-scoring rule and the intended analysis
+variable visible. The original response is retained: this makes later checking
+possible and avoids overwriting raw data.
+
+```{r reverse-score}
+analysis_data <- survey |>
+  mutate(
+    programme = factor(programme),
+    support_3 = 6 - support_3_negative
+  )
+
+analysis_data |>
+  select(id, programme, support_1, support_2, support_3)
+```
+
+For a different response range, write the rule from its endpoints: a one-to-
+seven item is reversed with `8 - item`, not with a copied one-to-five rule.
+
+## Check the items before combining them
+
+Look at every item, including the missing count, before calculating a scale.
+`tab()` is useful for discrete responses; `summ()` gives a compact numerical
+check.
+
+```{r check-items}
+analysis_data |>
+  tab(support_1, support_2, support_3, missing = TRUE)
+
+summ(analysis_data, support_1, support_2, support_3)
+```
+
+## Assess internal consistency
+
+Cronbach's alpha describes whether the items move together in this sample. It
+does not establish that they measure the intended construct, nor does a large
+value justify combining clearly different questions. `item = TRUE` reports an
+item-rest correlation and the alpha that would result if an item were removed.
+
+```{r reliability}
+alpha(analysis_data, support_1, support_2, support_3, item = TRUE)
+```
+
+`alpha()` uses complete records, so its observation count is a useful audit
+check. Decide a missing-item policy before examining results. Here the scale
+requires all three answers; another study might pre-specify a minimum number
+of answered items and record that decision explicitly.
+
+## Construct the analysis scale
+
+`egen(rowmean())` calculates a row-wise mean while ignoring missing items.
+Because this example requires complete scales, use `if_else()` to make that
+policy explicit rather than silently averaging two answers.
+
+```{r scale}
+analysis_data <- analysis_data |>
+  mutate(
+    answered = rowSums(!is.na(pick(support_1, support_2, support_3))),
+    support_score = if_else(
+      answered == 3,
+      egen(data.frame(support_1, support_2, support_3),
+           score = rowmean(support_1, support_2, support_3))$score,
+      NA_real_
+    )
+  )
+summ(analysis_data, support_score)
+```
+
+This keeps scale construction in the analysis script and leaves the three
+source items available for inspection. It also makes the missing-data rule
+reviewable when the analysis is repeated.
+
+## Quick reference
+
+| Stata idea | R with mStats and dplyr |
+|---|---|
+| `replace reverse = 6 - negative_item` | `mutate(reverse = 6 - negative_item)` |
+| `alpha item1 item2 item3, item` | `alpha(d, item1, item2, item3, item = TRUE)` |
+| `egen score = rowmean(item1 item2 item3)` | `egen(d, score = rowmean(item1, item2, item3))` |
+| keep raw and derived variables | make new columns with `mutate()` |

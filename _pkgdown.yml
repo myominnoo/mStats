@@ -41,6 +41,9 @@ reference:
       - ci
       - kap
       - roc
+  - title: Measurement and effect sizes
+    contents:
+      - alpha
   - title: Epidemiology
     desc: Stata's [Epi] tables.
     contents:
@@ -110,3 +113,8 @@ articles:
       - graphics-scatter
       - graphics-combining
       - graphics-options
+  - title: Acock, the R way
+    desc: R-first research workflows inspired by A Gentle Introduction to Stata.
+    navbar: Acock, the R way
+    contents:
+      - questionnaire-to-analysis-ready-data

@@ -218,4 +218,12 @@ marginsplot(margins(cfit, cyl))
 invisible(dev.off())
 stopifnot(file.size("marginsplot.png") > 0)
 
+# measurement and effect sizes -------------------------------------------------
+
+items <- data.frame(item1 = c(1, 2, 3, 4, 5), item2 = c(1, 2, 4, 4, 5),
+                    item3 = c(2, 2, 3, 4, 5), group = c("a", "a", "b", "b", "b"))
+journey("alpha", alpha(items, item1, item2, item3, item = TRUE))
+journey("icc", icc(items, item1, item2, item3, model = "twoway"))
+journey("esize", esize(items, item1, by = group))
+
 cat("\nAll journeys completed\n")

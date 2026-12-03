@@ -177,8 +177,8 @@ and `over` in `margins`. All are benchmarked against the manuals
 3-4 significant digits (see `benchmarks/known-differences.csv`).
 
 Still on the "next" list: `probit`, `oprobit`, `cloglog`, `binreg`, `zip`,
-`zinb`, `tobit`, `intreg`, `table`, `nptrend`, `symmetry`, `reri`, `esize`,
-`icc`, `stdescribe`, `stsum`, `stir`, `stptime`, `stmh`, `stmc`, `ltable`,
+`zinb`, `tobit`, `intreg`, `table`, `nptrend`, `symmetry`, `reri`,
+`stdescribe`, `stsum`, `stir`, `stptime`, `stmh`, `stmc`, `ltable`,
 `sts generate`, `stcurve` and `stvary`.
 
 ## Future vignette series: Acock, the R way
@@ -204,11 +204,10 @@ Build the series in this order:
 6. **Tables for categorical outcomes**: percentages, chi-squared tests,
    odds/risk measures and plain-language reporting.
 
-Before writing the later lessons, assess these package additions: `esize()` for
-effect sizes, `icc()` for agreement/reliability, Cronbach's `alpha()` for
-multi-item scales, and repeated-measures ANOVA. Multiple imputation and SEM
-are useful but are separate, substantial projects rather than prerequisites for
-the initial series.
+`alpha()`, `icc()` and `esize()` now support the opening lesson. Assess
+repeated-measures ANOVA before lessons that need it. Multiple imputation and
+SEM are useful but are separate, substantial projects rather than prerequisites
+for the initial series.
 
 ## Phases
 

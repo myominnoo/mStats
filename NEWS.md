@@ -2,6 +2,11 @@
 
 ## Development
 
+- `alpha()`, `icc()` and `esize()`: Cronbach's alpha with item diagnostics,
+  intraclass correlation for continuous ratings, and Hedges' g or Cohen's d
+  for two independent groups.
+- New Acock, the R way vignette: questionnaire coding, reverse scoring,
+  internal consistency and reproducible scale construction.
 - `stdescribe()`, `stsum()`, `stir()` and `stptime()`: describe declared
   survival data, summarize follow-up and Kaplan--Meier quartiles, compare two
   unadjusted incidence rates, and tabulate person-time and incidence rates.

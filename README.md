@@ -13,6 +13,19 @@ StataCorp.
 
 Documentation, help pages and worked examples: <https://myominnoo.github.io/mStats/>
 
+## Project status and limitations
+
+mStats is a hobby project built entirely with AI. Its calculations are
+benchmarked for accuracy against published reference results, but those checks
+cannot cover every dataset, option, or analytical situation. There is no
+warranty or guarantee of correctness: use it at your own risk, and independently
+verify results that inform research, clinical, policy, or other important decisions.
+
+Bug reports, corrections, tests, documentation improvements, and contributions
+are welcome through [GitHub Issues](https://github.com/myominnoo/mStats/issues)
+and pull requests. Maintenance is volunteer and best-effort; issues will be
+addressed when time permits.
+
 ## Installation
 
 Install from GitHub (needs R 4.1 or later):
@@ -146,6 +159,7 @@ estat_phtest(cox, detail = TRUE)
 | | `estat ic`, `estat vif` | `estat_ic()`, `estat_vif()` |
 | | `estat ovtest`, `estat hettest` | `estat_ovtest()`, `estat_hettest()` |
 | Diagnostic tests | `kap`, `roctab`, `roccomp` | `kap()`, `roctab()`, `roccomp()` |
+| Measurement | `alpha`, `icc`, `esize` | `alpha()`, `icc()`, `esize()` |
 | Tables | `dtable` | `dtable()` |
 | Survival | `stset`, `stsplit` | `stset()`, `stsplit()` |
 | | `sts list`, `sts test`, `sts graph` | `sts_list()`, `sts_test()`, `sts_graph()` |
@@ -163,6 +177,8 @@ Each command has a help page, for example `?tab`. The
 - 22 vignettes following UCLA OARC's Stata Learning Modules the R way, with
   tidyverse code: describing data, subsets, missing values, labels, dates,
   combining and reshaping data, statistical tests, and graphics with ggplot2.
+- *Acock, the R way*: questionnaire coding, reverse scoring, scale reliability
+  and reproducible scale construction.
 
 Browse them on the [website](https://myominnoo.github.io/mStats/articles/) or
 with `browseVignettes("mStats")`.

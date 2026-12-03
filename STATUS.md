@@ -163,9 +163,9 @@ The sequence is: questionnaire-to-analysis-ready data; ANOVA/ANCOVA and
 adjusted comparisons; regression diagnostics, interactions and nonlinear
 effects; introductory logistic regression; paired/repeated data; and
 categorical-outcome tables. Existing functions support the first four in broad
-outline. Consider `esize()`, `icc()`, Cronbach's `alpha()`, and
-repeated-measures ANOVA before lessons that need them. Multiple imputation and
-SEM are deliberately deferred as larger projects.
+outline. `alpha()`, `icc()` and `esize()` now support the opening questionnaire
+lesson; assess repeated-measures ANOVA before lessons that need it. Multiple
+imputation and SEM are deliberately deferred as larger projects.
 
 The full candidate list is the "next" rows of the
 [command inventory](guides/command-inventory.md). When something here is
