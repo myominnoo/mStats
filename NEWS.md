@@ -1,7 +1,7 @@
 # mStats 4.1.0
 
 Model checking and a descriptive Table 1. Values are checked against
-Stata's [R] logistic postestimation examples (see `benchmarks/RESULTS.md`).
+the examples printed in Stata's manuals (see `benchmarks/RESULTS.md`).
 
 ## New commands
 
@@ -12,7 +12,9 @@ Stata's [R] logistic postestimation examples (see `benchmarks/RESULTS.md`).
   ROC curve and area, sensitivity and specificity by cutoff.
 - `estat_ic()`: AIC and BIC for one or several models.
 - `estat_vif()`: variance inflation factors after `regress()`.
-- `estat_phtest()`: test of proportional hazards after `stcox()`.
+- `estat_phtest()`: test of proportional hazards after `stcox()`, with
+  Stata's approximate-variance chi-squared (which differs from
+  `survival::cox.zph()`).
 - `dtable()`: Table 1, with mean (SD) or n (%) and optional tests; columns
   come from `group_by()`.
 

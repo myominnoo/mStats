@@ -7,7 +7,7 @@
 dtable <- function(data, ..., factor = NULL, test = FALSE,
                    continuous_test = c("regress", "kwallis"),
                    factor_test = c("pearson", "fisher"),
-                   total = TRUE, nolabel = FALSE, digits = 1L) {
+                   total = TRUE, nolabel = FALSE, digits = 3L) {
   check_data(data)
   check_flags(list(test = test, total = total, nolabel = nolabel))
   continuous_test <- match.arg(continuous_test)
@@ -132,10 +132,14 @@ continuous_comparison <- function(values, group, method) {
     data.frame(test = "regress", statistic = f, df1 = k - 1, df2 = n - k,
                p = stats::pf(f, k - 1, n - k, lower.tail = FALSE))
   } else {
-    result <- stats::kruskal.test(y, g)
-    data.frame(test = "kwallis", statistic = unname(result$statistic),
-               df1 = unname(result$parameter), df2 = NA_real_,
-               p = result$p.value)
+    # without the correction for ties, as Stata's dtable reports it
+    n <- length(y)
+    r <- rank(y)
+    h <- 12 / (n * (n + 1)) * sum(tapply(r, g, sum)^2 / tabulate(g)) -
+      3 * (n + 1)
+    df <- nlevels(g) - 1
+    data.frame(test = "kwallis", statistic = h, df1 = df, df2 = NA_real_,
+               p = stats::pchisq(h, df, lower.tail = FALSE))
   }
 }
 
@@ -174,7 +178,7 @@ dtable_lines <- function(x, width) {
       sd <- if (is.na(row$sd)) "." else formatC(row$sd, format = "f", digits = digits)
       paste0(formatC(row$mean, format = "f", digits = digits), " (", sd, ")")
     } else {
-      pct <- if (is.na(row$percent)) "." else formatC(row$percent, format = "f", digits = digits)
+      pct <- if (is.na(row$percent)) "." else formatC(row$percent, format = "f", digits = 1)
       paste0(row$n, " (", pct, "%)")
     }
   }

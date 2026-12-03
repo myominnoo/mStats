@@ -7,7 +7,7 @@
 dtable(data, ..., factor = NULL, test = FALSE,
        continuous_test = c("regress", "kwallis"),
        factor_test = c("pearson", "fisher"),
-       total = TRUE, nolabel = FALSE, digits = 1L)
+       total = TRUE, nolabel = FALSE, digits = 3L)
 
 \method{print}{mstats_dtable}(x, ...)
 }
@@ -17,11 +17,12 @@ dtable(data, ..., factor = NULL, test = FALSE,
   \item{...}{Variables to describe; all when empty.}
   \item{factor}{Numeric variables to show as categories.}
   \item{test}{Add a column of p-values comparing the groups.}
-  \item{continuous_test}{One-way ANOVA (\code{"regress"}) or Kruskal--Wallis.}
+  \item{continuous_test}{One-way ANOVA (\code{"regress"}) or Kruskal--Wallis
+    (\code{"kwallis"}, without the correction for ties, as Stata reports it).}
   \item{factor_test}{Pearson chi-squared or Fisher's exact test.}
   \item{total}{Add a Total column.}
   \item{nolabel}{Show values, not value labels.}
-  \item{digits}{Decimal places for means, SDs and percentages.}
+  \item{digits}{Decimal places for means and SDs; percentages get one.}
   \item{x}{A report.}
 }
 \details{

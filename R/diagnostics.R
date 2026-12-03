@@ -462,12 +462,22 @@ estat_phtest <- function(fit, detail = FALSE,
   if (!length(fit$coefficients)) stop("the model has no covariates",
                                      call. = FALSE)
   zph <- survival::cox.zph(fit$cox, transform = time, terms = FALSE,
-                           global = TRUE)
-  t <- as.data.frame(zph$table)
-  # rho: correlation of each scaled Schoenfeld residual with time
-  rho <- vapply(seq_len(ncol(zph$y)), function(j) {
-    stats::cor(zph$x, zph$y[, j])
-  }, numeric(1))
+                           global = FALSE)
+  # Grambsch and Therneau's (1994) tests with the approximate variance, as
+  # Stata computes them; survival >= 3.0 uses an exact variance instead.
+  residual <- as.matrix(stats::residuals(fit$cox, type = "schoenfeld"))
+  v <- fit$cox$var
+  deaths <- nrow(residual)
+  g <- zph$x - mean(zph$x)
+  scaled <- deaths * residual %*% v
+  rho <- vapply(seq_len(ncol(scaled)), function(j) stats::cor(g, scaled[, j]),
+                numeric(1))
+  chi2 <- drop(g %*% scaled)^2 / (diag(v) * deaths * sum(g^2))
+  u <- drop(g %*% residual)
+  global <- drop(u %*% v %*% u) * deaths / sum(g^2)
+  k <- length(chi2)
+  t <- data.frame(chisq = c(chi2, global), df = c(rep(1, k), k))
+  t$p <- stats::pchisq(t$chisq, t$df, lower.tail = FALSE)
   terms <- colnames(fit$model$x)
   table <- data.frame(term = c(terms, "Global test"),
                       rho = c(rho, NA_real_), chi2 = t$chisq, df = t$df,

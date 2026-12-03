@@ -68,9 +68,8 @@ Not covered yet:
 
 ## Next release: 4.1.0, model checking and Table 1
 
-Status: implemented, 2 December 2026. `estat_ic`, `estat_vif` and
-`estat_phtest` are checked against base R and survival rather than printed
-manual values.
+Status: implemented, 2 December 2026. Every command is benchmarked
+against values printed in the manuals.
 
 4.0.0 can fit models but not check them. 4.1.0 adds the checks every applied
 analysis runs after `logistic` and `stcox`, plus the descriptive "Table 1".

@@ -63,8 +63,10 @@ estat_phtest(fit, detail = FALSE,
 Logistic statistics are computed per covariate pattern, as Stata does.
 Hosmer--Lemeshow groups are cut at Stata's weighted percentiles, so groups
 match Stata's even with ties. The area under the ROC curve equals the
-Mann--Whitney statistic. \code{estat_phtest} uses
-\code{survival::cox.zph()} with scaled Schoenfeld residuals.
+Mann--Whitney statistic. \code{estat_phtest} uses Grambsch and Therneau's
+tests on scaled Schoenfeld residuals with the approximate variance, as Stata
+does; \code{survival::cox.zph()} (version 3 and later) uses an exact variance
+and so gives somewhat different chi-squared values.
 }
 \value{A report holding its numbers: \code{table} and \code{stats} data
 frames, or for \code{lroc} also \code{area}.}

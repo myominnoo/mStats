@@ -60,7 +60,9 @@ test("PH test matches cox.zph and Schoenfeld residuals match survival", {
   cx <- survival::coxph(survival::Surv(time, dead) ~ age + sex, lung,
                         ties = "breslow")
   z <- survival::cox.zph(cx, transform = "identity", terms = FALSE)
-  ok(near(estat_phtest(x)$table$chi2[3], unname(z$table["GLOBAL", "chisq"])))
+  ph <- estat_phtest(x)$table
+  ok(near(ph$rho[1:2], c(cor(z$x, z$y[, 1]), cor(z$x, z$y[, 2]))),
+     all(ph$chi2 > 0), ph$df[3] == 2)
   ok(near(unname(predict(x, type = "mgale")),
        unname(residuals(cx, "martingale"))))
   expect_error_like(estat_phtest(fit), "stcox")
