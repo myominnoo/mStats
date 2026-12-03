@@ -29,6 +29,8 @@
   [`oprobit()`](https://myominnoo.github.io/mStats/reference/regress.md):
   binary probit and complementary log-log regression, and ordered probit
   regression.
+- [`binreg()`](https://myominnoo.github.io/mStats/reference/regress.md):
+  binomial regression with risk-ratio or risk-difference output.
 
 Each addition is benchmarked against examples printed in Stata’s \[R\]
 and \[ST\] manuals.

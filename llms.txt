@@ -390,6 +390,20 @@ Stata’s \[D\] and \[R\] commands for a first look at a dataset.
 
 Stata’s \[Epi\] tables.
 
+- [`regress()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`logit()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`logistic()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`binreg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`probit()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`cloglog()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`poisson_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`nbreg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`ologit()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`oprobit()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`mlogit()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`clogit_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`glm_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  : Regression models
 - [`ir()`](https://myominnoo.github.io/mStats/reference/epitab.md)
   [`iri()`](https://myominnoo.github.io/mStats/reference/epitab.md)
   [`cs()`](https://myominnoo.github.io/mStats/reference/epitab.md)
@@ -411,6 +425,7 @@ Stata’s \[Epi\] tables.
 - [`regress()`](https://myominnoo.github.io/mStats/reference/regress.md)
   [`logit()`](https://myominnoo.github.io/mStats/reference/regress.md)
   [`logistic()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  [`binreg()`](https://myominnoo.github.io/mStats/reference/regress.md)
   [`probit()`](https://myominnoo.github.io/mStats/reference/regress.md)
   [`cloglog()`](https://myominnoo.github.io/mStats/reference/regress.md)
   [`poisson_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)

@@ -94,6 +94,8 @@ Also the pkgdown site, the command inventory and this document.
 
 Development work adds `probit`, `cloglog` and `oprobit`, sharing the
 tested generalized-linear and ordered-response likelihood machinery.
+`binreg` provides log-link risk ratios and identity-link risk
+differences.
 
 ## Decisions to keep
 
@@ -184,9 +186,8 @@ example printed in the Stata manual, add a benchmark block, write the
 command, then the help page, tests, journey, `_pkgdown.yml` entry and
 NEWS.
 
-1.  **4.3.0 for epidemiologists**: `binreg` (risk ratios and
-    differences), Stata’s `table`, `stmh`, `ltable`, `sts generate`,
-    `nptrend`, `reri`.
+1.  **4.3.0 for epidemiologists**: Stata’s `table`, `stmh`, `ltable`,
+    `sts generate`, `nptrend`, `reri`.
 2.  **More models**: `zip`, `zinb`, `tobit`, `intreg`.
 3.  **CRAN**: the check is clean. Submitting is the owner’s decision,
     since it publishes under their name. Prepare `cran-comments.md` and

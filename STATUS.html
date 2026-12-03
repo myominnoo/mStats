@@ -127,7 +127,7 @@
 <div class="section level3">
 <h3 id="id_420-specification-agreement-roc-survival">4.2.0: specification, agreement, ROC, survival<a class="anchor" aria-label="anchor" href="#id_420-specification-agreement-roc-survival"></a></h3>
 <p><code>linktest</code>, <code>estat_ovtest</code>, <code>estat_hettest</code>, <code>kap</code>, <code>roctab</code>, <code>roccomp</code>, <code>stci</code>, <code>stcrreg</code>, <code>marginsplot</code>, and <code>contrast</code>/<code>over</code> in <code>margins</code>. Also the pkgdown site, the command inventory and this document.</p>
-<p>Development work adds <code>probit</code>, <code>cloglog</code> and <code>oprobit</code>, sharing the tested generalized-linear and ordered-response likelihood machinery.</p>
+<p>Development work adds <code>probit</code>, <code>cloglog</code> and <code>oprobit</code>, sharing the tested generalized-linear and ordered-response likelihood machinery. <code>binreg</code> provides log-link risk ratios and identity-link risk differences.</p>
 </div>
 </div>
 <div class="section level2">
@@ -185,7 +185,7 @@
 <h2 id="where-we-go-next">Where we go next<a class="anchor" aria-label="anchor" href="#where-we-go-next"></a></h2>
 <p>In order of value. Each new command follows the same cycle: find the example printed in the Stata manual, add a benchmark block, write the command, then the help page, tests, journey, <code>_pkgdown.yml</code> entry and NEWS.</p>
 <ol style="list-style-type: decimal"><li>
-<strong>4.3.0 for epidemiologists</strong>: <code>binreg</code> (risk ratios and differences), Stata’s <code>table</code>, <code>stmh</code>, <code>ltable</code>, <code>sts generate</code>, <code>nptrend</code>, <code>reri</code>.</li>
+<strong>4.3.0 for epidemiologists</strong>: Stata’s <code>table</code>, <code>stmh</code>, <code>ltable</code>, <code>sts generate</code>, <code>nptrend</code>, <code>reri</code>.</li>
 <li>
 <strong>More models</strong>: <code>zip</code>, <code>zinb</code>, <code>tobit</code>, <code>intreg</code>.</li>
 <li>

@@ -13,6 +13,8 @@ logit(data, ..., or = FALSE, vce = "default", cluster = NULL, weight = NULL,
       noconstant = FALSE, level = 95)
 logistic(data, ..., vce = "default", cluster = NULL, weight = NULL,
          noconstant = FALSE, level = 95)
+binreg(data, ..., measure = c("rr", "rd"), vce = "default", cluster = NULL,
+       weight = NULL, noconstant = FALSE, level = 95)
 probit(data, ..., vce = "default", cluster = NULL, weight = NULL,
        noconstant = FALSE, level = 95)
 cloglog(data, ..., vce = "default", cluster = NULL, weight = NULL,
@@ -70,6 +72,10 @@ glm_reg(data, ..., family = "gaussian", link = NULL, trials = NULL,
 - or, irr, rrr, eform:
 
   Report exponentiated coefficients.
+
+- measure:
+
+  For `binreg()`, `"rr"` for risk ratios or `"rd"` for risk differences.
 
 - exposure, offset:
 
