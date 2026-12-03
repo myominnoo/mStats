@@ -204,6 +204,10 @@ mStats stands on it.
   with tidyverse code: describing data, subsets, missing values, labels,
   dates, combining and reshaping data, statistical tests, and graphics
   with ggplot2.
+- *Epidemiology, the R way*: 13 investigations (outbreaks, case-control
+  studies, counts, ordinal outcomes, survival, linear models, scales,
+  tables and sample size) on small public datasets, each with annotated
+  output and caveats.
 - *Acock, the R way*: questionnaire coding, reverse scoring, scale
   reliability and reproducible scale construction.
 

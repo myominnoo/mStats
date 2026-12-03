@@ -204,6 +204,10 @@ mStats stands on it.
   with tidyverse code: describing data, subsets, missing values, labels,
   dates, combining and reshaping data, statistical tests, and graphics
   with ggplot2.
+- *Epidemiology, the R way*: 13 investigations (outbreaks, case-control
+  studies, counts, ordinal outcomes, survival, linear models, scales,
+  tables and sample size) on small public datasets, each with annotated
+  output and caveats.
 - *Acock, the R way*: questionnaire coding, reverse scoring, scale
   reliability and reproducible scale construction.
 
@@ -613,6 +617,38 @@ their original learning sequence.
   plots](https://myominnoo.github.io/mStats/articles/graphics-combining.md):
 - [Graphics: titles, labels and
   appearance](https://myominnoo.github.io/mStats/articles/graphics-options.md):
+
+### Epidemiology, the R way
+
+Investigations built around a study question, using epiDisplay’s
+teaching datasets.
+
+- [Outbreak investigation: describing time and
+  person](https://myominnoo.github.io/mStats/articles/epi-outbreak-time-person.md):
+- [Outbreak investigation: comparing
+  risk](https://myominnoo.github.io/mStats/articles/epi-outbreak-risk.md):
+- [Odds ratios, confounding and effect
+  modification](https://myominnoo.github.io/mStats/articles/epi-confounding.md):
+- [Matched case-control
+  studies](https://myominnoo.github.io/mStats/articles/epi-matched-case-control.md):
+- [Case-control study with a risk
+  factor](https://myominnoo.github.io/mStats/articles/epi-case-control-logistic.md):
+- [Counts and rates: Poisson and negative binomial
+  regression](https://myominnoo.github.io/mStats/articles/epi-counts-and-rates.md):
+- [Categorical and ordinal
+  outcomes](https://myominnoo.github.io/mStats/articles/epi-ordinal-outcomes.md):
+- [Survival: from Kaplan-Meier to Cox
+  regression](https://myominnoo.github.io/mStats/articles/epi-survival.md):
+- [Stratified and curvilinear linear
+  regression](https://myominnoo.github.io/mStats/articles/epi-linear-regression.md):
+- [Generalized linear models: choosing a
+  link](https://myominnoo.github.io/mStats/articles/epi-glm.md):
+- [Attitudes and scales for
+  surveys](https://myominnoo.github.io/mStats/articles/epi-attitudes-scales.md):
+- [Tables for a
+  manuscript](https://myominnoo.github.io/mStats/articles/epi-manuscript-tables.md):
+- [Sample size and
+  power](https://myominnoo.github.io/mStats/articles/epi-sample-size.md):
 
 ### Acock, the R way
 

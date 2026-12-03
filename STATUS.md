@@ -71,6 +71,13 @@ already reports the LR test of `alpha = 0`. Lessons must call epiDisplay
 data with `data(x, package = "epiDisplay")`, never attach it; a test
 enforces this. `nlcom` is deferred.
 
+The 13 “Epidemiology, the R way” lessons (`vignettes/epi-*.Rmd`) are
+written and render; they follow the PLAN.md structure (data box, method,
+annotated output, interpretation, caveats) and use epiDisplay data via
+`data(x, package =)`. They are listed on the Learn page and in
+`_pkgdown.yml`. The standard structure has not yet been applied to the
+older vignettes (PLAN.md, “Vignette revision”).
+
 AGENTS.md also tells agents to write a “Work in progress” handoff
 summary here when they are about to hit the usage limit. No such section
 is open.

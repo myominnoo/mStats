@@ -289,7 +289,9 @@ review.
 
 ## Epidemiology, the R way: detailed plan (Epicalc-based series)
 
-Proposed 3 December 2026; nothing written yet. The topic map, dataset
+Proposed 3 December 2026. **L1 to L12 and the sample-size lesson (gap 1)
+were written on 3 December 2026** as `vignettes/epi-*.Rmd`. Still to do:
+the owner’s review of every interpretation. The topic map, dataset
 source and gaps are in
 [guides/epicalc-vignettes.md](https://myominnoo.github.io/mStats/guides/epicalc-vignettes.md);
 this section is the work plan. Source: Chongsuvivatwong’s Epicalc book,

@@ -2,6 +2,13 @@
 
 ## mStats (development version)
 
+- Thirteen new lessons in “Epidemiology, the R way”, based on the topics
+  of Chongsuvivatwong’s Epicalc book with original text and code and the
+  epiDisplay datasets: outbreak investigation (three lessons), matched
+  and unmatched case-control studies, counts and rates, categorical and
+  ordinal outcomes, survival, linear models, generalized linear models,
+  attitude scales and manuscript tables and sample size. Each has a data
+  box, annotated output and caveats.
 - [`lrtest()`](https://myominnoo.github.io/mStats/reference/lrtest.md):
   likelihood-ratio test of nested models, with Stata’s layout.
 - [`estat_brant()`](https://myominnoo.github.io/mStats/reference/estat.md):

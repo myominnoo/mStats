@@ -23,6 +23,7 @@
     <li><a class="dropdown-item" href="articles/learn.html#data-management">Data management</a></li>
     <li><a class="dropdown-item" href="articles/learn.html#statistics-and-tests">Statistics and tests</a></li>
     <li><a class="dropdown-item" href="articles/learn.html#graphics">Graphics</a></li>
+    <li><a class="dropdown-item" href="articles/learn.html#epidemiology">Epidemiology, the R way</a></li>
     <li><a class="dropdown-item" href="articles/learn.html#modelling">Modelling and epidemiology</a></li>
     <li><a class="dropdown-item" href="articles/learn.html#workflows">Research workflows</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -324,7 +325,7 @@
 </div>
 <div class="section level2">
 <h2 id="epidemiology-the-r-way-detailed-plan-epicalc-based-series">Epidemiology, the R way: detailed plan (Epicalc-based series)<a class="anchor" aria-label="anchor" href="#epidemiology-the-r-way-detailed-plan-epicalc-based-series"></a></h2>
-<p>Proposed 3 December 2026; nothing written yet. The topic map, dataset source and gaps are in <a href="guides/epicalc-vignettes.html">guides/epicalc-vignettes.md</a>; this section is the work plan. Source: Chongsuvivatwong’s Epicalc book, used for lesson topics and teaching order only. Original wording and code.</p>
+<p>Proposed 3 December 2026. <strong>L1 to L12 and the sample-size lesson (gap 1) were written on 3 December 2026</strong> as <code>vignettes/epi-*.Rmd</code>. Still to do: the owner’s review of every interpretation. The topic map, dataset source and gaps are in <a href="guides/epicalc-vignettes.html">guides/epicalc-vignettes.md</a>; this section is the work plan. Source: Chongsuvivatwong’s Epicalc book, used for lesson topics and teaching order only. Original wording and code.</p>
 <div class="section level3">
 <h3 id="rules-for-every-lesson">Rules for every lesson<a class="anchor" aria-label="anchor" href="#rules-for-every-lesson"></a></h3>
 <ul><li>Data come from <strong>epiDisplay</strong> (the Epicalc successor on CRAN, GPL &gt;= 2). Add it to <code>Suggests</code>; guard chunks with <code><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace()</a></code>. Read each dataset’s help page and cite it. Describe the study in our own words.</li>

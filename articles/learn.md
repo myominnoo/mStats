@@ -50,6 +50,27 @@ run it as it is.
 | [Graphics: combining plots](https://myominnoo.github.io/mStats/articles/graphics-combining.md) | Facets, layers and several plots on a page. |
 | [Graphics: titles, labels and appearance](https://myominnoo.github.io/mStats/articles/graphics-options.md) | Text, size and colours. |
 
+## Epidemiology, the R way
+
+Investigations built around a study question. Each lesson names its
+data, explains the method, annotates the output and lists caveats.
+
+| Lesson | What you learn |
+|----|----|
+| [Outbreak investigation: describing time and person](https://myominnoo.github.io/mStats/articles/epi-outbreak-time-person.md) | Case definition, attack rates, epidemic curve and incubation period. |
+| [Outbreak investigation: comparing risk](https://myominnoo.github.io/mStats/articles/epi-outbreak-risk.md) | Risk ratios, attributable fractions and dose-response. |
+| [Odds ratios, confounding and effect modification](https://myominnoo.github.io/mStats/articles/epi-confounding.md) | Crude and Mantel-Haenszel odds ratios in a small outbreak. |
+| [Matched case-control studies](https://myominnoo.github.io/mStats/articles/epi-matched-case-control.md) | Matched pairs, conditional logistic regression and why matching matters. |
+| [Case-control study with a risk factor](https://myominnoo.github.io/mStats/articles/epi-case-control-logistic.md) | Adjusting with logistic regression, interaction and the choice of controls. |
+| [Counts and rates: Poisson and negative binomial regression](https://myominnoo.github.io/mStats/articles/epi-counts-and-rates.md) | Rate ratios, overdispersion and model comparison. |
+| [Categorical and ordinal outcomes](https://myominnoo.github.io/mStats/articles/epi-ordinal-outcomes.md) | Ordinal and multinomial logistic regression, proportional-odds check. |
+| [Survival: from Kaplan-Meier to Cox regression](https://myominnoo.github.io/mStats/articles/epi-survival.md) | Survival curves, log-rank test, hazard ratios and proportional hazards. |
+| [Stratified and curvilinear linear regression](https://myominnoo.github.io/mStats/articles/epi-linear-regression.md) | Interaction, curvature and adjustment for blood pressure. |
+| [Generalized linear models: choosing a link](https://myominnoo.github.io/mStats/articles/epi-glm.md) | Family, link and scale for a binary outcome. |
+| [Attitudes and scales for surveys](https://myominnoo.github.io/mStats/articles/epi-attitudes-scales.md) | Reversing items, Cronbach’s alpha and scale scores. |
+| [Tables for a manuscript](https://myominnoo.github.io/mStats/articles/epi-manuscript-tables.md) | Table 1, statistics by group and exporting tables. |
+| [Sample size and power](https://myominnoo.github.io/mStats/articles/epi-sample-size.md) | Planning studies for means, proportions and survival. |
+
 ## Modelling and epidemiology
 
 | Lesson | What you learn |

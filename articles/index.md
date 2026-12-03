@@ -67,6 +67,38 @@ their original learning sequence.
 - [Graphics: titles, labels and
   appearance](https://myominnoo.github.io/mStats/articles/graphics-options.md):
 
+### Epidemiology, the R way
+
+Investigations built around a study question, using epiDisplay’s
+teaching datasets.
+
+- [Outbreak investigation: describing time and
+  person](https://myominnoo.github.io/mStats/articles/epi-outbreak-time-person.md):
+- [Outbreak investigation: comparing
+  risk](https://myominnoo.github.io/mStats/articles/epi-outbreak-risk.md):
+- [Odds ratios, confounding and effect
+  modification](https://myominnoo.github.io/mStats/articles/epi-confounding.md):
+- [Matched case-control
+  studies](https://myominnoo.github.io/mStats/articles/epi-matched-case-control.md):
+- [Case-control study with a risk
+  factor](https://myominnoo.github.io/mStats/articles/epi-case-control-logistic.md):
+- [Counts and rates: Poisson and negative binomial
+  regression](https://myominnoo.github.io/mStats/articles/epi-counts-and-rates.md):
+- [Categorical and ordinal
+  outcomes](https://myominnoo.github.io/mStats/articles/epi-ordinal-outcomes.md):
+- [Survival: from Kaplan-Meier to Cox
+  regression](https://myominnoo.github.io/mStats/articles/epi-survival.md):
+- [Stratified and curvilinear linear
+  regression](https://myominnoo.github.io/mStats/articles/epi-linear-regression.md):
+- [Generalized linear models: choosing a
+  link](https://myominnoo.github.io/mStats/articles/epi-glm.md):
+- [Attitudes and scales for
+  surveys](https://myominnoo.github.io/mStats/articles/epi-attitudes-scales.md):
+- [Tables for a
+  manuscript](https://myominnoo.github.io/mStats/articles/epi-manuscript-tables.md):
+- [Sample size and
+  power](https://myominnoo.github.io/mStats/articles/epi-sample-size.md):
+
 ### Acock, the R way
 
 R-first research workflows inspired by A Gentle Introduction to Stata.
