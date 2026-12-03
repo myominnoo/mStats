@@ -42,9 +42,10 @@ when they are about to hit the usage limit. No such section is open.
 On 3 December 2026 the full verification ran clean on a machine with Pandoc
 3.14 and the benchmark reference packages installed: `verify.R full` all
 passed, `check_pkgdown()` found no problems, and `benchmarks/run.R` reported
-1773 matches, 30 known differences and 0 unexplained, of 1803 checks. Those
-totals differ slightly from the 1775 below; the regenerated `RESULTS.md` is
-not committed until the owner confirms it.
+1773 matches, 30 known differences and 0 unexplained, of 1803 checks. The
+earlier 1775-check total predates the zero-inflated, censored and `stmh`
+blocks; the 28 added checks all match, so nothing regressed. `RESULTS.md` and
+the results CSVs were regenerated and committed.
 
 ## Where things stand
 
@@ -54,7 +55,7 @@ not committed until the owner confirms it.
 | Branches | `main` only. `gh-pages` holds the built website; leave it to the pkgdown workflow |
 | Website | <https://myominnoo.github.io/mStats/>, rebuilt on every push to `main` |
 | CI | `R CMD check` on Windows, macOS and Ubuntu (release, devel, oldrel-1) |
-| Accuracy | 1775 benchmark checks: 1745 match, 30 known differences, 0 unexplained |
+| Accuracy | 1803 benchmark checks: 1773 match, 30 known differences, 0 unexplained |
 | CRAN | Not submitted. CRAN still has an old 3.x release |
 
 ## What has been done
