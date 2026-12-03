@@ -46,7 +46,7 @@
 
 <div id="mstats-status-and-handoff" class="section level1">
 
-<p>Where the project stands, what changed, and where it goes next. Read this first when you pick up work. Last updated 2 December 2026, at release 4.2.0 (<code>main</code>, tag <code>v4.2.0</code>).</p>
+<p>Where the project stands, what changed, and where it goes next. Read this first when you pick up work. Last updated 3 December 2026, at release candidate 4.3.0 (<code>main</code>, commit <code>57b5317</code> plus this handoff; tag <code>v4.3.0</code> not yet created).</p>
 <p>Related documents:</p>
 <ul><li>
 <a href="PLAN.html">PLAN.md</a>: design rules, phases and release specs.</li>
@@ -169,16 +169,34 @@
 </ul></div>
 <div class="section level2">
 <h2 id="where-we-go-next">Where we go next<a class="anchor" aria-label="anchor" href="#where-we-go-next"></a></h2>
-<p>In order of value. Each new command follows the same cycle: find the example printed in the Stata manual, add a benchmark block, write the command, then the help page, tests, journey, <code>_pkgdown.yml</code> entry and NEWS.</p>
 <ol style="list-style-type: decimal"><li>
-<strong>4.3.0</strong>: <code><a href="reference/table_stat.html">table_stat()</a></code> (Stata’s <code>table</code>) is in as development work and matches the 24 values printed in [R] table’s layout examples (benchmark block <code>table-1</code>). Pick the rest of 4.3.0 and release.</li>
+<strong>Release 4.3.0 (in progress).</strong> Code, docs, NEWS, <code>cran-comments.md</code> and the version are done; R-CMD-check (all platforms) and pkgdown passed on <code>57b5317</code>; local <code>R CMD check --as-cran</code> has 0 errors and 0 warnings. Remaining, in order:
+<ol style="list-style-type: decimal"><li>Read the win-builder R-devel result (resubmitted 3 December 2026 at about 5:15 PM; it goes to the maintainer address). If it was not received, check Spam, or resubmit with <code>devtools::check_win_devel()</code>.</li>
+<li>Tag and push: <code>git tag v4.3.0 &amp;&amp; git push origin v4.3.0</code>, then create the GitHub release from the NEWS.md 4.3.0 section.</li>
+<li>CRAN submission is the owner’s decision (it publishes under their name). The only expected NOTE is “possibly invalid ORCID”: the ID is valid (checksum X), so ignore it.</li>
+</ol></li>
 <li>
-<strong>More models</strong>: <code>zip</code>/<code>zinb</code> take <code>inflate = ~ vars</code> (done, checked against <code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl</a></code>). Next: other count or censored models.</li>
+<strong>Human review of vignettes (owner).</strong> All 44 vignettes are AI-checked and await review. Mark approved ones with <code>python3 guides/update-learn-status.py --human-ok SLUG ...</code>.</li>
 <li>
-<strong>CRAN</strong>: the check is clean. Submitting is the owner’s decision, since it publishes under their name. <code>cran-comments.md</code> is prepared; a win-builder R-devel check was submitted on 3 December 2026. Review its emailed result before deciding whether to submit.</li>
+<strong>Optional polish.</strong> The new caveat sections quote numbers typed from output; convert to inline <code>r</code> code if they drift. Benchmark the power commands and <code>lrtest</code> against Stata’s [PSS] and [R] manuals when a copy is available.</li>
 <li>
-<strong>Close known differences</strong>: 26 remain; most are Stata stopping its iterations at a looser tolerance. <code>stcrreg</code>’s variance is now exact.</li>
+<strong>More models</strong>: other count or censored models, then the 26 known differences (most are Stata’s looser stopping tolerance).</li>
+<li>
+<strong>Versioning rule</strong>: bump only the patch number from here (4.3.1, 4.3.2 …).</li>
 </ol></div>
+<div class="section level2">
+<h2 id="work-in-progress-handoff-for-the-next-session-written-3-december-2026">Work in progress (handoff for the next session, written 3 December 2026)<a class="anchor" aria-label="anchor" href="#work-in-progress-handoff-for-the-next-session-written-3-december-2026"></a></h2>
+<ul><li>
+<strong>Doing:</strong> release 4.3.0. Nothing is half-edited; the working tree was clean after <code>57b5317</code>. Only this STATUS.md edit was added after it.</li>
+<li>
+<strong>Verified:</strong> <code>verify.R full</code> ALL PASSED before the badge and figure-size changes; after them, a built-tarball <code>R CMD check --as-cran</code> (with <code>_R_CHECK_FORCE_SUGGESTS_=false</code>) gave Status 1 NOTE (ORCID), tests OK, <code>test-epi-tools.R</code> 9 passed, <code>check_pkgdown()</code> clean, GitHub CI green. Not re-run after the changes: <code>verify.R full</code>; run it on the new machine.</li>
+<li>
+<strong>Not verified:</strong> the win-builder result; how the new pill badges look in a browser (check the Learn page on the website once pkgdown deploys).</li>
+<li>
+<strong>New-machine setup:</strong> <code>git pull</code>; install the Suggests packages (Epi, MASS, outbreaks, mice, irr, pROC, ISwR, epiDisplay, brant, pscl, survival …) and run <code>R CMD INSTALL --no-docs .</code> before rendering vignettes, otherwise the old installed mStats is used.</li>
+<li>
+<strong>Left out of commits:</strong> nothing.</li>
+</ul></div>
 <div class="section level2">
 <h2 id="review-status-of-vignettes">Review status of vignettes<a class="anchor" aria-label="anchor" href="#review-status-of-vignettes"></a></h2>
 <p>Each vignette has one line after its setup chunk with two pill badges, styled inline so they look the same in the package, on the website and in dark mode: “AI check · passed <date>” (green) or “AI check · pending” (grey), and “Human review · pending” (amber) or “Human review · approved” (blue). Passed means the revision is done and each interpretation was checked against the rendered output. Change them with the helper, then commit:</date></p>

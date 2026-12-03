@@ -1,8 +1,9 @@
 # mStats status and handoff
 
 Where the project stands, what changed, and where it goes next. Read
-this first when you pick up work. Last updated 2 December 2026, at
-release 4.2.0 (`main`, tag `v4.2.0`).
+this first when you pick up work. Last updated 3 December 2026, at
+release candidate 4.3.0 (`main`, commit `57b5317` plus this handoff; tag
+`v4.3.0` not yet created).
 
 Related documents:
 
@@ -262,26 +263,50 @@ without its speed section; run the full form before committing results.
 
 ## Where we go next
 
-In order of value. Each new command follows the same cycle: find the
-example printed in the Stata manual, add a benchmark block, write the
-command, then the help page, tests, journey, `_pkgdown.yml` entry and
-NEWS.
+1.  **Release 4.3.0 (in progress).** Code, docs, NEWS,
+    `cran-comments.md` and the version are done; R-CMD-check (all
+    platforms) and pkgdown passed on `57b5317`; local
+    `R CMD check --as-cran` has 0 errors and 0 warnings. Remaining, in
+    order:
+    1.  Read the win-builder R-devel result (resubmitted 3 December 2026
+        at about 5:15 PM; it goes to the maintainer address). If it was
+        not received, check Spam, or resubmit with
+        `devtools::check_win_devel()`.
+    2.  Tag and push: `git tag v4.3.0 && git push origin v4.3.0`, then
+        create the GitHub release from the NEWS.md 4.3.0 section.
+    3.  CRAN submission is the owner’s decision (it publishes under
+        their name). The only expected NOTE is “possibly invalid ORCID”:
+        the ID is valid (checksum X), so ignore it.
+2.  **Human review of vignettes (owner).** All 44 vignettes are
+    AI-checked and await review. Mark approved ones with
+    `python3 guides/update-learn-status.py --human-ok SLUG ...`.
+3.  **Optional polish.** The new caveat sections quote numbers typed
+    from output; convert to inline `r` code if they drift. Benchmark the
+    power commands and `lrtest` against Stata’s \[PSS\] and \[R\]
+    manuals when a copy is available.
+4.  **More models**: other count or censored models, then the 26 known
+    differences (most are Stata’s looser stopping tolerance).
+5.  **Versioning rule**: bump only the patch number from here (4.3.1,
+    4.3.2 …).
 
-1.  **4.3.0**:
-    [`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md)
-    (Stata’s `table`) is in as development work and matches the 24
-    values printed in \[R\] table’s layout examples (benchmark block
-    `table-1`). Pick the rest of 4.3.0 and release.
-2.  **More models**: `zip`/`zinb` take `inflate = ~ vars` (done, checked
-    against
-    [`pscl::zeroinfl`](https://rdrr.io/pkg/pscl/man/zeroinfl.html)).
-    Next: other count or censored models.
-3.  **CRAN**: the check is clean. Submitting is the owner’s decision,
-    since it publishes under their name. `cran-comments.md` is prepared;
-    a win-builder R-devel check was submitted on 3 December 2026. Review
-    its emailed result before deciding whether to submit.
-4.  **Close known differences**: 26 remain; most are Stata stopping its
-    iterations at a looser tolerance. `stcrreg`’s variance is now exact.
+## Work in progress (handoff for the next session, written 3 December 2026)
+
+- **Doing:** release 4.3.0. Nothing is half-edited; the working tree was
+  clean after `57b5317`. Only this STATUS.md edit was added after it.
+- **Verified:** `verify.R full` ALL PASSED before the badge and
+  figure-size changes; after them, a built-tarball
+  `R CMD check --as-cran` (with `_R_CHECK_FORCE_SUGGESTS_=false`) gave
+  Status 1 NOTE (ORCID), tests OK, `test-epi-tools.R` 9 passed,
+  `check_pkgdown()` clean, GitHub CI green. Not re-run after the
+  changes: `verify.R full`; run it on the new machine.
+- **Not verified:** the win-builder result; how the new pill badges look
+  in a browser (check the Learn page on the website once pkgdown
+  deploys).
+- **New-machine setup:** `git pull`; install the Suggests packages (Epi,
+  MASS, outbreaks, mice, irr, pROC, ISwR, epiDisplay, brant, pscl,
+  survival …) and run `R CMD INSTALL --no-docs .` before rendering
+  vignettes, otherwise the old installed mStats is used.
+- **Left out of commits:** nothing.
 
 ## Review status of vignettes
 
