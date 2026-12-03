@@ -1,0 +1,177 @@
+---
+title: "Odds ratios, confounding and effect modification"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Odds ratios, confounding and effect modification}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+ok <- all(vapply(c("epiDisplay", "dplyr"), requireNamespace,
+                 logical(1), quietly = TRUE))
+knitr::opts_chunk$set(eval = ok)
+```
+
+When people are interviewed after they fall ill, the odds ratio is the natural
+measure of association, and a second exposure can distort it. This lesson uses
+a small food-poisoning outbreak to show the odds ratio, how an apparent effect
+disappears when you look within levels of another exposure (confounding), and
+what to do when strata are too thin to judge. It follows chapter 9 of
+Chongsuvivatwong's
+[*Analysis of Epidemiological Data Using R and Epicalc*](https://cran.r-project.org/doc/contrib/Epicalc_Book.pdf),
+with original code and wording.
+
+## The data
+
+`Oswego` (epiDisplay) describes 75 people who ate at a shared supper in the
+United States. Each has an age, sex, whether they became ill and whether they
+ate each of 14 foods. Illness is the outcome; every food is a possible
+exposure. With only 75 people, many tables have small cells, which matters
+below. Load it with `data(..., package = )`, not `library(epiDisplay)`, which
+would hide mStats commands.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+data(Oswego, package = "epiDisplay")
+oswego <- Oswego |>
+  as_tibble() |>
+  mutate(sex = as.character(sex), across(where(is.logical), as.integer))
+```
+
+The foods are stored as `TRUE`/`FALSE`; converting them to 1 and 0 makes tables
+read as "exposed" and "unexposed".
+
+## Method: the odds ratio
+
+The **odds** of illness are cases divided by non-cases. The **odds ratio**
+compares the odds in the exposed with the odds in the unexposed. It estimates
+the risk ratio when the illness is rare, but with a high attack rate such as
+here it overstates it. `cc()` is mStats's version of Stata's `cc`.
+
+```{r cc-vanilla}
+cc(oswego, ill, vanilla)
+```
+
+```{r vanilla-text, include = FALSE}
+v <- cc(oswego, ill, vanilla)$table
+or <- v$estimate[v$measure == "Odds ratio"]
+lo <- v$lower[v$measure == "Odds ratio"]
+hi <- v$upper[v$measure == "Odds ratio"]
+```
+
+**How to read this.** The upper block is the two-by-two table. About 93% of
+cases ate vanilla ice cream, against 38% of non-cases. The odds ratio is
+`r round(or, 1)` with an exact 95% interval from `r round(lo, 1)` to
+`r round(hi)`. The interval is wide because the sample is small, but even its
+lower end is far above 1. The attributable fractions say how much illness
+would be avoided if the exposure were removed and the link is causal.
+
+## Screening all the foods
+
+The same command over every food shows which one stands out:
+
+```{r foods}
+foods <- c("bakedham", "spinach", "mashedpota", "cabbagesal", "jello", "rolls",
+           "brownbread", "milk", "coffee", "water", "cakes", "vanilla",
+           "chocolate", "fruitsalad")
+
+odds_ratio <- function(food) {
+  x <- cc(oswego, ill, all_of(food))
+  t <- x$table[x$table$measure == "Odds ratio", ]
+  data.frame(food = food, odds_ratio = t$estimate, lower = t$lower,
+             upper = t$upper, p = x$stats$p)
+}
+
+bind_rows(lapply(foods, odds_ratio))
+```
+
+**Reading the table.** Vanilla ice cream has an odds ratio over 20; all the
+other foods have intervals that include 1. Chocolate ice cream has an odds
+ratio of about 0.4, which looks protective, though its interval includes 1.
+Screening 14 foods means about one in 20 would show a "significant" result by
+chance, so look for a large, consistent effect rather than one small p-value.
+
+## Confounding
+
+Is chocolate really protective? A confounder is linked to both the exposure and
+the outcome. People who ate chocolate ice cream may have been less likely to
+eat vanilla, and vanilla made people ill:
+
+```{r conf-table}
+oswego |>
+  group_by(vanilla) |>
+  tab(chocolate, col = TRUE)
+```
+
+Stratified analysis compares chocolate with illness inside each level of vanilla
+and combines the strata with the Mantel-Haenszel method:
+
+```{r mh}
+mhodds(oswego, ill, chocolate, by = vanilla)
+```
+
+```{r conf-text, include = FALSE}
+crude <- cc(oswego, ill, chocolate)$table
+crude_or <- crude$estimate[crude$measure == "Odds ratio"]
+```
+
+**Reading the result.** The crude odds ratio for chocolate is `r round(crude_or, 2)`.
+After controlling for vanilla, the combined Mantel-Haenszel odds ratio is
+close to 1. The apparent protection came from the fact that chocolate eaters
+tended to avoid vanilla. This is **confounding**: the crude and adjusted
+ratios differ, and the adjusted one is the better estimate of the chocolate effect
+if vanilla is the only confounder.
+
+For vanilla itself, the adjusted ratio stays high whatever the second dessert
+(see `mhodds(oswego, ill, vanilla, by = chocolate)`), so vanilla is not
+explained away.
+
+## Effect modification
+
+A different situation is **effect modification** (interaction): the odds ratio
+genuinely differs between strata, for example between men and women. The
+stratified output ends with a homogeneity test for that.
+
+```{r em}
+mhodds(oswego, ill, vanilla, by = sex)
+```
+
+**Reading this.** The ratio for women is about 22. For men it is infinite
+because no man who avoided vanilla was ill. The homogeneity test has no degrees of
+freedom (`chi2(0)`) and cannot be read, because only one stratum has a finite
+estimate. With 75 people the data are too thin to say whether the effect
+differs by sex.
+
+## Caveats and what to do
+
+- **Sparse cells.** Zero cells give infinite odds ratios and degenerate tests.
+  Use exact intervals, as `cc()` does for small tables; combine or coarsen strata
+  (for example, age bands rather than single years); and avoid stratifying on
+  more than one or two variables in a sample this small.
+- **Mantel-Haenszel assumes one common odds ratio.** If strata differ, a single
+  combined ratio hides that. Check the homogeneity test where it can be computed,
+  and report the stratum-specific ratios when they differ.
+- **Stratifying controls only what you stratify on.** Adjusting for vanilla does not
+  remove confounding by something unmeasured. For several confounders at once,
+  use logistic regression (see the [case-control lesson](epi-case-control-logistic.html)).
+- **Screening many foods.** With 14 foods, one or two apparent links are expected by
+  chance. State which exposures you looked at.
+- **Odds ratios exaggerate risk ratios when illness is common.** About 60%
+  of people here were ill, so read the ratio as an odds ratio, not as
+  "times as likely".
+
+## Quick reference
+
+| Task | mStats |
+|---|---|
+| Odds ratio, exact interval | `cc(data, outcome, exposure)` |
+| Stratified (Mantel-Haenszel) odds ratio | `mhodds(data, outcome, exposure, by = z)` |
+| Odds across exposure levels, trend | `tabodds(data, outcome, exposure)` |
+| Compare crude and adjusted | `cc()` and `mhodds()` on the same pair |
+
+Next: [Matched case-control studies](epi-matched-case-control.html).
+[All lessons](learn.html).

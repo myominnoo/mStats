@@ -28,6 +28,7 @@ Suggests:
     dplyr,
     brant,
     Epi,
+    epiDisplay,
     ggplot2,
     haven,
     irr,

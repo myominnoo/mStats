@@ -247,7 +247,9 @@ a sample (data box and caveats for batch 1) for tone review.
 
 ## Epidemiology, the R way: detailed plan (Epicalc-based series)
 
-Proposed 3 December 2026; nothing written yet. The topic map, dataset source
+Proposed 3 December 2026. **L1 to L12 and the sample-size lesson (gap 1) were written on
+3 December 2026** as `vignettes/epi-*.Rmd`. Still to do: the owner's review of
+every interpretation. The topic map, dataset source
 and gaps are in [guides/epicalc-vignettes.md](guides/epicalc-vignettes.md);
 this section is the work plan. Source: Chongsuvivatwong's Epicalc book, used
 for lesson topics and teaching order only. Original wording and code.

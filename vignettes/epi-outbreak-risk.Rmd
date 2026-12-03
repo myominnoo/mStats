@@ -1,0 +1,179 @@
+---
+title: "Outbreak investigation: comparing risk"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Outbreak investigation: comparing risk}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
+                      fig.height = 3.5, out.width = "100%")
+ok <- all(vapply(c("epiDisplay", "dplyr", "ggplot2"), requireNamespace,
+                 logical(1), quietly = TRUE))
+knitr::opts_chunk$set(eval = ok)
+```
+
+Once an outbreak is described, the next question is which exposure is
+responsible. This lesson compares the risk of illness between people who did and
+did not eat each food, then checks whether risk climbs with the amount eaten.
+It continues [the previous lesson](epi-outbreak-time-person.html) and follows
+chapter 8 of Chongsuvivatwong's
+[*Analysis of Epidemiological Data Using R and Epicalc*](https://cran.r-project.org/doc/contrib/Epicalc_Book.pdf),
+with original code and wording.
+
+## The data
+
+The same sports-day food-poisoning data (`Outbreak` in epiDisplay; 1094 people).
+The exposures are four items eaten at the meal: beef curry, salted egg,
+eclairs (a count, from none to many) and water. The outcome is illness under
+the case definition from the previous lesson. Load the data with
+`data(..., package = )` and not `library(epiDisplay)`, which would hide mStats
+commands.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+library(ggplot2)
+
+data(Outbreak, package = "epiDisplay")
+
+outbreak <- Outbreak |>
+  as_tibble() |>
+  mutate(
+    sex = factor(sex, levels = 0:1, labels = c("Female", "Male")),
+    across(c(beefcurry, saltegg, water), \(x) na_if(x, 9)),
+    eclair = na_if(eclair, 90),
+    ate_eclair = as.integer(eclair > 0),
+    case = as.integer(nausea + vomiting + abdpain + diarrhea > 0)
+  )
+```
+
+Unknown food codes (9, and 90 for eclairs) become `NA` first. R would
+otherwise count them as amounts eaten.
+
+## Method: risk ratio and attributable fraction
+
+`cs()` is mStats's version of Stata's `cs`, for a cohort or cross-sectional
+survey. It gives the **risk ratio** (risk in the exposed divided by risk in the
+unexposed), the **risk difference**, and two attributable fractions: the share
+of cases among the exposed, and in the whole group, that the exposure explains
+if the link is causal.
+
+```{r cs-eclair}
+cs(outbreak, case, ate_eclair)
+```
+
+```{r eclair-text, include = FALSE}
+e <- cs(outbreak, case, ate_eclair)$table
+rr <- e$estimate[e$measure == "Risk ratio"]
+af <- e$estimate[e$measure == "Attr. frac. ex."]
+lo <- e$lower[e$measure == "Risk ratio"]
+hi <- e$upper[e$measure == "Risk ratio"]
+```
+
+**How to read this.** The box at the top is the two-by-two table with each
+group's risk. The risk ratio is `r round(rr, 1)` (95% CI `r round(lo, 1)` to
+`r round(hi, 1)`): people who ate an eclair were about
+`r round(rr)` times as likely to fall ill as those who did not. The attributable
+fraction among the exposed is `r round(100 * af)`%, so
+`r round(100 * af)`% of illness in eclair eaters would be avoided without the
+exposure, if the link is causal. The chi-squared test at the bottom asks
+whether the two risks could be equal; here the evidence against is strong.
+
+## One exposure at a time
+
+Eclairs are not the only food. Applying the same command to each food shows
+how they compare. A short function gathers the risk ratio and its interval
+into one table:
+
+```{r foods}
+risk_ratio <- function(food) {
+  x <- cs(outbreak, case, all_of(food))
+  t <- x$table[x$table$measure == "Risk ratio", ]
+  data.frame(food = food, risk_ratio = t$estimate, lower = t$lower,
+             upper = t$upper, p = x$stats$p)
+}
+
+bind_rows(lapply(c("ate_eclair", "beefcurry", "saltegg", "water"), risk_ratio))
+```
+
+**Reading the table.** Eclairs stand far apart, with a risk ratio near 11.
+Beef curry and salted egg also have ratios above 1 (about 1.9), with intervals
+that exclude 1. But almost everyone ate them (over 95%), so the unexposed group
+is tiny and the two foods may simply travel with eclairs. Water has a ratio near
+1 with a wide interval, so there is no sign of a link. A ratio of 1 means no
+difference in risk; an interval that includes 1 means the data are compatible with
+no difference.
+
+## Dose-response
+
+If a food causes illness, more of it should usually mean more risk. Group the
+number of eclairs, then look at the risk in each group:
+
+```{r dose}
+dose <- outbreak |>
+  filter(!is.na(eclair)) |>
+  mutate(eclairs = cut(eclair, c(-1, 0, 0.5, 1, 2, Inf),
+                       labels = c("none", "half", "1", "2", "3 or more")))
+
+dose |>
+  group_by(eclairs) |>
+  summarise(people = n(), cases = sum(case), risk = mean(case))
+```
+
+```{r dose-plot}
+dose |>
+  group_by(eclairs) |>
+  summarise(risk = mean(case)) |>
+  ggplot(aes(eclairs, risk)) +
+  geom_col() +
+  labs(x = "Eclairs eaten", y = "Attack rate")
+```
+
+`nptrend()` tests for a trend across the ordered groups:
+
+```{r trend}
+dose |>
+  mutate(group = as.integer(eclairs)) |>
+  nptrend(case, by = group)
+```
+
+**Reading the trend.** Risk is lowest in people who ate none (about 5%) and
+rises with amount from one eclair upwards: about 46% for one, 55% for two and
+67% for three or more. The "half" group has only 15 people, so its high risk
+is not reliable. The trend test (`Prob > z` near 0) is a test for a monotone
+pattern, so it says that risk tends to rise with amount. It does not say that
+every step is higher. The step from none to some is by far the largest.
+
+## Caveats and what to do
+
+- **Many exposures were tested.** Looking at four foods makes a chance finding
+  likelier. Name the foods you looked at in advance, or adjust the
+  threshold (for example, divide 0.05 by the number tested).
+- **Foods are eaten together.** An association for one food can reflect another
+  eaten alongside it. Compare risk within each level of a second food, as the next
+  lesson does with stratified tables.
+- **Missing amounts cost data.** Over a hundred people have an unknown eclair
+  count and drop from the dose-response tables. Check that their attack rate
+  is similar to the rest; if it is not, the results could be biased.
+- **Recall.** Who remembers eating what is imperfect, and people who feel
+  ill may remember differently from those who do not. Where records exist,
+  such as a menu list, prefer them.
+- **Risk ratios need a defined population.** Here everyone at the event was
+  surveyed, so risks are attack rates. In a sample of an unknown population
+  the same numbers would not be risks, and odds ratios would be the safer
+  choice.
+
+## Quick reference
+
+| Task | mStats |
+|---|---|
+| Risk ratio, risk difference, attributable fractions | `cs(data, outcome, exposure)` |
+| Same, for several exposures | a short function over `cs()` |
+| Risk by exposure level | `group_by(level) \|> summarise(risk = mean(case))` |
+| Trend across ordered groups | `nptrend(data, outcome, by = group)` |
+
+Next: [Odds ratios, confounding and effect modification](epi-confounding.html).
+[All lessons](learn.html).

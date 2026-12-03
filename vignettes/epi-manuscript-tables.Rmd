@@ -1,0 +1,162 @@
+---
+title: "Tables for a manuscript"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tables for a manuscript}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+ok <- all(vapply(c("epiDisplay", "dplyr", "knitr", "tidyr"), requireNamespace,
+                 logical(1), quietly = TRUE))
+knitr::opts_chunk$set(eval = ok)
+```
+
+The first table of most epidemiological papers describes the study groups side
+by side. This lesson builds that table with `dtable()`, adds statistics with
+`table_stat()`, reads it critically (a Table 1 often shows where a later
+analysis could go wrong), and turns the result into a data frame ready for a
+word processor. It follows chapter 27 of Chongsuvivatwong's
+[*Analysis of Epidemiological Data Using R and Epicalc*](https://cran.r-project.org/doc/contrib/Epicalc_Book.pdf),
+with original code and wording.
+
+## The data
+
+The same cancer follow-up data as in the
+[survival lesson](epi-survival.html): `Compaq` (epiDisplay), 1064 patients treated
+in a public or a private hospital, with age group, stage at diagnosis,
+socio-economic level, follow-up time in years (`year`) and death (`status`). Load
+it with `data(..., package = )` and do not attach epiDisplay, which would hide
+mStats commands.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+data(Compaq, package = "epiDisplay")
+compaq <- as_tibble(Compaq) |>
+  mutate(died = as.integer(status == 1))
+```
+
+## Table 1 with `dtable()`
+
+Group by the column variable (here the hospital) and list the variables to
+describe. Categorical variables show counts and column percentages; numeric ones
+show the mean and standard deviation. `test = TRUE` adds a p-value for each row.
+
+```{r table1}
+compaq |>
+  group_by(hospital) |>
+  dtable(agegr, stage, ses, year, died, factor = died, test = TRUE)
+```
+
+**How to read this.** The first row gives the group sizes. Under each variable the
+columns are the percentage within each hospital (the column percentage) and an
+overall column. The last column tests whether the variable differs between
+hospitals: Pearson's chi-squared for categories, a one-way analysis of variance for
+the numeric `year`. `factor = died` makes the 0/1 variable print as a category
+rather than a mean.
+
+The table shows a lot beyond the p-values:
+
+- Private-hospital patients were younger and presented earlier: 60% were stage 1,
+  against 46% in public hospitals.
+- Stage 3 is almost absent in private hospitals (3 patients), which is why the stage
+  estimates in the survival lesson were unstable.
+- Deaths were fewer in private hospitals (24% against 41%), but follow-up was also
+  longer on average, so the raw proportions do not compare like with like.
+
+This is the real use of a Table 1: it shows how the groups differ before any model
+is fitted, and so what an adjusted analysis has to deal with.
+
+## Adding statistics with `table_stat()`
+
+`table_stat()` gives any statistic for each category. Median follow-up by stage and
+hospital, with counts:
+
+```{r table-stat}
+compaq |>
+  group_by(hospital) |>
+  table_stat(stage, var = year, statistic = c("n", "median"))
+```
+
+The first line in each cell is the count and the second the median follow-up
+(years). The cells with few patients (stage 3 in private hospitals) have unreliable
+medians.
+
+## From console to manuscript
+
+A printed table is for you; a manuscript needs the numbers in a data frame. Every
+mStats report keeps its numbers: `as.data.frame()` returns the long form of a
+`dtable`.
+
+```{r data-frame}
+table1 <- compaq |>
+  group_by(hospital) |>
+  dtable(agegr, stage, ses, factor = NULL)
+
+head(as.data.frame(table1), 6)
+```
+
+The columns give the variable, level, hospital column, kind of row, count and
+percentage. From here, reshape to your layout with ordinary tidyverse code, for
+example one column per hospital with the count and percentage already combined:
+
+```{r wide}
+as.data.frame(table1) |>
+  filter(kind == "factor") |>
+  mutate(cell = sprintf("%d (%.1f%%)", n, percent)) |>
+  select(variable, level, column, cell) |>
+  tidyr::pivot_wider(names_from = column, values_from = cell) |>
+  head(8)
+```
+
+`knitr::kable()` turns any data frame into a table that renders in HTML, PDF or
+Word when you knit an R Markdown document:
+
+```{r kable}
+as.data.frame(table1) |>
+  filter(variable == "stage", column != "Total") |>
+  mutate(cell = sprintf("%d (%.1f%%)", n, percent)) |>
+  select(level, column, cell) |>
+  tidyr::pivot_wider(names_from = column, values_from = cell) |>
+  knitr::kable(col.names = c("Stage", "Public hospital", "Private hospital"))
+```
+
+For Word documents or journal templates, packages such as flextable or gt take the
+same data frame and handle fonts, borders and spacing. Writing the data frame to a
+file with `write.csv()` also works if you format the table in a spreadsheet.
+
+## Caveats and what to do
+
+- **A p-value in Table 1 is of limited use.** In observational data the groups differ
+  for reasons that tests cannot fix, and with large samples trivial differences are
+  "significant". Report the sizes of differences (percentages, means), and consider
+  leaving out the test column, as many journals now ask.
+- **Column percentages answer one question.** They show the make-up of each group.
+  To compare outcome rates (deaths per hospital) use row percentages, or an
+  attack or incidence rate, and say which you used.
+- **Do not describe skewed variables by mean and standard deviation.** Follow-up
+  time and costs are usually better summarised by the median and range. Choose the
+  statistic with `table_stat()`.
+- **Small cells.** A percentage of three patients (1.1%) looks as precise as one of
+  300. Always show counts, and consider combining categories.
+- **Missing data.** `dtable()` reports on what is there. Count missing values
+  separately and say how many people each row is based on.
+- **Reproducibility.** Build tables in code, not by pasting numbers. When the data
+  change, re-knitting updates every figure.
+
+## Quick reference
+
+| Task | mStats |
+|---|---|
+| Table 1 by group | `group_by(g) \|> dtable(x1, x2, test = TRUE)` |
+| Show 0/1 variable as a category | `factor = x` |
+| Statistics for each category | `table_stat(data, row, var = y, statistic = c("n", "median"))` |
+| Numbers as a data frame | `as.data.frame(table1)` |
+| Render a table | `knitr::kable(df)` |
+
+Next: [Sample size and power](epi-sample-size.html).
+[All lessons](learn.html).

@@ -1,0 +1,144 @@
+---
+title: "Matched case-control studies"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Matched case-control studies}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+ok <- all(vapply(c("epiDisplay", "dplyr", "survival"), requireNamespace,
+                 logical(1), quietly = TRUE))
+knitr::opts_chunk$set(eval = ok)
+```
+
+In a matched case-control study each case is paired with one or more controls
+chosen to resemble the case on factors such as age and sex. The matching must
+be respected in the analysis. This lesson analyses matched pairs with `mcc()`,
+then matched sets with several controls using conditional logistic regression,
+and shows what is lost if the matching is ignored. It follows chapter 16 of
+Chongsuvivatwong's
+[*Analysis of Epidemiological Data Using R and Epicalc*](https://cran.r-project.org/doc/contrib/Epicalc_Book.pdf),
+with original code and wording.
+
+## The data
+
+epiDisplay's `VC1to6` and `VC1to1` hold the same small study of oesophageal
+cancer in southern Thailand: 26 cases, each matched to one to six controls
+(`matset` numbers the matched set). Three exposures are recorded as 0/1:
+`smoking`, `alcohol` and `rubber` (ever worked in the rubber industry).
+`VC1to6` has all 119 people; `VC1to1` keeps one control per case (52 people).
+The study is small, so intervals are wide. Load the data with
+`data(..., package = )` and do not attach epiDisplay, which would hide mStats
+commands.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+data(VC1to1, package = "epiDisplay")
+data(VC1to6, package = "epiDisplay")
+```
+
+## One control per case: `mcc()`
+
+With 1:1 matching, only pairs that disagree on the exposure carry information.
+`mcc()` takes one row per pair, so first put each pair on a single row:
+
+```{r pairs}
+pairs <- VC1to1 |>
+  group_by(matset) |>
+  summarise(alcohol_case = alcohol[case == 1],
+            alcohol_control = alcohol[case == 0])
+
+mcc(pairs, alcohol_case, alcohol_control)
+```
+
+```{r mcc-text, include = FALSE}
+m <- mcc(pairs, alcohol_case, alcohol_control)$table
+or <- m$estimate[m$measure == "odds ratio"]
+```
+
+**How to read this.** The top table counts pairs by whether the case and the
+control drank. The pairs where both or neither drank (the diagonal) give no
+information about the exposure's effect. The matched odds ratio is the ratio of
+the two off-diagonal counts, here `r round(or, 1)`: in pairs that disagree, the
+case was the drinker 4.5 times as often as the control. The exact interval is
+wide (it includes 1), and McNemar's test is borderline. With only 26 pairs, the
+estimate is imprecise.
+
+## Several controls per case: conditional logistic regression
+
+With more than one control, or with several exposures at once, use
+`clogit_reg()`. It conditions on each matched set, so differences between sets
+(including the matching factors) drop out. `group` names the matched set:
+
+```{r clogit}
+fit <- clogit_reg(VC1to6, case ~ smoking + rubber + alcohol,
+                  group = matset, or = TRUE)
+fit
+```
+
+**How to read this.** Each row is an odds ratio adjusted for the other two
+exposures. Alcohol has an odds ratio of about 5 with an interval from about 1.6
+to 17, so heavy uncertainty but little support for no effect. Smoking and rubber
+work have intervals that include 1. The test at the top compares the model
+with one that has no exposures.
+
+To check the numbers, the survival package fits the same model:
+
+```{r check, message = FALSE}
+library(survival)
+summary(clogit(case ~ smoking + rubber + alcohol + strata(matset),
+               data = VC1to6))$coefficients
+```
+
+The coefficients and standard errors agree with the mStats output.
+
+## What matching changes
+
+Ordinary logistic regression ignores the sets and treats all 119 people as
+unrelated:
+
+```{r unmatched}
+logistic(VC1to6, case ~ smoking + rubber + alcohol)
+```
+
+The estimate for alcohol is smaller (about 3.2 against 5.3) than the conditional
+one. Ignoring matching pulls ratios towards 1 when the matching factors are
+related to exposure, which is what matching is meant to control. The unmatched
+model also adds an intercept that has no meaning here.
+
+## Caveats and what to do
+
+- **Small sample.** There are 26 cases, so intervals are wide and estimates
+  depend on a few pairs. Report intervals, not only p-values, and avoid
+  adjusting for many variables (a common rule is about ten cases per
+  variable). If the model will not fit or an interval is absurdly large, drop
+  the variable or use exact methods.
+- **Matching variables cannot be studied.** Anything used for matching is
+  controlled by design and has no estimate. If its effect matters, match on
+  fewer factors or use an unmatched design with adjustment.
+- **Overmatching.** Matching on something affected by the exposure, or
+  too closely related to it, hides a real effect. Match only on factors that
+  predict the outcome and are not on the causal path.
+- **Only informative sets count.** Sets where every member has the same exposure
+  contribute nothing. The effective sample can be much smaller than the number
+  of people.
+- **Recall and selection bias.** Exposure here is self-reported after
+  diagnosis, and controls may not represent the source population. Matching does
+  not fix either.
+
+## Quick reference
+
+| Task | mStats |
+|---|---|
+| 1:1 pairs, McNemar and matched odds ratio | `mcc(pairs, case_exposed, control_exposed)` |
+| Matched sets, one or several exposures | `clogit_reg(data, y ~ x1 + x2, group = set, or = TRUE)` |
+| Compare with an unmatched analysis | `logistic(data, y ~ x1 + x2)` |
+| Cross-check | `survival::clogit(y ~ x + strata(set))` |
+
+Next: [Case-control study with a risk factor](epi-case-control-logistic.html).
+[All lessons](learn.html).

@@ -1,0 +1,164 @@
+---
+title: "Attitudes and scales for surveys"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Attitudes and scales for surveys}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+ok <- all(vapply(c("epiDisplay", "dplyr"), requireNamespace,
+                 logical(1), quietly = TRUE))
+knitr::opts_chunk$set(eval = ok)
+```
+
+Attitude surveys ask many questions that are meant to measure one underlying
+idea. Before adding the answers into a score you should check that they belong
+together. This lesson builds and checks a job-attitude scale: it reverses negatively
+worded items, measures internal consistency with Cronbach's alpha, drops items that
+do not fit, and compares the resulting score between groups. It follows chapter 23
+of Chongsuvivatwong's
+[*Analysis of Epidemiological Data Using R and Epicalc*](https://cran.r-project.org/doc/contrib/Epicalc_Book.pdf);
+see also [From questionnaire to analysis-ready data](questionnaire-to-analysis-ready-data.html)
+for a longer treatment. The code and wording are original.
+
+## The data
+
+`Attitudes` (epiDisplay) has answers from 136 hospital staff to 18 statements about
+giving service to clients. Each answer is on a five-point scale from 1 (strongly
+disagree) to 5 (strongly agree). It also records sex and department. Statements
+such as "I have pride in my job" (`qa1`) are positive; some, such as "I would change
+my job if I had the chance" (`qa6`), are negative. A few answers are missing. The
+sample is small and drawn from one hospital, so it describes those staff, not
+hospital staff in general. Load the data with `data(..., package = )` and do not
+attach epiDisplay, which would hide mStats commands.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+data(Attitudes, package = "epiDisplay")
+attitudes <- as_tibble(Attitudes)
+items <- paste0("qa", 1:18)
+
+colSums(is.na(attitudes[items]))[colSums(is.na(attitudes[items])) > 0]
+```
+
+Five items have one or two missing answers. They matter below, because several
+commands drop any respondent with a gap.
+
+## Reversing negative items
+
+Cronbach's alpha assumes that a higher answer always means more of the same thing.
+If some statements are worded the other way, their scores must be reversed first.
+On a 1 to 5 scale, the reversed score is 6 minus the answer. Which items to reverse
+is a judgement about wording: here, `qa3` ("I feel difficulty in giving service"),
+`qa6` (would change job) and `qa16` (clients who expect smiles put pressure on us).
+
+```{r reverse}
+scored <- attitudes |>
+  mutate(across(c(qa3, qa6, qa16), \(x) 6 - x))
+```
+
+## Method: Cronbach's alpha and item diagnostics
+
+Alpha summarises how strongly the items move together: near 0 means unrelated,
+near 1 means highly consistent. `alpha()` with `item = TRUE` also shows, for each
+item, its correlation with the sum of the other items (**item-rest** correlation) and
+what alpha would be if that item were dropped. First on the raw, unreversed answers:
+
+```{r alpha-raw}
+alpha(attitudes, all_of(items))
+```
+
+Then with the three negative items reversed:
+
+```{r alpha-reversed}
+alpha(scored, all_of(items), item = TRUE)
+```
+
+**How to read this.** Alpha is 0.48 before reversing and 0.65 after: treating the
+negative items as negative improves consistency a lot. Look at the item-rest column.
+Items 1, 2, 4, 7, 8 and 9 correlate 0.43 to 0.57 with the rest, so they measure the
+shared idea well. But `qa12`, `qa13` and `qa17` correlate with the rest near zero (or,
+for `qa13`, negatively): they ask about how to treat clients who break rules or are
+self-centred, which may be a different idea from pride and satisfaction in work. The
+"alpha if dropped" column agrees: dropping any of those three raises alpha.
+
+## Dropping weak items
+
+Remove the three poorly fitting items and recompute:
+
+```{r alpha-final}
+keep <- paste0("qa", setdiff(1:18, c(12, 13, 17)))
+alpha(scored, all_of(keep), item = TRUE)
+```
+
+Alpha rises to about 0.74. A value of 0.7 or more is often called acceptable for a
+research scale, but that is a convention, not a law. Note that `qa11` still has a low
+item-rest correlation (0.07); one could drop it as well.
+
+## Forming the score and comparing groups
+
+Average the answers across the kept items for each person. `rowwise()` computes one
+mean per row, and `na.rm = TRUE` lets people with one gap keep a score from their
+remaining answers:
+
+```{r score}
+scored <- scored |>
+  rowwise() |>
+  mutate(score = mean(c_across(all_of(keep)), na.rm = TRUE)) |>
+  ungroup()
+
+summ(scored, score)
+```
+
+The average score is about 4.0 on the 1 to 5 scale: attitudes are positive overall.
+Compare men and women, and the five departments:
+
+```{r compare}
+ttest(scored, score, by = sex)
+oneway(scored, score, dep)
+```
+
+**Reading the tests.** The mean score differs by only about 0.02 between women and
+men (p about 0.75), and the departments differ little (p about 0.39). There is no
+evidence of a difference in attitude by sex or department. The departments are
+small, though (6 to 74 people), so a real difference of moderate size could be
+missed.
+
+## Caveats and what to do
+
+- **Alpha is not validity.** A high alpha shows the items agree with each other, not
+  that they measure what you intend. It also rises with more items. Use alpha with
+  content review and, where possible, comparison with an outside measure.
+- **Choosing items by their alpha flatters the scale.** Dropping items to raise alpha
+  fits the sample at hand, so the figure will be lower in new data. Decide the scale
+  in advance, or confirm on a second sample.
+- **Reversal is a judgement.** Check the wording of each item, and compare alpha with
+  and without each reversal, as above. A wrong reversal lowers alpha.
+- **One dimension is assumed.** If the items form two or more groups (for example,
+  job pride and views on clients), a single alpha hides it. Factor analysis would
+  look for this and is not in mStats; see the psych package.
+- **Missing answers.** `alpha()` uses only respondents with every item (132 of 136
+  here). Averaging available items, as in the score above, keeps more people, but
+  assumes a missing answer would have been like the others. Report how many
+  responses were missing.
+- **Ordinal answers.** A five-point rating is ordered, not truly numeric. Means and
+  t-tests are routine but approximate; `ranksum()` or `oneway()` on ranks is a
+  cautious alternative.
+
+## Quick reference
+
+| Task | mStats and tidyverse |
+|---|---|
+| Reverse a 1 to 5 item | `mutate(x = 6 - x)` |
+| Cronbach's alpha | `alpha(data, all_of(items))` |
+| Item-rest and alpha-if-dropped | `alpha(data, all_of(items), item = TRUE)` |
+| Score per person | `rowwise() \|> mutate(score = mean(c_across(...)))` |
+| Compare groups | `ttest(data, score, by = g)`, `oneway(data, score, g)` |
+
+Next: [Tables for a manuscript](epi-manuscript-tables.html).
+[All lessons](learn.html).

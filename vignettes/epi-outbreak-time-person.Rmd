@@ -1,0 +1,195 @@
+---
+title: "Outbreak investigation: describing time and person"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Outbreak investigation: describing time and person}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
+                      fig.height = 3.5, out.width = "100%")
+ok <- all(vapply(c("epiDisplay", "dplyr", "ggplot2"), requireNamespace,
+                 logical(1), quietly = TRUE))
+knitr::opts_chunk$set(eval = ok)
+```
+
+The first job in an outbreak is to describe it: who fell ill, and when. This
+lesson follows the ordering of chapters 7 and 8 of Chongsuvivatwong's
+[*Analysis of Epidemiological Data Using R and Epicalc*](https://cran.r-project.org/doc/contrib/Epicalc_Book.pdf)
+and rebuilds the analysis with mStats and tidyverse code. The next lesson
+compares risks.
+
+## The data
+
+`Outbreak` comes from the epiDisplay package: a food-poisoning outbreak after a
+school sports day in Thailand in 1990, with one row for each of 1094 people.
+It records sex, age, the time the person ate and, for those who fell ill, the
+time symptoms began, plus four symptoms and the foods eaten (beef curry, salted
+egg, eclairs and water). This is a cross-sectional survey of everyone present,
+so it can give attack rates but not a sample of the wider population.
+
+Load it with `data(..., package = )` rather than `library(epiDisplay)`:
+attaching epiDisplay would hide mStats commands such as `cc()`, `cs()` and
+`tab()`.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+library(ggplot2)
+
+data(Outbreak, package = "epiDisplay")
+```
+
+## Cleaning the codes
+
+The data use codes that R would otherwise treat as real values: 9 and 99 mean
+"unknown" for the foods and for age, and 90 means unknown for the number of
+eclairs. Times are stored as text like `25330825180000`. The year is in the
+Buddhist calendar, which is 543 years ahead of the Gregorian one, so 2533 is
+1990. Turn each of these into a proper R value once, at the start:
+
+```{r clean}
+stamp <- function(x) {
+  x <- as.character(x)
+  year <- as.integer(substr(x, 1, 4)) - 543
+  as.POSIXct(paste0(year, substr(x, 5, 14)), format = "%Y%m%d%H%M%S", tz = "UTC")
+}
+
+outbreak <- Outbreak |>
+  as_tibble() |>
+  mutate(
+    sex = factor(sex, levels = 0:1, labels = c("Female", "Male")),
+    age = na_if(age, 99),
+    across(c(beefcurry, saltegg, water), \(x) na_if(x, 9)),
+    eclair = na_if(eclair, 90),
+    ate = stamp(exptime),
+    onset = stamp(onset)
+  )
+```
+
+## Case definition
+
+An outbreak case needs a definition that can be applied the same way to
+everyone. Here, a case is anyone with at least one of nausea, vomiting,
+abdominal pain or diarrhoea:
+
+```{r case}
+outbreak <- outbreak |>
+  mutate(case = as.integer(nausea + vomiting + abdpain + diarrhea > 0))
+
+tab(outbreak, case)
+```
+
+**How to read this.** `Freq.` is the number of people, and `Percent` the share of
+everyone surveyed. The second row is the **attack rate**: cases divided by
+people at risk.
+
+```{r rates, include = FALSE}
+n_case <- sum(outbreak$case)
+n_all <- nrow(outbreak)
+rate <- round(100 * mean(outbreak$case), 1)
+no_onset <- sum(outbreak$case == 1 & is.na(outbreak$onset))
+extra_onset <- sum(outbreak$case == 0 & !is.na(outbreak$onset))
+```
+
+By this definition `r n_case` of `r n_all` people were ill, an attack rate of
+`r rate`%. The definition and the onset time do not agree perfectly:
+`r no_onset` cases have no recorded onset, and `r extra_onset` people with no
+symptom have one. Both are small, and a sensible rule is to state the
+definition and report the counts under each version.
+
+## Person: sex and age
+
+Attack rates by group show who was affected. `group_by()` makes `tab()` give
+a two-way table, with column percentages:
+
+```{r sex}
+outbreak |>
+  group_by(sex) |>
+  tab(case, col = TRUE)
+```
+
+```{r age}
+outbreak |>
+  filter(!is.na(age)) |>
+  mutate(age_group = cut(age, c(0, 14, 19, Inf),
+                         labels = c("under 15", "15 to 19", "20 and over"))) |>
+  group_by(age_group) |>
+  summarise(people = n(), cases = sum(case), attack_rate = mean(case))
+```
+
+```{r person-text, include = FALSE}
+by_sex <- outbreak |> group_by(sex) |> summarise(r = round(100 * mean(case)))
+```
+
+**Reading the tables.** Males had a higher attack rate (`r by_sex$r[2]`%) than
+females (`r by_sex$r[1]`%). Attack rates by age group are close, so age alone
+does not explain who became ill. Whether the sex difference is real or due to
+what each sex ate is a question for the next lesson.
+
+## Time: the epidemic curve
+
+`epi_curve()` counts onsets by interval and fills the empty ones, so the table
+plots directly:
+
+```{r curve}
+curve <- outbreak |>
+  filter(!is.na(onset)) |>
+  epi_curve(onset, "hour")
+
+ggplot(curve$table, aes(period, cases)) +
+  geom_col(width = 3000) +
+  labs(x = "Hour of onset", y = "Cases",
+       title = "Onsets of illness after the sports-day meal")
+```
+
+```{r curve-text, include = FALSE}
+peak <- curve$table[which.max(curve$table$cases), ]
+span <- diff(range(curve$table$period))
+```
+
+**Reading the curve.** Onsets rise sharply and fall again within a few hours,
+peaking at `r format(peak$period, "%H:%M")` with `r peak$cases` cases. A single
+sharp peak followed by a short tail points to one meal, a single point source.
+The incubation period is the time from eating to onset:
+
+```{r incubation}
+outbreak |>
+  mutate(hours = as.numeric(difftime(onset, ate, units = "hours"))) |>
+  summ(hours, detail = TRUE)
+```
+
+The median incubation is the 50% point in the output. A short and tight
+incubation period suggests a preformed toxin or a similar fast-acting agent,
+rather than an infection that must multiply in the body. The data cannot say
+which agent; that needs laboratory results.
+
+## Caveats and what to do
+
+- **The case definition shapes every count.** A looser definition adds mild
+  or unrelated illness; a stricter one misses real cases. Report counts under
+  the main definition and one alternative, here symptoms against recorded onset.
+- **Unknown codes can masquerade as data.** A 99 for age or a 9 for a food
+  would be averaged or counted if left in. Recode unknowns to `NA` first and
+  count them (`count_obs()` or `tab(..., missing = TRUE)`).
+- **Onset times are recalled, not measured.** Rounding to the hour or half
+  hour makes the curve look steadier than events were. Use wide intervals
+  (hours here) rather than minutes.
+- **An attack rate is not the whole story.** Rates by sex or age describe who
+  was ill, not why. Comparing the risk by food is the next lesson, and it
+  needs care about foods eaten together.
+
+## Quick reference
+
+| Task | mStats and tidyverse |
+|---|---|
+| Recode an unknown code | `mutate(x = na_if(x, 9))` |
+| Define a case | `mutate(case = as.integer(a + b + c > 0))` |
+| Attack rate by group | `group_by(g) \|> tab(case, col = TRUE)` |
+| Epidemic curve data | `epi_curve(data, onset, "hour")` |
+| Incubation period | `summ(hours, detail = TRUE)` after `difftime()` |
+
+Next: [Outbreak investigation: comparing risk](epi-outbreak-risk.html).
+[All lessons](learn.html).

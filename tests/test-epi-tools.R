@@ -84,7 +84,18 @@ test("no vignette attaches epiDisplay, which masks mStats commands", {
                       recursive = TRUE)
   if (length(files)) {
     text <- unlist(lapply(files, readLines, warn = FALSE))
-    stopifnot(!any(grepl("library\\(epiDisplay\\)|require\\(epiDisplay\\)", text)))
+    stopifnot(!any(grepl("^[[:space:]]*(library|require)[(]epiDisplay[)]", text)))
+  }
+})
+
+test("the Learn page lists every vignette", {
+  rmd <- list.files("../vignettes", pattern = "[.]Rmd$")
+  if (length(rmd) && file.exists("../vignettes/articles/learn.Rmd")) {
+    learn <- paste(readLines("../vignettes/articles/learn.Rmd", warn = FALSE),
+                   collapse = "\n")
+    names <- sub("[.]Rmd$", "", rmd)
+    stopifnot(all(vapply(names, function(n) grepl(paste0("(", n, ".html)"), learn,
+                                                  fixed = TRUE), logical(1))))
   }
 })
 

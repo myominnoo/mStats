@@ -1,0 +1,188 @@
+---
+title: "Survival: from Kaplan-Meier to Cox regression"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Survival: from Kaplan-Meier to Cox regression}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
+                      fig.height = 4, out.width = "100%")
+ok <- all(vapply(c("epiDisplay", "dplyr"), requireNamespace,
+                 logical(1), quietly = TRUE))
+knitr::opts_chunk$set(eval = ok)
+```
+
+Survival analysis studies the time until an event, such as death, when some
+people are still event-free at the end of follow-up. This lesson compares
+survival between private and public hospitals: first with Kaplan-Meier
+curves and a log-rank test, then with Cox regression that adjusts for stage,
+socio-economic level and age, and finally checking the proportional-hazards
+assumption. It follows chapters 21 and 22 of Chongsuvivatwong's
+[*Analysis of Epidemiological Data Using R and Epicalc*](https://cran.r-project.org/doc/contrib/Epicalc_Book.pdf),
+with original code and wording.
+
+## The data
+
+`Compaq` (epiDisplay) follows 1064 cancer patients treated in a public or a
+private hospital. For each patient it records the hospital, the stage of disease
+at diagnosis, age group, socio-economic level (`ses`), the follow-up time in
+years (`year`) and whether the patient died (`status`, 1 = death, 0 =
+still alive at the end of follow-up or lost). In all, 391 patients died. This is
+an observational comparison, not a trial, so patients at the two hospitals may
+differ in more than the hospital. Load the data with `data(..., package = )` and
+do not attach epiDisplay, which would hide mStats commands.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+data(Compaq, package = "epiDisplay")
+compaq <- as_tibble(Compaq) |>
+  mutate(hospital = relevel(factor(hospital), ref = "Public hospital"),
+         dead = status)
+```
+
+## Declaring survival data
+
+`stset()` tells mStats which column is the follow-up time and which marks the
+event, as Stata's `stset` does. Later commands use it without being told again.
+
+```{r stset}
+surv <- stset(compaq, year, failure = dead)
+stsum(surv, by = hospital)
+```
+
+**How to read this.** For each group: the total time at risk (person-years), the
+incidence rate of death per year, the number of subjects, and the 25th, 50th and
+75th percentiles of survival time. A dot means the percentile was not reached
+because fewer than that share of patients died during follow-up. In public
+hospitals the median survival is about 10.5 years; in private hospitals not
+enough patients died to estimate one.
+
+## Kaplan-Meier estimates
+
+`sts_list()` gives the estimated survival at chosen times; `sts_graph()` draws
+the curves.
+
+```{r km}
+sts_list(surv, by = hospital, at = c(1, 3, 5, 10))
+```
+
+```{r km-plot}
+sts_graph(surv, by = hospital)
+```
+
+**Reading the table and plot.** Survival at 5 years is about 60% in public
+hospitals and about 79% in private ones, and the private curve stays above the
+public one throughout. The intervals narrow with more patients at risk and widen
+late in follow-up, when few patients remain (note the small number at risk at 10
+years). The **log-rank test** compares the whole curves:
+
+```{r logrank}
+sts_test(surv, hospital)
+```
+
+Observed deaths in public hospitals (323) exceed those expected if the two
+groups had the same survival (about 275), and the reverse holds in private
+hospitals. The test statistic is large and the p-value near zero, so the curves
+differ more than chance would explain.
+
+## Cox regression
+
+The curves compare two groups but cannot adjust for other variables. Cox
+regression estimates a **hazard ratio**: the relative rate of dying at any
+moment, assuming it is constant over time. First the crude ratio, then adjusted:
+
+```{r cox}
+stcox(surv, hospital)
+cox <- stcox(surv, hospital, stage, ses, agegr)
+cox
+```
+
+```{r cox-text, include = FALSE}
+crude <- stcox(surv, hospital)$table
+hr_crude <- crude$estimate[1]
+hr_adj <- cox$table$estimate[1]
+```
+
+**How to read this.** Private-hospital patients had `r round(hr_crude, 2)` times
+the hazard of death of public-hospital patients, crude. After adjusting for stage,
+socio-economic level and age, the ratio rises to `r round(hr_adj, 2)` (95% CI about
+0.50 to 0.87): the hospital effect is smaller than the crude one, because private
+hospitals saw patients with milder disease. Stage and age have strong effects: a
+hazard ratio around 11 for stage 3 against stage 1 and around 4.4 for age 60 and
+over against under 40.
+
+Two results deserve a second look. Stage 3 has a much larger hazard ratio (11.3)
+than stage 4 (3.9), though stage 4 should be the more advanced. Only 81 patients
+were stage 3, and just 3 of them were in private hospitals, so the estimate is
+unstable and the staging may not be strictly ordered. The "poor" socio-economic
+group appears to have lower hazard (about 0.64) than the rich, which is unlikely to
+be a real benefit of poverty; it more likely reflects who gets diagnosed or
+referred, or how deaths were recorded.
+
+## Checking proportional hazards
+
+The model assumes each hazard ratio stays constant over follow-up.
+`estat_phtest()` tests this using scaled Schoenfeld residuals:
+
+```{r phtest}
+estat_phtest(cox, detail = TRUE)
+```
+
+**Reading the test.** Each row tests one coefficient; a small p-value means its
+effect changes over time. The global test has p about 0.03, so there is some
+evidence against the assumption. The signal comes mainly from the "poor"
+socio-economic group (p 0.03) and stage 4 (p 0.06), while the hospital term
+(p 0.32) looks fine. With ten tests, one or two small p-values are expected
+by chance, so this is a mild warning, not proof of failure.
+
+When a variable fails the check, one remedy is to **stratify** on it: each stage
+gets its own baseline hazard, and no coefficient is estimated for stage:
+
+```{r strata}
+stcox(surv, hospital, ses, agegr, strata = stage)
+```
+
+The hospital hazard ratio is almost unchanged (about 0.67), which supports the
+main result.
+
+## Caveats and what to do
+
+- **Confounding by indication.** Patients were not assigned to hospitals. Stage,
+  age and income differ between hospitals and affect survival. Adjust for what is
+  measured, and say what is not (for example comorbidity or treatment).
+- **Proportional hazards.** If the global test and plots show effects changing
+  over time, stratify, split follow-up into periods (`stsplit()`), or report
+  hazard ratios for early and late follow-up separately.
+- **Censoring must be uninformative.** Patients lost to follow-up are assumed to
+  have the same risk as those who stay. If sicker patients drop out, curves look
+  too good. Report how many were censored and why.
+- **Time zero matters.** If patients enter the study at different points in their
+  illness, survival is measured from different starting points. Here the entry is
+  assumed to be diagnosis; check that it was.
+- **Few events limit the model.** A common rule is about ten deaths per
+  coefficient. Here 391 deaths support the ten coefficients, but the stage 3
+  group is tiny. Merge sparse categories.
+- **Hazard ratios are not risk ratios.** They compare instantaneous rates, so
+  say "the rate of dying" not "the risk of dying" and show survival curves
+  alongside.
+
+## Quick reference
+
+| Task | mStats |
+|---|---|
+| Declare survival data | `stset(data, time, failure = event)` |
+| Summary by group | `stsum(surv, by = group)` |
+| Survival at chosen times | `sts_list(surv, by = group, at = c(1, 5))` |
+| Kaplan-Meier plot | `sts_graph(surv, by = group)` |
+| Log-rank test | `sts_test(surv, group)` |
+| Cox regression | `stcox(surv, x1, x2)` |
+| Check proportional hazards | `estat_phtest(fit, detail = TRUE)` |
+| Stratified Cox | `stcox(surv, x1, strata = z)` |
+
+Next: [Stratified and curvilinear linear regression](epi-linear-regression.html).
+[All lessons](learn.html).

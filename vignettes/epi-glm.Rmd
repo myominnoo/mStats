@@ -1,0 +1,169 @@
+---
+title: "Generalized linear models: choosing a link"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Generalized linear models: choosing a link}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+ok <- all(vapply(c("epiDisplay", "dplyr"), requireNamespace,
+                 logical(1), quietly = TRUE))
+knitr::opts_chunk$set(eval = ok)
+```
+
+Linear, logistic and Poisson regression are special cases of one family: the
+generalized linear model (GLM). A GLM has three choices: the distribution of the
+outcome (family), the link that connects the average outcome to the predictors,
+and the form in which each predictor enters. This lesson fits the same
+question under several choices to show which ones matter. It follows chapter 14
+of Chongsuvivatwong's
+[*Analysis of Epidemiological Data Using R and Epicalc*](https://cran.r-project.org/doc/contrib/Epicalc_Book.pdf),
+with original code and wording.
+
+## The data
+
+`Decay` (epiDisplay) has 436 schoolchildren from southern Thailand. For each child
+it gives whether any tooth was decayed (`decay`, 1 = yes) and the amount of the
+decay-causing bacterium *Streptococcus mutans* in the saliva (`strep`, colony-forming
+units, here on a scale from 0.5 to 152.5). The question: does more bacteria go
+with more decay? Because the outcome is yes or no, the binomial family is
+natural. Load the data with `data(..., package = )` and do not attach epiDisplay,
+which would hide mStats commands.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+data(Decay, package = "epiDisplay")
+decay <- as_tibble(Decay) |>
+  mutate(strep10 = strep / 10)
+
+decay |>
+  mutate(level = cut(strep, c(0, 25, 50, 100, 150, Inf))) |>
+  group_by(level) |>
+  summarise(children = n(), proportion_decayed = mean(decay))
+```
+
+**Reading the table.** The share of children with decay rises with the bacterial
+count: about a third in the lowest group and three quarters in the highest main
+group. It rises quickly at first and then flattens, which hints that a straight line
+on the usual scale will not be the best form. (The last group has one child.)
+
+## Method: family, link and scale
+
+For a yes/no outcome, the **link** maps probabilities (between 0 and 1) onto a
+scale where a straight line makes sense:
+
+- **logit**: log odds. Coefficients are log odds ratios.
+- **probit**: the normal quantile. Similar to logit in practice.
+- **complementary log-log**: asymmetric. Often used for rare events and for
+  grouped survival data.
+- **identity**: the probability itself. This is a linear probability model, which
+  can predict values below 0 or above 1.
+
+`glm_reg()` fits any of these. With `eform = TRUE` the coefficients are
+exponentiated, which for the logit link gives odds ratios. Bacterial count is in
+tens, so each unit of `strep10` is ten colony-forming units:
+
+```{r logit}
+logit_fit <- glm_reg(decay, decay ~ strep10, family = "binomial",
+                     link = "logit", eform = TRUE)
+logit_fit
+```
+
+**How to read this.** `exp(b)` for `strep10` is about 1.11: for every extra 10 units
+of bacteria, the odds of decay are multiplied by about 1.11 (95% CI about 1.07 to
+1.16). The intercept is the odds at zero bacteria.
+
+## Does the link matter?
+
+Fit the same model with the other links and compare them with information criteria
+(lower is better):
+
+```{r links}
+probit_fit <- glm_reg(decay, decay ~ strep10, family = "binomial", link = "probit")
+cloglog_fit <- glm_reg(decay, decay ~ strep10, family = "binomial", link = "cloglog")
+estat_ic(logit_fit, probit_fit, cloglog_fit)
+```
+
+The three links give almost the same fit: AIC differs by only about 1.5 points
+between them. For a binary outcome with a modest range of predictor values the link
+usually matters little. The more important choice is the odds ratio you want to
+report, and the form of the predictor.
+
+## Does the scale of the predictor matter?
+
+The grouped table showed risk flattening at high counts. Compare the straight-line
+logit model with one using the logarithm of the count, and with one that adds a
+squared term:
+
+```{r scale}
+log_fit <- glm_reg(decay, decay ~ log(strep), family = "binomial",
+                   link = "logit", eform = TRUE)
+quad_fit <- glm_reg(decay, decay ~ strep10 + I(strep10^2), family = "binomial",
+                    link = "logit")
+estat_ic(logit_fit, log_fit, quad_fit)
+lrtest(logit_fit, quad_fit)
+```
+
+**Reading the comparison.** The model on the log scale has an AIC about 10 points
+lower than the straight-line model, a large improvement. The squared term is also
+clearly worthwhile (likelihood-ratio p about 0.004). Both say that the effect of
+bacteria is not linear on the log-odds scale. On the log scale the exponentiated coefficient (about 2.1) is the odds ratio for a
+one-unit rise in the natural log of the count, that is, for multiplying the count
+by about 2.7. For a doubling, raise it to the power of log 2: 2.1^0.69, about 1.7.
+The odds of decay rise by roughly two thirds each time the count doubles.
+
+```{r log-or}
+log_fit$table[2, c("term", "estimate", "lower", "upper")]
+```
+
+## Other quantities from the same data
+
+The odds ratio is not the only possible summary. With the binomial family, other
+links give other measures. `binreg()` fits risk ratios (log link) or risk
+differences (identity link):
+
+```{r binreg}
+binreg(decay, decay ~ strep10, measure = "rr")$table[, c("term", "estimate", "lower", "upper")]
+binreg(decay, decay ~ strep10, measure = "rd")$table[, c("term", "estimate", "lower", "upper")]
+```
+
+The risk ratio of about 1.04 per 10 units is much smaller than the odds ratio of
+1.11 because decay is common (63%), and the odds ratio then exaggerates the risk
+ratio. The risk difference says that decay is about 2.4 percentage points more
+likely per 10 units.
+
+## Caveats and what to do
+
+- **Report the measure that answers the question.** Odds ratios are standard but not
+  risk ratios. When the outcome is common, as here, say so, or fit `binreg()`.
+- **Check the form of continuous predictors.** The link rarely matters; the
+  scale does. Use grouped proportions, a log transform or a squared term, and
+  compare with information criteria or `lrtest()`.
+- **Risk models can fail.** Log-binomial and identity-link models can predict
+  probabilities outside 0 to 1 and may not converge. If so, use the logit model
+  or a Poisson model with robust errors (`poisson_reg(..., vce = "robust")`).
+- **AIC compares fits, not truth.** A lower AIC says one model describes this
+  sample better, not that it is correct. Do not choose among many forms and then
+  report only the winner's p-value.
+- **Check goodness of fit.** `estat_gof(logistic(...), group = 10)` gives the
+  Hosmer-Lemeshow test; a large p-value is reassuring but has low power with small
+  samples.
+
+## Quick reference
+
+| Task | mStats |
+|---|---|
+| Any GLM | `glm_reg(data, y ~ x, family = "binomial", link = "logit")` |
+| Odds ratios | add `eform = TRUE` |
+| Compare links or forms | `estat_ic(fit1, fit2, fit3)` |
+| Nested comparison | `lrtest(small, big)` |
+| Risk ratio or risk difference | `binreg(data, y ~ x, measure = "rr")` or `"rd"` |
+| Goodness of fit | `estat_gof(logistic(data, y ~ x), group = 10)` |
+
+Next: [Attitudes and scales for surveys](epi-attitudes-scales.html).
+[All lessons](learn.html).
