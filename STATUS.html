@@ -62,9 +62,8 @@
 </nav><div class="container template-title-body">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>mStats status and handoff</h1>
-      <small class="dont-index">Source: <a href="https://github.com/myominnoo/mStats/blob/v4.2.0/STATUS.md" class="external-link"><code>STATUS.md</code></a></small>
+      <img src="logo.png" class="logo" alt=""><h1>mStats status and handoff</h1>
+      <small class="dont-index">Source: <a href="https://github.com/myominnoo/mStats/blob/main/STATUS.md" class="external-link"><code>STATUS.md</code></a></small>
     </div>
 
 <div id="mstats-status-and-handoff" class="section level1">
@@ -88,6 +87,7 @@
 <p>Explicit <code>Author</code> and <code>Maintainer</code> fields supplement <code>Authors@R</code> so current R CMD check versions accept the package metadata on every CI platform. The measurement help page has one argument entry per documented interface, so R CMD check no longer reports an Rd usage warning. The Acock questionnaire vignette calls <code><a href="reference/measurement.html">mStats::alpha()</a></code> explicitly, avoiding a conflicting <code><a href="reference/measurement.html">alpha()</a></code> brought in by the vignette-rendering environment. GitHub Actions cancels superseded same-branch package-check and pkgdown runs, so the latest commit reaches the CI matrix without waiting behind older pushes. The survival help pages document every formal argument, and <code>cran-comments.md</code> is excluded from the source package, preventing the R CMD check warnings identified by the 3 December CI run.</p>
 <p>AGENTS.md now tells agents to write a “Work in progress” handoff summary here when they are about to hit the usage limit. No such section is open.</p>
 <p>On 3 December 2026 the full verification ran clean on a machine with Pandoc 3.14 and the benchmark reference packages installed: <code>verify.R full</code> all passed, <code>check_pkgdown()</code> found no problems, and <code>benchmarks/run.R</code> reported 1773 matches, 30 known differences and 0 unexplained, of 1803 checks. The earlier 1775-check total predates the zero-inflated, censored and <code>stmh</code> blocks; the 28 added checks all match, so nothing regressed. <code>RESULTS.md</code> and the results CSVs were regenerated and committed.</p>
+<p>The logo lives in <code>pkgdown/assets/logo.png</code> (original) and <code>man/figures/logo.png</code> (240 px, used by the README and pkgdown). The README header carries badges for R CMD check, pkgdown, release, CRAN, licence, last commit, issues and lifecycle. The CRAN badge shows the old 3.x version until 4.x is submitted.</p>
 </div>
 <div class="section level2">
 <h2 id="where-things-stand">Where things stand<a class="anchor" aria-label="anchor" href="#where-things-stand"></a></h2>

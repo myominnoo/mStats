@@ -57,6 +57,12 @@ zero-inflated, censored and `stmh` blocks; the 28 added checks all
 match, so nothing regressed. `RESULTS.md` and the results CSVs were
 regenerated and committed.
 
+The logo lives in `pkgdown/assets/logo.png` (original) and
+`man/figures/logo.png` (240 px, used by the README and pkgdown). The
+README header carries badges for R CMD check, pkgdown, release, CRAN,
+licence, last commit, issues and lifecycle. The CRAN badge shows the old
+3.x version until 4.x is submitted.
+
 ## Where things stand
 
 |  |  |

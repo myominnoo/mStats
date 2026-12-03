@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/myominnoo/mStats/blob/v4.2.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/myominnoo/mStats/blob/main/DESCRIPTION)
 
 Oo M (2026). *mStats: Stata-Style Commands for Epidemiological and
 Statistical Analysis*. R package version 4.2.0,
