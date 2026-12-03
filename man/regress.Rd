@@ -2,6 +2,7 @@
 \alias{regress}
 \alias{logit}
 \alias{logistic}
+\alias{binreg}
 \alias{probit}
 \alias{cloglog}
 \alias{poisson_reg}
@@ -25,6 +26,8 @@ logit(data, ..., or = FALSE, vce = "default", cluster = NULL, weight = NULL,
       noconstant = FALSE, level = 95)
 logistic(data, ..., vce = "default", cluster = NULL, weight = NULL,
          noconstant = FALSE, level = 95)
+binreg(data, ..., measure = c("rr", "rd"), vce = "default", cluster = NULL,
+       weight = NULL, noconstant = FALSE, level = 95)
 probit(data, ..., vce = "default", cluster = NULL, weight = NULL,
        noconstant = FALSE, level = 95)
 cloglog(data, ..., vce = "default", cluster = NULL, weight = NULL,
@@ -56,6 +59,8 @@ glm_reg(data, ..., family = "gaussian", link = NULL, trials = NULL,
   \item{noconstant}{Leave out the constant.}
   \item{beta}{Report standardized coefficients.}
   \item{or, irr, rrr, eform}{Report exponentiated coefficients.}
+  \item{measure}{For \code{binreg()}, \code{"rr"} for risk ratios or
+    \code{"rd"} for risk differences.}
   \item{exposure, offset}{Exposure time, or an offset.}
   \item{base}{Base outcome; the most frequent by default.}
   \item{group}{Variable identifying matched groups.}

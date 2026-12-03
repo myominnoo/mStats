@@ -51,6 +51,7 @@ reference:
   - title: Epidemiology
     desc: Stata's [Epi] tables.
     contents:
+      - binreg
       - epitab
       - tabodds
       - dstdize

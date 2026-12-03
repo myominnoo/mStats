@@ -149,6 +149,26 @@ cloglog <- function(data, ..., vce = "default", cluster = NULL,
   fit
 }
 
+# Binomial regression for risks rather than odds.  A log link gives adjusted
+# risk ratios; an identity link gives adjusted risk differences.
+binreg <- function(data, ..., measure = c("rr", "rd"),
+                   vce = "default", cluster = NULL, weight = NULL,
+                   noconstant = FALSE, level = 95) {
+  measure <- match.arg(measure)
+  fit <- glm_reg(data, ..., family = "binomial",
+                 link = if (measure == "rr") "log" else "identity",
+                 eform = measure == "rr", vce = vce,
+                 cluster = {{ cluster }}, weight = {{ weight }},
+                 noconstant = noconstant, level = level)
+  fit$command <- "binreg"
+  fit$title <- if (measure == "rr") {
+    "Binomial regression (risk ratios)"
+  } else "Binomial regression (risk differences)"
+  fit$heading <- if (measure == "rr") "Risk ratio" else "Risk difference"
+  fit$measure <- measure
+  fit
+}
+
 # counts -----------------------------------------------------------------------
 
 outcome_count <- function(y) {

@@ -178,7 +178,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `bayesboot` | later |  |
 | `betareg` | later |  |
 | `betareg postestimation` | later |  |
-| `binreg` | next |  |
+| `binreg` | mStats | `binreg` |
 | `binreg postestimation` | later |  |
 | `biprobit` | later |  |
 | `biprobit postestimation` | later |  |

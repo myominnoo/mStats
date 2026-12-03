@@ -95,6 +95,15 @@ test("probit, complementary log-log and ordered probit use their links", {
      identical(o$command, "oprobit"))
 })
 
+test("binreg reports risk ratios and risk differences", {
+  d <- data.frame(y = c(0, 0, 0, 1, 1, 1, 1, 0), x = rep(c(0, 1), each = 4))
+  rr <- binreg(d, y, x)
+  rd <- binreg(d, y, x, measure = "rd")
+  ok(identical(rr$heading, "Risk ratio"),
+     identical(rd$heading, "Risk difference"),
+     rr$measure == "rr", rd$measure == "rd")
+})
+
 test("marginal effects match their formulas", {
   x <- logit(mtcars, am, wt)
   p <- predict(x)
