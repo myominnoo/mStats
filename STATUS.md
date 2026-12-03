@@ -144,7 +144,7 @@ command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
 1. **Vignettes for 4.2.0**: agreement and diagnostic accuracy (`kap`,
    `roctab`, `roccomp`); competing risks (`stcrreg`, `stci`).
 2. **4.3.0 for epidemiologists**: `binreg` (risk ratios and differences),
-   Stata's `table`, `stdescribe`, `stsum`, `stir`, `stptime`, `stmh`,
+   Stata's `table`, `stmh`,
    `ltable`, `sts generate`, `nptrend`, `reri`.
 3. **More models**: `probit`, `oprobit`, `cloglog`, `zip`, `zinb`, `tobit`,
    `intreg`.

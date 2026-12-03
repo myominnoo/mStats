@@ -1,5 +1,11 @@
 # mStats 4.2.0
 
+## Development
+
+- `stdescribe()`, `stsum()`, `stir()` and `stptime()`: describe declared
+  survival data, summarize follow-up and Kaplan--Meier quartiles, compare two
+  unadjusted incidence rates, and tabulate person-time and incidence rates.
+
 Each addition is benchmarked against examples printed in Stata's [R] and [ST]
 manuals.
 

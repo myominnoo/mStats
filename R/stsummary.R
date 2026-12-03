@@ -1,0 +1,163 @@
+# Describing and summarising declared survival-time data.
+
+st_subjects <- function(st, rows) {
+  if (is.null(st$id)) as.character(rows) else as.character(st$id[rows])
+}
+
+st_subject_table <- function(st, rows) {
+  rows <- rows[st$use[rows]]
+  id <- st_subjects(st, rows)
+  split_rows <- split(rows, id, drop = TRUE)
+  one <- function(i) {
+    i <- i[order(st$t0[i], st$t[i], method = "radix")]
+    gap <- pmax(0, st$t0[i][-1] - st$t[i][-length(i)])
+    data.frame(records = length(i), entry = min(st$t0[i]), exit = max(st$t[i]),
+               gap = sum(gap), risk = sum(st$t[i] - st$t0[i]),
+               failures = sum(st$d[i]), stringsAsFactors = FALSE)
+  }
+  out <- do.call(rbind, lapply(split_rows, one))
+  rownames(out) <- names(split_rows)
+  out
+}
+
+stdescribe <- function(data) {
+  st <- st_data(data)
+  x <- st_subject_table(st, seq_len(nrow(data)))
+  stat <- function(v) c(mean = mean(v), min = min(v), median = stats::median(v),
+                        max = max(v))
+  tab <- rbind(
+    `Number of subjects` = c(total = nrow(x), rep(NA_real_, 4)),
+    `Number of records` = c(total = sum(x$records), stat(x$records)),
+    `Entry time (first)` = c(total = NA_real_, stat(x$entry)),
+    `Exit time (final)` = c(total = NA_real_, stat(x$exit)),
+    `Subjects with gap` = c(total = sum(x$gap > 0), rep(NA_real_, 4)),
+    `Time on gap` = c(total = sum(x$gap), rep(NA_real_, 4)),
+    `Time at risk` = c(total = sum(x$risk), stat(x$risk)),
+    `Failures` = c(total = sum(x$failures), stat(x$failures)))
+  tab <- data.frame(category = rownames(tab), tab, row.names = NULL,
+                    check.names = FALSE)
+  new_report("mstats_stdescribe", list(table = tab), list())
+}
+
+print.mstats_stdescribe <- function(x, ...) {
+  t <- x$table
+  columns <- lapply(names(t), function(n) c(if (n == "category") "Category" else n,
+                                             if (n == "category") t[[n]] else format_values(t[[n]])))
+  cat(table_lines(columns, getOption("width"), headings = 1L), sep = "\n")
+  invisible(x)
+}
+
+stsum <- function(data, by = NULL) {
+  st <- st_data(data)
+  by_at <- some_columns(data, rlang::enquo(by))
+  rows <- which(st$use)
+  groups <- st_groups(data, by_at, rows)
+  if (length(by_at)) groups <- c(groups, list(list(name = "Total", rows = rows)))
+  one <- function(g) {
+    i <- g$rows
+    subjects <- length(unique(st_subjects(st, i)))
+    km <- km_estimates(event_table(st$t0[i], st$t[i], st$d[i], st$id[i]), FALSE, FALSE, 95)
+    quartile <- function(p) {
+      hit <- which(km$estimate <= 1 - p / 100)
+      if (length(hit)) km$time[hit[1]] else NA_real_
+    }
+    data.frame(group = sub("^.*=", "", g$name), risk = sum(st$t[i] - st$t0[i]),
+               incidence_rate = sum(st$d[i]) / sum(st$t[i] - st$t0[i]),
+               subjects = subjects, p25 = quartile(25), p50 = quartile(50),
+               p75 = quartile(75), stringsAsFactors = FALSE)
+  }
+  table <- do.call(rbind, lapply(groups, one)); rownames(table) <- NULL
+  new_report("mstats_stsum", list(table = table,
+             by = if (length(by_at)) names(data)[by_at] else ""), list())
+}
+
+print.mstats_stsum <- function(x, ...) {
+  t <- x$table
+  columns <- list(c(if (nzchar(x$by)) x$by else "", ifelse(nzchar(t$group), t$group, "Total")),
+                  c("Time at risk", format_fixed(t$risk, 4)),
+                  c("Incidence rate", format_fixed(t$incidence_rate, 7)),
+                  c("Subjects", format_values(t$subjects)),
+                  c("25%", format_values(t$p25)), c("50%", format_values(t$p50)),
+                  c("75%", format_values(t$p75)))
+  cat(table_lines(columns, getOption("width"), rules = if (nrow(t) > 1L) nrow(t) - 1L), sep = "\n")
+  invisible(x)
+}
+
+stptime <- function(data, by = NULL, at = NULL, trim = FALSE, per = 1,
+                    level = 95) {
+  st <- st_data(data); check_flags(list(trim = trim)); check_numbers(per)
+  if (per <= 0) stop("'per' must be positive", call. = FALSE)
+  if (!is.null(at) && (!is.numeric(at) || !length(at) || anyNA(at))) stop("'at' must be numeric", call. = FALSE)
+  cuts <- sort(unique(if (is.null(at)) numeric() else at))
+  by_at <- some_columns(data, rlang::enquo(by)); rows <- which(st$use)
+  groups <- st_groups(data, by_at, rows)
+  z <- z_value(level)
+  one <- function(g) {
+    i <- g$rows; bounds <- c(0, cuts, Inf)
+    if (!length(cuts)) bounds <- c(0, Inf)
+    pieces <- lapply(seq_len(length(bounds) - 1L), function(j) {
+      lo <- bounds[j]; hi <- bounds[j + 1L]
+      start <- pmax(st$t0[i], lo); end <- pmin(st$t[i], hi)
+      time <- sum(pmax(0, end - start))
+      failures <- sum(st$d[i] == 1 & st$t[i] > lo & st$t[i] <= hi)
+      data.frame(interval = if (is.infinite(hi)) paste0("> ", lo) else paste0("(", lo, " - ", hi, "]"),
+                 person_time = time, failures = failures)
+    })
+    out <- do.call(rbind, pieces)
+    if (trim && length(cuts)) out <- out[seq_len(length(cuts)), , drop = FALSE]
+    out$rate <- per * out$failures / out$person_time
+    factor <- ifelse(out$failures > 0, exp(z / sqrt(out$failures)), NA_real_)
+    out$lower <- out$rate / factor; out$upper <- out$rate * factor
+    out$group <- sub("^.*=", "", g$name); out
+  }
+  table <- do.call(rbind, lapply(groups, one)); rownames(table) <- NULL
+  new_report("mstats_stptime", list(table = table, per = per, level = level,
+             by = if (length(by_at)) names(data)[by_at] else ""), list())
+}
+
+print.mstats_stptime <- function(x, ...) {
+  t <- x$table
+  columns <- list(c(if (nzchar(x$by)) x$by else "Cohort", ifelse(nzchar(t$group), t$group, t$interval)),
+                  c("Person-time", format_fixed(t$person_time, 4)), c("Failures", format_values(t$failures)),
+                  c("Rate", format_fixed(t$rate, 6)), c(paste0("[", x$level, "% CI"), format_fixed(t$lower, 6)), c("]", format_fixed(t$upper, 6)))
+  cat("Estimated person-time and incidence rate\n", table_lines(columns, getOption("width")), sep = "\n")
+  invisible(x)
+}
+
+stir <- function(data, exposure, level = 95) {
+  st <- st_data(data)
+  at <- epi_column(data, rlang::enquo(exposure), "exposure")
+  value <- plain_column(data[[at]])
+  rows <- which(st$use & !is.na(value))
+  levels <- sort(unique(value[rows]))
+  if (length(levels) != 2L) stop("'exposure' must have exactly two levels", call. = FALSE)
+  pieces <- lapply(levels, function(value_at) {
+    i <- rows[value[rows] == value_at]
+    data.frame(level = as.character(value_at), failures = sum(st$d[i]),
+               person_time = sum(st$t[i] - st$t0[i]), stringsAsFactors = FALSE)
+  })
+  table <- do.call(rbind, pieces)
+  table$rate <- table$failures / table$person_time
+  exposed <- table[2, ]; unexposed <- table[1, ]
+  ratio <- exposed$rate / unexposed$rate
+  se <- sqrt(1 / exposed$failures + 1 / unexposed$failures)
+  z <- z_value(level)
+  stats <- data.frame(rate_ratio = ratio, lower = exp(log(ratio) - z * se),
+                      upper = exp(log(ratio) + z * se),
+                      difference = exposed$rate - unexposed$rate,
+                      stringsAsFactors = FALSE)
+  new_report("mstats_stir", list(table = table, stats = stats,
+             exposure = names(data)[at], level = level), list())
+}
+
+print.mstats_stir <- function(x, ...) {
+  t <- x$table; s <- x$stats
+  columns <- list(c(x$exposure, t$level), c("Failures", format_values(t$failures)),
+                  c("Time", format_fixed(t$person_time, 4)), c("Incidence rate", format_fixed(t$rate, 7)))
+  line <- c(paste0("Rate ratio = ", format_fixed(s$rate_ratio, 4)),
+            paste0("[", x$level, "% CI ", format_fixed(s$lower, 4), ", ",
+                   format_fixed(s$upper, 4), "]"))
+  cat("Incidence-rate comparison\n", table_lines(columns, getOption("width")),
+      line, sep = "\n")
+  invisible(x)
+}

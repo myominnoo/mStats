@@ -57,6 +57,7 @@ reference:
     desc: Stata's [ST] commands.
     contents:
       - stset
+      - stsummary
       - sts
       - stci
       - stcox

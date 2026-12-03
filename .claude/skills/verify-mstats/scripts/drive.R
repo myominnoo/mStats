@@ -160,6 +160,10 @@ x <- journey("sts-test", sts_test(s, sex))
 stopifnot(all.equal(x$stats$chi2, survival::survdiff(
   survival::Surv(time, dead) ~ sex, lung)$chisq))
 journey("strate", strate(s, sex, per = 1000))
+journey("stdescribe", stdescribe(s))
+journey("stsum", stsum(s, by = sex))
+journey("stir", stir(s, sex))
+journey("stptime", stptime(s, at = c(100, 300, 600), per = 1000))
 fit <- journey("stcox", stcox(s, age, sex))
 stopifnot(all.equal(unname(coef(fit)), unname(coef(survival::coxph(
   survival::Surv(time, dead) ~ age + sex, lung, ties = "breslow")))))
