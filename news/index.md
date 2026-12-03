@@ -23,6 +23,12 @@
   person-time and incidence rates.
 - New vignettes cover agreement and diagnostic accuracy, and
   competing-risks survival analysis.
+- [`probit()`](https://myominnoo.github.io/mStats/reference/regress.md),
+  [`cloglog()`](https://myominnoo.github.io/mStats/reference/regress.md)
+  and
+  [`oprobit()`](https://myominnoo.github.io/mStats/reference/regress.md):
+  binary probit and complementary log-log regression, and ordered probit
+  regression.
 
 Each addition is benchmarked against examples printed in Stata’s \[R\]
 and \[ST\] manuals.

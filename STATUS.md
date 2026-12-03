@@ -82,6 +82,9 @@ Schoenfeld). Vignette: “Checking a logistic model”.
 `stci`, `stcrreg`, `marginsplot`, and `contrast`/`over` in `margins`.
 Also the pkgdown site, the command inventory and this document.
 
+Development work adds `probit`, `cloglog` and `oprobit`, sharing the
+tested generalized-linear and ordered-response likelihood machinery.
+
 ## Decisions to keep
 
 These were settled with the owner; don’t reopen them without asking.
@@ -174,8 +177,7 @@ NEWS.
 1.  **4.3.0 for epidemiologists**: `binreg` (risk ratios and
     differences), Stata’s `table`, `stmh`, `ltable`, `sts generate`,
     `nptrend`, `reri`.
-2.  **More models**: `probit`, `oprobit`, `cloglog`, `zip`, `zinb`,
-    `tobit`, `intreg`.
+2.  **More models**: `zip`, `zinb`, `tobit`, `intreg`.
 3.  **CRAN**: the check is clean. Submitting is the owner’s decision,
     since it publishes under their name. Prepare `cran-comments.md` and
     run a win-builder check first.

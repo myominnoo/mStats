@@ -1,7 +1,8 @@
 # Regression models
 
 Modelled on Stata's `regress`, `logit`, `logistic`, `poisson`, `nbreg`,
-`ologit`, `mlogit`, `clogit` and `glm`.
+`ologit`, `oprobit`, `mlogit`, `clogit` and `glm`. `probit` and
+`cloglog` fit binary models with their respective links.
 
 ## Usage
 
@@ -12,6 +13,10 @@ logit(data, ..., or = FALSE, vce = "default", cluster = NULL, weight = NULL,
       noconstant = FALSE, level = 95)
 logistic(data, ..., vce = "default", cluster = NULL, weight = NULL,
          noconstant = FALSE, level = 95)
+probit(data, ..., vce = "default", cluster = NULL, weight = NULL,
+       noconstant = FALSE, level = 95)
+cloglog(data, ..., vce = "default", cluster = NULL, weight = NULL,
+        noconstant = FALSE, level = 95)
 poisson_reg(data, ..., irr = FALSE, exposure = NULL, offset = NULL,
             vce = "default", cluster = NULL, weight = NULL,
             noconstant = FALSE, level = 95)
@@ -20,6 +25,8 @@ nbreg(data, ..., irr = FALSE, exposure = NULL, offset = NULL,
       level = 95)
 ologit(data, ..., or = FALSE, vce = "default", cluster = NULL, weight = NULL,
        level = 95)
+oprobit(data, ..., vce = "default", cluster = NULL, weight = NULL,
+        level = 95)
 mlogit(data, ..., base = NULL, rrr = FALSE, vce = "default", cluster = NULL,
        weight = NULL, noconstant = FALSE, level = 95)
 clogit_reg(data, ..., group, or = FALSE, level = 95)
