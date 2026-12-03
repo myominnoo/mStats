@@ -22,6 +22,7 @@ stptime(data, by = NULL, at = NULL, trim = FALSE, per = 1, level = 95)
   \item{trim}{Exclude time outside the intervals named by \code{at}.}
   \item{per}{Units of analysis time per reported rate.}
   \item{level}{Confidence level in percent.}
+  \item{interval}{Width of the life-table intervals used by \code{ltable()}.}
 }
 \details{
 \code{stdescribe()} reports how the declared records are arranged, including

@@ -32,6 +32,9 @@ The Acock questionnaire vignette calls `mStats::alpha()` explicitly, avoiding
 a conflicting `alpha()` brought in by the vignette-rendering environment.
 GitHub Actions cancels superseded same-branch package-check and pkgdown runs,
 so the latest commit reaches the CI matrix without waiting behind older pushes.
+The survival help pages document every formal argument, and
+`cran-comments.md` is excluded from the source package, preventing the R CMD
+check warnings identified by the 3 December CI run.
 
 ## Where things stand
 

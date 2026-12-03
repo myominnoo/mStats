@@ -32,6 +32,10 @@ strate(data, ..., per = 1, smr = NULL, level = 95)
     ratios.}
   \item{level}{Confidence level in percent.}
   \item{max_rows}{Rows to print.}
+  \item{type}{For \code{sts_generate()}, whether to generate Kaplan--Meier
+    \code{"survival"} estimates or Nelson--Aalen \code{"cumhaz"} estimates.}
+  \item{name}{For \code{sts_generate()}, the name of the generated numeric
+    column.}
 }
 \details{Smoothed hazard curves and adjusted survivor functions are not
 supported.}
