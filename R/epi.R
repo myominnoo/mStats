@@ -106,6 +106,32 @@ new_epi <- function(result, ...) {
              result$reports)
 }
 
+reri <- function(data, outcome, exposure1, exposure2) {
+  check_data(data)
+  y <- indicator(data[[epi_column(data, rlang::enquo(outcome), "outcome")]], "outcome")
+  a <- indicator(data[[epi_column(data, rlang::enquo(exposure1), "exposure1")]], "exposure1")
+  b <- indicator(data[[epi_column(data, rlang::enquo(exposure2), "exposure2")]], "exposure2")
+  keep <- !is.na(y) & !is.na(a) & !is.na(b)
+  cells <- vapply(c("00", "10", "01", "11"), function(key) {
+    own <- keep & paste0(a, b) == key
+    c(events = sum(y[own]), total = sum(own))
+  }, numeric(2))
+  if (any(cells["total", ] == 0)) stop("each exposure combination needs observations", call. = FALSE)
+  risk <- cells["events", ] / cells["total", ]
+  rr <- risk / risk["00"]
+  value <- rr["11"] - rr["10"] - rr["01"] + 1
+  table <- data.frame(group = names(risk), events = cells["events", ], total = cells["total", ], risk = risk, risk_ratio = rr)
+  new_report("mstats_reri", list(table = table, reri = value), list(list(title = "", table = table)))
+}
+
+print.mstats_reri <- function(x, ...) {
+  print_report(x, function(report, width) {
+    t <- report$table
+    c(table_lines(list(c("Exposure", t$group), c("Events", format_values(t$events)), c("Total", format_values(t$total)), c("Risk", format_fixed(t$risk, 4)), c("Risk ratio", format_fixed(t$risk_ratio, 4))), width, left = integer()),
+      paste("RERI =", format_fixed(x$reri, 4)))
+  })
+}
+
 one_epi <- function(report, level) {
   new_report("mstats_epi",
              list(table = report$table, stats = report$stats, level = level),

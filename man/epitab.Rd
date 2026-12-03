@@ -7,6 +7,7 @@
 \alias{cci}
 \alias{mcc}
 \alias{mcci}
+\alias{reri}
 \title{Tables for epidemiologists}
 \description{
 Modelled on Stata's \code{ir}, \code{cs}, \code{cc} and \code{mcc} and their
@@ -25,6 +26,7 @@ cc(data, case, exposed, by = NULL, weight = NULL, woolf = FALSE,
 cci(a, b, c, d, woolf = FALSE, cornfield = FALSE, exact = FALSE, level = 95)
 mcc(data, case_exposed, control_exposed, weight = NULL, level = 95)
 mcci(a, b, c, d, level = 95)
+reri(data, outcome, exposure1, exposure2)
 }
 \arguments{
   \item{data}{A data frame; may be grouped with \code{dplyr::group_by()}.}
