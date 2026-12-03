@@ -8,7 +8,7 @@ options and read familiar output. mStats is not affiliated with or endorsed by
 StataCorp.
 
 > **Version 4.** 4.0.0 rebuilt the package; code written for 3.x needs
-> changes (see [NEWS](NEWS.md)). Install from GitHub for the documented
+> changes (see [NEWS](https://myominnoo.github.io/mStats/news/index.html)). Install from GitHub for the documented
 > version: CRAN still carries an older, incompatible 3.x release.
 
 Documentation, help pages and worked examples: <https://myominnoo.github.io/mStats/>
@@ -167,7 +167,7 @@ estat_phtest(cox, detail = TRUE)
 | | `stcox`, `estat phtest`, `streg`, `stcrreg` | `stcox()`, `estat_phtest()`, `streg()`, `stcrreg()` |
 
 Each command has a help page, for example `?tab`. The
-[command inventory](guides/command-inventory.md) lists every entry in Stata's
+[command inventory](https://github.com/myominnoo/mStats/blob/main/guides/command-inventory.md) lists every entry in Stata's
 [D], [R] and [ST] manuals and where mStats stands on it.
 
 ## Vignettes
@@ -200,7 +200,7 @@ with `browseVignettes("mStats")`.
 Results are compared with values printed in Stata's manuals, with NIST certified
 datasets and with other R packages. See the
 [benchmark results](benchmarks/RESULTS.md) and
-[how they were made](benchmarks/README.md).
+[how they were made](https://github.com/myominnoo/mStats/blob/main/benchmarks/README.md).
 
 Stata itself has not been run, so agreement is shown only for the examples and
 options checked. Known mismatches are listed with their reasons in

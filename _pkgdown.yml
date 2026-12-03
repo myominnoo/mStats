@@ -2,6 +2,10 @@ url: https://myominnoo.github.io/mStats/
 
 template:
   bootstrap: 5
+  opengraph:
+    image:
+      src: logo.png
+      alt: "mStats logo: a statistical hierarchy in a shield"
 
 navbar:
   structure:
