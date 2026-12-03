@@ -2,6 +2,8 @@ Package: mStats
 Type: Package
 Title: Stata-Style Commands for Epidemiological and Statistical Analysis
 Version: 4.2.0
+Author: Myo Minn Oo [aut, cre]
+Maintainer: Myo Minn Oo <dr.myominnoo@gmail.com>
 Authors@R:
     c(person(given = "Myo Minn",
              family = "Oo",
