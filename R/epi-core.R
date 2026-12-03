@@ -22,7 +22,12 @@ log_interval <- function(ratio, se, z) {
   ratio * exp(c(-1, 1) * z * se)
 }
 
-divide <- function(x, y) ifelse(y == 0, ifelse(x == 0, NA_real_, Inf), x / y)
+divide <- function(x, y) {
+  out <- x / y
+  zero <- y == 0
+  out[zero] <- ifelse(x[zero] == 0, NA_real_, Inf)
+  out
+}
 
 # Clopper-Pearson limits, as Stata's `cii proportions, exact`
 binomial_exact <- function(k, n, level) {

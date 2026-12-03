@@ -25,7 +25,6 @@ glm_family <- function(family, link, k) {
     gamma = function(p) p^2,
     igaussian = function(p) p^3,
     nbinomial = function(p) p + k * p^2)
-  xlogy <- function(x, y) ifelse(x == 0, 0, x * log(y))
   deviance <- switch(family,
     gaussian = function(y, mu, n) (y - mu)^2,
     binomial = function(y, mu, n) {

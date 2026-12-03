@@ -131,7 +131,18 @@ st_counts <- function(counts) {
 # Log likelihood (per record, on the log-time scale, as Stata reports it) and
 # scores. `eta` is the linear predictor and `a` the ancillary parameter.
 st_distribution <- function(name, aft) {
-  log0 <- function(t) ifelse(t > 0, log(t), 0)
+  # log(t) where t > 0, else 0. The optimiser passes the same entry and exit
+  # times on every call, so the last two results are kept.
+  seen <- list()
+  log0 <- function(t) {
+    for (s in seen) if (identical(s$t, t)) return(s$log)
+    out <- numeric(length(t))
+    pos <- t > 0
+    out[pos] <- log(t[pos])
+    seen <<- c(list(list(t = t, log = out)), seen)[seq_len(min(2L, length(seen) + 1L))]
+    out
+  }
+  zero <- function(t) !any(t > 0)
   if (name %in% c("exponential", "weibull", "gompertz")) {
     # cumulative hazard and its derivatives at time `t`
     hazard <- function(t, eta, a) {
@@ -144,24 +155,26 @@ st_distribution <- function(name, aft) {
       }
       p <- if (name == "weibull") exp(a) else 1
       u <- p * (log0(t) - if (aft) eta else 0)
-      h <- ifelse(t > 0, exp(u + if (aft) 0 else eta), 0)
-      list(h = h, by_eta = if (aft) -p * h else h,
-           by_a = ifelse(t > 0, h * u, 0))
+      h <- exp(u + if (aft) 0 else eta)
+      h[t <= 0] <- 0
+      list(h = h, by_eta = if (aft) -p * h else h, by_a = h * u)
     }
     pieces <- function(t0, t, d, eta, a) {
       p <- if (name == "weibull") exp(a) else 1
       end <- hazard(t, eta, a)
-      begin <- hazard(t0, eta, a)
+      # without delayed entry the hazard at entry is zero; skip computing it
+      begin <- if (zero(t0)) list(h = 0, by_eta = 0, by_a = 0) else
+        hazard(t0, eta, a)
       # log of t times the hazard
       if (name == "gompertz") {
-        event <- eta + a * t + log(t)
+        event <- eta + a * t + log0(t)
         by_eta <- 1
         by_a <- t
       } else {
-        event <- p * log(t) + log(p) +
+        event <- p * log0(t) + log(p) +
           if (aft) -p * eta else eta
         by_eta <- if (aft) -p else 1
-        by_a <- 1 + p * (log(t) - if (aft) eta else 0)
+        by_a <- 1 + p * (log0(t) - if (aft) eta else 0)
       }
       list(loglik = d * event - (end$h - begin$h),
            by_eta = d * by_eta - (end$by_eta - begin$by_eta),
@@ -170,9 +183,10 @@ st_distribution <- function(name, aft) {
   } else {
     pieces <- function(t0, t, d, eta, a) {
       s <- exp(a)
-      z <- (log(t) - eta) / s
+      z <- (log0(t) - eta) / s
       late <- t0 > 0
-      z0 <- ifelse(late, (log0(t0) - eta) / s, 0)
+      z0 <- (log0(t0) - eta) / s
+      z0[!late] <- 0
       if (name == "lognormal") {
         log_surv <- function(z) {
           stats::pnorm(z, lower.tail = FALSE, log.p = TRUE)
@@ -188,8 +202,12 @@ st_distribution <- function(name, aft) {
         density <- stats::dlogis(z, log = TRUE)
         score <- 2 * stats::plogis(z) - 1
       }
-      entry <- ifelse(late, log_surv(z0), 0)
-      entry_rate <- ifelse(late, rate(z0), 0)
+      entry <- numeric(length(t))
+      entry_rate <- entry
+      if (any(late)) {
+        entry[late] <- log_surv(z0[late])
+        entry_rate[late] <- rate(z0[late])
+      }
       list(loglik = d * (density - a) + (1 - d) * log_surv(z) - entry,
            by_eta = (d * score + (1 - d) * rate(z) - entry_rate) / s,
            by_a = d * (z * score - 1) + (1 - d) * z * rate(z) -

@@ -90,13 +90,15 @@ logit_command <- function(data, formula, or, vce, cluster, weight, noconstant,
   if (positive <= 0 || positive >= 1) {
     stop("the outcome does not vary", call. = FALSE)
   }
-  loglik <- function(b) {
-    eta <- drop(x %*% b)
-    stats::plogis(ifelse(y == 1, eta, -eta), log.p = TRUE)
-  }
+  sign <- 2 * (y == 1) - 1
+  loglik <- function(b) stats::plogis(sign * drop(x %*% b), log.p = TRUE)
   score <- function(b) x * (y - stats::plogis(drop(x %*% b)))
+  hessian <- function(b) {
+    pr <- stats::plogis(drop(x %*% b))
+    crossprod(x, x * (w * pr * (1 - pr)))
+  }
   start <- stats::setNames(numeric(ncol(x)), colnames(x))
-  fit <- ml_fit(start, loglik, score, w, column_scale(x))
+  fit <- ml_fit(start, loglik, score, w, column_scale(x), hessian = hessian)
   constant <- "(Intercept)" %in% colnames(x)
   ll0 <- if (constant) {
     sum(w) * (positive * log(positive) + (1 - positive) * log(1 - positive))
@@ -144,7 +146,10 @@ poisson_pieces <- function(y, x, offset) {
       eta <- drop(x %*% b) + offset
       y * eta - exp(eta) - lgamma(y + 1)
     },
-    score = function(b) x * (y - exp(drop(x %*% b) + offset)))
+    score = function(b) x * (y - exp(drop(x %*% b) + offset)),
+    hessian = function(w) {
+      function(b) crossprod(x, x * (w * exp(drop(x %*% b) + offset)))
+    })
 }
 
 poisson_start <- function(y, x, offset, w) {
@@ -168,17 +173,17 @@ poisson_reg <- function(data, ..., irr = FALSE, exposure = NULL,
   w <- m$w
   parts <- poisson_pieces(y, x, m$offset)
   fit <- ml_fit(poisson_start(y, x, m$offset, w), parts$loglik, parts$score,
-                w, column_scale(x))
+                w, column_scale(x), hessian = parts$hessian(w))
   constant <- "(Intercept)" %in% colnames(x)
   ll0 <- if (constant) {
     mu <- exp(m$offset) * sum(w * y) / sum(w * exp(m$offset))
-    sum(w * (ifelse(y > 0, y * log(mu), 0) - mu - lgamma(y + 1)))
+    sum(w * (xlogy(y, mu) - mu - lgamma(y + 1)))
   }
   fit <- finish_ml(m, fit, parts$score, m$type,
                    which(colnames(x) != "(Intercept)"), ll0)
   mu <- exp(drop(x %*% fit$coefficients) + m$offset)
   df <- sum(w) - ncol(x)
-  deviance <- 2 * sum(w * (ifelse(y > 0, y * log(y / mu), 0) - (y - mu)))
+  deviance <- 2 * sum(w * (xlogy(y, y / mu) - (y - mu)))
   pearson <- sum(w * (y - mu)^2 / mu)
   gof <- data.frame(
     test = c("Deviance", "Pearson"), chi2 = c(deviance, pearson), df = df,
@@ -207,9 +212,9 @@ nbreg <- function(data, ..., irr = FALSE, exposure = NULL, offset = NULL,
       alpha <- exp(t[p + 1L])
       eta <- drop(x %*% t[seq_len(p)]) + m$offset
       size <- 1 / alpha
-      lgamma(y + size) - lgamma(y + 1) - lgamma(size) -
-        size * log1p(alpha * exp(eta)) +
-        y * (t[p + 1L] + eta - log1p(alpha * exp(eta)))
+      spread <- log1p(alpha * exp(eta))
+      lgamma(y + size) - lgamma(y + 1) - lgamma(size) - size * spread +
+        y * (t[p + 1L] + eta - spread)
     }
     score <- function(t) {
       alpha <- exp(t[p + 1L])
@@ -226,7 +231,8 @@ nbreg <- function(data, ..., irr = FALSE, exposure = NULL, offset = NULL,
     parts <- negative_binomial(x)
     poisson <- poisson_pieces(y, x, m$offset)
     first <- ml_fit(poisson_start(y, x, m$offset, w), poisson$loglik,
-                    poisson$score, w, column_scale(x))
+                    poisson$score, w, column_scale(x),
+                    hessian = poisson$hessian(w))
     mu <- exp(drop(x %*% first$coefficients) + m$offset)
     moment <- sum(w * ((y - mu)^2 - y)) / sum(w * mu^2)
     start <- c(first$coefficients, "/lnalpha" = log(max(moment, 0.05)))
@@ -309,11 +315,16 @@ ologit <- function(data, ..., or = FALSE, vce = "default", cluster = NULL,
     list(low = edges[y] - eta, high = edges[y + 1L] - eta)
   }
   probability <- function(b) {
-    # the second form avoids cancellation in the upper tail
-    ifelse(b$low > 0,
-           stats::plogis(-b$low) - stats::plogis(-b$high),
-           stats::plogis(b$high) - stats::plogis(b$low))
+    # where low > 0, the upper-tail form avoids cancellation
+    upper <- b$low > 0
+    pr <- stats::plogis(b$high) - stats::plogis(b$low)
+    if (any(upper)) {
+      pr[upper] <- stats::plogis(-b$low[upper]) - stats::plogis(-b$high[upper])
+    }
+    pr
   }
+  is_cut <- outer(y, seq_len(k - 1L), "==")
+  above_cut <- outer(y, seq_len(k - 1L) + 1L, "==")
   loglik <- function(t) {
     if (is.unsorted(t[cuts])) return(rep(-Inf, length(y)))
     log(probability(bounds(t)))
@@ -323,10 +334,7 @@ ologit <- function(data, ..., or = FALSE, vce = "default", cluster = NULL,
     pr <- probability(b)
     high <- stats::dlogis(b$high) / pr
     low <- stats::dlogis(b$low) / pr
-    at_cut <- vapply(seq_len(k - 1L), function(j) {
-      high * (y == j) - low * (y == j + 1L)
-    }, numeric(length(y)))
-    cbind(x * (low - high), matrix(at_cut, length(y)))
+    cbind(x * (low - high), high * is_cut - low * above_cut)
   }
   counts <- vapply(seq_len(k), function(j) sum(w[y == j]), numeric(1))
   start <- c(stats::setNames(numeric(p), colnames(x)),
@@ -377,21 +385,39 @@ mlogit <- function(data, ..., base = NULL, rrr = FALSE, vce = "default",
     eta[, others] <- x %*% matrix(t, p, k - 1L)
     top <- eta[cbind(seq_len(n), max.col(eta, ties.method = "first"))]
     scaled <- exp(eta - top)
-    list(eta = eta, log_total = top + log(rowSums(scaled)),
-         p = scaled / rowSums(scaled))
+    total <- rowSums(scaled)
+    list(eta = eta, log_total = top + log(total), p = scaled / total)
   }
+  chosen <- outer(y, others, "==")
   loglik <- function(t) {
     pr <- probabilities(t)
     pr$eta[cbind(seq_len(n), y)] - pr$log_total
   }
   score <- function(t) {
-    pr <- probabilities(t)$p
-    do.call(cbind, lapply(others, function(j) x * ((y == j) - pr[, j])))
+    residual <- chosen - probabilities(t)$p[, others, drop = FALSE]
+    do.call(cbind, lapply(seq_along(others), function(j) x * residual[, j]))
+  }
+  hessian <- function(t) {
+    pr <- probabilities(t)$p[, others, drop = FALSE]
+    q <- length(others)
+    info <- matrix(0, p * q, p * q)
+    for (j in seq_len(q)) {
+      for (l in j:q) {
+        v <- w * pr[, j] * ((j == l) - pr[, l])
+        block <- crossprod(x, x * v)
+        rows <- (j - 1L) * p + seq_len(p)
+        cols <- (l - 1L) * p + seq_len(p)
+        info[rows, cols] <- block
+        info[cols, rows] <- t(block)
+      }
+    }
+    info
   }
   names <- paste(rep(outcome$values[others], each = p),
                  rep(colnames(x), k - 1L), sep = ":")
   start <- stats::setNames(numeric(p * (k - 1L)), names)
-  fit <- ml_fit(start, loglik, score, w, rep(column_scale(x), k - 1L))
+  fit <- ml_fit(start, loglik, score, w, rep(column_scale(x), k - 1L),
+                hessian = hessian)
   constant <- "(Intercept)" %in% colnames(x)
   ll0 <- if (constant) sum(counts * log(counts / sum(counts)))
   slopes <- which(rep(colnames(x) != "(Intercept)", k - 1L))

@@ -173,7 +173,11 @@ scaled_inverse <- function(m) {
 #   score(theta)   observations by parameters
 #   scale          typical size of the variable behind each parameter, which
 #                  sets the step of the numerical Hessian
-ml_fit <- function(start, loglik, score, w, scale, iterate = 200L) {
+# `hessian`, when given, returns the information matrix (minus the Hessian of
+# the weighted log likelihood) analytically; otherwise it is found from
+# differences of the gradient.
+ml_fit <- function(start, loglik, score, w, scale, iterate = 200L,
+                   hessian = NULL) {
   theta <- start
   p <- length(theta)
   objective <- function(t) {
@@ -184,6 +188,7 @@ ml_fit <- function(start, loglik, score, w, scale, iterate = 200L) {
   # Differences of the analytic gradient. The quicker two-point form guides the
   # steps; the five-point form gives the reported variance.
   information <- function(t, precise = FALSE) {
+    if (!is.null(hessian)) return(hessian(t))
     h <- (if (precise) 1e-4 else 1e-5) / pmax(scale, 1e-8)
     m <- matrix(0, p, p)
     for (j in seq_len(p)) {

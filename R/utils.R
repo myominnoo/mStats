@@ -108,3 +108,10 @@ beside <- function(left, text, width) {
     c(trimws(left, "right"), paste0("    ", wrap_text(text, width - 4L)))
   }
 }
+
+# x * log(y), taken as 0 where x is 0 (as in the limit)
+xlogy <- function(x, y) {
+  out <- x * log(y)
+  out[x == 0] <- 0
+  out
+}
