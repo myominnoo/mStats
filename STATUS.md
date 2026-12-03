@@ -170,8 +170,9 @@ command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
    `ltable`, `sts generate`, `reri`.
 2. **More models**: `zip`, `zinb`, `tobit`, `intreg`.
 3. **CRAN**: the check is clean. Submitting is the owner's decision, since
-   it publishes under their name. `cran-comments.md` is prepared; run a
-   win-builder check first.
+   it publishes under their name. `cran-comments.md` is prepared; a win-builder
+   R-devel check was submitted on 3 December 2026. Review its emailed result
+   before deciding whether to submit.
 4. **Close known differences**: Stata's exact variance for `stcrreg`.
 
 ## Planned vignette series
