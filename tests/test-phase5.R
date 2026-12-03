@@ -115,6 +115,26 @@ test("zero-inflated count models return fitted count and inflation parameters", 
      b$distribution == "nbinomial")
 })
 
+test("an inflation equation with covariates matches pscl::zeroinfl", {
+  skip <- !requireNamespace("pscl", quietly = TRUE)
+  if (!skip) {
+    set.seed(1)
+    d <- data.frame(x = rnorm(800), z = rnorm(800))
+    d$y <- ifelse(runif(800) < plogis(-1 + 1.2 * d$z), 0,
+                  rpois(800, exp(0.3 + 0.5 * d$x)))
+    a <- zip(d, y, x, inflate = ~ z)
+    r <- pscl::zeroinfl(y ~ x | z, data = d)
+    ok(near(a$table$estimate, unname(c(coef(r, "count"), coef(r, "zero")))),
+       near(a$stats$ll, as.numeric(logLik(r))),
+       "inflate:z" %in% a$table$term)
+    nb <- zinb(d, y, x, inflate = ~ z)
+    rn <- pscl::zeroinfl(y ~ x | z, data = d, dist = "negbin")
+    ok(abs(nb$stats$ll - as.numeric(logLik(rn))) < 1e-4)
+  }
+  expect_error_like(zip(MASS::quine, Days, Sex, inflate = "Age"), "one-sided formula")
+  expect_error_like(zip(MASS::quine, Days, Sex, inflate = ~ nope), "not in the data")
+})
+
 test("Tobit and interval regression fit censored normal outcomes", {
   set.seed(73)
   d <- data.frame(x = rnorm(100))

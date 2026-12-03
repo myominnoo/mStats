@@ -5,16 +5,18 @@
 \description{Fits zero-inflated Poisson or negative-binomial count models,
 modelled on Stata's \code{zip} and \code{zinb}.}
 \usage{
-zip(data, ..., irr = FALSE, exposure = NULL, offset = NULL,
+zip(data, ..., inflate = NULL, irr = FALSE, exposure = NULL, offset = NULL,
     vce = "default", cluster = NULL, weight = NULL, noconstant = FALSE,
     level = 95)
-zinb(data, ..., irr = FALSE, exposure = NULL, offset = NULL,
+zinb(data, ..., inflate = NULL, irr = FALSE, exposure = NULL, offset = NULL,
      vce = "default", cluster = NULL, weight = NULL, noconstant = FALSE,
      level = 95)
 }
 \arguments{
   \item{data}{A data frame.}
   \item{...}{An outcome then predictors, or an outcome formula.}
+  \item{inflate}{A one-sided formula for the inflation equation, such as
+    \code{~ age + sex}. It always has a constant. The default is a constant only.}
   \item{irr}{Exponentiate count-equation coefficients as incidence-rate ratios.}
   \item{exposure, offset}{Positive exposure or an additive log-scale offset.}
   \item{vce}{\code{"default"} or \code{"robust"}.}
@@ -32,4 +34,5 @@ dispersion (for \code{zinb()}) and inflation parameters.}
 \examples{
 zip(warpbreaks, breaks, wool, irr = TRUE)
 zinb(MASS::quine, Days, Sex, Age)
+zip(MASS::quine, Days, Sex, inflate = ~ Age)
 }

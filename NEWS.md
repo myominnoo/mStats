@@ -1,5 +1,7 @@
 # mStats (development version)
 
+- `zip()` and `zinb()` take `inflate = ~ vars` for covariates in the
+  inflation equation; results agree with `pscl::zeroinfl()`.
 - `table_stat()`: statistics for each category of a row variable, with an
   optional column variable from `group_by()`. It covers frequencies,
   percentages and every `tabstat` statistic, and is the R twin of Stata's

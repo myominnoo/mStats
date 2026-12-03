@@ -36,7 +36,7 @@ vce_note <- function(type) {
 
 # the common arguments of the single-equation likelihood commands
 prepare_ml <- function(data, formula, cluster, weight, vce, noconstant,
-                       exposure = NULL, offset = NULL) {
+                       exposure = NULL, offset = NULL, more = list()) {
   cluster <- column_argument(data, cluster, "cluster")
   type <- vce_type(vce, cluster)
   source <- NULL
@@ -62,6 +62,7 @@ prepare_ml <- function(data, formula, cluster, weight, vce, noconstant,
   extra$weight <- weight_argument(data, weight)
   extra$cluster <- cluster
   extra$offset <- offset
+  extra <- c(extra, more)
   m <- drop_collinear(model_data(data, formula, extra, !noconstant))
   m$offset <- if (is.null(offset)) rep(0, length(m$rows)) else m$extra$offset
   m$offset_source <- source

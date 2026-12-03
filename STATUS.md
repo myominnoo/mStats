@@ -202,8 +202,8 @@ command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
 1. **4.3.0**: `table_stat()` (Stata's `table`) is in as development work and matches the
    24 values printed in [R] table's layout examples (benchmark block
    `table-1`). Pick the rest of 4.3.0 and release.
-2. **More models**: extend `zip` and `zinb` with covariates in the inflation
-   equation when a Stata-compatible interface is designed.
+2. **More models**: `zip`/`zinb` take `inflate = ~ vars` (done, checked
+   against `pscl::zeroinfl`). Next: other count or censored models.
 3. **CRAN**: the check is clean. Submitting is the owner's decision, since
    it publishes under their name. `cran-comments.md` is prepared; a win-builder
    R-devel check was submitted on 3 December 2026. Review its emailed result
