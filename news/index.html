@@ -45,7 +45,15 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="mstats-development-version">mStats (development version)<a class="anchor" aria-label="anchor" href="#mstats-development-version"></a></h2>
-<ul><li>The website has a Learn page that groups every lesson by topic, a shorter Articles menu that links to its sections, and “Next” links at the end of each lesson. The home page links to Learn and to a first lesson.</li>
+<ul><li>
+<code><a href="../reference/lrtest.html">lrtest()</a></code>: likelihood-ratio test of nested models, with Stata’s layout.</li>
+<li>
+<code><a href="../reference/estat.html">estat_brant()</a></code>: Brant’s test of the proportional-odds assumption for <code><a href="../reference/regress.html">ologit()</a></code>; per-variable statistics match the brant package.</li>
+<li>
+<code><a href="../reference/epi_curve.html">epi_curve()</a></code>: onsets counted by hour, day, week, month or year, with empty intervals listed, for epidemic curves.</li>
+<li>
+<code><a href="../reference/power.html">power_twomeans()</a></code>, <code><a href="../reference/power.html">power_twoproportions()</a></code> and <code><a href="../reference/power.html">power_cox()</a></code>: power and sample size, solving for either.</li>
+<li>The website has a Learn page that groups every lesson by topic, a shorter Articles menu that links to its sections, and “Next” links at the end of each lesson. The home page links to Learn and to a first lesson.</li>
 <li>All vignettes now use small public epidemiology datasets from R packages (Epi, MASS, outbreaks, mice, irr, pROC, ISwR) instead of Stata Press and UCLA data files, so they build offline and without downloads. The lessons keep their Stata-tutorial structure. The packages are in <code>Suggests</code>, and each vignette skips its code when one is missing.</li>
 <li>Five new Acock, the R way vignettes: adjusted group comparisons, regression diagnostics and interactions, introductory logistic regression, paired and repeated measurements, and tables for categorical outcomes.</li>
 <li>

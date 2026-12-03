@@ -2,6 +2,20 @@
 
 ## mStats (development version)
 
+- [`lrtest()`](https://myominnoo.github.io/mStats/reference/lrtest.md):
+  likelihood-ratio test of nested models, with Stata’s layout.
+- [`estat_brant()`](https://myominnoo.github.io/mStats/reference/estat.md):
+  Brant’s test of the proportional-odds assumption for
+  [`ologit()`](https://myominnoo.github.io/mStats/reference/regress.md);
+  per-variable statistics match the brant package.
+- [`epi_curve()`](https://myominnoo.github.io/mStats/reference/epi_curve.md):
+  onsets counted by hour, day, week, month or year, with empty intervals
+  listed, for epidemic curves.
+- [`power_twomeans()`](https://myominnoo.github.io/mStats/reference/power.md),
+  [`power_twoproportions()`](https://myominnoo.github.io/mStats/reference/power.md)
+  and
+  [`power_cox()`](https://myominnoo.github.io/mStats/reference/power.md):
+  power and sample size, solving for either.
 - The website has a Learn page that groups every lesson by topic, a
   shorter Articles menu that links to its sections, and “Next” links at
   the end of each lesson. The home page links to Learn and to a first

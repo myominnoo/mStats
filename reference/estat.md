@@ -1,8 +1,10 @@
 # Checking a fitted model
 
 Modelled on Stata's `estat gof`, `estat classification`, `lroc`,
-`lsens`, `estat ic`, `estat vif` and `estat phtest`. Each takes the
-fitted model as its first argument, so it works at the end of a pipe.
+`lsens`, `estat ic`, `estat vif` and `estat phtest`, plus a Brant test
+of the proportional-odds assumption for `ologit` models (as in the
+user-written Stata `brant`). Each takes the fitted model as its first
+argument, so it works at the end of a pipe.
 
 ## Usage
 
@@ -15,6 +17,7 @@ estat_ic(fit, ..., all = FALSE, n = NULL)
 estat_vif(fit, uncentered = FALSE)
 estat_phtest(fit, detail = FALSE,
              time = c("identity", "log", "km", "rank"))
+estat_brant(fit)
 
 # S3 method for class 'mstats_gof'
 print(x, ...)
@@ -30,6 +33,8 @@ print(x, ...)
 print(x, ...)
 # S3 method for class 'mstats_phtest'
 print(x, ...)
+# S3 method for class 'mstats_brant'
+print(x, ...)
 ```
 
 ## Arguments
@@ -39,7 +44,8 @@ print(x, ...)
   A fitted model. `estat_gof` takes `logit`, `logistic` and
   `poisson_reg`; `estat_classification`, `lroc` and `lsens` take `logit`
   and `logistic`; `estat_ic` takes any likelihood model; `estat_vif`
-  takes `regress`; `estat_phtest` takes `stcox`.
+  takes `regress`; `estat_phtest` takes `stcox`; `estat_brant` takes
+  `ologit`.
 
 - group:
 
@@ -99,6 +105,13 @@ Stata does;
 [`survival::cox.zph()`](https://rdrr.io/pkg/survival/man/cox.zph.html)
 (version 3 and later) uses an exact variance and so gives somewhat
 different chi-squared values.
+
+`estat_brant` fits one binary logit for each cutpoint of the ordered
+outcome and tests whether each predictor's slopes are equal across them,
+using the joint covariance of the separate fits (Brant 1990). It reports
+an all-variable test and one test per predictor. The per-variable
+statistics match the brant package; its all-variable statistic can
+differ in the second or third digit.
 
 ## Value
 
@@ -186,4 +199,16 @@ estat_phtest(stcox(s, age, sex), detail = TRUE)
 #> -------------------------------------------
 #> Global test |           2.65   2     0.2659
 #> -------------------------------------------
+gear <- ologit(mtcars, gear ~ mpg + wt)
+estat_brant(gear)
+#> Brant test of parallel regression assumption
+#> ---------------------------
+#> Variable | chi2  P>chi2  df
+#> ---------------------------
+#> All      | 7.05   0.029   2
+#> mpg      | 3.61   0.057   1
+#> wt       | 0.96   0.326   1
+#> ---------------------------
+#> A significant test statistic indicates that the parallel regression
+#> assumption is violated for that variable.
 ```

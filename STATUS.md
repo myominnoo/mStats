@@ -54,6 +54,23 @@ pkgdown-only index of all lessons (excluded from the package build), the
 navbar has a “Learn” item, and each lesson ends with a “Next” link along
 the main path. Add a new lesson to `learn.Rmd` and to the path.
 
+Four helpers for the Epicalc-based lesson series are in:
+[`lrtest()`](https://myominnoo.github.io/mStats/reference/lrtest.md),
+[`estat_brant()`](https://myominnoo.github.io/mStats/reference/estat.md),
+[`epi_curve()`](https://myominnoo.github.io/mStats/reference/epi_curve.md)
+and
+[`power_twomeans()`](https://myominnoo.github.io/mStats/reference/power.md)/[`power_twoproportions()`](https://myominnoo.github.io/mStats/reference/power.md)/
+[`power_cox()`](https://myominnoo.github.io/mStats/reference/power.md)
+(see PLAN.md, “Command work for the Epicalc series”). Tests are in
+`tests/test-epi-tools.R`.
+[`lrtest()`](https://myominnoo.github.io/mStats/reference/lrtest.md) and
+the power commands agree with base R (`anova`, `power.t.test`,
+`power.prop.test`); no Stata-manual benchmark exists for them yet.
+[`nbreg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+already reports the LR test of `alpha = 0`. Lessons must call epiDisplay
+data with `data(x, package = "epiDisplay")`, never attach it; a test
+enforces this. `nlcom` is deferred.
+
 AGENTS.md also tells agents to write a “Work in progress” handoff
 summary here when they are about to hit the usage limit. No such section
 is open.

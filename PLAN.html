@@ -292,6 +292,143 @@
 </ol><p><code><a href="reference/measurement.html">alpha()</a></code>, <code><a href="reference/measurement.html">icc()</a></code> and <code><a href="reference/measurement.html">esize()</a></code> now support the opening lesson. Assess repeated-measures ANOVA before lessons that need it. Multiple imputation and SEM are useful but are separate, substantial projects rather than prerequisites for the initial series.</p>
 </div>
 <div class="section level2">
+<h2 id="vignette-revision-datasets-methods-annotated-output-caveats">Vignette revision: datasets, methods, annotated output, caveats<a class="anchor" aria-label="anchor" href="#vignette-revision-datasets-methods-annotated-output-caveats"></a></h2>
+<p>Every vignette gets one standard structure, applied in batches (agreed 3 December 2026). Cap the added text at about 25% per vignette.</p>
+<ol style="list-style-type: decimal"><li>
+<strong>Data box</strong> (3 to 5 lines): source package and dataset, rows, the variables the lesson uses, the study design, and why it suits the lesson.</li>
+<li>
+<strong>Method</strong> in a sentence or two: what the command does, when to use it, and its Stata twin.</li>
+<li>
+<strong>Annotated output</strong>: after key outputs, a short “How to read this” with two to four bullets naming the columns to look at.</li>
+<li>
+<strong>Interpretation</strong> in plain words: effect size with its uncertainty, no causal wording for observational data.</li>
+<li>
+<strong>Caveats and fixes</strong>: 2 to 4 items, each “limit, then what to do”, specific to the dataset and method (small samples, missing data, multiple tests, non-independent rows, and so on). If mStats lacks the fix, name the R package.</li>
+<li>Keep the quick reference table and the “Next” link.</li>
+</ol><p>Quote numbers in the text from the objects with inline <code>r</code> code so the prose cannot drift from the output. Use original wording; copy nothing from Stata manuals or the UCLA modules. Add a short “Before you trust this result” checklist to <code>getting-help</code> or <code>syntax</code>, and link to it from the others.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Batch</th>
+<th>Vignettes</th>
+</tr></thead><tbody><tr><td>1</td>
+<td>descriptive-statistics, getting-help, syntax, subsetting, missing-values</td>
+</tr><tr><td>2</td>
+<td>reading-and-saving, importing-text-data, dates, labelling, creating-variables, keeping-and-dropping</td>
+</tr><tr><td>3</td>
+<td>across-variables, collapsing, combining-data, both reshaping vignettes</td>
+</tr><tr><td>4</td>
+<td>statistical-tests, categorical-outcome-tables, adjusted-group-comparisons, paired-and-repeated-measurements</td>
+</tr><tr><td>5</td>
+<td>regression-diagnostics-and-interactions, introductory-logistic-regression, checking-a-logistic-model, agreement-and-roc, competing-risks</td>
+</tr><tr><td>6</td>
+<td>the five graphics vignettes and questionnaire-to-analysis-ready-data</td>
+</tr></tbody></table><p>Per batch: edit, render, check each interpretation against the printed numbers, run <code>verify.R full</code> and <code>check_pkgdown()</code>, then commit and push once. Start with a sample (data box and caveats for batch 1) for tone review.</p>
+</div>
+<div class="section level2">
+<h2 id="epidemiology-the-r-way-detailed-plan-epicalc-based-series">Epidemiology, the R way: detailed plan (Epicalc-based series)<a class="anchor" aria-label="anchor" href="#epidemiology-the-r-way-detailed-plan-epicalc-based-series"></a></h2>
+<p>Proposed 3 December 2026; nothing written yet. The topic map, dataset source and gaps are in <a href="guides/epicalc-vignettes.html">guides/epicalc-vignettes.md</a>; this section is the work plan. Source: Chongsuvivatwong’s Epicalc book, used for lesson topics and teaching order only. Original wording and code.</p>
+<div class="section level3">
+<h3 id="rules-for-every-lesson">Rules for every lesson<a class="anchor" aria-label="anchor" href="#rules-for-every-lesson"></a></h3>
+<ul><li>Data come from <strong>epiDisplay</strong> (the Epicalc successor on CRAN, GPL &gt;= 2). Add it to <code>Suggests</code>; guard chunks with <code><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace()</a></code>. Read each dataset’s help page and cite it. Describe the study in our own words.</li>
+<li>Use the standard structure from “Vignette revision” above: data box, method, annotated output, interpretation, caveats and fixes, quick reference, “Next” link. Quote numbers from objects with inline <code>r</code> code.</li>
+<li>Teach a question, not a command list: state the question, show the analysis that answers it, then say what the result does not show.</li>
+<li>Compare with a base R or established package result where mStats claims to match one (<code>epitools</code> is gone from CRAN, so use <code>survival</code>, <code>MASS</code>, <code>Epi</code> or hand calculation). Put one such check in the lesson text or the tests.</li>
+<li>Register each lesson in <code>_pkgdown.yml</code> (new section “Epidemiology, the R way”), <code>vignettes/articles/learn.Rmd</code>, the “Next” path, <code>NEWS.md</code> and <code>STATUS.md</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="lessons">Lessons<a class="anchor" aria-label="anchor" href="#lessons"></a></h3>
+<p>Variables below were checked on 3 December 2026 against the installed epiDisplay 3.7.0.0.</p>
+<p><strong>L1. Outbreak: describing time and person.</strong> <code>Outbreak</code> (1094 x 13: <code>sex</code>, <code>age</code>, <code>exptime</code>, <code>onset</code>, symptoms, exposures <code>beefcurry</code>, <code>saltegg</code>, <code>eclair</code>, <code>water</code>). Steps: define a case from symptoms; recode missing codes; epidemic curve from <code>onset</code> with ggplot2; attack rate by sex and age group with <code><a href="reference/tab.html">tab()</a></code>/<code><a href="reference/table_stat.html">table_stat()</a></code>; incubation period from <code>exptime</code> to <code>onset</code>. Caveats: case definition changes the counts (sensitivity vs specificity of the definition); unknown onset times; recall of exposure. Fix: report counts under two definitions.</p>
+<p><strong>L2. Outbreak: comparing risk.</strong> Same data. <code><a href="reference/epitab.html">cs()</a></code> for risk ratio, risk difference, attributable fraction among the exposed and population; <code><a href="reference/ranksum.html">nptrend()</a></code> for dose-response across exposure categories. Caveats: many exposures tested at once (multiplicity), correlated food items, food eaten together. Fix: stratify or adjust in L3; state the number of exposures tried.</p>
+<p><strong>L3. Odds ratios, confounding and effect modification.</strong> <code>Oswego</code> (75 x 20: <code>ill</code>, <code>age</code>, <code>sex</code>, <code>timesupper</code>, food items such as <code>vanilla</code>, <code>chocolate</code>, <code>bakedham</code>, <code>cakes</code>). <code><a href="reference/epitab.html">cc()</a></code> and <code><a href="reference/tabodds.html">tabodds()</a></code> crude odds ratios; stratified Mantel-Haenszel with <code><a href="reference/tabodds.html">mhodds()</a></code>; homogeneity test; show a confounded and an unconfounded exposure. Caveats: sparse cells, small sample (75), exact methods; MH assumes a common odds ratio. Fix: exact estimates where mStats has them, otherwise say so and name base R’s <code><a href="https://rdrr.io/r/stats/fisher.test.html" class="external-link">fisher.test()</a></code>.</p>
+<p><strong>L4. Matched case-control studies.</strong> <code>VC1to1</code> (52 x 5) and <code>VC1to6</code> (119 x 5): <code>matset</code>, <code>case</code>, <code>smoking</code>, <code>rubber</code>, <code>alcohol</code>. <code><a href="reference/epitab.html">mcc()</a></code> for 1:1 pairs, <code><a href="reference/regress.html">clogit_reg()</a></code> for 1:n, and why an unmatched logistic model is biased. Compare <code><a href="reference/regress.html">clogit_reg()</a></code> with <code><a href="https://rdrr.io/pkg/survival/man/clogit.html" class="external-link">survival::clogit()</a></code>. Caveats: matching variables cannot be estimated; discordant pairs only; overmatching. Fix: condition on the matched set, and adjust for the other confounders inside the model.</p>
+<p><strong>L5. Case-control study with a risk factor.</strong> <code>Ectopic</code> (723 x 4: <code>outc</code>, <code>hia</code>, <code>gravi</code>). <code><a href="reference/epitab.html">cc()</a></code>, <code><a href="reference/regress.html">logistic()</a></code>, <code><a href="reference/postestimation.html">lincom()</a></code> for a combined effect, interaction between history of abortion and gravidity. Caveats: recall and selection bias in case-control designs; odds ratio is not a risk ratio when the outcome is common. Fix: <code><a href="reference/regress.html">binreg()</a></code> for risk ratios where the design allows.</p>
+<p><strong>L6. Counts and rates.</strong> <code>Montana</code> (114 x 6: <code>respdeath</code>, <code>personyrs</code>, <code>agegr</code>, <code>period</code>, <code>starting</code>, <code>arsenic</code>). Poisson with an exposure offset, overdispersion check with <code><a href="reference/estat.html">estat_gof()</a></code>, negative binomial <code><a href="reference/regress.html">nbreg()</a></code>, incidence rate ratio with <code><a href="reference/epitab.html">ir()</a></code>, standardisation with <code><a href="reference/dstdize.html">dstdize()</a></code> where useful. Caveats: overdispersion, person-years quality, ecological confounding. Fix: negative binomial or robust errors; say which one mStats supports.</p>
+<p><strong>L7. Categorical and ordinal outcomes.</strong> <code>Bang</code> (1934 x 7: <code>living.children</code>, <code>age_mean</code>, <code>urban</code>, <code>user</code>, <code>district</code>). <code><a href="reference/regress.html">ologit()</a></code> on number of living children (grouped 1 to 4), <code><a href="reference/regress.html">mlogit()</a></code> as a comparison, and a check of the proportional-odds assumption. Caveats: the ordinal assumption is rarely tested by default; clustering by <code>district</code> ignored. Fix: compare with <code><a href="reference/regress.html">mlogit()</a></code>; note that multilevel models are outside mStats (point to lme4).</p>
+<p><strong>L8. Survival: Kaplan-Meier to Cox.</strong> <code>Compaq</code> (1064 x 7: <code>status</code>, <code>year</code> as follow-up in years, <code>stage</code>, <code>hospital</code>, <code>ses</code>, <code>agegr</code>). <code><a href="reference/stset.html">stset()</a></code>, <code><a href="reference/sts.html">sts_list()</a></code>, <code><a href="reference/sts.html">sts_graph()</a></code>, <code><a href="reference/sts.html">sts_test()</a></code>, <code><a href="reference/stcox.html">stcox()</a></code>, <code><a href="reference/estat.html">estat_phtest()</a></code>, stratified Cox. Check the meaning of <code>status</code> (1 = event?) in the help page before writing. Caveats: proportional hazards, informative censoring, stage at diagnosis and lead-time bias. Fix: stratify on the variable that breaks proportionality.</p>
+<p><strong>L9. Stratified and curvilinear linear regression.</strong> <code>BP</code> (100 x 6: <code>sbp</code>, <code>dbp</code>, <code>sex</code>, <code>saltadd</code>, <code>birthdate</code>) and <code>SO2</code> (15 x 4: <code>deaths</code>, <code>smoke</code>, <code>SO2</code>). <code><a href="reference/regress.html">regress()</a></code> with interaction, polynomial terms, <code><a href="reference/postestimation.html">margins()</a></code>, <code><a href="reference/specification.html">linktest()</a></code>. Caveats: n = 15 for <code>SO2</code> (leverage), extrapolation, time-series dependence in daily data. Fix: use <code>SO2</code> only to illustrate a curve; use <code>BP</code> for the main lesson.</p>
+<p><strong>L10. Generalized linear models.</strong> <code>Decay</code> (436 x 2: <code>decay</code>, <code>strep</code>) or <code>Suwit</code> (15 x 3: <code>worm</code>, <code>bloss</code>). <code><a href="reference/regress.html">glm_reg()</a></code> with family and link, <code><a href="reference/regress.html">binreg()</a></code> for risk ratios, <code><a href="reference/estat.html">estat_ic()</a></code> to compare. Caveats: wrong link, overdispersion, small n. Fix: compare links, check residuals.</p>
+<p><strong>L11. Attitudes and scales.</strong> <code>Attitudes</code> (136 x 21: <code>qa1</code> to <code>qa18</code>, <code>sex</code>, <code>dep</code>) and <code>VCT</code> (200 x 12). <code><a href="reference/measurement.html">alpha()</a></code> with item diagnostics, <code><a href="reference/dtable.html">dtable()</a></code> by group, recoding reversed items. Caveats: alpha is not validity, assumes one dimension, depends on item count. Fix: inspect item-rest correlations; note that factor analysis is outside mStats.</p>
+<p><strong>L12. Tables for a manuscript.</strong> <code>Oswego</code> or <code>Compaq</code>. <code><a href="reference/dtable.html">dtable()</a></code>, <code><a href="reference/table_stat.html">table_stat()</a></code>, saving as a data frame for export. Keep it short; it overlaps the Acock categorical-tables lesson.</p>
+</div>
+<div class="section level3">
+<h3 id="command-work-for-the-epicalc-series-revised-priority-3-december-2026">Command work for the Epicalc series (revised priority, 3 December 2026)<a class="anchor" aria-label="anchor" href="#command-work-for-the-epicalc-series-revised-priority-3-december-2026"></a></h3>
+<p><strong>Status: items 1 to 5 were implemented on 3 December 2026</strong> (tests in <code>tests/test-epi-tools.R</code>). Remaining: a Stata [PSS] benchmark for the power commands and <code><a href="reference/lrtest.html">lrtest()</a></code>, and <code>nlcom</code> if needed.</p>
+<p>Checked against the lessons: <code><a href="reference/epitab.html">cc()</a></code> (with <code>exact</code>, <code>woolf</code>, <code>cornfield</code>, <code>bd</code>, <code>tarone</code>), <code><a href="reference/epitab.html">cs()</a></code>, <code><a href="reference/epitab.html">ir()</a></code>, <code><a href="reference/epitab.html">mcc()</a></code>, <code><a href="reference/tabodds.html">mhodds()</a></code>, <code><a href="reference/tabodds.html">tabodds()</a></code>, <code><a href="reference/ranksum.html">nptrend()</a></code>, <code><a href="reference/regress.html">poisson_reg()</a></code> and <code><a href="reference/regress.html">nbreg()</a></code> with <code>exposure</code>, <code><a href="reference/regress.html">ologit()</a></code>, <code><a href="reference/regress.html">mlogit()</a></code>, <code><a href="reference/regress.html">clogit_reg()</a></code>, <code><a href="reference/regress.html">glm_reg()</a></code>, <code><a href="reference/regress.html">binreg()</a></code>, <code><a href="reference/estat.html">estat_gof()</a></code>, <code><a href="reference/estat.html">estat_phtest()</a></code> and <code><a href="reference/measurement.html">alpha()</a></code> already exist and accept logical or factor 0/1 data. <code><a href="reference/regress.html">nbreg()</a></code> already prints the likelihood-ratio test of <code>alpha = 0</code>. The gaps, in the order they block lessons:</p>
+<table class="table"><colgroup><col width="25%"><col width="25%"><col width="25%"><col width="25%"></colgroup><thead><tr><th>Order</th>
+<th>Work</th>
+<th>Blocks</th>
+<th>Done when</th>
+</tr></thead><tbody><tr><td>1</td>
+<td>
+<code>lrtest(fit1, fit2)</code>: likelihood-ratio test of nested models, with the Stata layout and checks (same sample, restricted model nested, no robust variance)</td>
+<td>L5, L7, L9, L10</td>
+<td>Matches <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> or <code>lmtest::lrtest</code> on <code>lm</code>, <code>glm</code> and <code>ologit</code>/<code>mlogit</code> fits; tests, Rd page, pkgdown entry</td>
+</tr><tr><td>2</td>
+<td>
+<code>epi_curve(data, onset, by = NULL, interval = "day")</code>: counts of onsets by interval, a tidy data frame with a print method, ready for <code>geom_col()</code>
+</td>
+<td>L1, L2</td>
+<td>Counts equal <code><a href="https://rdrr.io/r/base/table.html" class="external-link">table()</a></code> on dates; handles missing onsets and groups</td>
+</tr><tr><td>3</td>
+<td>Proportional-odds check for <code><a href="reference/regress.html">ologit()</a></code>: <code>estat_brant(fit)</code> (Brant-style Wald test per predictor from the binary logits)</td>
+<td>L7</td>
+<td>Matches a hand-built set of binary logits; documented as an approximation if it differs from the user-written Stata <code>brant</code>
+</td>
+</tr><tr><td>4</td>
+<td>Power and sample size: <code><a href="reference/power.html">power_twomeans()</a></code>, <code><a href="reference/power.html">power_twoproportions()</a></code>, and <code><a href="reference/power.html">power_cox()</a></code>
+</td>
+<td>sample-size lesson</td>
+<td>Each solves for n, power or effect size; matches <code><a href="https://rdrr.io/r/stats/power.t.test.html" class="external-link">power.t.test()</a></code> and <code><a href="https://rdrr.io/r/stats/power.prop.test.html" class="external-link">power.prop.test()</a></code>; a Stata [PSS] benchmark is still to add</td>
+</tr><tr><td>5</td>
+<td>Process rule: lessons use <code>data(x, package = "epiDisplay")</code> and never attach epiDisplay (it masks <code>cc</code>, <code>cs</code>, <code>tab</code>, <code>summ</code>, <code>alpha</code>)</td>
+<td>all</td>
+<td>A test fails if a vignette calls <code><a href="https://rdrr.io/r/base/library.html" class="external-link">library(epiDisplay)</a></code>
+</td>
+</tr><tr><td>later</td>
+<td>
+<code>nlcom</code> (delta-method functions of coefficients); <code><a href="reference/postestimation.html">lincom()</a></code> covers the linear cases</td>
+<td>none</td>
+<td>Only if a lesson needs it</td>
+</tr></tbody></table><p>Do not build: multilevel models, Epicalc’s automatic plot-on-summary behaviour, or <code>tableStack</code> (<code><a href="reference/dtable.html">dtable()</a></code> and <code><a href="reference/table_stat.html">table_stat()</a></code> cover it). Each new command follows the usual cycle: find a printed or reference result, add a test and benchmark where a Stata value exists, write the command, Rd page, journey step and <code>_pkgdown.yml</code> entry, and list it in NEWS.</p>
+</div>
+<div class="section level3">
+<h3 id="gaps-to-close-or-document">Gaps to close or document<a class="anchor" aria-label="anchor" href="#gaps-to-close-or-document"></a></h3>
+<ol style="list-style-type: decimal"><li>
+<strong>Sample size and power (Epicalc ch. 24).</strong> Decide between a command project (<code>power_*()</code> helpers, benchmarked) and a lesson using base R’s <code><a href="https://rdrr.io/r/stats/power.t.test.html" class="external-link">power.t.test()</a></code>/<code><a href="https://rdrr.io/r/stats/power.prop.test.html" class="external-link">power.prop.test()</a></code>. Default: lesson now, commands later.</li>
+<li>
+<strong>Multilevel models (ch. 20).</strong> Out of scope; list as a gap in the command inventory and point to lme4 in the paired-and-repeated lesson.</li>
+<li>
+<strong>Exact tests and exact odds ratios</strong> for the small <code>Oswego</code> table: check what <code><a href="reference/epitab.html">cc()</a></code> and <code><a href="reference/tabodds.html">tabodds()</a></code> provide before L3.</li>
+</ol></div>
+<div class="section level3">
+<h3 id="schedule-and-gates">Schedule and gates<a class="anchor" aria-label="anchor" href="#schedule-and-gates"></a></h3>
+<table class="table"><colgroup><col width="33%"><col width="33%"><col width="33%"></colgroup><thead><tr><th>Step</th>
+<th>Content</th>
+<th>Gate</th>
+</tr></thead><tbody><tr><td>A</td>
+<td>Add epiDisplay to <code>Suggests</code>; confirm every dataset loads; draft the lesson template</td>
+<td>
+<code>R CMD check</code> clean</td>
+</tr><tr><td>B</td>
+<td>L1 to L3 (outbreak, confounding)</td>
+<td>render, numbers checked against printed output, comparison with a second method</td>
+</tr><tr><td>C</td>
+<td>L4 and L5 (case-control)</td>
+<td>
+<code><a href="reference/regress.html">clogit_reg()</a></code> agrees with <code><a href="https://rdrr.io/pkg/survival/man/clogit.html" class="external-link">survival::clogit()</a></code>
+</td>
+</tr><tr><td>D</td>
+<td>L6 to L8 (counts, categories, survival)</td>
+<td>each lesson’s check against a package result</td>
+</tr><tr><td>E</td>
+<td>L9 to L12</td>
+<td>render; Learn page and “Next” path updated</td>
+</tr><tr><td>F</td>
+<td>Gaps 1 and 3 resolved or documented</td>
+<td>decision recorded in STATUS.md</td>
+</tr></tbody></table><p>Each step ends with <code>verify.R full</code>, <code>check_pkgdown()</code>, STATUS.md and NEWS.md updated, then one commit and push of the files changed, as AGENTS.md requires.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="phases">Phases<a class="anchor" aria-label="anchor" href="#phases"></a></h2>
 <table class="table"><colgroup><col width="33%"><col width="33%"><col width="33%"></colgroup><thead><tr><th>Phase</th>
 <th>Scope</th>

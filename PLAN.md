@@ -247,6 +247,296 @@ lessons that need it. Multiple imputation and SEM are useful but are
 separate, substantial projects rather than prerequisites for the initial
 series.
 
+## Vignette revision: datasets, methods, annotated output, caveats
+
+Every vignette gets one standard structure, applied in batches (agreed 3
+December 2026). Cap the added text at about 25% per vignette.
+
+1.  **Data box** (3 to 5 lines): source package and dataset, rows, the
+    variables the lesson uses, the study design, and why it suits the
+    lesson.
+2.  **Method** in a sentence or two: what the command does, when to use
+    it, and its Stata twin.
+3.  **Annotated output**: after key outputs, a short “How to read this”
+    with two to four bullets naming the columns to look at.
+4.  **Interpretation** in plain words: effect size with its uncertainty,
+    no causal wording for observational data.
+5.  **Caveats and fixes**: 2 to 4 items, each “limit, then what to do”,
+    specific to the dataset and method (small samples, missing data,
+    multiple tests, non-independent rows, and so on). If mStats lacks
+    the fix, name the R package.
+6.  Keep the quick reference table and the “Next” link.
+
+Quote numbers in the text from the objects with inline `r` code so the
+prose cannot drift from the output. Use original wording; copy nothing
+from Stata manuals or the UCLA modules. Add a short “Before you trust
+this result” checklist to `getting-help` or `syntax`, and link to it
+from the others.
+
+| Batch | Vignettes |
+|----|----|
+| 1 | descriptive-statistics, getting-help, syntax, subsetting, missing-values |
+| 2 | reading-and-saving, importing-text-data, dates, labelling, creating-variables, keeping-and-dropping |
+| 3 | across-variables, collapsing, combining-data, both reshaping vignettes |
+| 4 | statistical-tests, categorical-outcome-tables, adjusted-group-comparisons, paired-and-repeated-measurements |
+| 5 | regression-diagnostics-and-interactions, introductory-logistic-regression, checking-a-logistic-model, agreement-and-roc, competing-risks |
+| 6 | the five graphics vignettes and questionnaire-to-analysis-ready-data |
+
+Per batch: edit, render, check each interpretation against the printed
+numbers, run `verify.R full` and `check_pkgdown()`, then commit and push
+once. Start with a sample (data box and caveats for batch 1) for tone
+review.
+
+## Epidemiology, the R way: detailed plan (Epicalc-based series)
+
+Proposed 3 December 2026; nothing written yet. The topic map, dataset
+source and gaps are in
+[guides/epicalc-vignettes.md](https://myominnoo.github.io/mStats/guides/epicalc-vignettes.md);
+this section is the work plan. Source: Chongsuvivatwong’s Epicalc book,
+used for lesson topics and teaching order only. Original wording and
+code.
+
+### Rules for every lesson
+
+- Data come from **epiDisplay** (the Epicalc successor on CRAN, GPL \>=
+  2). Add it to `Suggests`; guard chunks with
+  [`requireNamespace()`](https://rdrr.io/r/base/ns-load.html). Read each
+  dataset’s help page and cite it. Describe the study in our own words.
+- Use the standard structure from “Vignette revision” above: data box,
+  method, annotated output, interpretation, caveats and fixes, quick
+  reference, “Next” link. Quote numbers from objects with inline `r`
+  code.
+- Teach a question, not a command list: state the question, show the
+  analysis that answers it, then say what the result does not show.
+- Compare with a base R or established package result where mStats
+  claims to match one (`epitools` is gone from CRAN, so use `survival`,
+  `MASS`, `Epi` or hand calculation). Put one such check in the lesson
+  text or the tests.
+- Register each lesson in `_pkgdown.yml` (new section “Epidemiology, the
+  R way”), `vignettes/articles/learn.Rmd`, the “Next” path, `NEWS.md`
+  and `STATUS.md`.
+
+### Lessons
+
+Variables below were checked on 3 December 2026 against the installed
+epiDisplay 3.7.0.0.
+
+**L1. Outbreak: describing time and person.** `Outbreak` (1094 x 13:
+`sex`, `age`, `exptime`, `onset`, symptoms, exposures `beefcurry`,
+`saltegg`, `eclair`, `water`). Steps: define a case from symptoms;
+recode missing codes; epidemic curve from `onset` with ggplot2; attack
+rate by sex and age group with
+[`tab()`](https://myominnoo.github.io/mStats/reference/tab.md)/[`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md);
+incubation period from `exptime` to `onset`. Caveats: case definition
+changes the counts (sensitivity vs specificity of the definition);
+unknown onset times; recall of exposure. Fix: report counts under two
+definitions.
+
+**L2. Outbreak: comparing risk.** Same data.
+[`cs()`](https://myominnoo.github.io/mStats/reference/epitab.md) for
+risk ratio, risk difference, attributable fraction among the exposed and
+population;
+[`nptrend()`](https://myominnoo.github.io/mStats/reference/ranksum.md)
+for dose-response across exposure categories. Caveats: many exposures
+tested at once (multiplicity), correlated food items, food eaten
+together. Fix: stratify or adjust in L3; state the number of exposures
+tried.
+
+**L3. Odds ratios, confounding and effect modification.** `Oswego` (75 x
+20: `ill`, `age`, `sex`, `timesupper`, food items such as `vanilla`,
+`chocolate`, `bakedham`, `cakes`).
+[`cc()`](https://myominnoo.github.io/mStats/reference/epitab.md) and
+[`tabodds()`](https://myominnoo.github.io/mStats/reference/tabodds.md)
+crude odds ratios; stratified Mantel-Haenszel with
+[`mhodds()`](https://myominnoo.github.io/mStats/reference/tabodds.md);
+homogeneity test; show a confounded and an unconfounded exposure.
+Caveats: sparse cells, small sample (75), exact methods; MH assumes a
+common odds ratio. Fix: exact estimates where mStats has them, otherwise
+say so and name base R’s
+[`fisher.test()`](https://rdrr.io/r/stats/fisher.test.html).
+
+**L4. Matched case-control studies.** `VC1to1` (52 x 5) and `VC1to6`
+(119 x 5): `matset`, `case`, `smoking`, `rubber`, `alcohol`.
+[`mcc()`](https://myominnoo.github.io/mStats/reference/epitab.md) for
+1:1 pairs,
+[`clogit_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+for 1:n, and why an unmatched logistic model is biased. Compare
+[`clogit_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+with
+[`survival::clogit()`](https://rdrr.io/pkg/survival/man/clogit.html).
+Caveats: matching variables cannot be estimated; discordant pairs only;
+overmatching. Fix: condition on the matched set, and adjust for the
+other confounders inside the model.
+
+**L5. Case-control study with a risk factor.** `Ectopic` (723 x 4:
+`outc`, `hia`, `gravi`).
+[`cc()`](https://myominnoo.github.io/mStats/reference/epitab.md),
+[`logistic()`](https://myominnoo.github.io/mStats/reference/regress.md),
+[`lincom()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
+for a combined effect, interaction between history of abortion and
+gravidity. Caveats: recall and selection bias in case-control designs;
+odds ratio is not a risk ratio when the outcome is common. Fix:
+[`binreg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+for risk ratios where the design allows.
+
+**L6. Counts and rates.** `Montana` (114 x 6: `respdeath`, `personyrs`,
+`agegr`, `period`, `starting`, `arsenic`). Poisson with an exposure
+offset, overdispersion check with
+[`estat_gof()`](https://myominnoo.github.io/mStats/reference/estat.md),
+negative binomial
+[`nbreg()`](https://myominnoo.github.io/mStats/reference/regress.md),
+incidence rate ratio with
+[`ir()`](https://myominnoo.github.io/mStats/reference/epitab.md),
+standardisation with
+[`dstdize()`](https://myominnoo.github.io/mStats/reference/dstdize.md)
+where useful. Caveats: overdispersion, person-years quality, ecological
+confounding. Fix: negative binomial or robust errors; say which one
+mStats supports.
+
+**L7. Categorical and ordinal outcomes.** `Bang` (1934 x 7:
+`living.children`, `age_mean`, `urban`, `user`, `district`).
+[`ologit()`](https://myominnoo.github.io/mStats/reference/regress.md) on
+number of living children (grouped 1 to 4),
+[`mlogit()`](https://myominnoo.github.io/mStats/reference/regress.md) as
+a comparison, and a check of the proportional-odds assumption. Caveats:
+the ordinal assumption is rarely tested by default; clustering by
+`district` ignored. Fix: compare with
+[`mlogit()`](https://myominnoo.github.io/mStats/reference/regress.md);
+note that multilevel models are outside mStats (point to lme4).
+
+**L8. Survival: Kaplan-Meier to Cox.** `Compaq` (1064 x 7: `status`,
+`year` as follow-up in years, `stage`, `hospital`, `ses`, `agegr`).
+[`stset()`](https://myominnoo.github.io/mStats/reference/stset.md),
+[`sts_list()`](https://myominnoo.github.io/mStats/reference/sts.md),
+[`sts_graph()`](https://myominnoo.github.io/mStats/reference/sts.md),
+[`sts_test()`](https://myominnoo.github.io/mStats/reference/sts.md),
+[`stcox()`](https://myominnoo.github.io/mStats/reference/stcox.md),
+[`estat_phtest()`](https://myominnoo.github.io/mStats/reference/estat.md),
+stratified Cox. Check the meaning of `status` (1 = event?) in the help
+page before writing. Caveats: proportional hazards, informative
+censoring, stage at diagnosis and lead-time bias. Fix: stratify on the
+variable that breaks proportionality.
+
+**L9. Stratified and curvilinear linear regression.** `BP` (100 x 6:
+`sbp`, `dbp`, `sex`, `saltadd`, `birthdate`) and `SO2` (15 x 4:
+`deaths`, `smoke`, `SO2`).
+[`regress()`](https://myominnoo.github.io/mStats/reference/regress.md)
+with interaction, polynomial terms,
+[`margins()`](https://myominnoo.github.io/mStats/reference/postestimation.md),
+[`linktest()`](https://myominnoo.github.io/mStats/reference/specification.md).
+Caveats: n = 15 for `SO2` (leverage), extrapolation, time-series
+dependence in daily data. Fix: use `SO2` only to illustrate a curve; use
+`BP` for the main lesson.
+
+**L10. Generalized linear models.** `Decay` (436 x 2: `decay`, `strep`)
+or `Suwit` (15 x 3: `worm`, `bloss`).
+[`glm_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+with family and link,
+[`binreg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+for risk ratios,
+[`estat_ic()`](https://myominnoo.github.io/mStats/reference/estat.md) to
+compare. Caveats: wrong link, overdispersion, small n. Fix: compare
+links, check residuals.
+
+**L11. Attitudes and scales.** `Attitudes` (136 x 21: `qa1` to `qa18`,
+`sex`, `dep`) and `VCT` (200 x 12).
+[`alpha()`](https://myominnoo.github.io/mStats/reference/measurement.md)
+with item diagnostics,
+[`dtable()`](https://myominnoo.github.io/mStats/reference/dtable.md) by
+group, recoding reversed items. Caveats: alpha is not validity, assumes
+one dimension, depends on item count. Fix: inspect item-rest
+correlations; note that factor analysis is outside mStats.
+
+**L12. Tables for a manuscript.** `Oswego` or `Compaq`.
+[`dtable()`](https://myominnoo.github.io/mStats/reference/dtable.md),
+[`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md),
+saving as a data frame for export. Keep it short; it overlaps the Acock
+categorical-tables lesson.
+
+### Command work for the Epicalc series (revised priority, 3 December 2026)
+
+**Status: items 1 to 5 were implemented on 3 December 2026** (tests in
+`tests/test-epi-tools.R`). Remaining: a Stata \[PSS\] benchmark for the
+power commands and
+[`lrtest()`](https://myominnoo.github.io/mStats/reference/lrtest.md),
+and `nlcom` if needed.
+
+Checked against the lessons:
+[`cc()`](https://myominnoo.github.io/mStats/reference/epitab.md) (with
+`exact`, `woolf`, `cornfield`, `bd`, `tarone`),
+[`cs()`](https://myominnoo.github.io/mStats/reference/epitab.md),
+[`ir()`](https://myominnoo.github.io/mStats/reference/epitab.md),
+[`mcc()`](https://myominnoo.github.io/mStats/reference/epitab.md),
+[`mhodds()`](https://myominnoo.github.io/mStats/reference/tabodds.md),
+[`tabodds()`](https://myominnoo.github.io/mStats/reference/tabodds.md),
+[`nptrend()`](https://myominnoo.github.io/mStats/reference/ranksum.md),
+[`poisson_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+and [`nbreg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+with `exposure`,
+[`ologit()`](https://myominnoo.github.io/mStats/reference/regress.md),
+[`mlogit()`](https://myominnoo.github.io/mStats/reference/regress.md),
+[`clogit_reg()`](https://myominnoo.github.io/mStats/reference/regress.md),
+[`glm_reg()`](https://myominnoo.github.io/mStats/reference/regress.md),
+[`binreg()`](https://myominnoo.github.io/mStats/reference/regress.md),
+[`estat_gof()`](https://myominnoo.github.io/mStats/reference/estat.md),
+[`estat_phtest()`](https://myominnoo.github.io/mStats/reference/estat.md)
+and
+[`alpha()`](https://myominnoo.github.io/mStats/reference/measurement.md)
+already exist and accept logical or factor 0/1 data.
+[`nbreg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+already prints the likelihood-ratio test of `alpha = 0`. The gaps, in
+the order they block lessons:
+
+| Order | Work | Blocks | Done when |
+|----|----|----|----|
+| 1 | `lrtest(fit1, fit2)`: likelihood-ratio test of nested models, with the Stata layout and checks (same sample, restricted model nested, no robust variance) | L5, L7, L9, L10 | Matches [`anova()`](https://rdrr.io/r/stats/anova.html) or `lmtest::lrtest` on `lm`, `glm` and `ologit`/`mlogit` fits; tests, Rd page, pkgdown entry |
+| 2 | `epi_curve(data, onset, by = NULL, interval = "day")`: counts of onsets by interval, a tidy data frame with a print method, ready for `geom_col()` | L1, L2 | Counts equal [`table()`](https://rdrr.io/r/base/table.html) on dates; handles missing onsets and groups |
+| 3 | Proportional-odds check for [`ologit()`](https://myominnoo.github.io/mStats/reference/regress.md): `estat_brant(fit)` (Brant-style Wald test per predictor from the binary logits) | L7 | Matches a hand-built set of binary logits; documented as an approximation if it differs from the user-written Stata `brant` |
+| 4 | Power and sample size: [`power_twomeans()`](https://myominnoo.github.io/mStats/reference/power.md), [`power_twoproportions()`](https://myominnoo.github.io/mStats/reference/power.md), and [`power_cox()`](https://myominnoo.github.io/mStats/reference/power.md) | sample-size lesson | Each solves for n, power or effect size; matches [`power.t.test()`](https://rdrr.io/r/stats/power.t.test.html) and [`power.prop.test()`](https://rdrr.io/r/stats/power.prop.test.html); a Stata \[PSS\] benchmark is still to add |
+| 5 | Process rule: lessons use `data(x, package = "epiDisplay")` and never attach epiDisplay (it masks `cc`, `cs`, `tab`, `summ`, `alpha`) | all | A test fails if a vignette calls [`library(epiDisplay)`](https://rdrr.io/r/base/library.html) |
+| later | `nlcom` (delta-method functions of coefficients); [`lincom()`](https://myominnoo.github.io/mStats/reference/postestimation.md) covers the linear cases | none | Only if a lesson needs it |
+
+Do not build: multilevel models, Epicalc’s automatic plot-on-summary
+behaviour, or `tableStack`
+([`dtable()`](https://myominnoo.github.io/mStats/reference/dtable.md)
+and
+[`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md)
+cover it). Each new command follows the usual cycle: find a printed or
+reference result, add a test and benchmark where a Stata value exists,
+write the command, Rd page, journey step and `_pkgdown.yml` entry, and
+list it in NEWS.
+
+### Gaps to close or document
+
+1.  **Sample size and power (Epicalc ch. 24).** Decide between a command
+    project (`power_*()` helpers, benchmarked) and a lesson using base
+    R’s
+    [`power.t.test()`](https://rdrr.io/r/stats/power.t.test.html)/[`power.prop.test()`](https://rdrr.io/r/stats/power.prop.test.html).
+    Default: lesson now, commands later.
+2.  **Multilevel models (ch. 20).** Out of scope; list as a gap in the
+    command inventory and point to lme4 in the paired-and-repeated
+    lesson.
+3.  **Exact tests and exact odds ratios** for the small `Oswego` table:
+    check what
+    [`cc()`](https://myominnoo.github.io/mStats/reference/epitab.md) and
+    [`tabodds()`](https://myominnoo.github.io/mStats/reference/tabodds.md)
+    provide before L3.
+
+### Schedule and gates
+
+| Step | Content | Gate |
+|----|----|----|
+| A | Add epiDisplay to `Suggests`; confirm every dataset loads; draft the lesson template | `R CMD check` clean |
+| B | L1 to L3 (outbreak, confounding) | render, numbers checked against printed output, comparison with a second method |
+| C | L4 and L5 (case-control) | [`clogit_reg()`](https://myominnoo.github.io/mStats/reference/regress.md) agrees with [`survival::clogit()`](https://rdrr.io/pkg/survival/man/clogit.html) |
+| D | L6 to L8 (counts, categories, survival) | each lesson’s check against a package result |
+| E | L9 to L12 | render; Learn page and “Next” path updated |
+| F | Gaps 1 and 3 resolved or documented | decision recorded in STATUS.md |
+
+Each step ends with `verify.R full`, `check_pkgdown()`, STATUS.md and
+NEWS.md updated, then one commit and push of the files changed, as
+AGENTS.md requires.
+
 ## Phases
 
 | Phase | Scope | Commands |

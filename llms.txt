@@ -390,6 +390,16 @@ Stata’s \[D\] and \[R\] commands for a first look at a dataset.
   [`print(`*`<mstats_roccomp>`*`)`](https://myominnoo.github.io/mStats/reference/roc.md)
   : Nonparametric ROC analysis
 
+## Power and sample size
+
+Stata’s \[PSS\] commands for planning a study.
+
+- [`power_twomeans()`](https://myominnoo.github.io/mStats/reference/power.md)
+  [`power_twoproportions()`](https://myominnoo.github.io/mStats/reference/power.md)
+  [`power_cox()`](https://myominnoo.github.io/mStats/reference/power.md)
+  [`print(`*`<mstats_power>`*`)`](https://myominnoo.github.io/mStats/reference/power.md)
+  : Power and sample size
+
 ## Measurement and effect sizes
 
 - [`alpha()`](https://myominnoo.github.io/mStats/reference/measurement.md)
@@ -432,6 +442,9 @@ Stata’s \[Epi\] tables.
 - [`dstdize()`](https://myominnoo.github.io/mStats/reference/dstdize.md)
   [`istdize()`](https://myominnoo.github.io/mStats/reference/dstdize.md)
   : Direct and indirect standardization
+- [`epi_curve()`](https://myominnoo.github.io/mStats/reference/epi_curve.md)
+  [`print(`*`<mstats_epi_curve>`*`)`](https://myominnoo.github.io/mStats/reference/epi_curve.md)
+  : Onsets by time interval for an epidemic curve
 
 ## Regression models
 
@@ -469,6 +482,7 @@ Stata’s \[Epi\] tables.
   [`estat_ic()`](https://myominnoo.github.io/mStats/reference/estat.md)
   [`estat_vif()`](https://myominnoo.github.io/mStats/reference/estat.md)
   [`estat_phtest()`](https://myominnoo.github.io/mStats/reference/estat.md)
+  [`estat_brant()`](https://myominnoo.github.io/mStats/reference/estat.md)
   [`print(`*`<mstats_gof>`*`)`](https://myominnoo.github.io/mStats/reference/estat.md)
   [`print(`*`<mstats_classification>`*`)`](https://myominnoo.github.io/mStats/reference/estat.md)
   [`print(`*`<mstats_lroc>`*`)`](https://myominnoo.github.io/mStats/reference/estat.md)
@@ -476,7 +490,11 @@ Stata’s \[Epi\] tables.
   [`print(`*`<mstats_ic>`*`)`](https://myominnoo.github.io/mStats/reference/estat.md)
   [`print(`*`<mstats_vif>`*`)`](https://myominnoo.github.io/mStats/reference/estat.md)
   [`print(`*`<mstats_phtest>`*`)`](https://myominnoo.github.io/mStats/reference/estat.md)
+  [`print(`*`<mstats_brant>`*`)`](https://myominnoo.github.io/mStats/reference/estat.md)
   : Checking a fitted model
+- [`lrtest()`](https://myominnoo.github.io/mStats/reference/lrtest.md)
+  [`print(`*`<mstats_lrtest>`*`)`](https://myominnoo.github.io/mStats/reference/lrtest.md)
+  : Likelihood-ratio test of nested models
 - [`linktest()`](https://myominnoo.github.io/mStats/reference/specification.md)
   [`estat_ovtest()`](https://myominnoo.github.io/mStats/reference/specification.md)
   [`estat_hettest()`](https://myominnoo.github.io/mStats/reference/specification.md)
