@@ -116,3 +116,7 @@ anti_join(babies, filter(mothers, id != 3), by = "id")
 | `merge 1:m hyp using mothers` | `merge_data(hyp_labels, mothers, by = hyp, type = "1:m")` |
 | `tab _merge` | `tab(merged, "_merge")`, or `anti_join()` for the misses |
 | `sort id` before merging | not needed |
+
+---
+
+Next: [Reshaping data from wide to long](reshaping-wide-to-long.html). [All lessons](learn.html).

@@ -15,3 +15,4 @@
 ^pkgdown$
 ^STATUS\.md$
 ^cran-comments\.md$
+^vignettes/articles$

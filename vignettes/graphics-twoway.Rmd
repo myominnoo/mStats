@@ -142,3 +142,7 @@ ggplot() + geom_function(fun = dnorm) + xlim(-4, 4)
 | `histogram` | `geom_histogram()` |
 | `kdensity` | `geom_density()` |
 | `function` | `geom_function()` |
+
+---
+
+Next: [Graphics: scatter plots](graphics-scatter.html). [All lessons](learn.html).

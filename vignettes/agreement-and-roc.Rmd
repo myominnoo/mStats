@@ -95,3 +95,7 @@ NDKA (0.61) is not statistically convincing (p = 0.16).
 | `kap rater1 rater2, wgt(w)` | `kap(d, rater1, rater2, wgt = "w")` |
 | `roctab poor s100b, detail` | `roctab(d, poor, s100b, detail = TRUE)` |
 | `roccomp poor s100b ndka` | `roccomp(d, poor, s100b, ndka)` |
+
+---
+
+Next: [Competing risks](competing-risks.html). [All lessons](learn.html).

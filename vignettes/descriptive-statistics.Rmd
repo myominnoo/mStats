@@ -207,3 +207,7 @@ births |>
 | `summarize gestwks, detail` | `summ(births, gestwks, detail = TRUE)` |
 | `by sex: summarize gestwks` | `births \|> group_by(sex) \|> summ(gestwks)` |
 | `tabulate sex, summarize(gestwks)` | `births \|> group_by(sex) \|> tabstat(gestwks, statistics = c("mean", "sd", "n"))` |
+
+---
+
+Next: [Getting help](getting-help.html). [All lessons](learn.html).

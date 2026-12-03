@@ -108,3 +108,7 @@ for filtering on a variable left out of the list, as long as you read it.
 | `drop if missing(gestwks)` | `filter(!is.na(gestwks))` |
 | `keep if gestwks < 37` | `filter(gestwks < 37)` |
 | `use id bweight using births` | `haven::read_dta("births.dta", col_select = c(id, bweight))` |
+
+---
+
+Next: [Working across many variables](across-variables.html). [All lessons](learn.html).

@@ -41,6 +41,11 @@ Every vignette now uses a small public package dataset (see
 at build time. `AGENTS.md` now says to commit and push after a major change,
 not after small tasks.
 
+The website's navigation: `vignettes/articles/learn.Rmd` is a pkgdown-only
+index of all lessons (excluded from the package build), the navbar has a
+"Learn" item, and each lesson ends with a "Next" link along the main path.
+Add a new lesson to `learn.Rmd` and to the path.
+
 AGENTS.md also tells agents to write a "Work in progress" handoff summary here
 when they are about to hit the usage limit. No such section is open.
 

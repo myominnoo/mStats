@@ -13,8 +13,30 @@ template:
 
 navbar:
   structure:
-    left: [intro, reference, articles, news]
+    left: [intro, learn, reference, articles, news]
     right: [search, github]
+  components:
+    learn:
+      text: Learn
+      href: articles/learn.html
+    articles:
+      text: Articles
+      menu:
+        - text: "Start here"
+          href: articles/learn.html#start-here
+        - text: "Data management"
+          href: articles/learn.html#data-management
+        - text: "Statistics and tests"
+          href: articles/learn.html#statistics-and-tests
+        - text: "Graphics"
+          href: articles/learn.html#graphics
+        - text: "Modelling and epidemiology"
+          href: articles/learn.html#modelling
+        - text: "Research workflows"
+          href: articles/learn.html#workflows
+        - text: "-------"
+        - text: "All articles"
+          href: articles/index.html
 
 reference:
   - title: Exploring data
@@ -84,6 +106,11 @@ reference:
       - reexports
 
 articles:
+  - title: Learn
+    desc: A guided index of every lesson.
+    navbar: ~
+    contents:
+      - articles/learn
   - title: Concept guides
     desc: Package-authored guides to statistical modelling and analysis.
     navbar: Concept guides

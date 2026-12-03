@@ -140,3 +140,7 @@ ggplot(by_week, aes(week, sd_bw)) +
 | `mlabposition(12)` | `geom_text(vjust = -0.8)` |
 | `connect(l) sort` | `geom_line()` |
 | `clpattern(dot)` | `geom_line(linetype = "dotted")` |
+
+---
+
+Next: [Graphics: combining plots](graphics-combining.html). [All lessons](learn.html).

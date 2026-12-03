@@ -89,3 +89,7 @@ lincom(fit, "raceblack - raceother")
 - With unequal group sizes, sums of squares depend on the order of terms.
   `anova_model()` reports partial sums of squares unless you ask for
   `sequential = TRUE`.
+
+---
+
+Next: [Regression diagnostics, interactions and curves](regression-diagnostics-and-interactions.html). [All lessons](learn.html).

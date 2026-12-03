@@ -97,3 +97,7 @@ Each dataset has a help page of its own that names its source:
 | `search memory` | `??memory` |
 | `sysuse dir` | `data()` |
 | `sysuse auto` | `data(birthwt, package = "MASS")` (any packaged dataset) |
+
+---
+
+Next: [How mStats commands are written](syntax.html). [All lessons](learn.html).

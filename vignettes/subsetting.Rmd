@@ -165,3 +165,7 @@ births |>
 | `if a == 1 & b < 2500` | `filter(a == 1, b < 2500)` |
 | `by x: cmd` | `data \|> group_by(x) \|> cmd()` |
 | `sample 25` | `slice_sample(prop = 0.25)` |
+
+---
+
+Next: [Missing values](missing-values.html). [All lessons](learn.html).

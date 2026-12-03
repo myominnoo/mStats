@@ -1,0 +1,70 @@
+---
+title: "Learn mStats"
+---
+
+Every lesson in one place. New to mStats? Start with the first lesson under
+**Start here**, then follow the "Next" link at the bottom of each page. Each
+lesson uses a small public epidemiology dataset, so you can run it as it is.
+
+## Start here {#start-here}
+
+| Lesson | What you learn |
+|---|---|
+| [Describing data with mStats](descriptive-statistics.html) | `describe()`, `summ()`, `tab()` and how the output reads. **Begin here.** |
+| [Getting help](getting-help.html) | Help pages, examples and finding the R twin of a Stata command. |
+| [How mStats commands are written](syntax.html) | Pipes, grouped data in place of `by:`, and tidyselect arguments. |
+
+## Data management {#data-management}
+
+| Lesson | What you learn |
+|---|---|
+| [Working with subsets of data](subsetting.html) | Stata's `if` as `filter()`, and how `NA` differs from Stata's missing. |
+| [Missing values](missing-values.html) | Counting, recoding and excluding missing values. |
+| [Reading and saving data files](reading-and-saving.html) | Stata, CSV and R data files. |
+| [Reading text data files](importing-text-data.html) | Delimited and fixed-width text. |
+| [Working with dates](dates.html) | Parsing, formatting and date arithmetic. |
+| [Labelling data, variables and values](labelling.html) | Labels, factors and value labels. |
+| [Creating and recoding variables](creating-variables.html) | `mutate()`, `case_when()` and `recode_vars()`. |
+| [Keeping and dropping variables and observations](keeping-and-dropping.html) | `select()` and `filter()`. |
+| [Working across many variables](across-variables.html) | One step for many columns. |
+| [Summarising groups into one row each](collapsing.html) | `collapse_data()` and `summarise()`. |
+| [Combining data: appending and merging](combining-data.html) | Stacking and joining datasets. |
+| [Reshaping data from wide to long](reshaping-wide-to-long.html) | `reshape_long()`. |
+| [Reshaping data from long to wide](reshaping-long-to-wide.html) | `reshape_wide()`. |
+
+## Statistics and tests {#statistics-and-tests}
+
+| Lesson | What you learn |
+|---|---|
+| [An overview of statistical tests](statistical-tests.html) | Choosing between t, rank-sum, ANOVA and proportion tests. |
+| [Paired and repeated measurements](paired-and-repeated-measurements.html) | Paired tests and what mStats leaves out. |
+| [Tables for categorical outcomes](categorical-outcome-tables.html) | Cross-tabulations, risk and odds ratios. |
+| [Comparing groups, with and without adjustment](adjusted-group-comparisons.html) | One-way ANOVA, ANCOVA and adjusted means. |
+
+## Graphics {#graphics}
+
+| Lesson | What you learn |
+|---|---|
+| [Graphics: an introduction](graphics-introduction.html) | Histograms, box plots, bars and scatter plots with ggplot2. |
+| [Graphics: kinds of two-way plots](graphics-twoway.html) | One layer for each Stata `twoway` plot. |
+| [Graphics: scatter plots](graphics-scatter.html) | Markers, labels, jitter and connecting lines. |
+| [Graphics: combining plots](graphics-combining.html) | Facets, layers and several plots on a page. |
+| [Graphics: titles, labels and appearance](graphics-options.html) | Text, size and colours. |
+
+## Modelling and epidemiology {#modelling}
+
+| Lesson | What you learn |
+|---|---|
+| [Regression diagnostics, interactions and curves](regression-diagnostics-and-interactions.html) | Checking a linear model, then relaxing it. |
+| [Introductory logistic regression](introductory-logistic-regression.html) | Odds ratios, predicted probabilities and margins. |
+| [Checking a logistic model](checking-a-logistic-model.html) | Goodness of fit, classification, ROC and influence. |
+| [Agreement and diagnostic accuracy](agreement-and-roc.html) | Kappa, ROC curves and comparing them. |
+| [Competing risks](competing-risks.html) | Cumulative incidence and Fine--Gray regression. |
+
+## Research workflows {#workflows}
+
+| Lesson | What you learn |
+|---|---|
+| [From questionnaire to analysis-ready data](questionnaire-to-analysis-ready-data.html) | Coding, reverse scoring and scale reliability. |
+
+[All articles, in one list](index.html)

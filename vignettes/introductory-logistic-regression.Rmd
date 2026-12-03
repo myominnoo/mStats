@@ -77,3 +77,7 @@ estat_ic(bigger)
 
 Lower values are better. With few events, resist adding many predictors: a
 rough rule is at least ten events per predictor.
+
+---
+
+Next: [Checking a logistic model](checking-a-logistic-model.html). [All lessons](learn.html).

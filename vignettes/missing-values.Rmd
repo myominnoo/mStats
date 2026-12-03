@@ -124,3 +124,7 @@ Stata would, would have given twelve.
 | `egen m = rowmiss(a b c)` | `egen(data, m = rowmiss(a, b, c))` |
 | `gen y = (x >= 30) if x != .` | `mutate(y = x >= 30)` |
 | `!missing(x)` | `!is.na(x)` |
+
+---
+
+Next: [Reading and saving data files](reading-and-saving.html). [All lessons](learn.html).

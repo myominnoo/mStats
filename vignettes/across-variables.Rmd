@@ -125,3 +125,7 @@ for (v in c("conc1", "conc6", "conc11")) {
 | `foreach q of numlist 1/3 { ... }` | reshape long, compute, `group_by()` + `summarise()` |
 | `conc`cur' < conc`last'` | `conc < lag(conc)` in long form |
 | `forvalues i = 1/11 { ... }` | `for (i in 1:11) { ... }` |
+
+---
+
+Next: [Summarising groups into one row each](collapsing.html). [All lessons](learn.html).

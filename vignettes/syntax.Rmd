@@ -112,3 +112,7 @@ summ(data, ..., detail = FALSE, separator = 5)
 
 `data` comes first, `...` takes the variables, and everything with `=` is an
 option with its default value.
+
+---
+
+Next: [Working with subsets of data](subsetting.html). [All lessons](learn.html).

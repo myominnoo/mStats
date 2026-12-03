@@ -22,6 +22,8 @@ StataCorp.
 > changes (see [NEWS](https://myominnoo.github.io/mStats/news/index.html)). Install from GitHub for the documented
 > version: CRAN still carries an older, incompatible 3.x release.
 
+**[Learn: every lesson](https://myominnoo.github.io/mStats/articles/learn.html)** · [Start here: describing data](https://myominnoo.github.io/mStats/articles/descriptive-statistics.html) · [Command reference](https://myominnoo.github.io/mStats/reference/index.html) · [Changelog](https://myominnoo.github.io/mStats/news/index.html)
+
 Documentation, help pages and worked examples: <https://myominnoo.github.io/mStats/>
 
 ## Project status and limitations
@@ -191,8 +193,8 @@ Each command has a help page, for example `?tab`. The
 - *Acock, the R way*: questionnaire coding, reverse scoring, scale reliability
   and reproducible scale construction.
 
-Browse them on the [website](https://myominnoo.github.io/mStats/articles/) or
-with `browseVignettes("mStats")`.
+Browse them on the [Learn page](https://myominnoo.github.io/mStats/articles/learn.html)
+or with `browseVignettes("mStats")`.
 
 ## How it differs from Stata
 

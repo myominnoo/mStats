@@ -134,3 +134,7 @@ are more than a handful of observations.
 | `lroc`, `lsens` | `lroc(fit)`, `lsens(fit)` |
 | `predict db, dbeta` | `mutate(d, db = predict(fit, type = "dbeta"))` |
 | `estat ic` | `estat_ic(fit, other)` |
+
+---
+
+Next: [Agreement and diagnostic accuracy](agreement-and-roc.html). [All lessons](learn.html).

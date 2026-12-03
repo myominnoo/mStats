@@ -82,3 +82,7 @@ births |>
   mutate(smoke_yes = smoke == "smoker", low_yes = low == "low") |>
   cc(low_yes, smoke_yes)
 ```
+
+---
+
+Next: [Comparing groups, with and without adjustment](adjusted-group-comparisons.html). [All lessons](learn.html).
