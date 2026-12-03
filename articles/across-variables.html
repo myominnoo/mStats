@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Doing the same thing to many columns at once, which Stata does with
 <code>foreach</code> loops. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/working-across-variables-using-foreach/" class="external-link">Working
 across variables using foreach</a>. In R you rarely need a loop for
@@ -104,6 +108,20 @@ column per sample is the wide layout the UCLA module starts from.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4  1.85  1.39  1.02  0.89  0.59  0.4   0.16  0.11  0.1    0.07   0.07</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5  2.05  1.04  0.81  0.39  0.3   0.23  0.13  0.11  0.08   0.1    0.06</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6  2.31  1.44  1.03  0.84  0.64  0.42  0.24  0.17  0.13   0.1    0.09</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/r/datasets/Indometh.html" class="external-link">datasets::Indometh</a></code>: six
+volunteers given indomethacin, with blood concentration (mcg/ml)
+measured at 11 times from 15 minutes to 8 hours. It is reshaped to one
+row per volunteer and one column per sample.</p>
+<p><strong>Methods.</strong> <code><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across()</a></code> applies one function
+to many columns. Concentrations are log-transformed because drug levels
+fall roughly exponentially. Comparing each column with the one before
+shows the change between samples.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="the-same-calculation-on-every-column-across">The same calculation on every column: <code>across()</code><a class="anchor" aria-label="anchor" href="#the-same-calculation-on-every-column-across"></a>
 </h2>
@@ -216,6 +234,31 @@ per outcome, loop over names with <code><a href="https://purrr.tidyverse.org/ref
 <span><span class="co">#&gt; conc1 mean: 2.076667 </span></span>
 <span><span class="co">#&gt; conc6 mean: 0.3316667 </span></span>
 <span><span class="co">#&gt; conc11 mean: 0.07166667</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Six volunteers is a tiny sample.</strong> Row-wise summaries
+describe these six people; do not generalise them.</li>
+<li>
+<strong>Logs need positive values.</strong> <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">log()</a></code> of
+zero or a negative gives <code>-Inf</code> or <code>NaN</code>. Check
+the minimum before transforming.</li>
+<li>
+<strong>Wide layouts make “the previous column” depend on column
+order.</strong> If the order is wrong, so is every difference. Going
+long first (see the reshaping vignettes) is safer.</li>
+<li>
+<strong><code>NA</code> in any column</strong> makes a row total
+<code>NA</code>; use <code>na.rm = TRUE</code> deliberately and report
+how many values were missing.</li>
+<li>
+<strong>A loop is rarely needed</strong>, but when you use one,
+check the result against a single hand-calculated row.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

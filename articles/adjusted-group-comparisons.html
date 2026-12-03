@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>A plain comparison of group means can mislead when the groups differ
 in something else that affects the outcome. This R-first lesson is
 inspired by the analysis-of-variance chapters of Alan C. Acock’s <em>A
@@ -86,6 +90,21 @@ files.</p>
 <span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">birthwt</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>race <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">race</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>                       labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"white"</span>, <span class="st">"black"</span>, <span class="st">"other"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">MASS::birthwt</a></code>: 189 births at
+Baystate Medical Center. <code>bwt</code> is birth weight (grams),
+<code>race</code> is mother’s race (white, black, other) and
+<code>lwt</code> is mother’s weight at her last menstrual period
+(pounds).</p>
+<p><strong>Methods.</strong> One-way ANOVA compares group means; ANCOVA
+adds a covariate to compare groups at the same covariate value;
+<code><a href="../reference/postestimation.html">margins()</a></code> gives adjusted means; <code><a href="../reference/postestimation.html">lincom()</a></code> tests
+a difference between two groups.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="the-unadjusted-comparison">The unadjusted comparison<a class="anchor" aria-label="anchor" href="#the-unadjusted-comparison"></a>
 </h2>
@@ -128,8 +147,13 @@ category.</p>
 <span><span class="co">#&gt;    Total |   99969656  188  531753.5              </span></span>
 <span><span class="co">#&gt; --------------------------------------------------</span></span></code></pre></div>
 <p>Compare the sum of squares for <code>race</code> with the one-way
-table. Where it falls, the mother’s weight explains part of what looked
-like a race difference.</p>
+table: it is 5.02 million before adjustment and 5.08 million after, so
+it did not fall. Adjusting for the mother’s weight did not explain the
+race gap here. The race groups differ in weight (black mothers are the
+heaviest), but weight has a positive link with birth weight, so
+adjusting for it makes the gaps slightly larger, not smaller. Whether
+adjustment shrinks or widens a gap depends on the data; check it each
+time.</p>
 </div>
 <div class="section level2">
 <h2 id="adjusted-means">Adjusted means<a class="anchor" aria-label="anchor" href="#adjusted-means"></a>
@@ -148,8 +172,9 @@ interpret than coefficients. Fit the same model as a regression and ask
 <span><span class="co">#&gt; race=black | 2640.447   141.0524  18.72  0.000  2362.169  2918.725</span></span>
 <span><span class="co">#&gt; race=other | 2850.985   87.58817  32.55  0.000  2678.185  3023.785</span></span>
 <span><span class="co">#&gt; ------------------------------------------------------------------</span></span></code></pre></div>
-<p>Compare these with the raw means from <code><a href="../reference/tabstat.html">tabstat()</a></code>. Check
-how far the adjusted gaps differ from the raw ones.</p>
+<p>Compare these with the raw means from <code><a href="../reference/tabstat.html">tabstat()</a></code>. The
+white-black gap grows from about 383 g (raw) to 452 g (adjusted), and
+the other group moves up from 2,805 g to 2,851 g.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">race</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -198,6 +223,31 @@ that with an interaction, as the diagnostics lesson shows.</li>
 terms. <code><a href="../reference/oneway.html">anova_model()</a></code> reports partial sums of squares unless
 you ask for <code>sequential = TRUE</code>.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Unadjusted.</strong> Birth weight differs by race (F = 4.91,
+p = 0.008): white mothers’ babies average 3,103 g, black 2,720 g, other
+2,805 g. The equal-variance check (Bartlett p = 0.72) is fine.</li>
+<li>
+<strong>Adjusted.</strong> After allowing for mother’s weight the
+race effect is still clear (p = 0.007). Adjustment did not shrink the
+gap; it widened it a little. Mother’s weight has its own effect (p =
+0.008).</li>
+<li>
+<strong>Pairs.</strong> Black versus other differs by -211 g (95% CI
+-544 to 123, p = 0.22): the data cannot separate them, and black mothers
+contribute only 26 births.</li>
+<li>
+<strong>Caveats.</strong> Race is a social category here, standing
+in for factors the data do not contain (diet, care, income), so do not
+read the gap as biological. ANCOVA assumes equal slopes across groups;
+with several pairwise comparisons, adjust the p-values.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 <hr>
 <p>Next: <a href="regression-diagnostics-and-interactions.html">Regression
 diagnostics, interactions and curves</a>. <a href="learn.html">All

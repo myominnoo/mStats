@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Fitting a model is half the job; the other half is asking whether it
 fits. This vignette follows one analysis from start to finish: the low
 birth weight data of Hosmer and Lemeshow, distributed as
@@ -91,6 +95,21 @@ mStats.</p>
 <span>  <span class="op">)</span></span></code></pre></div>
 <p>The data hold 189 births; <code>low</code> marks a birth weight under
 2500 g.</p>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">MASS::birthwt</a></code> (the
+Hosmer-Lemeshow low-birth-weight data): 189 births, 59 with birth weight
+under 2,500 g. Predictors: mother’s age, weight, race, smoking, previous
+preterm labour (<code>ptl</code>), hypertension and uterine
+irritability.</p>
+<p><strong>Methods.</strong> Logistic regression, then checks:
+covariate-pattern and Hosmer-Lemeshow goodness of fit, classification at
+a cutoff, ROC, influence statistics (Pregibon’s dbeta) and AIC/BIC for
+model comparison.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="describe-the-sample-first">Describe the sample first<a class="anchor" aria-label="anchor" href="#describe-the-sample-first"></a>
 </h2>
@@ -270,6 +289,47 @@ data on disk never change.</p>
 <p>The criteria disagree here: the full model has the lower AIC, the
 smaller one the lower BIC, because BIC penalises each extra term more
 heavily once there are more than a handful of observations.</p>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Table 1.</strong> Smokers and non-smokers differ in race (p
+&lt; 0.001: 70% of smokers are white) but not in age, weight or
+hypertension. The test column is a screen, not proof of balance.</li>
+<li>
+<strong>Odds ratios.</strong> Hypertension (OR 6.3, CI 1.6 to 24.3)
+has the largest odds ratio but the widest interval (only 12 hypertensive
+mothers). Black mothers have 3.5 times the odds of white mothers,
+smokers 2.5 times, and each pound of weight lowers the odds by
+1.5%.</li>
+<li>
+<strong>Goodness of fit.</strong> Neither test rejects the model
+(covariate-pattern p = 0.36, Hosmer-Lemeshow p = 0.29). The
+covariate-pattern test is unreliable when almost every pattern is unique
+(182 patterns for 189 women), so lean on the grouped test.</li>
+<li>
+<strong>Classification.</strong> At a 0.5 cutoff, the model finds
+only 36% of low-weight babies (sensitivity) but correctly rules out 91%
+of normal ones. Accuracy of 74% is barely higher than the 69% you would
+get by calling every baby normal. Choose a cutoff for the use you have
+in mind, not 0.5 by default.</li>
+<li>
+<strong>Influence.</strong> Observation 94 (a smoker with a
+predicted risk of 0.84 who had a normal-weight baby) has the largest
+dbeta (0.89); check these records for errors and refit without them to
+see if conclusions change.</li>
+<li>
+<strong>AIC and BIC disagree</strong> (AIC favours the full model,
+BIC the smaller one). That means the extra terms add little; prefer the
+simpler model unless you have a subject-matter reason.</li>
+<li>
+<strong>Caveats.</strong> With 59 events and 8 terms, the model may
+overfit; validate (cross-validation or bootstrap) before using it to
+predict.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

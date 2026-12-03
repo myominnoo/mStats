@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Agreement and diagnostic accuracy answer different questions.
 Agreement asks whether two raters give comparable classifications.
 Accuracy asks whether a measurement separates people with and without a
@@ -80,6 +84,21 @@ from the irr package and a biomarker study from the pROC package.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/irr/man/anxiety.html" class="external-link">irr::anxiety</a></code>: three raters scored
+the anxiety of 20 people on a six-point scale. <code><a href="https://rdrr.io/pkg/pROC/man/aSAH.html" class="external-link">pROC::aSAH</a></code>:
+113 patients after subarachnoid haemorrhage, 41 with a poor outcome
+after six months, with two admission biomarkers (S100B and NDKA).</p>
+<p><strong>Methods.</strong> Cohen’s kappa measures agreement beyond
+chance; ROC analysis measures how well a continuous score separates
+people with and without an outcome (area under the curve, 0.5 is chance
+and 1 is perfect); <code><a href="../reference/roc.html">roccomp()</a></code> compares areas from the same
+people.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="agreement-beyond-chance">Agreement beyond chance<a class="anchor" aria-label="anchor" href="#agreement-beyond-chance"></a>
 </h2>
@@ -218,6 +237,38 @@ that information.</p>
 <p>S100B (0.73) has the larger area, but with 113 patients the
 difference from NDKA (0.61) is not statistically convincing (p =
 0.16).</p>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Kappa.</strong> Raters agree on 30% of people against 20.5%
+expected by chance, kappa 0.12 (p = 0.12): agreement is not
+distinguishable from chance with only 20 people. Weighted kappa (0.19)
+gives credit for near misses and is still low.</li>
+<li>
+<strong>Kappa depends on prevalence and the number of
+categories.</strong> The same level of agreement can give different
+kappas in different groups; always show the raw agreement too.</li>
+<li>
+<strong>ROC area.</strong> S100B has an area of 0.73 (95% CI 0.63 to
+0.83): a randomly chosen poor-outcome patient has a higher S100B than a
+good-outcome one 73% of the time. This is fair, not strong.</li>
+<li>
+<strong>Comparing markers.</strong> NDKA scores 0.61. The difference
+from S100B is not significant (p = 0.16), but the study is small, so it
+does not show the two markers are equal either.</li>
+<li>
+<strong>Thresholds.</strong> The detailed table shows the trade-off
+between sensitivity and specificity; picking the cutpoint that fits this
+table’s data alone overfits. Validate it in another sample.</li>
+<li>
+<strong>Caveats.</strong> Biomarkers were measured on admission, so
+the ROC says nothing about whether acting on them improves care.
+Predictive values depend on prevalence in the setting.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

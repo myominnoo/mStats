@@ -1,5 +1,8 @@
 # Regression diagnostics, interactions and curves
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 A regression is a claim about how the data behave. This lesson, inspired
 by the regression chapters of Alan C. Acock’s *A Gentle Introduction to
 Stata* (4th ed.), checks that claim and then relaxes it with an
@@ -15,6 +18,17 @@ data(births, package = "Epi")
 births <- births |>
   mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
+
+## About the data and the methods
+
+> **Data.** [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html):
+> 500 singleton births in a London hospital; 490 have a recorded
+> gestation and enter the models. Outcome: birth weight in grams.
+> Predictors: weeks of gestation and sex.
+>
+> **Methods.** Linear regression by least squares; Breusch-Pagan, link
+> and variance-inflation checks of its assumptions; an interaction
+> (different slopes by sex); and a squared term for curvature.
 
 ## A first model
 
@@ -215,6 +229,33 @@ cbind(grid, bweight_hat = predict(curve, newdata = grid))
 
 Keep the grid inside the observed range of gestation: a quadratic can
 behave oddly outside it.
+
+## How to read these results, and caveats
+
+- **First model.** Each extra week of gestation goes with about 196 g
+  more birth weight (95% CI 179 to 213), and girls are about 190 g
+  lighter than boys at the same gestation. Gestation and sex explain 53%
+  of the variation in birth weight.
+- **Diagnostics are clean.** The Breusch-Pagan test (p = 0.98) shows no
+  sign of unequal variance, the link test’s squared term is not needed
+  (p = 0.27), and the VIFs are 1. This does not prove the model is
+  right, only that these checks found nothing.
+- **Interaction.** The slope difference for girls is -12 g per week (95%
+  CI -46 to 22, p = 0.49): there is no evidence the slopes differ. The
+  slopes are 203 g/week for boys and 191 g/week for girls. The VIFs of
+  289 for the interaction terms look alarming but come from the product
+  term; the fit is unchanged by centring, and the main effect of sex now
+  means “sex at 0 weeks”, which has no meaning.
+- **Curve.** The squared term is small and not clearly non-zero (p =
+  0.10), so a straight line is enough for most purposes. Predictions
+  below about 30 weeks lean on few babies.
+- **Caveats.** Gestation is measured with error and its relation to
+  birth weight is not causal in the model; ten babies are dropped for
+  missing gestation; the data are one hospital. Prefer robust (`vce`)
+  standard errors if variance looked unequal.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ------------------------------------------------------------------------
 

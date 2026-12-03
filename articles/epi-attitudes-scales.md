@@ -1,5 +1,8 @@
 # Attitudes and scales for surveys
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Attitude surveys ask many questions that are meant to measure one
 underlying idea. Before adding the answers into a score you should check
 that they belong together. This lesson builds and checks a job-attitude

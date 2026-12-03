@@ -72,12 +72,29 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Opening, changing and saving a Stata data file from R. This follows
 UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/using-and-saving-files-in-stata/" class="external-link">Using
 and saving files in Stata</a>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">MASS::birthwt</a></code>, 189 births with
+low birth weight (<code>low</code>, under 2,500 g), mother’s age,
+weight, smoking and other risk factors. It is written to a temporary
+Stata file and read back, so the example runs anywhere.</p>
+<p><strong>Methods.</strong> <code><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">haven::write_dta()</a></code> and
+<code>read_dta()</code> move data between R and Stata files. They keep
+variable and value labels. No statistics are computed.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="reading-a-stata-file">Reading a Stata file<a class="anchor" aria-label="anchor" href="#reading-a-stata-file"></a>
 </h2>
@@ -164,6 +181,34 @@ check how much an object takes:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html" class="external-link">object.size</a></span><span class="op">(</span><span class="va">births</span><span class="op">)</span>, units <span class="op">=</span> <span class="st">"Kb"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "34.8 Kb"</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Check the round trip.</strong> After reading a file, compare
+<code><a href="../reference/describe.html">describe()</a></code> with what you expect: the number of rows, the
+column types and the labels.</li>
+<li>
+<strong>Overwriting is silent.</strong> <code>write_dta()</code>
+replaces an existing file without asking. Write to a new name, or keep
+the raw file untouched and save changes under another name.</li>
+<li>
+<strong>Labelled columns are not factors.</strong>
+<code>haven</code> stores value labels on numbers. Convert with
+<code><a href="https://forcats.tidyverse.org/reference/as_factor.html" class="external-link">haven::as_factor()</a></code> when another R package needs a
+factor.</li>
+<li>
+<strong>Stata limits.</strong> Stata files restrict variable names
+(32 characters, no spaces) and string lengths. Rename columns before
+saving a file that Stata users will open.</li>
+<li>
+<strong>Version.</strong> <code>write_dta()</code> writes a Stata 14
+file by default; older Stata versions cannot read it. Set
+<code>version =</code> for them.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

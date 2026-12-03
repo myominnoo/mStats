@@ -1,11 +1,29 @@
 # Describing data with mStats
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 This vignette works through the commands in UCLA OARC’s Stata learning
 module [Descriptive information and
 statistics](https://stats.oarc.ucla.edu/stata/modules/descriptive-information-and-statistics/).
 Each section gives the Stata command, then the mStats code that does the
 same job. The module uses a file of cars; here the examples use a small
 epidemiology dataset instead, so the numbers differ from the module’s.
+
+## About the data and the methods
+
+> **Data.** [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html):
+> 500 singleton births in one London hospital. Each row is one baby.
+> Variables: birth weight in grams (`bweight`), weeks of gestation
+> (`gestwks`), preterm (`preterm`, 1 = under 37 weeks), maternal age,
+> maternal hypertension and sex. Ten babies have no recorded gestation,
+> so `gestwks` and `preterm` have missing values. The data are an
+> example from a teaching package, not a sample you can generalise from.
+>
+> **Methods.** Everything here is descriptive: counts, percentages,
+> means, standard deviations and percentiles. None of it tests a
+> hypothesis. A difference between two groups in these tables is a
+> difference in this sample only.
 
 ## Loading the data
 
@@ -537,6 +555,34 @@ births |>
 #>   n     |      490
 #> ------------------
 ```
+
+### How to read these results
+
+- **Missing data.** `codebook` and `inspect` both show 10 of 500 missing
+  for `gestwks` and `preterm`.
+  [`tab()`](https://myominnoo.github.io/mStats/reference/tab.md) and
+  [`summ()`](https://myominnoo.github.io/mStats/reference/summ.md) drop
+  them, so those tables use 490 babies and the `sex` table uses 500.
+  Always compare the table total with the number of rows.
+- **Preterm.** 63 of 490 babies (12.9%) were preterm. The share is
+  similar for boys (12.1%) and girls (13.7%), within what chance allows
+  in a sample this size.
+- **Gestation is skewed.** The mean (38.7 weeks) sits below the median
+  (39.1) and the skewness is negative (-2.2): a few very early births
+  pull the mean down. The median and percentiles describe a typical baby
+  better than the mean here.
+- **Birth weight and preterm.** Preterm babies average about 2,169 g
+  against 3,281 g for term babies. Preterm is partly defined by early
+  delivery, so the gap is expected, not a finding.
+
+## Caveats and what to do
+
+| Problem | Why it matters | What to do |
+|----|----|----|
+| Missing values are dropped silently by [`tab()`](https://myominnoo.github.io/mStats/reference/tab.md) and [`summ()`](https://myominnoo.github.io/mStats/reference/summ.md) | Percentages use a smaller denominator | Check `Total` against the row count; look at [`inspect()`](https://myominnoo.github.io/mStats/reference/inspect.md) first |
+| Mean and SD on skewed data | Misleading for `gestwks` | Report median and percentiles (`detail = TRUE`) |
+| Percentages without a test | Small differences may be chance | Use the tests in the statistical-tests vignette |
+| Unlabelled codes | `1`/`2` are easy to misread | Label factors, as `sex` is labelled above |
 
 ## Quick reference
 

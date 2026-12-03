@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Questionnaire data need a documented coding plan before modelling
 starts. This R-first workflow is inspired by the data-preparation and
 scale chapters of Alan C. Acock’s <em>A Gentle Introduction to
@@ -80,6 +84,20 @@ use a small simulated questionnaire rather than the book’s data.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> A small simulated questionnaire of eight
+participants: two programmes (standard, enhanced), three support items
+on a one-to-five scale, the third worded in the opposite direction. One
+answer is missing. No real data are used.</p>
+<p><strong>Methods.</strong> Reverse-code the negatively worded item (6
+minus the response), check each item, estimate internal consistency with
+Cronbach’s alpha, then build a scale score. The workflow is the point;
+eight people are too few for a real scale.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="start-with-a-coding-plan">Start with a coding plan<a class="anchor" aria-label="anchor" href="#start-with-a-coding-plan"></a>
 </h2>
@@ -223,6 +241,33 @@ silently averaging two answers.</p>
 <p>This keeps scale construction in the analysis script and leaves the
 three source items available for inspection. It also makes the
 missing-data rule reviewable when the analysis is repeated.</p>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Keep the raw item.</strong> The reversed item is stored
+under a new name so the original answer stays in the data.</li>
+<li>
+<strong>Reverse with the right constant</strong> (maximum plus
+minimum: 6 for a 1 to 5 scale, 8 for 1 to 7).</li>
+<li>
+<strong>Alpha from eight people is not trustworthy.</strong> Use at
+least 50 to 100 respondents before reporting an alpha, and report its
+confidence interval. A high alpha does not show the items measure one
+construct, and a low one can come from few items.</li>
+<li>
+<strong>Missing items.</strong> One person missed an item; the scale
+is built from available items, which assumes the missing item would have
+been answered like the rest. State your rule (for example at least two
+of three items) and count how many people it affects.</li>
+<li>
+<strong>Ordinal data.</strong> One-to-five responses are ordered
+categories, not measurements; check that a mean score is a sensible
+summary, or use an ordinal method.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

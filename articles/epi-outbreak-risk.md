@@ -1,5 +1,8 @@
 # Outbreak investigation: comparing risk
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Once an outbreak is described, the next question is which exposure is
 responsible. This lesson compares the risk of illness between people who
 did and did not eat each food, then checks whether risk climbs with the

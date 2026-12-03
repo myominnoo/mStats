@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Titles, notes, axis labels, size and colours. This follows UCLA
 OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/graph8/gen-opts/" class="external-link">Common
 graph options</a>, using the <code>births</code> data of the Epi
@@ -81,6 +85,18 @@ package.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">births</span>, package <span class="op">=</span> <span class="st">"Epi"</span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">births</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">gestwks</span>, <span class="va">bweight</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/Epi/man/births.html" class="external-link">Epi::births</a></code>: birth weight (grams)
+against gestation (weeks) for 500 births; the same scatter plot is
+restyled throughout.</p>
+<p><strong>Methods.</strong> <code><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs()</a></code> sets titles and axis
+labels, <code><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme()</a></code> sets text and background, and scale
+functions set axis ranges. These change presentation, not the data.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="text-labs">Text: <code>labs()</code><a class="anchor" aria-label="anchor" href="#text-labs"></a>
 </h2>
@@ -161,6 +177,30 @@ plot area itself, like <code>plotregion()</code>:</p>
 <span><span class="co">#&gt; Warning: Removed 10 rows containing missing values or values outside the scale range</span></span>
 <span><span class="co">#&gt; (`geom_point()`).</span></span></code></pre></div>
 <p><img src="graphics-options_files/figure-html/colours-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Label what matters:</strong> a title that states the
+finding, axis labels with units, a caption with the source.</li>
+<li>
+<strong>Fixed axis limits</strong> with
+<code><a href="https://ggplot2.tidyverse.org/reference/lims.html" class="external-link">xlim()</a></code>/<code><a href="https://ggplot2.tidyverse.org/reference/lims.html" class="external-link">ylim()</a></code> remove the data outside them
+before any smoothing; use <code><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian()</a></code> to zoom without
+dropping data.</li>
+<li>
+<strong>Defaults are good defaults.</strong> Heavy borders,
+backgrounds and gridlines reduce clarity; change them for a reason.</li>
+<li>
+<strong>Size for the medium.</strong> Test font sizes at the size
+the figure will be printed or shown.</li>
+<li>
+<strong>Save the code, not only the picture,</strong> so the plot
+can be regenerated when the data change.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

@@ -1,5 +1,8 @@
 # Reading text data files
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Reading comma-separated, space-separated and fixed-column text files
 with readr, the tidyverse package for text data. This follows UCLA
 OARC’s module [Inputting raw data files into
@@ -14,6 +17,21 @@ library(readr)
 The examples write small files to a temporary folder first, so the
 vignette runs anywhere. With your own data, give the path to your file
 instead.
+
+## About the data and the methods
+
+> **Data.** Four babies from
+> [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html) (gestation,
+> birth weight, maternal age), with invented ward names, written to
+> small text files in a temporary folder. The numbers are only there to
+> give the files something to read.
+>
+> **Methods.** `readr` reads text files
+> ([`read_csv()`](https://readr.tidyverse.org/reference/read_delim.html),
+> [`read_delim()`](https://readr.tidyverse.org/reference/read_delim.html),
+> [`read_fwf()`](https://readr.tidyverse.org/reference/read_fwf.html)).
+> It guesses each column’s type from the first rows and reports its
+> guess.
 
 ## Typing data in
 
@@ -167,6 +185,26 @@ read_fwf(path, fwf_cols(ward = c(1, 13), gestwks = c(15, 18),
 - Very large text files:
   [`data.table::fread()`](https://rdrr.io/pkg/data.table/man/fread.html)
   or the arrow package.
+
+## How to read these results, and caveats
+
+- **Read the type message.**
+  [`read_csv()`](https://readr.tidyverse.org/reference/read_delim.html)
+  prints the types it chose. A column read as text when you expected
+  numbers usually has a stray character such as `NA` or `,` in it.
+- **Guessing can be wrong.** A code such as `007` is read as the
+  number 7. Set `col_types =` for IDs, dates and codes.
+- **Missing codes.** Values such as `-9` or `999` are numbers to R. Say
+  so with `na =` when reading, or recode afterwards.
+- **Encoding and decimal commas.** Accented text may need
+  `locale = locale(encoding = ...)`; European files may need
+  `locale(decimal_mark = ",")`.
+- **Fixed-width files** depend on exact column positions: check with
+  [`describe()`](https://myominnoo.github.io/mStats/reference/describe.md)
+  that no value was cut off.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

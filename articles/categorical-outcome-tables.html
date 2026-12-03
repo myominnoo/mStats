@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Counts and percentages answer many research questions before any
 model is needed. This lesson, inspired by the cross-tabulation chapters
 of Alan C. Acock’s <em>A Gentle Introduction to Stata</em> (4th ed.),
@@ -87,6 +91,18 @@ MASS package.</p>
 <span>    race <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">race</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"white"</span>, <span class="st">"black"</span>, <span class="st">"other"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    low <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">low</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"normal"</span>, <span class="st">"low"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">MASS::birthwt</a></code>: 189 births, with
+low birth weight (<code>low</code>, under 2,500 g), smoking
+(<code>smoke</code>), and race of the mother (white, black, other).</p>
+<p><strong>Methods.</strong> Counts, row and column percentages, a
+Pearson chi-squared test of association and, for a 2 by 2 table, the
+risk ratio (<code><a href="../reference/epitab.html">cs()</a></code>) and odds ratio (<code><a href="../reference/epitab.html">cc()</a></code>).</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="one-variable">One variable<a class="anchor" aria-label="anchor" href="#one-variable"></a>
 </h2>
@@ -241,6 +257,34 @@ it is. For a 2 by 2 table, <code><a href="../reference/epitab.html">cs()</a></co
 <span><span class="co">#&gt; Attr. frac. pop | 0.2569965                               </span></span>
 <span><span class="co">#&gt; ----------------------------------------------------------</span></span>
 <span><span class="co">#&gt; chi2(1) = 4.92  Pr&gt;chi2 = 0.0265</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Direction of percentages.</strong> Of low-weight babies, 51%
+had smoking mothers; of normal-weight babies, 34%. Choose percentages
+that add to 100 in the direction you want to compare.</li>
+<li>
+<strong>Chi-squared</strong> (p = 0.026) says the association is
+unlikely to be chance. It does not give its size: use the odds ratio
+from <code><a href="../reference/epitab.html">cc()</a></code> with its confidence interval.</li>
+<li>
+<strong>Strata.</strong> The low-weight share is higher in smokers
+in every race group, but the gap is large for white mothers (9% against
+37%), moderate for black mothers (31% against 60%) and small for other
+mothers (36% against 42%). The black and other groups have few smokers
+(10 and 12), so those percentages are unstable.</li>
+<li>
+<strong>Confounding.</strong> Race relates to both smoking and birth
+weight. A stratified table is a first look; use a model (the logistic
+regression vignette) to adjust.</li>
+<li>
+<strong>Small cells.</strong> Where an expected count is under five,
+use Fisher’s exact test (<code>exact = TRUE</code>).</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 <hr>
 <p>Next: <a href="adjusted-group-comparisons.html">Comparing groups,
 with and without adjustment</a>. <a href="learn.html">All

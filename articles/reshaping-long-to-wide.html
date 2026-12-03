@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Turning one row per volunteer per sample into one row per volunteer
 with a column per sample. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/reshaping-data-long-to-wide/" class="external-link">Reshaping
 data long to wide</a>. The tidyverse tool is
@@ -108,6 +112,18 @@ the idea:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>       3  0.25  2.72      1</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>       3  0.5   1.49      2</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 14 more rows</span></span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/r/datasets/Indometh.html" class="external-link">datasets::Indometh</a></code>: six
+volunteers given indomethacin, with blood concentration (mcg/ml) at
+timed samples. It is already long; the first four samples are used.</p>
+<p><strong>Methods.</strong> <code><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider()</a></code> (or
+<code><a href="../reference/reshape.html">reshape_wide()</a></code>) spreads a name column into new columns,
+giving one row per volunteer with a column per sample.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="one-variable">One variable<a class="anchor" aria-label="anchor" href="#one-variable"></a>
 </h2>
@@ -231,6 +247,31 @@ trial (ISwR package) are stacked into long form first:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>      14       -<span style="color: #BB0000;">18</span>      -<span style="color: #BB0000;">1</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>      15       -<span style="color: #BB0000;">74</span>       3</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span>      16       -<span style="color: #BB0000;">72</span>     -<span style="color: #BB0000;">36</span></span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>The identifier must be unique within a sample.</strong>
+Duplicates give a list-column and a warning, not a wrong number; read
+the warning.</li>
+<li>
+<strong>Drop columns that vary within a person</strong> (such as
+<code>time</code> here) before spreading, or use <code>id_cols</code>,
+or each combination becomes its own row.</li>
+<li>
+<strong>Missing combinations become <code>NA</code>.</strong> A
+volunteer without a sample 3 gets an <code>NA</code> cell; do not read
+it as zero.</li>
+<li>
+<strong>Wide is for display and some tests;</strong> keep a long
+copy for plotting and repeated-measures models.</li>
+<li>
+<strong>Column names</strong> from numbers are not valid R names
+without a prefix; use <code>names_prefix</code> as shown.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

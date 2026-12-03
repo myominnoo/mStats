@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Turning one row per person into one row per group, as Stata’s
 <code>collapse</code> does. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/collapsing-data-across-observations/" class="external-link">Collapsing
 data across observations</a>.</p>
@@ -86,6 +90,19 @@ recorded, which matters when averaging.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">births</span>, package <span class="op">=</span> <span class="st">"Epi"</span><span class="op">)</span></span>
 <span><span class="va">births</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sex</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Male"</span>, <span class="st">"Female"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/Epi/man/births.html" class="external-link">Epi::births</a></code>: 500 singleton births
+in a London hospital, with birth weight, gestation, maternal age and
+hypertension. Ten babies have no gestation recorded.</p>
+<p><strong>Methods.</strong> <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by()</a></code> then
+<code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise()</a></code> (or <code><a href="../reference/collapse_data.html">collapse_data()</a></code>) reduces one
+row per baby to one row per group. Means, counts and sums describe each
+group; no test is done.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="with-dplyr-group_by-and-summarise">With dplyr: <code>group_by()</code> and
 <code>summarise()</code><a class="anchor" aria-label="anchor" href="#with-dplyr-group_by-and-summarise"></a>
@@ -173,6 +190,32 @@ data, use <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" clas
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4 Male      <span style="text-decoration: underline;">3</span>751           <span style="text-decoration: underline;">3</span>230.</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5 Male      <span style="text-decoration: underline;">3</span>200           <span style="text-decoration: underline;">3</span>230.</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     6 Female    <span style="text-decoration: underline;">3</span>673           <span style="text-decoration: underline;">3</span>033.</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Collapsing destroys rows.</strong> Keep the original data
+under its own name; you cannot recover the babies from group means.</li>
+<li>
+<strong>Means hide spread.</strong> Report the SD or counts next to
+a mean; groups with few babies have unstable means.</li>
+<li>
+<strong>Missing values.</strong> <code>mean(gestwks)</code> is
+<code>NA</code> if any value is missing; <code>na.rm = TRUE</code>
+averages the 490 who have a value. Say which you used, and show
+<code>n</code> of non-missing values.</li>
+<li>
+<strong>Group differences are not tested.</strong> A difference in
+mean birth weight between sexes needs a t-test or a model before you
+call it real.</li>
+<li>
+<strong>Keep-next-to-each-row</strong> (<code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code>
+instead of <code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise()</a></code>) keeps all rows and adds the group
+value, which is safer for later steps.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

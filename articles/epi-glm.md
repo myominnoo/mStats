@@ -1,5 +1,8 @@
 # Generalized linear models: choosing a link
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Linear, logistic and Poisson regression are special cases of one family:
 the generalized linear model (GLM). A GLM has three choices: the
 distribution of the outcome (family), the link that connects the average

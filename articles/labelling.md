@@ -1,5 +1,8 @@
 # Labelling data, variables and values
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Labels for the dataset, its variables and their values, which mStats
 shows in its output. This follows UCLA OARC’s module [Labeling data,
 variables and
@@ -13,6 +16,23 @@ library(dplyr)
 # birthwt arrives with no labels, as the UCLA module's starting file does
 births <- MASS::birthwt
 ```
+
+## About the data and the methods
+
+> **Data.**
+> [`MASS::birthwt`](https://rdrr.io/pkg/MASS/man/birthwt.html), 189
+> births. The data arrive with no labels, as the UCLA module’s starting
+> file does; the vignette adds a dataset label, variable labels and
+> value labels.
+>
+> **Methods.**
+> [`label_data()`](https://myominnoo.github.io/mStats/reference/labels.md),
+> [`label_variable()`](https://myominnoo.github.io/mStats/reference/labels.md)
+> and
+> [`label_values()`](https://myominnoo.github.io/mStats/reference/labels.md)
+> store labels as attributes. mStats commands print them. A
+> [`ttest()`](https://myominnoo.github.io/mStats/reference/ttest.md) on
+> the labelled data compares birth weight by smoking.
 
 ## The dataset label
 
@@ -128,6 +148,26 @@ births |>
 #> 1     0 115
 #> 2     1  74
 ```
+
+## How to read these results, and caveats
+
+- **Labels are attributes, not data.** Many R functions drop them (for
+  example
+  [`filter()`](https://dplyr.tidyverse.org/reference/filter.html) keeps
+  them, but some reshaping and joins may not). Check with
+  [`describe()`](https://myominnoo.github.io/mStats/reference/describe.md)
+  after a long pipeline.
+- **A label changes the display, not the value.** `smoke` is still 0 and
+  1 underneath; use `nolabel = TRUE` to see the codes.
+- **Read the t-test with care.** The comparison of birth weight in
+  smokers and non-smokers is crude: smoking is related to age, weight
+  and race here, so the difference is not adjusted. Use the adjusted
+  comparisons vignette for that.
+- **Fix:** keep a short data dictionary (a script that sets all labels)
+  so labels can be rebuilt after any step that loses them.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

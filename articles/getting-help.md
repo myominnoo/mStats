@@ -1,8 +1,25 @@
 # Getting help
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 This vignette covers the ideas in UCLA OARC’s module [Getting help using
 Stata](https://stats.oarc.ucla.edu/stata/modules/getting-help-using-stata/),
 the R way.
+
+## About the data and the methods
+
+> **Data.**
+> [`MASS::birthwt`](https://rdrr.io/pkg/MASS/man/birthwt.html): 189
+> babies born at Baystate Medical Center, Springfield, in 1986, with
+> birth weight (`bwt`, grams), a low-birth-weight flag (`low`, under
+> 2,500 g) and mother’s age, weight, smoking and other risk factors. It
+> ships with the MASS package that comes with R, so it is always
+> available.
+>
+> **Methods.** This page has no statistics. It shows where to find help,
+> examples and data, and ends with a short checklist for trusting a
+> result.
 
 ## Help for one command
 
@@ -97,6 +114,34 @@ Each dataset has a help page of its own that names its source:
   free book built on the tidyverse.
 - Searching an error message in quotes, together with “R”, usually finds
   the answer on Stack Overflow or Posit Community.
+
+## Before you trust this result
+
+Run through this list before you report any number from an mStats
+command. Other vignettes link here.
+
+1.  **Look at the data first.**
+    [`describe()`](https://myominnoo.github.io/mStats/reference/describe.md),
+    [`inspect()`](https://myominnoo.github.io/mStats/reference/inspect.md)
+    and
+    [`codebook()`](https://myominnoo.github.io/mStats/reference/codebook.md)
+    show types, odd values and missing counts.
+2.  **Check the denominator.** Compare the `Obs` or `Total` in the
+    output with the number of rows. Missing values are dropped without a
+    warning in most tables.
+3.  **Check the codes.** A variable stored as 0/1/2 may be a category,
+    not a number. Label it as a factor so the tables say what it means.
+4.  **Match the method to the data.** Means suit symmetric data, medians
+    skewed data; paired or clustered observations need paired or
+    clustered methods.
+5.  **Read the interval, not only the p-value.** A wide confidence
+    interval means the data say little, whatever the p-value.
+6.  **Compare with a second route.** For anything that matters, repeat
+    the result with a base R function
+    ([`t.test()`](https://rdrr.io/r/stats/t.test.html),
+    [`glm()`](https://rdrr.io/r/stats/glm.html),
+    [`table()`](https://rdrr.io/r/base/table.html)) and check the
+    numbers agree.
 
 ## Quick reference
 

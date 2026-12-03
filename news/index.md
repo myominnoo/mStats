@@ -2,6 +2,17 @@
 
 ## mStats (development version)
 
+- All 31 older vignettes now have a data box, a one-line method summary,
+  a “How to read these results, and caveats” section with limits and
+  fixes, and a link to a new “Before you trust this result” checklist in
+  the getting-help vignette. Interpretations were checked against the
+  printed output; this corrected one wrong reading in the adjusted group
+  comparisons lesson.
+
+- Every vignette opens with a review status line (AI check and human
+  check), repeated in a Review column on the Learn page.
+  `guides/update-learn-status.py` regenerates the column.
+
 - Thirteen new lessons in “Epidemiology, the R way”, based on the topics
   of Chongsuvivatwong’s Epicalc book with original text and code and the
   epiDisplay datasets: outbreak investigation (three lessons), matched
@@ -9,43 +20,53 @@
   ordinal outcomes, survival, linear models, generalized linear models,
   attitude scales and manuscript tables and sample size. Each has a data
   box, annotated output and caveats.
+
 - [`lrtest()`](https://myominnoo.github.io/mStats/reference/lrtest.md):
   likelihood-ratio test of nested models, with Stata’s layout.
+
 - [`estat_brant()`](https://myominnoo.github.io/mStats/reference/estat.md):
   Brant’s test of the proportional-odds assumption for
   [`ologit()`](https://myominnoo.github.io/mStats/reference/regress.md);
   per-variable statistics match the brant package.
+
 - [`epi_curve()`](https://myominnoo.github.io/mStats/reference/epi_curve.md):
   onsets counted by hour, day, week, month or year, with empty intervals
   listed, for epidemic curves.
+
 - [`power_twomeans()`](https://myominnoo.github.io/mStats/reference/power.md),
   [`power_twoproportions()`](https://myominnoo.github.io/mStats/reference/power.md)
   and
   [`power_cox()`](https://myominnoo.github.io/mStats/reference/power.md):
   power and sample size, solving for either.
+
 - The website has a Learn page that groups every lesson by topic, a
   shorter Articles menu that links to its sections, and “Next” links at
   the end of each lesson. The home page links to Learn and to a first
   lesson.
+
 - All vignettes now use small public epidemiology datasets from R
   packages (Epi, MASS, outbreaks, mice, irr, pROC, ISwR) instead of
   Stata Press and UCLA data files, so they build offline and without
   downloads. The lessons keep their Stata-tutorial structure. The
   packages are in `Suggests`, and each vignette skips its code when one
   is missing.
+
 - Five new Acock, the R way vignettes: adjusted group comparisons,
   regression diagnostics and interactions, introductory logistic
   regression, paired and repeated measurements, and tables for
   categorical outcomes.
+
 - [`stcrreg()`](https://myominnoo.github.io/mStats/reference/stcox.md)
   robust standard errors now include the correction for the estimated
   censoring distribution and match Stata’s printed example.
+
 - [`zip()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
   and
   [`zinb()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
   take `inflate = ~ vars` for covariates in the inflation equation;
   results agree with
   [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html).
+
 - [`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md):
   statistics for each category of a row variable, with an optional
   column variable from

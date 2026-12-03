@@ -1,5 +1,8 @@
 # Checking a logistic model
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Fitting a model is half the job; the other half is asking whether it
 fits. This vignette follows one analysis from start to finish: the low
 birth weight data of Hosmer and Lemeshow, distributed as `birthwt` in
@@ -21,6 +24,19 @@ lbw <- MASS::birthwt |>
 ```
 
 The data hold 189 births; `low` marks a birth weight under 2500 g.
+
+## About the data and the methods
+
+> **Data.** [`MASS::birthwt`](https://rdrr.io/pkg/MASS/man/birthwt.html)
+> (the Hosmer-Lemeshow low-birth-weight data): 189 births, 59 with birth
+> weight under 2,500 g. Predictors: mother’s age, weight, race, smoking,
+> previous preterm labour (`ptl`), hypertension and uterine
+> irritability.
+>
+> **Methods.** Logistic regression, then checks: covariate-pattern and
+> Hosmer-Lemeshow goodness of fit, classification at a cutoff, ROC,
+> influence statistics (Pregibon’s dbeta) and AIC/BIC for model
+> comparison.
 
 ## Describe the sample first
 
@@ -228,6 +244,37 @@ estat_ic(fit, small)
 The criteria disagree here: the full model has the lower AIC, the
 smaller one the lower BIC, because BIC penalises each extra term more
 heavily once there are more than a handful of observations.
+
+## How to read these results, and caveats
+
+- **Table 1.** Smokers and non-smokers differ in race (p \< 0.001: 70%
+  of smokers are white) but not in age, weight or hypertension. The test
+  column is a screen, not proof of balance.
+- **Odds ratios.** Hypertension (OR 6.3, CI 1.6 to 24.3) has the largest
+  odds ratio but the widest interval (only 12 hypertensive mothers).
+  Black mothers have 3.5 times the odds of white mothers, smokers 2.5
+  times, and each pound of weight lowers the odds by 1.5%.
+- **Goodness of fit.** Neither test rejects the model (covariate-pattern
+  p = 0.36, Hosmer-Lemeshow p = 0.29). The covariate-pattern test is
+  unreliable when almost every pattern is unique (182 patterns for 189
+  women), so lean on the grouped test.
+- **Classification.** At a 0.5 cutoff, the model finds only 36% of
+  low-weight babies (sensitivity) but correctly rules out 91% of normal
+  ones. Accuracy of 74% is barely higher than the 69% you would get by
+  calling every baby normal. Choose a cutoff for the use you have in
+  mind, not 0.5 by default.
+- **Influence.** Observation 94 (a smoker with a predicted risk of 0.84
+  who had a normal-weight baby) has the largest dbeta (0.89); check
+  these records for errors and refit without them to see if conclusions
+  change.
+- **AIC and BIC disagree** (AIC favours the full model, BIC the smaller
+  one). That means the extra terms add little; prefer the simpler model
+  unless you have a subject-matter reason.
+- **Caveats.** With 59 events and 8 terms, the model may overfit;
+  validate (cross-validation or bootstrap) before using it to predict.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

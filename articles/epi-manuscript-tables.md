@@ -1,5 +1,8 @@
 # Tables for a manuscript
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 The first table of most epidemiological papers describes the study
 groups side by side. This lesson builds that table with
 [`dtable()`](https://myominnoo.github.io/mStats/reference/dtable.md),

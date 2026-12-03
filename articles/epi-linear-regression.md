@@ -1,5 +1,8 @@
 # Stratified and curvilinear linear regression
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Linear regression relates a continuous outcome to one or more
 predictors. This lesson models systolic blood pressure by age, then asks
 three questions an epidemiologist should always ask: is the effect

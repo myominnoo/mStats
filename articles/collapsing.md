@@ -1,5 +1,8 @@
 # Summarising groups into one row each
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Turning one row per person into one row per group, as Stata’s `collapse`
 does. This follows UCLA OARC’s module [Collapsing data across
 observations](https://stats.oarc.ucla.edu/stata/modules/collapsing-data-across-observations/).
@@ -18,6 +21,22 @@ data(births, package = "Epi")
 births <- births |>
   mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
+
+## About the data and the methods
+
+> **Data.** [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html):
+> 500 singleton births in a London hospital, with birth weight,
+> gestation, maternal age and hypertension. Ten babies have no gestation
+> recorded.
+>
+> **Methods.**
+> [`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html)
+> then
+> [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html)
+> (or
+> [`collapse_data()`](https://myominnoo.github.io/mStats/reference/collapse_data.md))
+> reduces one row per baby to one row per group. Means, counts and sums
+> describe each group; no test is done.
 
 ## With dplyr: `group_by()` and `summarise()`
 
@@ -122,6 +141,28 @@ births |>
 #> 5     5 Male      3200           3230.
 #> 6     6 Female    3673           3033.
 ```
+
+## How to read these results, and caveats
+
+- **Collapsing destroys rows.** Keep the original data under its own
+  name; you cannot recover the babies from group means.
+- **Means hide spread.** Report the SD or counts next to a mean; groups
+  with few babies have unstable means.
+- **Missing values.** `mean(gestwks)` is `NA` if any value is missing;
+  `na.rm = TRUE` averages the 490 who have a value. Say which you used,
+  and show `n` of non-missing values.
+- **Group differences are not tested.** A difference in mean birth
+  weight between sexes needs a t-test or a model before you call it
+  real.
+- **Keep-next-to-each-row**
+  ([`mutate()`](https://dplyr.tidyverse.org/reference/mutate.html)
+  instead of
+  [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html))
+  keeps all rows and adds the group value, which is safer for later
+  steps.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

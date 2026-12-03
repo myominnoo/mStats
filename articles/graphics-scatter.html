@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Controlling how the points, labels and connecting lines in a scatter
 plot look. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/graph8/twoway-scatter/" class="external-link">Twoway
 scatterplots</a>, using the <code>births</code> data of the Epi package
@@ -89,6 +93,18 @@ scatterplots</a>, using the <code>births</code> data of the Epi package
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">births</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">gestwks</span>, <span class="va">bweight</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="graphics-scatter_files/figure-html/basic-1.png" class="r-plt" alt="" width="100%"></p>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/Epi/man/births.html" class="external-link">Epi::births</a></code>: the 490 of 500
+births with a recorded gestation. Birth weight (grams) is plotted
+against gestation (weeks), by sex.</p>
+<p><strong>Methods.</strong> Scatter plots with themes, jitter, marker
+shape and size, point labels and connecting lines. The plots show the
+relationship; they do not test it.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="themes">Themes<a class="anchor" aria-label="anchor" href="#themes"></a>
 </h2>
@@ -178,6 +194,41 @@ standard deviation:</p>
 <p><img src="graphics-scatter_files/figure-html/gaps-1.png" class="r-plt" alt="" width="100%"></p>
 <p><code><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_path()</a></code> draws in row order instead, if that is what
 you want.</p>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>A graph is a summary, not a test.</strong> Patterns in a
+plot are descriptive; confirm them with an estimate and a confidence
+interval.</li>
+<li>
+<strong>Overplotting.</strong> With 490 points many overlap; use
+<code>alpha</code>, jitter or hexagonal bins when you cannot see the
+density.</li>
+<li>
+<strong>Smoothers and fitted lines</strong> show the trend in this
+sample; read the grey band as uncertainty and do not extend the line
+beyond the data.</li>
+<li>
+<strong>Axes.</strong> A bar chart should start at zero; a scatter
+plot need not. Say when an axis is cut or on a log scale.</li>
+<li>
+<strong>Colour.</strong> Do not rely on red and green alone; test
+the plot in greyscale or with a colour-blind-safe palette.</li>
+<li>
+<strong>Missing values.</strong> <code>ggplot2</code> removes rows
+with <code>NA</code> and warns; the plot then shows fewer points than
+the data have.</li>
+<li>
+<strong>Jitter</strong> moves points slightly to reveal ties; it
+changes the picture, not the data, so say so in the caption.</li>
+<li>
+<strong>Connecting lines</strong> imply order: join points only when
+the x variable is a sequence such as time.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

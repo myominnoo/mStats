@@ -1,5 +1,8 @@
 # Tables for categorical outcomes
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Counts and percentages answer many research questions before any model
 is needed. This lesson, inspired by the cross-tabulation chapters of
 Alan C. Acock’s *A Gentle Introduction to Stata* (4th ed.), uses
@@ -17,6 +20,19 @@ births <- MASS::birthwt |>
     low = factor(low, labels = c("normal", "low"))
   )
 ```
+
+## About the data and the methods
+
+> **Data.**
+> [`MASS::birthwt`](https://rdrr.io/pkg/MASS/man/birthwt.html): 189
+> births, with low birth weight (`low`, under 2,500 g), smoking
+> (`smoke`), and race of the mother (white, black, other).
+>
+> **Methods.** Counts, row and column percentages, a Pearson chi-squared
+> test of association and, for a 2 by 2 table, the risk ratio
+> ([`cs()`](https://myominnoo.github.io/mStats/reference/epitab.md)) and
+> odds ratio
+> ([`cc()`](https://myominnoo.github.io/mStats/reference/epitab.md)).
 
 ## One variable
 
@@ -185,6 +201,29 @@ births |>
 #> ----------------------------------------------------------
 #> chi2(1) = 4.92  Pr>chi2 = 0.0265
 ```
+
+## How to read these results, and caveats
+
+- **Direction of percentages.** Of low-weight babies, 51% had smoking
+  mothers; of normal-weight babies, 34%. Choose percentages that add to
+  100 in the direction you want to compare.
+- **Chi-squared** (p = 0.026) says the association is unlikely to be
+  chance. It does not give its size: use the odds ratio from
+  [`cc()`](https://myominnoo.github.io/mStats/reference/epitab.md) with
+  its confidence interval.
+- **Strata.** The low-weight share is higher in smokers in every race
+  group, but the gap is large for white mothers (9% against 37%),
+  moderate for black mothers (31% against 60%) and small for other
+  mothers (36% against 42%). The black and other groups have few smokers
+  (10 and 12), so those percentages are unstable.
+- **Confounding.** Race relates to both smoking and birth weight. A
+  stratified table is a first look; use a model (the logistic regression
+  vignette) to adjust.
+- **Small cells.** Where an expected count is under five, use Fisher’s
+  exact test (`exact = TRUE`).
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ------------------------------------------------------------------------
 

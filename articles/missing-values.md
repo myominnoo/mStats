@@ -1,5 +1,8 @@
 # Missing values
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 How mStats and R treat missing values, and where that differs from
 Stata. The examples follow UCLA OARC’s module [Missing
 values](https://stats.oarc.ucla.edu/stata/modules/missing-values/).
@@ -32,6 +35,18 @@ health
 
 R writes a missing value as `NA`, where Stata uses a dot. Of the 25
 people, only 13 have every measurement.
+
+## About the data and the methods
+
+> **Data.**
+> [`mice::nhanes`](https://amices.org/mice/reference/nhanes.html): 25
+> adults from a US health survey with age group, body mass index
+> (`bmi`), hypertension (`hyp`) and total cholesterol (`chl`). Only 13
+> of the 25 have every measurement, so it is a good small example of
+> missing data.
+>
+> **Methods.** Counting and summarising with missing values left in. No
+> missing-data method such as imputation is used here.
 
 ## Summaries use what is there
 
@@ -220,6 +235,27 @@ health |>
 
 Only three people have a BMI of 30 or more. Counting the missing as
 obese, as Stata would, would have given twelve.
+
+## How to read these results, and caveats
+
+- **Complete cases are a subset.** Using only the 13 complete people
+  throws away over 40% of the data, and those people may differ from the
+  rest (for example by age).
+- **Pairwise and listwise results differ.** A correlation on all
+  available pairs uses different people for each pair; listwise uses one
+  common set. State which you used.
+- **`NA` spreads.** Arithmetic or a comparison with `NA` gives `NA`. Use
+  `na.rm = TRUE`, [`is.na()`](https://rdrr.io/r/base/NA.html) or
+  [`coalesce()`](https://dplyr.tidyverse.org/reference/coalesce.html) on
+  purpose, never by habit.
+- **Missing is not random by default.** If missingness relates to the
+  outcome, dropping rows biases the result. Consider multiple imputation
+  (the mice package) and report a sensitivity analysis. This vignette
+  does not cover it.
+
+See the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result)
+before reporting.
 
 ## Quick reference
 

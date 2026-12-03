@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Stata’s <code>twoway</code> family has one plot type per command. In
 ggplot2, each is a layer (<code>geom_*()</code>) you add to a plot. This
 vignette shows the ggplot2 layer for each plot in UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/graph8/twoway/" class="external-link">Overview
@@ -92,6 +96,19 @@ lines use the <code>births</code> data of the Epi package.</p>
 <span><span class="va">epi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">onsets</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">date_of_onset</span>, <span class="va">cases</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Saving the base plot as <code>epi</code> lets each example add only
 its own layer.</p>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/outbreaks/man/fluH7N9_china_2013.html" class="external-link">outbreaks::fluH7N9_china_2013</a></code>:
+onset dates of 136 cases of H7N9 influenza in China in 2013 (time
+plots), and <code><a href="https://rdrr.io/pkg/Epi/man/births.html" class="external-link">Epi::births</a></code> (fitted lines).</p>
+<p><strong>Methods.</strong> Each Stata <code>twoway</code> plot type is
+a <code>ggplot2</code> layer: points, lines, text, areas, bars, ranges
+and smooths. The daily counts are the number of cases with an onset on
+each date.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="points-and-lines">Points and lines<a class="anchor" aria-label="anchor" href="#points-and-lines"></a>
 </h2>
@@ -214,6 +231,42 @@ Without <code>se = FALSE</code> it adds a confidence band, as the
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_function.html" class="external-link">geom_function</a></span><span class="op">(</span>fun <span class="op">=</span> <span class="va">dnorm</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/lims.html" class="external-link">xlim</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <p><img src="graphics-twoway_files/figure-html/dist-3.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>A graph is a summary, not a test.</strong> Patterns in a
+plot are descriptive; confirm them with an estimate and a confidence
+interval.</li>
+<li>
+<strong>Overplotting.</strong> With 490 points many overlap; use
+<code>alpha</code>, jitter or hexagonal bins when you cannot see the
+density.</li>
+<li>
+<strong>Smoothers and fitted lines</strong> show the trend in this
+sample; read the grey band as uncertainty and do not extend the line
+beyond the data.</li>
+<li>
+<strong>Axes.</strong> A bar chart should start at zero; a scatter
+plot need not. Say when an axis is cut or on a log scale.</li>
+<li>
+<strong>Colour.</strong> Do not rely on red and green alone; test
+the plot in greyscale or with a colour-blind-safe palette.</li>
+<li>
+<strong>Missing values.</strong> <code>ggplot2</code> removes rows
+with <code>NA</code> and warns; the plot then shows fewer points than
+the data have.</li>
+<li>
+<strong>Daily counts of a small outbreak are noisy.</strong> Weekly
+counts or an epidemic curve (<code><a href="../reference/epi_curve.html">epi_curve()</a></code>) show the shape
+better.</li>
+<li>
+<strong>Reporting delay.</strong> Onset dates of recent cases are
+incomplete, so the tail of the curve is too low.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

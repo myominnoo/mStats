@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Stacking datasets on top of each other, and joining them side by side
 on a key. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/combining-data/" class="external-link">Combining
 data</a>.</p>
@@ -100,6 +104,20 @@ files:</p>
 <span>     <span class="fl">0</span>, <span class="st">"normal blood pressure"</span>,</span>
 <span>     <span class="fl">1</span>, <span class="st">"hypertension"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> Six births from <code><a href="https://rdrr.io/pkg/Epi/man/births.html" class="external-link">Epi::births</a></code> split
+into pieces, as if they had arrived in separate files: two batches of
+babies, a file of mothers’ details in a different order, and a small
+lookup table that turns the hypertension code into words.</p>
+<p><strong>Methods.</strong> <code><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows()</a></code> stacks data
+frames. <code><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join()</a></code> and friends match rows on a key
+(<code>id</code>). Joins differ in which unmatched rows they keep;
+<code><a href="https://dplyr.tidyverse.org/reference/filter-joins.html" class="external-link">anti_join()</a></code> shows the rows that do not match.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="appending-one-dataset-under-another">Appending: one dataset under another<a class="anchor" aria-label="anchor" href="#appending-one-dataset-under-another"></a>
 </h2>
@@ -218,6 +236,32 @@ mothers’ file, so that baby has no match:</p>
 <span><span class="co">#&gt;      id bweight gestwks   sex</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     3    <span style="text-decoration: underline;">2</span>620    38.2     2</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Check the key before joining.</strong> Duplicate keys
+multiply rows. Count rows before and after a join;
+<code><a href="https://dplyr.tidyverse.org/reference/filter-joins.html" class="external-link">anti_join()</a></code> shows what failed to match.</li>
+<li>
+<strong>Left, inner and full joins keep different rows.</strong> A
+<code><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join()</a></code> keeps every row of the first table; an
+<code><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join()</a></code> drops unmatched rows silently.</li>
+<li>
+<strong>Stata’s <code>_merge</code> variable</strong> has no
+automatic twin. Use <code><a href="https://dplyr.tidyverse.org/reference/filter-joins.html" class="external-link">anti_join()</a></code> or <code><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">full_join()</a></code>
+with an indicator column to see unmatched rows.</li>
+<li>
+<strong>Column clashes.</strong> Columns with the same name in both
+tables get <code>.x</code> and <code>.y</code> suffixes; rename or
+select first.</li>
+<li>
+<strong>Key type must match</strong> (number against text), or
+nothing matches. Check with <code><a href="https://rdrr.io/r/base/class.html" class="external-link">class()</a></code>.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

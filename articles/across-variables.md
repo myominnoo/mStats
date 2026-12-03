@@ -1,5 +1,8 @@
 # Working across many variables
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Doing the same thing to many columns at once, which Stata does with
 `foreach` loops. This follows UCLA OARC’s module [Working across
 variables using
@@ -37,6 +40,21 @@ drug
 #> 5       5  2.05  1.04  0.81  0.39  0.3   0.23  0.13  0.11  0.08   0.1    0.06
 #> 6       6  2.31  1.44  1.03  0.84  0.64  0.42  0.24  0.17  0.13   0.1    0.09
 ```
+
+## About the data and the methods
+
+> **Data.**
+> [`datasets::Indometh`](https://rdrr.io/r/datasets/Indometh.html): six
+> volunteers given indomethacin, with blood concentration (mcg/ml)
+> measured at 11 times from 15 minutes to 8 hours. It is reshaped to one
+> row per volunteer and one column per sample.
+>
+> **Methods.**
+> [`across()`](https://dplyr.tidyverse.org/reference/across.html)
+> applies one function to many columns. Concentrations are
+> log-transformed because drug levels fall roughly exponentially.
+> Comparing each column with the one before shows the change between
+> samples.
 
 ## The same calculation on every column: `across()`
 
@@ -166,6 +184,24 @@ for (v in c("conc1", "conc6", "conc11")) {
 #> conc6 mean: 0.3316667 
 #> conc11 mean: 0.07166667
 ```
+
+## How to read these results, and caveats
+
+- **Six volunteers is a tiny sample.** Row-wise summaries describe these
+  six people; do not generalise them.
+- **Logs need positive values.**
+  [`log()`](https://rdrr.io/r/base/Log.html) of zero or a negative gives
+  `-Inf` or `NaN`. Check the minimum before transforming.
+- **Wide layouts make “the previous column” depend on column order.** If
+  the order is wrong, so is every difference. Going long first (see the
+  reshaping vignettes) is safer.
+- **`NA` in any column** makes a row total `NA`; use `na.rm = TRUE`
+  deliberately and report how many values were missing.
+- **A loop is rarely needed**, but when you use one, check the result
+  against a single hand-calculated row.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

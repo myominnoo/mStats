@@ -1,5 +1,8 @@
 # Combining data: appending and merging
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Stacking datasets on top of each other, and joining them side by side on
 a key. This follows UCLA OARC’s module [Combining
 data](https://stats.oarc.ucla.edu/stata/modules/combining-data/).
@@ -31,6 +34,23 @@ hyp_labels <- tibble::tribble(
      1, "hypertension"
 )
 ```
+
+## About the data and the methods
+
+> **Data.** Six births from
+> [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html) split into
+> pieces, as if they had arrived in separate files: two batches of
+> babies, a file of mothers’ details in a different order, and a small
+> lookup table that turns the hypertension code into words.
+>
+> **Methods.**
+> [`bind_rows()`](https://dplyr.tidyverse.org/reference/bind_rows.html)
+> stacks data frames.
+> [`left_join()`](https://dplyr.tidyverse.org/reference/mutate-joins.html)
+> and friends match rows on a key (`id`). Joins differ in which
+> unmatched rows they keep;
+> [`anti_join()`](https://dplyr.tidyverse.org/reference/filter-joins.html)
+> shows the rows that do not match.
 
 ## Appending: one dataset under another
 
@@ -170,6 +190,30 @@ anti_join(babies, filter(mothers, id != 3), by = "id")
 #>   <dbl>   <dbl>   <dbl> <dbl>
 #> 1     3    2620    38.2     2
 ```
+
+## How to read these results, and caveats
+
+- **Check the key before joining.** Duplicate keys multiply rows. Count
+  rows before and after a join;
+  [`anti_join()`](https://dplyr.tidyverse.org/reference/filter-joins.html)
+  shows what failed to match.
+- **Left, inner and full joins keep different rows.** A
+  [`left_join()`](https://dplyr.tidyverse.org/reference/mutate-joins.html)
+  keeps every row of the first table; an
+  [`inner_join()`](https://dplyr.tidyverse.org/reference/mutate-joins.html)
+  drops unmatched rows silently.
+- **Stata’s `_merge` variable** has no automatic twin. Use
+  [`anti_join()`](https://dplyr.tidyverse.org/reference/filter-joins.html)
+  or
+  [`full_join()`](https://dplyr.tidyverse.org/reference/mutate-joins.html)
+  with an indicator column to see unmatched rows.
+- **Column clashes.** Columns with the same name in both tables get `.x`
+  and `.y` suffixes; rename or select first.
+- **Key type must match** (number against text), or nothing matches.
+  Check with [`class()`](https://rdrr.io/r/base/class.html).
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

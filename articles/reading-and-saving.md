@@ -1,5 +1,8 @@
 # Reading and saving data files
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Opening, changing and saving a Stata data file from R. This follows UCLA
 OARC’s module [Using and saving files in
 Stata](https://stats.oarc.ucla.edu/stata/modules/using-and-saving-files-in-stata/).
@@ -9,6 +12,19 @@ Stata](https://stats.oarc.ucla.edu/stata/modules/using-and-saving-files-in-stata
 library(mStats)
 library(dplyr)
 ```
+
+## About the data and the methods
+
+> **Data.**
+> [`MASS::birthwt`](https://rdrr.io/pkg/MASS/man/birthwt.html), 189
+> births with low birth weight (`low`, under 2,500 g), mother’s age,
+> weight, smoking and other risk factors. It is written to a temporary
+> Stata file and read back, so the example runs anywhere.
+>
+> **Methods.**
+> [`haven::write_dta()`](https://haven.tidyverse.org/reference/read_dta.html)
+> and `read_dta()` move data between R and Stata files. They keep
+> variable and value labels. No statistics are computed.
 
 ## Reading a Stata file
 
@@ -115,6 +131,28 @@ much an object takes:
 format(object.size(births), units = "Kb")
 #> [1] "34.8 Kb"
 ```
+
+## How to read these results, and caveats
+
+- **Check the round trip.** After reading a file, compare
+  [`describe()`](https://myominnoo.github.io/mStats/reference/describe.md)
+  with what you expect: the number of rows, the column types and the
+  labels.
+- **Overwriting is silent.** `write_dta()` replaces an existing file
+  without asking. Write to a new name, or keep the raw file untouched
+  and save changes under another name.
+- **Labelled columns are not factors.** `haven` stores value labels on
+  numbers. Convert with
+  [`haven::as_factor()`](https://forcats.tidyverse.org/reference/as_factor.html)
+  when another R package needs a factor.
+- **Stata limits.** Stata files restrict variable names (32 characters,
+  no spaces) and string lengths. Rename columns before saving a file
+  that Stata users will open.
+- **Version.** `write_dta()` writes a Stata 14 file by default; older
+  Stata versions cannot read it. Set `version =` for them.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

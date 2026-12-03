@@ -1,5 +1,8 @@
 # Case-control study with a risk factor
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 A case-control study starts from people with the disease and compares
 them with people without it. This lesson asks whether a history of
 induced abortion is a risk factor for ectopic pregnancy. It shows the

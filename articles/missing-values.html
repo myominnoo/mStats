@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>How mStats and R treat missing values, and where that differs from
 Stata. The examples follow UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/missing-values/" class="external-link">Missing
 values</a>.</p>
@@ -100,6 +104,20 @@ values</a>.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 15 more rows</span></span></span></code></pre></div>
 <p>R writes a missing value as <code>NA</code>, where Stata uses a dot.
 Of the 25 people, only 13 have every measurement.</p>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://amices.org/mice/reference/nhanes.html" class="external-link">mice::nhanes</a></code>: 25 adults from a US
+health survey with age group, body mass index (<code>bmi</code>),
+hypertension (<code>hyp</code>) and total cholesterol
+(<code>chl</code>). Only 13 of the 25 have every measurement, so it is a
+good small example of missing data.</p>
+<p><strong>Methods.</strong> Counting and summarising with missing
+values left in. No missing-data method such as imputation is used
+here.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="summaries-use-what-is-there">Summaries use what is there<a class="anchor" aria-label="anchor" href="#summaries-use-what-is-there"></a>
 </h2>
@@ -260,6 +278,32 @@ obese, they are unknown. To code missing as 0 on purpose, say so:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1     3</span></span></code></pre></div>
 <p>Only three people have a BMI of 30 or more. Counting the missing as
 obese, as Stata would, would have given twelve.</p>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Complete cases are a subset.</strong> Using only the 13
+complete people throws away over 40% of the data, and those people may
+differ from the rest (for example by age).</li>
+<li>
+<strong>Pairwise and listwise results differ.</strong> A correlation
+on all available pairs uses different people for each pair; listwise
+uses one common set. State which you used.</li>
+<li>
+<strong><code>NA</code> spreads.</strong> Arithmetic or a comparison
+with <code>NA</code> gives <code>NA</code>. Use
+<code>na.rm = TRUE</code>, <code><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na()</a></code> or
+<code><a href="https://dplyr.tidyverse.org/reference/coalesce.html" class="external-link">coalesce()</a></code> on purpose, never by habit.</li>
+<li>
+<strong>Missing is not random by default.</strong> If missingness
+relates to the outcome, dropping rows biases the result. Consider
+multiple imputation (the mice package) and report a sensitivity
+analysis. This vignette does not cover it.</li>
+</ul>
+<p>See the <a href="getting-help.html#before-you-trust-this-result">checklist</a>
+before reporting.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

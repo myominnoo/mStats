@@ -1,5 +1,8 @@
 # Competing risks: cumulative incidence and regression
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 In a competing-risks study, another event can permanently prevent the
 event we care about. Treating that competing event as ordinary
 right-censoring answers a different question, so it is worth declaring
@@ -57,6 +60,24 @@ cumulative incidence in the presence of the competing event. It is not a
 cause-specific hazard ratio, and it is not a relative risk at a chosen
 follow-up time.
 
+## About the data and the methods
+
+> **Data.**
+> [`survival::mgus2`](https://rdrr.io/pkg/survival/man/mgus2.html):
+> 1,384 patients with monoclonal gammopathy of undetermined
+> significance. Event of interest: progression to plasma-cell malignancy
+> (115 patients). Competing event: death before progression (860). The
+> other 409 are censored. Time is in months.
+>
+> **Methods.** A Fine-Gray model
+> ([`stcrreg()`](https://myominnoo.github.io/mStats/reference/stcox.md))
+> estimates the subdistribution hazard ratio (SHR) for the event in the
+> presence of the competing event;
+> [`stsum()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+> and
+> [`stptime()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+> describe follow-up and the incidence rate.
+
 ## Summarise follow-up first
 
 Before modelling, describe the follow-up and rate of the event of
@@ -99,6 +120,29 @@ stptime(s, by = sex, per = 1000)$table |>
 #> 1     F       63364       59 0.9311281
 #> 2     M       66101       56 0.8471884
 ```
+
+## How to read these results, and caveats
+
+- **Age.** Each extra year of age lowers the subdistribution hazard of
+  progression by 1.7% (SHR 0.983, CI 0.972 to 0.994). This does not mean
+  older patients progress less in biology: older patients are more
+  likely to die first, and the competing death removes them from risk of
+  progression.
+- **Sex.** Men have a subdistribution hazard of 0.77 of women (CI 0.54
+  to 1.11, p = 0.16): not clearly different.
+- **Incidence.** About 0.93 progressions per 1,000 person-months in
+  women and 0.85 in men (overlapping intervals).
+- **Fine-Gray versus cause-specific.** The SHR tells you about the
+  cumulative incidence; for a causal question on the rate of progression
+  among people still alive, fit a cause-specific Cox model as well and
+  report both.
+- **Caveats.** 860 of 1,384 patients died first, so the competing event
+  dominates: any report should show the cumulative incidence of both
+  events. Check that the follow-up and event coding is right, and that
+  the hazard ratio does not change with time (proportionality).
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>A tour of common tests, following UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/a-statistical-sampler-in-stata/" class="external-link">A
 statistical sampler in Stata</a>. The module uses a file of cars; here
 the data are <code>birthwt</code> from the MASS package, a study of risk
@@ -86,6 +90,20 @@ numbers differ from the module’s.</p>
 <span>    smoke <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">smoke</span>, levels <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">1</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"non-smoker"</span>, <span class="st">"smoker"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    race <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">race</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"white"</span>, <span class="st">"black"</span>, <span class="st">"other"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">MASS::birthwt</a></code>: 189 births at
+Baystate Medical Center in 1986 (birth weight, smoking, race, mother’s
+age and weight); <code><a href="https://rdrr.io/pkg/Epi/man/births.html" class="external-link">Epi::births</a></code> for the correlation section.
+Both are teaching datasets.</p>
+<p><strong>Methods.</strong> Two-sample t-test (difference in means),
+Pearson chi-squared and Fisher exact tests (association in a table),
+Pearson correlation, and linear regression. Each test needs the
+assumptions below.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="t-test">t-test<a class="anchor" aria-label="anchor" href="#t-test"></a>
 </h2>
@@ -289,6 +307,42 @@ the continuous variables, as Stata’s <code>c.</code> prefix does:</p>
 <span><span class="co">#&gt; Residual |   85725687  179  478914.5              </span></span>
 <span><span class="co">#&gt;    Total |   93753602  183  512314.8              </span></span>
 <span><span class="co">#&gt; --------------------------------------------------</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>t-test.</strong> Smokers’ babies weigh about 284 g less (95%
+CI for the difference roughly 73 to 495 g, p = 0.009). The sample SDs
+are similar and the groups are not small, so the equal-variance t-test
+is reasonable. The result is crude: smoking and race are related (see
+chi-squared), so part of the gap may reflect race.</li>
+<li>
+<strong>Chi-squared.</strong> Smoking differs strongly by race (p
+&lt; 0.001): 54% of white, 38% of black and 18% of “other” mothers
+smoked. “Pr = 0.000” means p &lt; 0.0005, not zero. With all expected
+counts above five the chi-squared and exact tests agree.</li>
+<li>
+<strong>Correlation.</strong> Birth weight and gestation correlate
+at 0.71 across 490 babies, a strong link; maternal age is close to
+unrelated (0.02). <code><a href="../reference/correlate.html">correlate()</a></code> drops any baby missing any
+variable (490); <code><a href="../reference/correlate.html">pwcorr()</a></code> uses all available pairs, so its
+counts differ (500 for pairs without gestation).</li>
+<li>
+<strong>Regression.</strong> In mothers under 35 each extra pound of
+weight goes with about 4.4 g more birth weight (p = 0.013); age is
+unrelated once weight is in. R-squared is only 3%, so the model explains
+little, and the filter drops five mothers, so these results are for
+women under 35.</li>
+<li>
+<strong>Caveats.</strong> A small p-value does not mean a large
+effect, and many tests raise the chance of a false positive. The data
+are observational: the associations are not causal. Check normality
+(histogram) for t-tests on small groups; use <code><a href="../reference/ranksum.html">ranksum()</a></code> or a
+permutation test if it fails.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

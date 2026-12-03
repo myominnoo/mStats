@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Reading comma-separated, space-separated and fixed-column text files
 with readr, the tidyverse package for text data. This follows UCLA
 OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/inputting-your-data-into-stata/" class="external-link">Inputting
@@ -82,6 +86,20 @@ raw data files into Stata</a>.</p>
 <p>The examples write small files to a temporary folder first, so the
 vignette runs anywhere. With your own data, give the path to your file
 instead.</p>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> Four babies from <code><a href="https://rdrr.io/pkg/Epi/man/births.html" class="external-link">Epi::births</a></code>
+(gestation, birth weight, maternal age), with invented ward names,
+written to small text files in a temporary folder. The numbers are only
+there to give the files something to read.</p>
+<p><strong>Methods.</strong> <code>readr</code> reads text files
+(<code><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv()</a></code>, <code><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_delim()</a></code>,
+<code><a href="https://readr.tidyverse.org/reference/read_fwf.html" class="external-link">read_fwf()</a></code>). It guesses each column’s type from the first
+rows and reports its guess.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="typing-data-in">Typing data in<a class="anchor" aria-label="anchor" href="#typing-data-in"></a>
 </h2>
@@ -216,6 +234,33 @@ each, as Stata’s <code>infix</code> does:</p>
 <li>Very large text files: <code><a href="https://rdrr.io/pkg/data.table/man/fread.html" class="external-link">data.table::fread()</a></code> or the arrow
 package.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Read the type message.</strong> <code><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv()</a></code>
+prints the types it chose. A column read as text when you expected
+numbers usually has a stray character such as <code>NA</code> or
+<code>,</code> in it.</li>
+<li>
+<strong>Guessing can be wrong.</strong> A code such as
+<code>007</code> is read as the number 7. Set <code>col_types =</code>
+for IDs, dates and codes.</li>
+<li>
+<strong>Missing codes.</strong> Values such as <code>-9</code> or
+<code>999</code> are numbers to R. Say so with <code>na =</code> when
+reading, or recode afterwards.</li>
+<li>
+<strong>Encoding and decimal commas.</strong> Accented text may need
+<code>locale = locale(encoding = ...)</code>; European files may need
+<code>locale(decimal_mark = ",")</code>.</li>
+<li>
+<strong>Fixed-width files</strong> depend on exact column positions:
+check with <code><a href="../reference/describe.html">describe()</a></code> that no value was cut off.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

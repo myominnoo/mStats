@@ -1,5 +1,8 @@
 # From questionnaire to analysis-ready data
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Questionnaire data need a documented coding plan before modelling
 starts. This R-first workflow is inspired by the data-preparation and
 scale chapters of Alan C. Acock’s *A Gentle Introduction to Stata* (4th
@@ -11,6 +14,18 @@ simulated questionnaire rather than the book’s data.
 library(mStats)
 library(dplyr)
 ```
+
+## About the data and the methods
+
+> **Data.** A small simulated questionnaire of eight participants: two
+> programmes (standard, enhanced), three support items on a one-to-five
+> scale, the third worded in the opposite direction. One answer is
+> missing. No real data are used.
+>
+> **Methods.** Reverse-code the negatively worded item (6 minus the
+> response), check each item, estimate internal consistency with
+> Cronbach’s alpha, then build a scale score. The workflow is the point;
+> eight people are too few for a real scale.
 
 ## Start with a coding plan
 
@@ -173,6 +188,27 @@ summ(analysis_data, support_score)
 This keeps scale construction in the analysis script and leaves the
 three source items available for inspection. It also makes the
 missing-data rule reviewable when the analysis is repeated.
+
+## How to read these results, and caveats
+
+- **Keep the raw item.** The reversed item is stored under a new name so
+  the original answer stays in the data.
+- **Reverse with the right constant** (maximum plus minimum: 6 for a 1
+  to 5 scale, 8 for 1 to 7).
+- **Alpha from eight people is not trustworthy.** Use at least 50 to 100
+  respondents before reporting an alpha, and report its confidence
+  interval. A high alpha does not show the items measure one construct,
+  and a low one can come from few items.
+- **Missing items.** One person missed an item; the scale is built from
+  available items, which assumes the missing item would have been
+  answered like the rest. State your rule (for example at least two of
+  three items) and count how many people it affects.
+- **Ordinal data.** One-to-five responses are ordered categories, not
+  measurements; check that a mean score is a sensible summary, or use an
+  ordinal method.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

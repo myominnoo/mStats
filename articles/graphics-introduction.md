@@ -1,5 +1,8 @@
 # Graphics: an introduction
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 mStats does not draw general graphs. In R, the standard tool is
 [ggplot2](https://ggplot2.tidyverse.org/), part of the tidyverse. This
 vignette makes the graphs in UCLA OARC’s module [Introduction to graphs
@@ -25,6 +28,17 @@ births <- births |>
 Coded variables such as `sex` and `preterm` arrive as numbers.
 [`factor()`](https://rdrr.io/r/base/factor.html) gives them labels so
 the graphs show words.
+
+## About the data and the methods
+
+> **Data.** [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html):
+> 500 singleton births in a London hospital; birth weight, gestation
+> (weeks), preterm status, maternal age and sex. Ten babies have no
+> gestation.
+>
+> **Methods.** `ggplot2` builds a plot from data, a mapping of variables
+> to aesthetics, and layers (`geom_*()`). Histograms, box plots, bar
+> charts and scatter plots show the distribution and relationships.
 
 ## How a ggplot is built
 
@@ -190,6 +204,28 @@ pairs(births[c("bweight", "gestwks", "matage")])
 ```
 
 ![](graphics-introduction_files/figure-html/matrix-1.png)
+
+## How to read these results, and caveats
+
+- **A graph is a summary, not a test.** Patterns in a plot are
+  descriptive; confirm them with an estimate and a confidence interval.
+- **Overplotting.** With 490 points many overlap; use `alpha`, jitter or
+  hexagonal bins when you cannot see the density.
+- **Smoothers and fitted lines** show the trend in this sample; read the
+  grey band as uncertainty and do not extend the line beyond the data.
+- **Axes.** A bar chart should start at zero; a scatter plot need not.
+  Say when an axis is cut or on a log scale.
+- **Colour.** Do not rely on red and green alone; test the plot in
+  greyscale or with a colour-blind-safe palette.
+- **Missing values.** `ggplot2` removes rows with `NA` and warns; the
+  plot then shows fewer points than the data have.
+- **Histograms** depend on bin width: try two widths before you describe
+  the shape.
+- **Box plots** hide the shape of the distribution and group sizes; add
+  the points when groups are small.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

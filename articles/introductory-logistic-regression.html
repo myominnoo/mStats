@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>A yes/no outcome needs a model whose predictions stay between zero
 and one. This lesson, inspired by the logistic regression chapter of
 Alan C. Acock’s <em>A Gentle Introduction to Stata</em> (4th ed.), fits
@@ -84,6 +88,20 @@ weight.</p>
 <span></span>
 <span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">birthwt</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>smoke <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">smoke</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">MASS::birthwt</a></code>: 189 births at
+Baystate Medical Center, 59 of them low birth weight (<code>low</code>,
+under 2,500 g). Predictors: mother’s age, mother’s weight
+(<code>lwt</code>) and smoking.</p>
+<p><strong>Methods.</strong> Logistic regression models the log odds of
+low birth weight. <code><a href="../reference/regress.html">logistic()</a></code> reports odds ratios;
+<code><a href="../reference/postestimation.html">margins()</a></code> gives predicted probabilities; the
+Hosmer-Lemeshow test, ROC area and AIC/BIC assess fit.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="odds-ratios">Odds ratios<a class="anchor" aria-label="anchor" href="#odds-ratios"></a>
 </h2>
@@ -178,6 +196,40 @@ fits.</p>
 <span><span class="co">#&gt; Note: BIC uses N = number of observations.</span></span></code></pre></div>
 <p>Lower values are better. With few events, resist adding many
 predictors: a rough rule is at least ten events per predictor.</p>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Odds ratio.</strong> Smokers have 1.96 times the odds of a
+low-weight baby (95% CI 1.03 to 3.70), holding age and weight fixed. An
+odds ratio overstates the risk ratio when the outcome is common (31%
+here), so do not say smokers are “twice as likely”.</li>
+<li>
+<strong>Probabilities.</strong> The model-based risk is 26% for
+non-smokers and 40% for smokers; these are easier to explain to a
+non-statistician than the odds ratio.</li>
+<li>
+<strong>Weight and age.</strong> Each extra pound of weight lowers
+the odds by about 1.2% (OR 0.988, p = 0.048); age is not clearly
+related.</li>
+<li>
+<strong>Fit and discrimination.</strong> Hosmer-Lemeshow does not
+reject the model (p = 0.48), but the test has low power with 189 births.
+The ROC area of 0.65 is modest: the model ranks babies only a little
+better than chance.</li>
+<li>
+<strong>Model comparison.</strong> Adding hypertension and uterine
+irritability lowers the AIC (231 to 224) but not the BIC (about 244 in
+both). With 59 events, 5 predictors is near the limit of ten events per
+predictor.</li>
+<li>
+<strong>Caveats.</strong> Observational data: the odds ratios are
+associations. Smoking is self-reported. Confounders not measured (diet,
+care) remain.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 <hr>
 <p>Next: <a href="checking-a-logistic-model.html">Checking a logistic
 model</a>. <a href="learn.html">All lessons</a>.</p>

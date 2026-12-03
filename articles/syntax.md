@@ -1,5 +1,8 @@
 # How mStats commands are written
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Stata commands share one shape:
 `[by varlist:] command [varlist] [if exp] [in range] [, options]`.
 mStats keeps the same parts but writes them the R way. This vignette
@@ -22,6 +25,18 @@ births <- MASS::birthwt
 | `in range` | [`slice()`](https://dplyr.tidyverse.org/reference/slice.html) before the command |
 | `, options` | named arguments |
 | `by varlist:` | [`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html) before the command |
+
+## About the data and the methods
+
+> **Data.**
+> [`MASS::birthwt`](https://rdrr.io/pkg/MASS/man/birthwt.html): 189
+> babies born at Baystate Medical Center in 1986. `bwt` is birth weight
+> in grams, `low` flags weights under 2,500 g, `smoke` is mother’s
+> smoking in pregnancy (1 = yes), `age` is mother’s age in years.
+>
+> **Methods.** The summaries are descriptive (count, mean, SD, minimum,
+> maximum). The point of the page is the command syntax, not the
+> statistics.
 
 ## The data and the variables
 
@@ -207,6 +222,25 @@ births |>
 #>      bwt |  74  2771.919   659.6349  709  4238
 #> ----------------------------------------------
 ```
+
+## How to read these results, and caveats
+
+- Smokers’ babies average about 2,772 g against 2,945 g for all 189
+  babies, so smoking goes with lower weight in this sample. This is a
+  crude comparison; it ignores age, race and other differences between
+  the groups.
+- `slice(1:10)` takes the first ten rows, not a random sample. In
+  `birthwt` the rows are ordered by birth weight within `low`, which is
+  why `bwt` has an SD of only 49 g in those ten rows. Use
+  [`slice_sample()`](https://dplyr.tidyverse.org/reference/slice.html)
+  when you need a random sample.
+- [`filter()`](https://dplyr.tidyverse.org/reference/filter.html) drops
+  rows silently. Check the `Obs` column after each filter.
+- Always read the `Obs` column: a condition with a typo can leave zero
+  rows.
+
+Before you report any of these numbers, run the checklist in [Getting
+help](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Reading a help page
 

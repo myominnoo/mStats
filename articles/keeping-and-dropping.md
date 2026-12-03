@@ -1,5 +1,8 @@
 # Keeping and dropping variables and observations
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Choosing which columns and rows to work with. This follows UCLA OARC’s
 module [Subsetting
 data](https://stats.oarc.ucla.edu/stata/modules/ubsetting-data/). The
@@ -16,6 +19,18 @@ library(dplyr)
 
 data(births, package = "Epi")
 ```
+
+## About the data and the methods
+
+> **Data.** [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html):
+> 500 singleton births, ten of them with no recorded gestation.
+>
+> **Methods.**
+> [`select()`](https://dplyr.tidyverse.org/reference/select.html)
+> chooses columns and
+> [`filter()`](https://dplyr.tidyverse.org/reference/filter.html)
+> chooses rows. No statistics are involved; the point is what stays in
+> the data.
 
 ## Variables: `select()`
 
@@ -124,6 +139,27 @@ haven::read_dta(file, col_select = c(id, bweight, gestwks)) |>
 Unlike Stata, the filter can use any column you read, so there is no
 error for filtering on a variable left out of the list, as long as you
 read it.
+
+## How to read these results, and caveats
+
+- **Missing values and
+  [`filter()`](https://dplyr.tidyverse.org/reference/filter.html).**
+  `filter(gestwks < 37)` leaves out the ten babies with no gestation,
+  because the condition is `NA` for them. Stata also leaves them out of
+  `keep if gestwks < 37`, but for a different reason: a missing value
+  counts as larger than any number. The two rules disagree for
+  `gestwks >= 37`, where Stata keeps missing rows and R drops them.
+  Compare row counts before and after.
+- **Nothing is lost on disk.** Dropping rows or columns changes the
+  object in memory only. Keep the original and assign filtered data to a
+  new name.
+- **Dropping variables can break later steps**; select what you need at
+  the point of use, not once at the start.
+- **Read part of a file** with the `n_max` or `col_select` arguments for
+  very large files, then confirm the part is representative.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

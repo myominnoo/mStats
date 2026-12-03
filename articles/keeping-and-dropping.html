@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Choosing which columns and rows to work with. This follows UCLA
 OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/ubsetting-data/" class="external-link">Subsetting
 data</a>. The <a href="subsetting.html">Working with subsets of data</a>
@@ -83,6 +87,17 @@ of them with no recorded gestation.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">births</span>, package <span class="op">=</span> <span class="st">"Epi"</span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/Epi/man/births.html" class="external-link">Epi::births</a></code>: 500 singleton
+births, ten of them with no recorded gestation.</p>
+<p><strong>Methods.</strong> <code><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select()</a></code> chooses columns and
+<code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code> chooses rows. No statistics are involved; the
+point is what stays in the data.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="variables-select">Variables: <code>select()</code><a class="anchor" aria-label="anchor" href="#variables-select"></a>
 </h2>
@@ -175,6 +190,32 @@ Stata file in a temporary folder:</p>
 <p>Unlike Stata, the filter can use any column you read, so there is no
 error for filtering on a variable left out of the list, as long as you
 read it.</p>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Missing values and <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code>.</strong>
+<code>filter(gestwks &lt; 37)</code> leaves out the ten babies with no
+gestation, because the condition is <code>NA</code> for them. Stata also
+leaves them out of <code>keep if gestwks &lt; 37</code>, but for a
+different reason: a missing value counts as larger than any number. The
+two rules disagree for <code>gestwks &gt;= 37</code>, where Stata keeps
+missing rows and R drops them. Compare row counts before and after.</li>
+<li>
+<strong>Nothing is lost on disk.</strong> Dropping rows or columns
+changes the object in memory only. Keep the original and assign filtered
+data to a new name.</li>
+<li>
+<strong>Dropping variables can break later steps</strong>; select
+what you need at the point of use, not once at the start.</li>
+<li>
+<strong>Read part of a file</strong> with the <code>n_max</code> or
+<code>col_select</code> arguments for very large files, then confirm the
+part is representative.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

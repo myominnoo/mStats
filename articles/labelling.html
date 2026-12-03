@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Labels for the dataset, its variables and their values, which mStats
 shows in its output. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/labeling-data/" class="external-link">Labeling
 data, variables and values</a>.</p>
@@ -81,6 +85,19 @@ data, variables and values</a>.</p>
 <span></span>
 <span><span class="co"># birthwt arrives with no labels, as the UCLA module's starting file does</span></span>
 <span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">birthwt</a></span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">MASS::birthwt</a></code>, 189 births. The
+data arrive with no labels, as the UCLA module’s starting file does; the
+vignette adds a dataset label, variable labels and value labels.</p>
+<p><strong>Methods.</strong> <code><a href="../reference/labels.html">label_data()</a></code>,
+<code><a href="../reference/labels.html">label_variable()</a></code> and <code><a href="../reference/labels.html">label_values()</a></code> store
+labels as attributes. mStats commands print them. A <code><a href="../reference/ttest.html">ttest()</a></code>
+on the labelled data compares birth weight by smoking.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="the-dataset-label">The dataset label<a class="anchor" aria-label="anchor" href="#the-dataset-label"></a>
 </h2>
@@ -179,6 +196,31 @@ factor:</p>
 <span><span class="co">#&gt;   smoke   n</span></span>
 <span><span class="co">#&gt; 1     0 115</span></span>
 <span><span class="co">#&gt; 2     1  74</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Labels are attributes, not data.</strong> Many R functions
+drop them (for example <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code> keeps them, but some
+reshaping and joins may not). Check with <code><a href="../reference/describe.html">describe()</a></code> after a
+long pipeline.</li>
+<li>
+<strong>A label changes the display, not the value.</strong>
+<code>smoke</code> is still 0 and 1 underneath; use
+<code>nolabel = TRUE</code> to see the codes.</li>
+<li>
+<strong>Read the t-test with care.</strong> The comparison of birth
+weight in smokers and non-smokers is crude: smoking is related to age,
+weight and race here, so the difference is not adjusted. Use the
+adjusted comparisons vignette for that.</li>
+<li>
+<strong>Fix:</strong> keep a short data dictionary (a script that
+sets all labels) so labels can be rebuilt after any step that loses
+them.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

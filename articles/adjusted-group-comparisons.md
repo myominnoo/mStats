@@ -1,5 +1,8 @@
 # Comparing groups, with and without adjustment
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 A plain comparison of group means can mislead when the groups differ in
 something else that affects the outcome. This R-first lesson is inspired
 by the analysis-of-variance chapters of Alan C. Acock’s *A Gentle
@@ -16,6 +19,21 @@ births <- MASS::birthwt |>
   mutate(race = factor(race, levels = 1:3,
                        labels = c("white", "black", "other")))
 ```
+
+## About the data and the methods
+
+> **Data.**
+> [`MASS::birthwt`](https://rdrr.io/pkg/MASS/man/birthwt.html): 189
+> births at Baystate Medical Center. `bwt` is birth weight (grams),
+> `race` is mother’s race (white, black, other) and `lwt` is mother’s
+> weight at her last menstrual period (pounds).
+>
+> **Methods.** One-way ANOVA compares group means; ANCOVA adds a
+> covariate to compare groups at the same covariate value;
+> [`margins()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
+> gives adjusted means;
+> [`lincom()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
+> tests a difference between two groups.
 
 ## The unadjusted comparison
 
@@ -64,9 +82,13 @@ anova_model(births, bwt ~ race + lwt, continuous = "lwt")
 #> --------------------------------------------------
 ```
 
-Compare the sum of squares for `race` with the one-way table. Where it
-falls, the mother’s weight explains part of what looked like a race
-difference.
+Compare the sum of squares for `race` with the one-way table: it is 5.02
+million before adjustment and 5.08 million after, so it did not fall.
+Adjusting for the mother’s weight did not explain the race gap here. The
+race groups differ in weight (black mothers are the heaviest), but
+weight has a positive link with birth weight, so adjusting for it makes
+the gaps slightly larger, not smaller. Whether adjustment shrinks or
+widens a gap depends on the data; check it each time.
 
 ## Adjusted means
 
@@ -91,7 +113,8 @@ margins(fit, race)
 
 Compare these with the raw means from
 [`tabstat()`](https://myominnoo.github.io/mStats/reference/tabstat.md).
-Check how far the adjusted gaps differ from the raw ones.
+The white-black gap grows from about 383 g (raw) to 452 g (adjusted),
+and the other group moves up from 2,805 g to 2,851 g.
 
 ``` r
 
@@ -144,6 +167,25 @@ lincom(fit, "raceblack - raceother")
   [`anova_model()`](https://myominnoo.github.io/mStats/reference/oneway.md)
   reports partial sums of squares unless you ask for
   `sequential = TRUE`.
+
+## How to read these results, and caveats
+
+- **Unadjusted.** Birth weight differs by race (F = 4.91, p = 0.008):
+  white mothers’ babies average 3,103 g, black 2,720 g, other 2,805 g.
+  The equal-variance check (Bartlett p = 0.72) is fine.
+- **Adjusted.** After allowing for mother’s weight the race effect is
+  still clear (p = 0.007). Adjustment did not shrink the gap; it widened
+  it a little. Mother’s weight has its own effect (p = 0.008).
+- **Pairs.** Black versus other differs by -211 g (95% CI -544 to 123, p
+  = 0.22): the data cannot separate them, and black mothers contribute
+  only 26 births.
+- **Caveats.** Race is a social category here, standing in for factors
+  the data do not contain (diet, care, income), so do not read the gap
+  as biological. ANCOVA assumes equal slopes across groups; with several
+  pairwise comparisons, adjust the p-values.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ------------------------------------------------------------------------
 

@@ -1,5 +1,8 @@
 # Reshaping data from long to wide
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Turning one row per volunteer per sample into one row per volunteer with
 a column per sample. This follows UCLA OARC’s module [Reshaping data
 long to
@@ -42,6 +45,20 @@ drug
 #> 10       3  0.5   1.49      2
 #> # ℹ 14 more rows
 ```
+
+## About the data and the methods
+
+> **Data.**
+> [`datasets::Indometh`](https://rdrr.io/r/datasets/Indometh.html): six
+> volunteers given indomethacin, with blood concentration (mcg/ml) at
+> timed samples. It is already long; the first four samples are used.
+>
+> **Methods.**
+> [`pivot_wider()`](https://tidyr.tidyverse.org/reference/pivot_wider.html)
+> (or
+> [`reshape_wide()`](https://myominnoo.github.io/mStats/reference/reshape.md))
+> spreads a name column into new columns, giving one row per volunteer
+> with a column per sample.
 
 ## One variable
 
@@ -172,6 +189,23 @@ reshape_wide(pain, "vas", i = patient, j = treatment)
 #> 15      15       -74       3
 #> 16      16       -72     -36
 ```
+
+## How to read these results, and caveats
+
+- **The identifier must be unique within a sample.** Duplicates give a
+  list-column and a warning, not a wrong number; read the warning.
+- **Drop columns that vary within a person** (such as `time` here)
+  before spreading, or use `id_cols`, or each combination becomes its
+  own row.
+- **Missing combinations become `NA`.** A volunteer without a sample 3
+  gets an `NA` cell; do not read it as zero.
+- **Wide is for display and some tests;** keep a long copy for plotting
+  and repeated-measures models.
+- **Column names** from numbers are not valid R names without a prefix;
+  use `names_prefix` as shown.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

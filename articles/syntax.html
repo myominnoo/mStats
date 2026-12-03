@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Stata commands share one shape:
 <code>[by varlist:] command [varlist] [if exp] [in range] [, options]</code>.
 mStats keeps the same parts but writes them the R way. This vignette
@@ -118,6 +122,20 @@ overview of Stata syntax</a>.</p>
 </tr>
 </tbody>
 </table>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">MASS::birthwt</a></code>: 189 babies born at
+Baystate Medical Center in 1986. <code>bwt</code> is birth weight in
+grams, <code>low</code> flags weights under 2,500 g, <code>smoke</code>
+is mother’s smoking in pregnancy (1 = yes), <code>age</code> is mother’s
+age in years.</p>
+<p><strong>Methods.</strong> The summaries are descriptive (count, mean,
+SD, minimum, maximum). The point of the page is the command syntax, not
+the statistics.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="the-data-and-the-variables">The data and the variables<a class="anchor" aria-label="anchor" href="#the-data-and-the-variables"></a>
 </h2>
@@ -280,6 +298,29 @@ is no comma to forget:</p>
 <span><span class="co">#&gt;      age |  74  22.94595   5.047424   14    35</span></span>
 <span><span class="co">#&gt;      bwt |  74  2771.919   659.6349  709  4238</span></span>
 <span><span class="co">#&gt; ----------------------------------------------</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>Smokers’ babies average about 2,772 g against 2,945 g for all 189
+babies, so smoking goes with lower weight in this sample. This is a
+crude comparison; it ignores age, race and other differences between the
+groups.</li>
+<li>
+<code>slice(1:10)</code> takes the first ten rows, not a random
+sample. In <code>birthwt</code> the rows are ordered by birth weight
+within <code>low</code>, which is why <code>bwt</code> has an SD of only
+49 g in those ten rows. Use <code><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_sample()</a></code> when you need a
+random sample.</li>
+<li>
+<code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code> drops rows silently. Check the
+<code>Obs</code> column after each filter.</li>
+<li>Always read the <code>Obs</code> column: a condition with a typo can
+leave zero rows.</li>
+</ul>
+<p>Before you report any of these numbers, run the checklist in <a href="getting-help.html#before-you-trust-this-result">Getting
+help</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="reading-a-help-page">Reading a help page<a class="anchor" aria-label="anchor" href="#reading-a-help-page"></a>

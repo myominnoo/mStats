@@ -282,6 +282,12 @@ from the others.
 | 5 | regression-diagnostics-and-interactions, introductory-logistic-regression, checking-a-logistic-model, agreement-and-roc, competing-risks |
 | 6 | the five graphics vignettes and questionnaire-to-analysis-ready-data |
 
+**Status (3 December 2026):** all six batches done and verified
+(`verify.R full` all passed, `check_pkgdown()` clean); every vignette is
+🤖✔ and awaits 👤 review. Numbers in the new sections are typed from the
+rendered output, not inline `r` (only descriptive-statistics uses inline
+code); convert if drift becomes a problem.
+
 Per batch: edit, render, check each interpretation against the printed
 numbers, run `verify.R full` and `check_pkgdown()`, then commit and push
 once. Start with a sample (data box and caveats for batch 1) for tone

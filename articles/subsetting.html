@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>In Stata, most commands take an <code>if</code> qualifier that limits
 them to some of the observations. mStats has no <code>if</code>
 argument. Filter the data with <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">dplyr::filter()</a></code> and pipe the
@@ -88,6 +92,19 @@ singleton births, ten of them with no recorded gestation.</p>
 <span><span class="va">births</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">bweight</span>, <span class="va">gestwks</span>, <span class="va">matage</span>, <span class="va">hyp</span>, <span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sex</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Male"</span>, <span class="st">"Female"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/Epi/man/births.html" class="external-link">Epi::births</a></code>: 500 singleton births
+with birth weight, gestation (<code>gestwks</code>, weeks), maternal
+age, maternal hypertension (<code>hyp</code>) and sex. Ten babies have a
+missing <code>gestwks</code>.</p>
+<p><strong>Methods.</strong> <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code> keeps the rows where
+a condition is <code>TRUE</code>; the command then summarises only those
+rows. The tables are counts and percentages, not tests.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="filter-then-run-the-command">Filter, then run the command<a class="anchor" aria-label="anchor" href="#filter-then-run-the-command"></a>
 </h2>
@@ -282,6 +299,33 @@ result can be reproduced:</p>
 <span><span class="co">#&gt;  bweight | 125  3169.52   606.4461  1324  4516</span></span>
 <span><span class="co">#&gt;   matage | 125   33.616   4.157744    23    41</span></span>
 <span><span class="co">#&gt; ----------------------------------------------</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>A filter changes the denominator.</strong> Every percentage
+above is a percentage of the filtered rows, not of all 500 babies. Say
+which subset you used when you report it.</li>
+<li>
+<strong><code>NA</code> is not kept.</strong> In Stata
+<code>gestwks &gt;= 37</code> is true for a missing value, so
+<code>if gestwks &gt;= 37</code> keeps the ten babies with no gestation.
+In R the comparison gives <code>NA</code>, and <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code>
+drops those rows. This is usually what you want, but count the rows
+before and after to be sure.</li>
+<li>
+<strong>Subsets are not samples.</strong> Looking only at term
+babies, or only at one sex, can change the picture. Choose a subset for
+a reason you can state before you look.</li>
+<li>
+<strong>Random samples need a seed.</strong> Call
+<code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before <code><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_sample()</a></code> so the sample
+can be reproduced.</li>
+</ul>
+<p>See the <a href="getting-help.html#before-you-trust-this-result">checklist</a>
+before reporting.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

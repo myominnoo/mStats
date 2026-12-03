@@ -1,5 +1,8 @@
 # Paired and repeated measurements
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 When the same people are measured twice, the two measurements are not
 independent, and the analysis must use that. This lesson, inspired by
 the paired-data material in Alan C. Acock’s *A Gentle Introduction to
@@ -12,6 +15,16 @@ library(mStats)
 library(dplyr)
 library(tidyr)
 ```
+
+## About the data and the methods
+
+> **Data.** [`datasets::sleep`](https://rdrr.io/r/datasets/sleep.html):
+> extra hours of sleep for ten patients, each given two drugs (the
+> classic 1905 study). The same patient appears under both drugs.
+>
+> **Methods.** Paired t-test on the within-patient difference;
+> signed-rank test when the differences are not normal; an unpaired test
+> shown only for comparison.
 
 ## Long to wide
 
@@ -114,6 +127,26 @@ Repeated-measures ANOVA is not yet part of mStats. Two practical routes
 are still available: compare each pair of occasions with the paired
 tests above (adjusting the p-values for the number of comparisons), or
 model the repeated measures with a mixed model from another package.
+
+## How to read these results, and caveats
+
+- **Pairing matters.** Drug 2 gave 1.58 more hours of sleep (95% CI 0.70
+  to 2.46, p = 0.003, paired). The unpaired test on the same numbers
+  gives p = 0.079, because it ignores that the same people were measured
+  twice.
+- **Signed-rank test** (exact p = 0.004) agrees, and does not need
+  normal differences. One patient had no difference and drops out of the
+  ranking.
+- **n = 10.** The confidence interval is wide, so the true effect could
+  be small or large. Normality of the differences cannot be checked well
+  with ten values.
+- **Design issues.** If drug order was not randomised, an order effect
+  can look like a drug effect. The data give no information on order.
+- **More than two occasions** need repeated-measures ANOVA or a mixed
+  model, which mStats does not provide.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ------------------------------------------------------------------------
 

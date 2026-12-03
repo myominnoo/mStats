@@ -1,5 +1,8 @@
 # Graphics: titles, labels and appearance
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Titles, notes, axis labels, size and colours. This follows UCLA OARC’s
 module [Common graph
 options](https://stats.oarc.ucla.edu/stata/modules/graph8/gen-opts/),
@@ -12,6 +15,19 @@ library(ggplot2)
 data(births, package = "Epi")
 p <- ggplot(births, aes(gestwks, bweight)) + geom_point()
 ```
+
+## About the data and the methods
+
+> **Data.** [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html):
+> birth weight (grams) against gestation (weeks) for 500 births; the
+> same scatter plot is restyled throughout.
+>
+> **Methods.**
+> [`labs()`](https://ggplot2.tidyverse.org/reference/labs.html) sets
+> titles and axis labels,
+> [`theme()`](https://ggplot2.tidyverse.org/reference/theme.html) sets
+> text and background, and scale functions set axis ranges. These change
+> presentation, not the data.
 
 ## Text: `labs()`
 
@@ -121,6 +137,25 @@ p +
 ```
 
 ![](graphics-options_files/figure-html/colours-1.png)
+
+## How to read these results, and caveats
+
+- **Label what matters:** a title that states the finding, axis labels
+  with units, a caption with the source.
+- **Fixed axis limits** with
+  [`xlim()`](https://ggplot2.tidyverse.org/reference/lims.html)/[`ylim()`](https://ggplot2.tidyverse.org/reference/lims.html)
+  remove the data outside them before any smoothing; use
+  [`coord_cartesian()`](https://ggplot2.tidyverse.org/reference/coord_cartesian.html)
+  to zoom without dropping data.
+- **Defaults are good defaults.** Heavy borders, backgrounds and
+  gridlines reduce clarity; change them for a reason.
+- **Size for the medium.** Test font sizes at the size the figure will
+  be printed or shown.
+- **Save the code, not only the picture,** so the plot can be
+  regenerated when the data change.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

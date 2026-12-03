@@ -72,12 +72,34 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>This vignette works through the commands in UCLA OARC’s Stata
 learning module <a href="https://stats.oarc.ucla.edu/stata/modules/descriptive-information-and-statistics/" class="external-link">Descriptive
 information and statistics</a>. Each section gives the Stata command,
 then the mStats code that does the same job. The module uses a file of
 cars; here the examples use a small epidemiology dataset instead, so the
 numbers differ from the module’s.</p>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/Epi/man/births.html" class="external-link">Epi::births</a></code>: 500 singleton births
+in one London hospital. Each row is one baby. Variables: birth weight in
+grams (<code>bweight</code>), weeks of gestation (<code>gestwks</code>),
+preterm (<code>preterm</code>, 1 = under 37 weeks), maternal age,
+maternal hypertension and sex. Ten babies have no recorded gestation, so
+<code>gestwks</code> and <code>preterm</code> have missing values. The
+data are an example from a teaching package, not a sample you can
+generalise from.</p>
+<p><strong>Methods.</strong> Everything here is descriptive: counts,
+percentages, means, standard deviations and percentiles. None of it
+tests a hypothesis. A difference between two groups in these tables is a
+difference in this sample only.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="loading-the-data">Loading the data<a class="anchor" aria-label="anchor" href="#loading-the-data"></a>
 </h2>
@@ -582,6 +604,75 @@ standard deviation and count of one variable for each group.
 <span><span class="co">#&gt;   n     |      490</span></span>
 <span><span class="co">#&gt; ------------------</span></span></code></pre></div>
 </div>
+<div class="section level3">
+<h3 id="how-to-read-these-results">How to read these results<a class="anchor" aria-label="anchor" href="#how-to-read-these-results"></a>
+</h3>
+<ul>
+<li>
+<strong>Missing data.</strong> <code>codebook</code> and
+<code>inspect</code> both show 10 of 500 missing for
+<code>gestwks</code> and <code>preterm</code>. <code><a href="../reference/tab.html">tab()</a></code> and
+<code><a href="../reference/summ.html">summ()</a></code> drop them, so those tables use 490 babies and the
+<code>sex</code> table uses 500. Always compare the table total with the
+number of rows.</li>
+<li>
+<strong>Preterm.</strong> 63 of 490 babies (12.9%) were preterm. The
+share is similar for boys (12.1%) and girls (13.7%), within what chance
+allows in a sample this size.</li>
+<li>
+<strong>Gestation is skewed.</strong> The mean (38.7 weeks) sits
+below the median (39.1) and the skewness is negative (-2.2): a few very
+early births pull the mean down. The median and percentiles describe a
+typical baby better than the mean here.</li>
+<li>
+<strong>Birth weight and preterm.</strong> Preterm babies average
+about 2,169 g against 3,281 g for term babies. Preterm is partly defined
+by early delivery, so the gap is expected, not a finding.</li>
+</ul>
+</div>
+</div>
+<div class="section level2">
+<h2 id="caveats-and-what-to-do">Caveats and what to do<a class="anchor" aria-label="anchor" href="#caveats-and-what-to-do"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Problem</th>
+<th>Why it matters</th>
+<th>What to do</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Missing values are dropped silently by <code><a href="../reference/tab.html">tab()</a></code> and
+<code><a href="../reference/summ.html">summ()</a></code>
+</td>
+<td>Percentages use a smaller denominator</td>
+<td>Check <code>Total</code> against the row count; look at
+<code><a href="../reference/inspect.html">inspect()</a></code> first</td>
+</tr>
+<tr class="even">
+<td>Mean and SD on skewed data</td>
+<td>Misleading for <code>gestwks</code>
+</td>
+<td>Report median and percentiles (<code>detail = TRUE</code>)</td>
+</tr>
+<tr class="odd">
+<td>Percentages without a test</td>
+<td>Small differences may be chance</td>
+<td>Use the tests in the statistical-tests vignette</td>
+</tr>
+<tr class="even">
+<td>Unlabelled codes</td>
+<td>
+<code>1</code>/<code>2</code> are easy to misread</td>
+<td>Label factors, as <code>sex</code> is labelled above</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

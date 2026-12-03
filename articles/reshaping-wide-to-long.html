@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Turning one row per volunteer with a column per sample into one row
 per volunteer per sample. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/reshaping-data-wide-to-long/" class="external-link">Reshaping
 data wide to long</a>. The tidyverse tool is
@@ -109,6 +113,20 @@ data wide, with one column per sample or treatment:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4  1.85  1.39  1.02  0.89</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5  2.05  1.04  0.81  0.39</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6  2.31  1.44  1.03  0.84</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/r/datasets/Indometh.html" class="external-link">datasets::Indometh</a></code> (blood
+concentration of indomethacin in six volunteers at timed samples) and
+<code><a href="https://rdrr.io/pkg/ISwR/man/ashina.html" class="external-link">ISwR::ashina</a></code> (16 migraine patients who rated pain on a
+visual scale after an active drug and after a placebo, in a crossover
+trial).</p>
+<p><strong>Methods.</strong> <code><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer()</a></code> (or
+<code><a href="../reference/reshape.html">reshape_long()</a></code>) stacks several columns into one value
+column plus a name column, giving one row per volunteer per sample.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="one-variable">One variable<a class="anchor" aria-label="anchor" href="#one-variable"></a>
 </h2>
@@ -277,6 +295,34 @@ mStats’s <code><a href="../reference/duplicates.html">duplicates()</a></code> 
 <span><span class="co">#&gt; ------------------------------</span></span>
 <span><span class="co">#&gt;      1 |           24        0</span></span>
 <span><span class="co">#&gt; ------------------------------</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Check the row count:</strong> long rows = wide rows x number
+of columns stacked. A different number means a column was missed or
+included by mistake.</li>
+<li>
+<strong>Names carry information.</strong> The column names become
+values (sample number, treatment); strip prefixes with
+<code>names_prefix</code> and convert the type
+(<code>names_transform</code>) so they sort correctly.</li>
+<li>
+<strong>Long data repeat identifiers.</strong> Several rows per
+person are not independent; use paired or repeated-measures methods, not
+a plain t-test on all rows.</li>
+<li>
+<strong>Wide <code>NA</code>s become <code>NA</code> rows.</strong>
+Use <code>values_drop_na = TRUE</code> only if missing really means not
+measured.</li>
+<li>
+<strong>Crossover caveat (<code>ashina</code>).</strong> Order of
+treatment and carry-over affect crossover trials; the long form should
+keep the period so you can model it.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

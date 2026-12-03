@@ -1,5 +1,8 @@
 # Survival: from Kaplan-Meier to Cox regression
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Survival analysis studies the time until an event, such as death, when
 some people are still event-free at the end of follow-up. This lesson
 compares survival between private and public hospitals: first with

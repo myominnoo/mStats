@@ -1,5 +1,8 @@
 # Graphics: kinds of two-way plots
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Stata’s `twoway` family has one plot type per command. In ggplot2, each
 is a layer (`geom_*()`) you add to a plot. This vignette shows the
 ggplot2 layer for each plot in UCLA OARC’s module [Overview of twoway
@@ -24,6 +27,18 @@ epi <- ggplot(onsets, aes(date_of_onset, cases))
 ```
 
 Saving the base plot as `epi` lets each example add only its own layer.
+
+## About the data and the methods
+
+> **Data.**
+> [`outbreaks::fluH7N9_china_2013`](https://rdrr.io/pkg/outbreaks/man/fluH7N9_china_2013.html):
+> onset dates of 136 cases of H7N9 influenza in China in 2013 (time
+> plots), and [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html)
+> (fitted lines).
+>
+> **Methods.** Each Stata `twoway` plot type is a `ggplot2` layer:
+> points, lines, text, areas, bars, ranges and smooths. The daily counts
+> are the number of cases with an onset on each date.
 
 ## Points and lines
 
@@ -214,6 +229,30 @@ ggplot() + geom_function(fun = dnorm) + xlim(-4, 4)
 ```
 
 ![](graphics-twoway_files/figure-html/dist-3.png)
+
+## How to read these results, and caveats
+
+- **A graph is a summary, not a test.** Patterns in a plot are
+  descriptive; confirm them with an estimate and a confidence interval.
+- **Overplotting.** With 490 points many overlap; use `alpha`, jitter or
+  hexagonal bins when you cannot see the density.
+- **Smoothers and fitted lines** show the trend in this sample; read the
+  grey band as uncertainty and do not extend the line beyond the data.
+- **Axes.** A bar chart should start at zero; a scatter plot need not.
+  Say when an axis is cut or on a log scale.
+- **Colour.** Do not rely on red and green alone; test the plot in
+  greyscale or with a colour-blind-safe palette.
+- **Missing values.** `ggplot2` removes rows with `NA` and warns; the
+  plot then shows fewer points than the data have.
+- **Daily counts of a small outbreak are noisy.** Weekly counts or an
+  epidemic curve
+  ([`epi_curve()`](https://myominnoo.github.io/mStats/reference/epi_curve.md))
+  show the shape better.
+- **Reporting delay.** Onset dates of recent cases are incomplete, so
+  the tail of the curve is too low.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

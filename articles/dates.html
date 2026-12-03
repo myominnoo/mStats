@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>Turning text into dates, building dates from parts, and calculating
 with them, using <a href="https://lubridate.tidyverse.org/" class="external-link">lubridate</a>. This follows UCLA
 OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/using-dates-in-stata/" class="external-link">Reading
@@ -84,6 +88,19 @@ dates into Stata and using date variables</a>.</p>
 line list of 136 cases from the outbreaks package, with the dates on
 which each case fell ill, went to hospital and had an outcome
 recorded.</p>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/pkg/outbreaks/man/fluH7N9_china_2013.html" class="external-link">outbreaks::fluH7N9_china_2013</a></code>: a
+line list of 136 cases of influenza A(H7N9) in China in 2013, with dates
+of onset, hospitalisation and outcome. Some dates are missing.</p>
+<p><strong>Methods.</strong> <code>lubridate</code> parses text into
+<code>Date</code> values and calculates intervals, such as the delay
+from onset to hospitalisation. Dates count days, so differences are in
+days.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="rs-dates">R’s dates<a class="anchor" aria-label="anchor" href="#rs-dates"></a>
 </h2>
@@ -250,6 +267,34 @@ earliest and latest:</p>
 <span><span class="co">#&gt; | 4 |       4  2013-03-19</span></span>
 <span><span class="co">#&gt; | 5 |       5  2013-03-19</span></span>
 <span><span class="co">#&gt; +-----------------------</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Order matters when parsing.</strong> <code><a href="https://lubridate.tidyverse.org/reference/ymd.html" class="external-link">dmy()</a></code> and
+<code><a href="https://lubridate.tidyverse.org/reference/ymd.html" class="external-link">mdy()</a></code> give different dates for <code>04-05-2013</code>. Use
+the parser that matches your source; check a few values by eye.</li>
+<li>
+<strong>Failed parses become <code>NA</code>.</strong> lubridate
+warns when it cannot parse some values. Count <code>NA</code>s before
+and after parsing.</li>
+<li>
+<strong>Missing dates propagate.</strong> A date difference with a
+missing date is <code>NA</code>, and cases with no hospitalisation date
+drop out of delay summaries.</li>
+<li>
+<strong>Two-digit years</strong> are guessed; write four digits
+where possible.</li>
+<li>
+<strong>Date-times and time zones.</strong> A date-time converted to
+a date uses the time zone, which can move it by a day.</li>
+<li>
+<strong>Negative intervals</strong> (hospitalised before onset)
+usually signal a data-entry error: look at them before summarising.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>

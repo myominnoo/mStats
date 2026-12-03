@@ -1,5 +1,8 @@
 # Reshaping data from wide to long
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Turning one row per volunteer with a column per sample into one row per
 volunteer per sample. This follows UCLA OARC’s module [Reshaping data
 wide to
@@ -44,6 +47,23 @@ conc_wide
 #> 5       5  2.05  1.04  0.81  0.39
 #> 6       6  2.31  1.44  1.03  0.84
 ```
+
+## About the data and the methods
+
+> **Data.**
+> [`datasets::Indometh`](https://rdrr.io/r/datasets/Indometh.html)
+> (blood concentration of indomethacin in six volunteers at timed
+> samples) and
+> [`ISwR::ashina`](https://rdrr.io/pkg/ISwR/man/ashina.html) (16
+> migraine patients who rated pain on a visual scale after an active
+> drug and after a placebo, in a crossover trial).
+>
+> **Methods.**
+> [`pivot_longer()`](https://tidyr.tidyverse.org/reference/pivot_longer.html)
+> (or
+> [`reshape_long()`](https://myominnoo.github.io/mStats/reference/reshape.md))
+> stacks several columns into one value column plus a name column,
+> giving one row per volunteer per sample.
 
 ## One variable
 
@@ -235,6 +255,26 @@ duplicates(long, Subject, sample)
 #>      1 |           24        0
 #> ------------------------------
 ```
+
+## How to read these results, and caveats
+
+- **Check the row count:** long rows = wide rows x number of columns
+  stacked. A different number means a column was missed or included by
+  mistake.
+- **Names carry information.** The column names become values (sample
+  number, treatment); strip prefixes with `names_prefix` and convert the
+  type (`names_transform`) so they sort correctly.
+- **Long data repeat identifiers.** Several rows per person are not
+  independent; use paired or repeated-measures methods, not a plain
+  t-test on all rows.
+- **Wide `NA`s become `NA` rows.** Use `values_drop_na = TRUE` only if
+  missing really means not measured.
+- **Crossover caveat (`ashina`).** Order of treatment and carry-over
+  affect crossover trials; the long form should keep the period so you
+  can model it.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

@@ -181,6 +181,10 @@
 <strong>Close known differences</strong>: 26 remain; most are Stata stopping its iterations at a looser tolerance. <code>stcrreg</code>’s variance is now exact.</li>
 </ol></div>
 <div class="section level2">
+<h2 id="review-status-of-vignettes">Review status of vignettes<a class="anchor" aria-label="anchor" href="#review-status-of-vignettes"></a></h2>
+<p>Each vignette has a line <code>&gt; **Review status:** 🤖✔ AI check passed (date) · 👤⏳ human check pending</code>. 🤖✔ means the AI revision is done and each interpretation was checked against the rendered output; 🤖○ means the revision is pending. 👤✔ means the owner has read and approved it; 👤⏳ means pending. After editing a status line run <code>python3 guides/update-learn-status.py</code> from the repo root to refresh the Review column on <code>vignettes/articles/learn.Rmd</code>. A test in <code>tests/test-epi-tools.R</code> fails if a vignette lacks the line or the Learn page differs. As of 3 December 2026 all 44 vignettes are 🤖✔ and 👤⏳: the owner’s read of every interpretation is the next step.</p>
+</div>
+<div class="section level2">
 <h2 id="acock-the-r-way-vignette-series">Acock, the R way vignette series<a class="anchor" aria-label="anchor" href="#acock-the-r-way-vignette-series"></a></h2>
 <p>Six vignettes are written, in the order below, with original prose, R-first examples and independently available data (R’s built-in datasets and MASS); no Stata Press data or book text is used: questionnaire-to-analysis-ready data; adjusted group comparisons (ANOVA/ANCOVA); regression diagnostics and interactions; introductory logistic regression; paired and repeated measurements; tables for categorical outcomes. Repeated-measures ANOVA is not in mStats, so the paired vignette says so. Multiple imputation and SEM remain deliberately deferred as larger projects.</p>
 <p>The full candidate list is the “next” rows of the <a href="guides/command-inventory.html">command inventory</a>. When something here is done, update this file in the same commit.</p>

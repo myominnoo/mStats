@@ -1,5 +1,8 @@
 # Working with dates
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Turning text into dates, building dates from parts, and calculating with
 them, using [lubridate](https://lubridate.tidyverse.org/). This follows
 UCLA OARC’s module [Reading dates into Stata and using date
@@ -15,6 +18,17 @@ library(lubridate)
 The examples use the 2013 outbreak of influenza A(H7N9) in China, a line
 list of 136 cases from the outbreaks package, with the dates on which
 each case fell ill, went to hospital and had an outcome recorded.
+
+## About the data and the methods
+
+> **Data.**
+> [`outbreaks::fluH7N9_china_2013`](https://rdrr.io/pkg/outbreaks/man/fluH7N9_china_2013.html):
+> a line list of 136 cases of influenza A(H7N9) in China in 2013, with
+> dates of onset, hospitalisation and outcome. Some dates are missing.
+>
+> **Methods.** `lubridate` parses text into `Date` values and calculates
+> intervals, such as the delay from onset to hospitalisation. Dates
+> count days, so differences are in days.
 
 ## R’s dates
 
@@ -212,6 +226,27 @@ list_obs(flu, case_id, date_of_onset, rows = 1:5)
 #> | 5 |       5  2013-03-19
 #> +-----------------------
 ```
+
+## How to read these results, and caveats
+
+- **Order matters when parsing.**
+  [`dmy()`](https://lubridate.tidyverse.org/reference/ymd.html) and
+  [`mdy()`](https://lubridate.tidyverse.org/reference/ymd.html) give
+  different dates for `04-05-2013`. Use the parser that matches your
+  source; check a few values by eye.
+- **Failed parses become `NA`.** lubridate warns when it cannot parse
+  some values. Count `NA`s before and after parsing.
+- **Missing dates propagate.** A date difference with a missing date is
+  `NA`, and cases with no hospitalisation date drop out of delay
+  summaries.
+- **Two-digit years** are guessed; write four digits where possible.
+- **Date-times and time zones.** A date-time converted to a date uses
+  the time zone, which can move it by a day.
+- **Negative intervals** (hospitalised before onset) usually signal a
+  data-entry error: look at them before summarising.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

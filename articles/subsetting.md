@@ -1,5 +1,8 @@
 # Working with subsets of data
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 In Stata, most commands take an `if` qualifier that limits them to some
 of the observations. mStats has no `if` argument. Filter the data with
 [`dplyr::filter()`](https://dplyr.tidyverse.org/reference/filter.html)
@@ -20,6 +23,18 @@ births <- births |>
   select(id, bweight, gestwks, matage, hyp, sex) |>
   mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
+
+## About the data and the methods
+
+> **Data.** [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html):
+> 500 singleton births with birth weight, gestation (`gestwks`, weeks),
+> maternal age, maternal hypertension (`hyp`) and sex. Ten babies have a
+> missing `gestwks`.
+>
+> **Methods.**
+> [`filter()`](https://dplyr.tidyverse.org/reference/filter.html) keeps
+> the rows where a condition is `TRUE`; the command then summarises only
+> those rows. The tables are counts and percentages, not tests.
 
 ## Filter, then run the command
 
@@ -249,6 +264,29 @@ births |>
 #>   matage | 125   33.616   4.157744    23    41
 #> ----------------------------------------------
 ```
+
+## How to read these results, and caveats
+
+- **A filter changes the denominator.** Every percentage above is a
+  percentage of the filtered rows, not of all 500 babies. Say which
+  subset you used when you report it.
+- **`NA` is not kept.** In Stata `gestwks >= 37` is true for a missing
+  value, so `if gestwks >= 37` keeps the ten babies with no gestation.
+  In R the comparison gives `NA`, and
+  [`filter()`](https://dplyr.tidyverse.org/reference/filter.html) drops
+  those rows. This is usually what you want, but count the rows before
+  and after to be sure.
+- **Subsets are not samples.** Looking only at term babies, or only at
+  one sex, can change the picture. Choose a subset for a reason you can
+  state before you look.
+- **Random samples need a seed.** Call
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) before
+  [`slice_sample()`](https://dplyr.tidyverse.org/reference/slice.html)
+  so the sample can be reproduced.
+
+See the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result)
+before reporting.
 
 ## Quick reference
 

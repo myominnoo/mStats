@@ -72,6 +72,10 @@
 
     
     
+<blockquote>
+<p><strong>Review status:</strong> 🤖✔ AI check passed (3 December 2026)
+· 👤⏳ human check pending</p>
+</blockquote>
 <p>When the same people are measured twice, the two measurements are not
 independent, and the analysis must use that. This lesson, inspired by
 the paired-data material in Alan C. Acock’s <em>A Gentle Introduction to
@@ -82,6 +86,18 @@ two drugs.</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="about-the-data-and-the-methods">About the data and the methods<a class="anchor" aria-label="anchor" href="#about-the-data-and-the-methods"></a>
+</h2>
+<blockquote>
+<p><strong>Data.</strong> <code><a href="https://rdrr.io/r/datasets/sleep.html" class="external-link">datasets::sleep</a></code>: extra hours of
+sleep for ten patients, each given two drugs (the classic 1905 study).
+The same patient appears under both drugs.</p>
+<p><strong>Methods.</strong> Paired t-test on the within-patient
+difference; signed-rank test when the differences are not normal; an
+unpaired test shown only for comparison.</p>
+</blockquote>
+</div>
 <div class="section level2">
 <h2 id="long-to-wide">Long to wide<a class="anchor" aria-label="anchor" href="#long-to-wide"></a>
 </h2>
@@ -175,6 +191,33 @@ routes are still available: compare each pair of occasions with the
 paired tests above (adjusting the p-values for the number of
 comparisons), or model the repeated measures with a mixed model from
 another package.</p>
+</div>
+<div class="section level2">
+<h2 id="how-to-read-these-results-and-caveats">How to read these results, and caveats<a class="anchor" aria-label="anchor" href="#how-to-read-these-results-and-caveats"></a>
+</h2>
+<ul>
+<li>
+<strong>Pairing matters.</strong> Drug 2 gave 1.58 more hours of
+sleep (95% CI 0.70 to 2.46, p = 0.003, paired). The unpaired test on the
+same numbers gives p = 0.079, because it ignores that the same people
+were measured twice.</li>
+<li>
+<strong>Signed-rank test</strong> (exact p = 0.004) agrees, and does
+not need normal differences. One patient had no difference and drops out
+of the ranking.</li>
+<li>
+<strong>n = 10.</strong> The confidence interval is wide, so the
+true effect could be small or large. Normality of the differences cannot
+be checked well with ten values.</li>
+<li>
+<strong>Design issues.</strong> If drug order was not randomised, an
+order effect can look like a drug effect. The data give no information
+on order.</li>
+<li>
+<strong>More than two occasions</strong> need repeated-measures
+ANOVA or a mixed model, which mStats does not provide.</li>
+</ul>
+<p>Before you report anything, run the <a href="getting-help.html#before-you-trust-this-result">checklist</a>.</p>
 <hr>
 <p>Next: <a href="categorical-outcome-tables.html">Tables for
 categorical outcomes</a>. <a href="learn.html">All lessons</a>.</p>

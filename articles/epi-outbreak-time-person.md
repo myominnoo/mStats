@@ -1,5 +1,8 @@
 # Outbreak investigation: describing time and person
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 The first job in an outbreak is to describe it: who fell ill, and when.
 This lesson follows the ordering of chapters 7 and 8 of
 Chongsuvivatwong’s [*Analysis of Epidemiological Data Using R and

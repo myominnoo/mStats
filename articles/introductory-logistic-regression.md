@@ -1,5 +1,8 @@
 # Introductory logistic regression
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 A yes/no outcome needs a model whose predictions stay between zero and
 one. This lesson, inspired by the logistic regression chapter of Alan C.
 Acock’s *A Gentle Introduction to Stata* (4th ed.), fits one from start
@@ -14,6 +17,22 @@ library(dplyr)
 births <- MASS::birthwt |>
   mutate(smoke = factor(smoke, labels = c("no", "yes")))
 ```
+
+## About the data and the methods
+
+> **Data.**
+> [`MASS::birthwt`](https://rdrr.io/pkg/MASS/man/birthwt.html): 189
+> births at Baystate Medical Center, 59 of them low birth weight (`low`,
+> under 2,500 g). Predictors: mother’s age, mother’s weight (`lwt`) and
+> smoking.
+>
+> **Methods.** Logistic regression models the log odds of low birth
+> weight.
+> [`logistic()`](https://myominnoo.github.io/mStats/reference/regress.md)
+> reports odds ratios;
+> [`margins()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
+> gives predicted probabilities; the Hosmer-Lemeshow test, ROC area and
+> AIC/BIC assess fit.
 
 ## Odds ratios
 
@@ -126,6 +145,31 @@ estat_ic(bigger)
 
 Lower values are better. With few events, resist adding many predictors:
 a rough rule is at least ten events per predictor.
+
+## How to read these results, and caveats
+
+- **Odds ratio.** Smokers have 1.96 times the odds of a low-weight baby
+  (95% CI 1.03 to 3.70), holding age and weight fixed. An odds ratio
+  overstates the risk ratio when the outcome is common (31% here), so do
+  not say smokers are “twice as likely”.
+- **Probabilities.** The model-based risk is 26% for non-smokers and 40%
+  for smokers; these are easier to explain to a non-statistician than
+  the odds ratio.
+- **Weight and age.** Each extra pound of weight lowers the odds by
+  about 1.2% (OR 0.988, p = 0.048); age is not clearly related.
+- **Fit and discrimination.** Hosmer-Lemeshow does not reject the model
+  (p = 0.48), but the test has low power with 189 births. The ROC area
+  of 0.65 is modest: the model ranks babies only a little better than
+  chance.
+- **Model comparison.** Adding hypertension and uterine irritability
+  lowers the AIC (231 to 224) but not the BIC (about 244 in both). With
+  59 events, 5 predictors is near the limit of ten events per predictor.
+- **Caveats.** Observational data: the odds ratios are associations.
+  Smoking is self-reported. Confounders not measured (diet, care)
+  remain.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ------------------------------------------------------------------------
 

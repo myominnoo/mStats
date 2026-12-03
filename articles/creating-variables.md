@@ -1,5 +1,8 @@
 # Creating and recoding variables
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Computing new variables and grouping values into categories. This
 follows UCLA OARC’s module [Creating and recoding
 variables](https://stats.oarc.ucla.edu/stata/modules/creating-and-recoding-variables/),
@@ -16,6 +19,20 @@ data(births, package = "Epi")
 births <- births |>
   mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
+
+## About the data and the methods
+
+> **Data.** [`Epi::births`](https://rdrr.io/pkg/Epi/man/births.html):
+> 500 singleton births with birth weight (grams), gestation (weeks),
+> maternal age and sex. Ten babies have no gestation.
+>
+> **Methods.**
+> [`mutate()`](https://dplyr.tidyverse.org/reference/mutate.html)
+> computes new columns;
+> [`case_when()`](https://dplyr.tidyverse.org/reference/case-and-replace-when.html)
+> and [`cut()`](https://rdrr.io/r/base/cut.html) group values. Grouping
+> is arithmetic on the numbers, so the cut points, not the data, decide
+> the categories.
 
 ## Computing new variables
 
@@ -173,6 +190,26 @@ That gives the two-way table of `above_median` by `sex`, because the
 data are still grouped. Call
 [`ungroup()`](https://dplyr.tidyverse.org/reference/group_by.html) when
 the grouping is no longer needed.
+
+## How to read these results, and caveats
+
+- **Missing stays missing.** The gestation groups give `NA` for the ten
+  babies with no gestation (the `missing = TRUE` table shows them).
+  Without the [`is.na()`](https://rdrr.io/r/base/NA.html) line they
+  would fall into the last group.
+- **Order of conditions matters** in
+  [`case_when()`](https://dplyr.tidyverse.org/reference/case-and-replace-when.html):
+  the first true condition wins.
+- **Cut points are choices.** Under 37 weeks is the standard preterm
+  definition; the other split at 40 weeks is for illustration. Pick cut
+  points before you look at outcomes, and report them.
+- **Dichotomising loses information.** Keep the continuous variable for
+  models where you can.
+- **Check every new variable** with a table of the old against the new
+  one.
+
+Before you report anything, run the
+[checklist](https://myominnoo.github.io/mStats/articles/getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

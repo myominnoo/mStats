@@ -1,5 +1,8 @@
 # Categorical and ordinal outcomes
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
+> check pending
+
 Some outcomes have several categories, with or without a natural order.
 This lesson models an ordered outcome (number of living children) with
 ordinal logistic regression, tests its main assumption, and compares it
