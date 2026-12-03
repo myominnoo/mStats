@@ -94,6 +94,14 @@ Stata’s \[D\] and \[R\] commands for a first look at a dataset.
   [`print(`*`<mstats_roccomp>`*`)`](https://myominnoo.github.io/mStats/reference/roc.md)
   : Nonparametric ROC analysis
 
+## Measurement and effect sizes
+
+- [`alpha()`](https://myominnoo.github.io/mStats/reference/measurement.md)
+  [`icc()`](https://myominnoo.github.io/mStats/reference/measurement.md)
+  [`esize()`](https://myominnoo.github.io/mStats/reference/measurement.md)
+  : Scale reliability, intraclass correlation, and standardized mean
+  differences
+
 ## Epidemiology
 
 Stata’s \[Epi\] tables.

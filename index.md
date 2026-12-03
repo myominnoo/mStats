@@ -15,6 +15,21 @@ or endorsed by StataCorp.
 Documentation, help pages and worked examples:
 <https://myominnoo.github.io/mStats/>
 
+## Project status and limitations
+
+mStats is a hobby project built entirely with AI. Its calculations are
+benchmarked for accuracy against published reference results, but those
+checks cannot cover every dataset, option, or analytical situation.
+There is no warranty or guarantee of correctness: use it at your own
+risk, and independently verify results that inform research, clinical,
+policy, or other important decisions.
+
+Bug reports, corrections, tests, documentation improvements, and
+contributions are welcome through [GitHub
+Issues](https://github.com/myominnoo/mStats/issues) and pull requests.
+Maintenance is volunteer and best-effort; issues will be addressed when
+time permits.
+
 ## Installation
 
 Install from GitHub (needs R 4.1 or later):
@@ -158,6 +173,7 @@ estat_phtest(cox, detail = TRUE)
 |  | `estat ic`, `estat vif` | [`estat_ic()`](https://myominnoo.github.io/mStats/reference/estat.md), [`estat_vif()`](https://myominnoo.github.io/mStats/reference/estat.md) |
 |  | `estat ovtest`, `estat hettest` | [`estat_ovtest()`](https://myominnoo.github.io/mStats/reference/specification.md), [`estat_hettest()`](https://myominnoo.github.io/mStats/reference/specification.md) |
 | Diagnostic tests | `kap`, `roctab`, `roccomp` | [`kap()`](https://myominnoo.github.io/mStats/reference/kap.md), [`roctab()`](https://myominnoo.github.io/mStats/reference/roc.md), [`roccomp()`](https://myominnoo.github.io/mStats/reference/roc.md) |
+| Measurement | `alpha`, `icc`, `esize` | [`alpha()`](https://myominnoo.github.io/mStats/reference/measurement.md), [`icc()`](https://myominnoo.github.io/mStats/reference/measurement.md), [`esize()`](https://myominnoo.github.io/mStats/reference/measurement.md) |
 | Tables | `dtable` | [`dtable()`](https://myominnoo.github.io/mStats/reference/dtable.md) |
 | Survival | `stset`, `stsplit` | [`stset()`](https://myominnoo.github.io/mStats/reference/stset.md), [`stsplit()`](https://myominnoo.github.io/mStats/reference/stset.md) |
 |  | `sts list`, `sts test`, `sts graph` | [`sts_list()`](https://myominnoo.github.io/mStats/reference/sts.md), [`sts_test()`](https://myominnoo.github.io/mStats/reference/sts.md), [`sts_graph()`](https://myominnoo.github.io/mStats/reference/sts.md) |
@@ -179,6 +195,8 @@ mStats stands on it.
   with tidyverse code: describing data, subsets, missing values, labels,
   dates, combining and reshaping data, statistical tests, and graphics
   with ggplot2.
+- *Acock, the R way*: questionnaire coding, reverse scoring, scale
+  reliability and reproducible scale construction.
 
 Browse them on the
 [website](https://myominnoo.github.io/mStats/articles/) or with

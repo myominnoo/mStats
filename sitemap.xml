@@ -25,6 +25,7 @@
 <url><loc>https://myominnoo.github.io/mStats/articles/keeping-and-dropping.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/articles/labelling.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/articles/missing-values.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/questionnaire-to-analysis-ready-data.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/articles/reading-and-saving.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/articles/reshaping-long-to-wide.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/articles/reshaping-wide-to-long.html</loc></url>
@@ -53,6 +54,7 @@
 <url><loc>https://myominnoo.github.io/mStats/reference/kap.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/labels.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/list_obs.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/measurement.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/merge_data.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/oneway.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/postestimation.html</loc></url>

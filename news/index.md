@@ -4,6 +4,15 @@
 
 ### Development
 
+- [`alpha()`](https://myominnoo.github.io/mStats/reference/measurement.md),
+  [`icc()`](https://myominnoo.github.io/mStats/reference/measurement.md)
+  and
+  [`esize()`](https://myominnoo.github.io/mStats/reference/measurement.md):
+  Cronbach’s alpha with item diagnostics, intraclass correlation for
+  continuous ratings, and Hedges’ g or Cohen’s d for two independent
+  groups.
+- New Acock, the R way vignette: questionnaire coding, reverse scoring,
+  internal consistency and reproducible scale construction.
 - [`stdescribe()`](https://myominnoo.github.io/mStats/reference/stsummary.md),
   [`stsum()`](https://myominnoo.github.io/mStats/reference/stsummary.md),
   [`stir()`](https://myominnoo.github.io/mStats/reference/stsummary.md)

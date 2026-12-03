@@ -182,9 +182,14 @@ The sequence is: questionnaire-to-analysis-ready data; ANOVA/ANCOVA and
 adjusted comparisons; regression diagnostics, interactions and nonlinear
 effects; introductory logistic regression; paired/repeated data; and
 categorical-outcome tables. Existing functions support the first four in
-broad outline. Consider `esize()`, `icc()`, Cronbach’s `alpha()`, and
-repeated-measures ANOVA before lessons that need them. Multiple
-imputation and SEM are deliberately deferred as larger projects.
+broad outline.
+[`alpha()`](https://myominnoo.github.io/mStats/reference/measurement.md),
+[`icc()`](https://myominnoo.github.io/mStats/reference/measurement.md)
+and
+[`esize()`](https://myominnoo.github.io/mStats/reference/measurement.md)
+now support the opening questionnaire lesson; assess repeated-measures
+ANOVA before lessons that need it. Multiple imputation and SEM are
+deliberately deferred as larger projects.
 
 The full candidate list is the “next” rows of the [command
 inventory](https://myominnoo.github.io/mStats/guides/command-inventory.md).

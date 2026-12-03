@@ -63,6 +63,9 @@
     <li><a class="dropdown-item" href="articles/graphics-scatter.html">Graphics: scatter plots</a></li>
     <li><a class="dropdown-item" href="articles/graphics-combining.html">Graphics: combining plots</a></li>
     <li><a class="dropdown-item" href="articles/graphics-options.html">Graphics: titles, labels and appearance</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Acock, the R way</h6></li>
+    <li><a class="dropdown-item" href="articles/questionnaire-to-analysis-ready-data.html">From questionnaire to analysis-ready data</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -88,6 +91,12 @@
 <p><strong>Version 4.</strong> 4.0.0 rebuilt the package; code written for 3.x needs changes (see <a href="NEWS.html">NEWS</a>). Install from GitHub for the documented version: CRAN still carries an older, incompatible 3.x release.</p>
 </blockquote>
 <p>Documentation, help pages and worked examples: <a href="https://myominnoo.github.io/mStats/" class="uri">https://myominnoo.github.io/mStats/</a></p>
+<div class="section level2">
+<h2 id="project-status-and-limitations">Project status and limitations<a class="anchor" aria-label="anchor" href="#project-status-and-limitations"></a>
+</h2>
+<p>mStats is a hobby project built entirely with AI. Its calculations are benchmarked for accuracy against published reference results, but those checks cannot cover every dataset, option, or analytical situation. There is no warranty or guarantee of correctness: use it at your own risk, and independently verify results that inform research, clinical, policy, or other important decisions.</p>
+<p>Bug reports, corrections, tests, documentation improvements, and contributions are welcome through <a href="https://github.com/myominnoo/mStats/issues" class="external-link">GitHub Issues</a> and pull requests. Maintenance is volunteer and best-effort; issues will be addressed when time permits.</p>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -422,6 +431,15 @@
 </td>
 </tr>
 <tr>
+<td>Measurement</td>
+<td>
+<code>alpha</code>, <code>icc</code>, <code>esize</code>
+</td>
+<td>
+<code><a href="reference/measurement.html">alpha()</a></code>, <code><a href="reference/measurement.html">icc()</a></code>, <code><a href="reference/measurement.html">esize()</a></code>
+</td>
+</tr>
+<tr>
 <td>Tables</td>
 <td><code>dtable</code></td>
 <td><code><a href="reference/dtable.html">dtable()</a></code></td>
@@ -473,6 +491,8 @@
 <li>
 <em>Checking a logistic model</em>: Table 1, goodness of fit, classification, ROC and influence, on the low birth weight data.</li>
 <li>22 vignettes following UCLA OARC’s Stata Learning Modules the R way, with tidyverse code: describing data, subsets, missing values, labels, dates, combining and reshaping data, statistical tests, and graphics with ggplot2.</li>
+<li>
+<em>Acock, the R way</em>: questionnaire coding, reverse scoring, scale reliability and reproducible scale construction.</li>
 </ul>
 <p>Browse them on the <a href="https://myominnoo.github.io/mStats/articles/">website</a> or with <code>browseVignettes("mStats")</code>.</p>
 </div>

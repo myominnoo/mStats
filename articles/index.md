@@ -60,3 +60,10 @@ their original learning sequence.
   plots](https://myominnoo.github.io/mStats/articles/graphics-combining.md):
 - [Graphics: titles, labels and
   appearance](https://myominnoo.github.io/mStats/articles/graphics-options.md):
+
+### Acock, the R way
+
+R-first research workflows inspired by A Gentle Introduction to Stata.
+
+- [From questionnaire to analysis-ready
+  data](https://myominnoo.github.io/mStats/articles/questionnaire-to-analysis-ready-data.md):

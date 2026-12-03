@@ -47,6 +47,9 @@
     <li><a class="dropdown-item" href="articles/graphics-scatter.html">Graphics: scatter plots</a></li>
     <li><a class="dropdown-item" href="articles/graphics-combining.html">Graphics: combining plots</a></li>
     <li><a class="dropdown-item" href="articles/graphics-options.html">Graphics: titles, labels and appearance</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Acock, the R way</h6></li>
+    <li><a class="dropdown-item" href="articles/questionnaire-to-analysis-ready-data.html">From questionnaire to analysis-ready data</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -292,7 +295,7 @@
 <div class="section level2">
 <h2 id="next-release-420">Next release: 4.2.0<a class="anchor" aria-label="anchor" href="#next-release-420"></a></h2>
 <p>Status: released 2 December 2026 (tag <code>v4.2.0</code>), from the “next” list in the command inventory. Added <code>linktest</code>, <code>estat_ovtest</code>, <code>estat_hettest</code>, <code>kap</code>, <code>roctab</code>, <code>roccomp</code>, <code>stci</code>, <code>stcrreg</code>, <code>marginsplot</code>, and contrasts and <code>over</code> in <code>margins</code>. All are benchmarked against the manuals (<code>benchmarks/cases/phase8.R</code>). <code>stcrreg</code> standard errors agree with Stata to 3-4 significant digits (see <code>benchmarks/known-differences.csv</code>).</p>
-<p>Still on the “next” list: <code>probit</code>, <code>oprobit</code>, <code>cloglog</code>, <code>binreg</code>, <code>zip</code>, <code>zinb</code>, <code>tobit</code>, <code>intreg</code>, <code>table</code>, <code>nptrend</code>, <code>symmetry</code>, <code>reri</code>, <code>esize</code>, <code>icc</code>, <code>stdescribe</code>, <code>stsum</code>, <code>stir</code>, <code>stptime</code>, <code>stmh</code>, <code>stmc</code>, <code>ltable</code>, <code>sts generate</code>, <code>stcurve</code> and <code>stvary</code>.</p>
+<p>Still on the “next” list: <code>probit</code>, <code>oprobit</code>, <code>cloglog</code>, <code>binreg</code>, <code>zip</code>, <code>zinb</code>, <code>tobit</code>, <code>intreg</code>, <code>table</code>, <code>nptrend</code>, <code>symmetry</code>, <code>reri</code>, <code>stdescribe</code>, <code>stsum</code>, <code>stir</code>, <code>stptime</code>, <code>stmh</code>, <code>stmc</code>, <code>ltable</code>, <code>sts generate</code>, <code>stcurve</code> and <code>stvary</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="future-vignette-series-acock-the-r-way">Future vignette series: Acock, the R way<a class="anchor" aria-label="anchor" href="#future-vignette-series-acock-the-r-way"></a></h2>
@@ -310,7 +313,7 @@
 <strong>Paired data and repeated measurements</strong>: choose wide or long data, reshape when needed and use paired inference; add a full repeated-measures example only after that support exists.</li>
 <li>
 <strong>Tables for categorical outcomes</strong>: percentages, chi-squared tests, odds/risk measures and plain-language reporting.</li>
-</ol><p>Before writing the later lessons, assess these package additions: <code>esize()</code> for effect sizes, <code>icc()</code> for agreement/reliability, Cronbach’s <code>alpha()</code> for multi-item scales, and repeated-measures ANOVA. Multiple imputation and SEM are useful but are separate, substantial projects rather than prerequisites for the initial series.</p>
+</ol><p><code><a href="reference/measurement.html">alpha()</a></code>, <code><a href="reference/measurement.html">icc()</a></code> and <code><a href="reference/measurement.html">esize()</a></code> now support the opening lesson. Assess repeated-measures ANOVA before lessons that need it. Multiple imputation and SEM are useful but are separate, substantial projects rather than prerequisites for the initial series.</p>
 </div>
 <div class="section level2">
 <h2 id="phases">Phases<a class="anchor" aria-label="anchor" href="#phases"></a></h2>
