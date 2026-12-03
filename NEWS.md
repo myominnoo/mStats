@@ -15,6 +15,7 @@
 - `probit()`, `cloglog()` and `oprobit()`: binary probit and complementary
   log-log regression, and ordered probit regression.
 - `binreg()`: binomial regression with risk-ratio or risk-difference output.
+- `nptrend()`: Cuzick-style nonparametric trend test across ordered groups.
 
 Each addition is benchmarked against examples printed in Stata's [R] and [ST]
 manuals.

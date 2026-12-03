@@ -347,7 +347,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `npregress kernel postestimation` | later |  |
 | `npregress series` | later |  |
 | `npregress series postestimation` | later |  |
-| `nptrend` | next |  |
+| `nptrend` | mStats | `nptrend` |
 | `ologit` | mStats | `ologit` |
 | `ologit postestimation` | mStats | `predict` |
 | `oneway` | mStats | `oneway` |

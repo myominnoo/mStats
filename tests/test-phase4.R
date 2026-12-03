@@ -27,6 +27,12 @@ test("rank tests agree with base R's approximations", {
   ok(abs(s$stats$p - ref$p.value) < 1e-8)
 })
 
+test("nptrend detects an ordered rank trend", {
+  d <- data.frame(y = c(1, 2, 3, 4, 5, 6), group = rep(1:3, each = 2))
+  x <- nptrend(d, y, by = group)
+  ok(x$stats$z > 0, x$stats$p < 0.05, nrow(x$table) == 3)
+})
+
 test("oneway and anova_model agree with aov", {
   x <- oneway(PlantGrowth, weight, group)
   ref <- summary(aov(weight ~ group, PlantGrowth))[[1]]

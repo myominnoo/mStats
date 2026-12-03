@@ -141,6 +141,43 @@ signrank <- function(data, x, y = NULL, mu = 0, exact = NULL) {
                   stats = collect_stats(result$reports)), result$reports)
 }
 
+# Cuzick's nonparametric test for trend across ordered groups.  The normal
+# approximation uses midranks, so ties receive the same adjustment as in the
+# rank-sum test above.
+nptrend <- function(data, x, by) {
+  check_data(data)
+  outcome <- numeric_column(data, rlang::enquo(x), "x")
+  group_at <- epi_column(data, rlang::enquo(by), "by")
+  result <- by_group(data, function(rows) {
+    g <- data[[group_at]][rows]
+    y <- outcome$values[rows]
+    keep <- !is.na(y) & !is.na(g)
+    y <- y[keep]
+    g <- g[keep]
+    if (!length(y)) stop("no observations", call. = FALSE)
+    if (is.factor(g) || is.character(g)) g <- as.integer(factor(g))
+    if (!is.numeric(g)) stop("'by' must be ordered", call. = FALSE)
+    score <- rank(g, ties.method = "average")
+    ranks <- rank(y, ties.method = "average")
+    centered_score <- score - mean(score)
+    centered_rank <- ranks - mean(ranks)
+    variance <- sum(centered_score^2) * sum(centered_rank^2) / length(y)
+    z <- divide(sum(centered_score * centered_rank), sqrt(variance))
+    groups <- sort(unique(g))
+    table <- do.call(rbind, lapply(groups, function(value) {
+      own <- g == value
+      data.frame(group = as.character(value), obs = sum(own),
+                 rank_sum = sum(ranks[own]), score = mean(score[own]))
+    }))
+    list(table = table,
+         stats = data.frame(z = z, p = stats::pnorm(z, lower.tail = FALSE),
+                            n = length(y)))
+  })
+  new_report("mstats_nptrend",
+             list(table = result$table, stats = collect_stats(result$reports)),
+             result$reports)
+}
+
 print.mstats_ranksum <- function(x, ...) {
   print_report(x, function(report, width) {
     t <- report$table
@@ -162,5 +199,18 @@ print.mstats_ranksum <- function(x, ...) {
       if (!is.na(s$p_exact)) paste("Exact prob =", format_fixed(s$p_exact, 4)))
     c(table_lines(columns, width, left = integer()),
       unlist(lapply(lines, fit_text, width = width)))
+  })
+}
+
+print.mstats_nptrend <- function(x, ...) {
+  print_report(x, function(report, width) {
+    t <- report$table
+    s <- report$stats
+    c(table_lines(list(c("Group", t$group), c("Obs", format_values(t$obs)),
+                       c("Rank sum", format_values(t$rank_sum)),
+                       c("Score", format_fixed(t$score, 2))), width,
+                  left = integer()),
+      paste("z =", format_fixed(s$z, 3)),
+      paste("Prob > z =", format_fixed(s$p, 4)))
   })
 }
