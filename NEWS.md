@@ -1,12 +1,12 @@
-# mStats (development version)
+# mStats 4.3.0
 
 - All 31 older vignettes now have a data box, a one-line method summary, a
   "How to read these results, and caveats" section with limits and fixes, and
   a link to a new "Before you trust this result" checklist in the getting-help
   vignette. Interpretations were checked against the printed output; this
   corrected one wrong reading in the adjusted group comparisons lesson.
-- Every vignette opens with a review status line (AI check and human check),
-  repeated in a Review column on the Learn page. `guides/update-learn-status.py`
+- Every vignette opens with two small badges for its review status (AI check
+  and human review), repeated in a Review column on the Learn page. `guides/update-learn-status.py`
   regenerates the column.
 
 - Thirteen new lessons in "Epidemiology, the R way", based on the topics of

@@ -106,13 +106,13 @@ test("every vignette has a review status that the Learn page repeats", {
     learn <- readLines(learn_file, warn = FALSE)
     for (f in rmd) {
       body <- readLines(f, warn = FALSE)
-      line <- grep("Review status:", body, value = TRUE)
+      line <- grep("review-(ai|human)-", body, value = TRUE)
       stopifnot(length(line) == 1L)
-      ai <- if (grepl("\U0001F916\u2714", line)) "\U0001F916\u2714" else "\U0001F916\u25CB"
-      human <- if (grepl("\U0001F464\u2714", line)) "\U0001F464\u2714" else "\U0001F464\u23F3"
+      ai <- if (grepl("review-ai-done", line)) "review-ai-done" else "review-ai-todo"
+      human <- if (grepl("review-human-done", line)) "review-human-done" else "review-human-todo"
       slug <- sub("[.]Rmd$", "", basename(f))
       row <- grep(paste0("(", slug, ".html)"), learn, fixed = TRUE, value = TRUE)
-      stopifnot(length(row) == 1L, grepl(paste(ai, human), row, fixed = TRUE))
+      stopifnot(length(row) == 1L, grepl(ai, row, fixed = TRUE), grepl(human, row, fixed = TRUE))
     }
   }
 })

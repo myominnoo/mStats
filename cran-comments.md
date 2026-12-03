@@ -4,8 +4,9 @@
   each release candidate. The GitHub Actions matrix checks R release on macOS,
   Windows and Ubuntu, plus Ubuntu devel and oldrel-1.
 * The package has no compiled code and no examples that require network access.
-* Vignettes use simulated or publicly documented data and are rebuilt during
-  package checks.
+* Vignettes use small public datasets from R packages listed in `Suggests`
+  (Epi, MASS, outbreaks, mice, irr, pROC, ISwR, epiDisplay, brant). Each
+  vignette skips its code when a package is missing, and none downloads data.
 
 ## Reverse dependencies
 

@@ -94,7 +94,7 @@ the formulas in Stata's [ST] stcrreg methods; its known difference is removed.
 
 | | |
 |---|---|
-| Version | 4.2.0, on `main`; tags `v4.1.0` and `v4.2.0` |
+| Version | 4.3.0, on `main`; tags `v4.1.0`, `v4.2.0` (and `v4.3.0` once released) |
 | Branches | `main` only. `gh-pages` holds the built website; leave it to the pkgdown workflow |
 | Website | <https://myominnoo.github.io/mStats/>, rebuilt on every push to `main` |
 | CI | `R CMD check` on Windows, macOS and Ubuntu (release, devel, oldrel-1) |
@@ -242,15 +242,25 @@ command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
 
 ## Review status of vignettes
 
-Each vignette has a line `> **Review status:** 🤖✔ AI check passed (date) ·
-👤⏳ human check pending`. 🤖✔ means the AI revision is done and each
-interpretation was checked against the rendered output; 🤖○ means the revision
-is pending. 👤✔ means the owner has read and approved it; 👤⏳ means pending.
-After editing a status line run `python3 guides/update-learn-status.py` from
-the repo root to refresh the Review column on `vignettes/articles/learn.Rmd`.
+Each vignette has one line after its setup chunk with two pill badges, styled
+inline so they look the same in the package, on the website and in dark mode:
+"AI check · passed <date>" (green) or "AI check · pending" (grey), and
+"Human review · pending" (amber) or "Human review · approved" (blue). Passed
+means the revision is done and each interpretation was checked against the
+rendered output. Change them with the helper, then commit:
+
+```
+python3 guides/update-learn-status.py --human-ok SLUG ...   # owner approved
+python3 guides/update-learn-status.py --ai-ok SLUG ...      # AI check passed today
+python3 guides/update-learn-status.py                       # only refresh the Learn page
+```
+
 A test in `tests/test-epi-tools.R` fails if a vignette lacks the line or the
-Learn page differs. As of 3 December 2026 all 44 vignettes are 🤖✔ and 👤⏳:
-the owner's read of every interpretation is the next step.
+Learn page differs. As of 3 December 2026 all 44 vignettes are AI-checked and
+awaiting human review.
+
+**Versioning:** from now on bump only the patch number (4.3.0, then 4.3.1, 4.3.2 ...),
+not the middle number, unless the owner says otherwise.
 
 ## Acock, the R way vignette series
 
