@@ -1,0 +1,79 @@
+---
+title: "Introductory logistic regression"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introductory logistic regression}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+A yes/no outcome needs a model whose predictions stay between zero and one.
+This lesson, inspired by the logistic regression chapter of Alan C. Acock's *A
+Gentle Introduction to Stata* (4th ed.), fits one from start to finish. Text
+and code are original. The data are `birthwt` from the MASS package, a study of
+low birth weight.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+births <- MASS::birthwt |>
+  mutate(smoke = factor(smoke, labels = c("no", "yes")))
+```
+
+## Odds ratios
+
+`low` is 1 for a baby under 2.5 kg. `logistic()` reports odds ratios; `logit()`
+reports the coefficients they come from.
+
+```{r fit}
+fit <- logistic(births, low ~ age + lwt + smoke)
+fit
+```
+
+Read an odds ratio as a multiplier. Holding age and the mother's weight fixed,
+the odds of low birth weight among smokers are about twice those of
+non-smokers. An odds ratio of one means no association.
+
+## Probabilities are easier to explain
+
+Odds ratios are not probabilities. `margins()` converts the model into average
+predicted probabilities for each group.
+
+```{r margins}
+margins(fit, smoke)
+```
+
+## How well does it fit?
+
+The Hosmer-Lemeshow test compares observed and predicted counts across groups
+of similar risk. A large p-value means no evidence of poor fit.
+
+```{r gof}
+estat_gof(fit, group = 10)
+```
+
+Discrimination is a separate question: can the model rank babies by risk?
+`lroc()` reports the area under the ROC curve; `nograph = TRUE` skips the plot.
+
+```{r roc}
+lroc(fit, nograph = TRUE)
+```
+
+## Comparing models
+
+Adding a predictor should improve the likelihood enough to justify itself.
+`estat_ic()` reports information criteria for both fits.
+
+```{r compare}
+bigger <- logistic(births, low ~ age + lwt + smoke + ht + ui)
+estat_ic(fit)
+estat_ic(bigger)
+```
+
+Lower values are better. With few events, resist adding many predictors: a
+rough rule is at least ten events per predictor.

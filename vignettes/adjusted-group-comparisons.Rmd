@@ -1,0 +1,89 @@
+---
+title: "Comparing groups, with and without adjustment"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Comparing groups, with and without adjustment}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+A plain comparison of group means can mislead when the groups differ in
+something else that affects the outcome. This R-first lesson is inspired by the
+analysis-of-variance chapters of Alan C. Acock's *A Gentle Introduction to
+Stata* (4th ed.). The wording and code are original, and the data are R's
+built-in `mtcars`, not the book's files.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+cars <- mtcars |>
+  mutate(cyl = factor(cyl, labels = c("four", "six", "eight")))
+```
+
+## The unadjusted comparison
+
+`oneway()` tests whether fuel economy (`mpg`) differs across the three
+cylinder groups.
+
+```{r oneway}
+oneway(cars, mpg, cyl)
+```
+
+Four-cylinder cars are clearly more economical. But they are also lighter, so
+part of that gap may be about weight, not cylinders.
+
+## Adjusting for a covariate
+
+Adding weight to the model makes an analysis of covariance. The formula lists
+the factor and the covariate, and `continuous` marks the covariate so it is not
+treated as a category.
+
+```{r ancova}
+anova_model(cars, mpg ~ cyl + wt, continuous = "wt")
+```
+
+The cylinder term is still significant, but its sum of squares is much smaller
+than in the one-way table: weight explains a good share of what looked like a
+cylinder effect.
+
+## Adjusted means
+
+Group means that hold weight at its average are easier to interpret than
+coefficients. Fit the same model as a regression and ask `margins()` for each
+group.
+
+```{r margins}
+fit <- regress(cars, mpg ~ cyl + wt)
+margins(fit, cyl)
+```
+
+Compare these with the raw means from `tabstat()`. The adjusted gap between
+four- and eight-cylinder cars is narrower.
+
+```{r raw-means}
+cars |>
+  group_by(cyl) |>
+  tabstat(mpg, wt, statistics = c("n", "mean"))
+```
+
+## Testing a pair of groups
+
+`lincom()` estimates any linear combination of the coefficients, such as the
+difference between the six- and eight-cylinder adjusted means.
+
+```{r lincom}
+lincom(fit, "cylsix - cyleight")
+```
+
+## What to check
+
+- ANCOVA assumes the covariate has the same slope in every group. Test that
+  with an interaction, as the diagnostics lesson shows.
+- With unequal group sizes, sums of squares depend on the order of terms.
+  `anova_model()` reports partial sums of squares unless you ask for
+  `sequential = TRUE`.

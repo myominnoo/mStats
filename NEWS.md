@@ -1,5 +1,8 @@
 # mStats (development version)
 
+- Five new Acock, the R way vignettes: adjusted group comparisons,
+  regression diagnostics and interactions, introductory logistic regression,
+  paired and repeated measurements, and tables for categorical outcomes.
 - `stcrreg()` robust standard errors now include the correction for the
   estimated censoring distribution and match Stata's printed example.
 - `zip()` and `zinb()` take `inflate = ~ vars` for covariates in the

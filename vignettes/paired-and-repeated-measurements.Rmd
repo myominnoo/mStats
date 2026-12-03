@@ -1,0 +1,68 @@
+---
+title: "Paired and repeated measurements"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paired and repeated measurements}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+When the same people are measured twice, the two measurements are not
+independent, and the analysis must use that. This lesson, inspired by the
+paired-data material in Alan C. Acock's *A Gentle Introduction to Stata*
+(4th ed.), uses original text and code. The data are R's built-in `sleep`: extra
+hours of sleep for ten patients under two drugs.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+library(tidyr)
+```
+
+## Long to wide
+
+The data arrive in long form, one row per patient and drug. Paired commands
+want one row per patient, so reshape first.
+
+```{r wide}
+paired <- sleep |>
+  mutate(ID = as.character(ID)) |>
+  pivot_wider(names_from = group, values_from = extra, names_prefix = "drug_")
+
+paired
+```
+
+## A paired t test
+
+`ttest()` with two variables treats them as paired. It reports the mean of the
+within-patient differences, which is what matters.
+
+```{r ttest}
+ttest(paired, drug_1, drug_2)
+```
+
+Using an unpaired test on the same numbers would throw away the pairing and
+usually lose power. Compare it to see the difference.
+
+```{r unpaired}
+ttest(paired, drug_1, drug_2, unpaired = TRUE)
+```
+
+## When the differences are not normal
+
+The signed-rank test uses only the ordering of the differences.
+
+```{r signrank}
+signrank(paired, drug_1, drug_2)
+```
+
+## More than two time points
+
+Repeated-measures ANOVA is not yet part of mStats. Two practical routes are
+still available: compare each pair of occasions with the paired tests above
+(adjusting the p-values for the number of comparisons), or model the repeated
+measures with a mixed model from another package.

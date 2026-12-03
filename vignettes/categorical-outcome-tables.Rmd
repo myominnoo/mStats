@@ -1,0 +1,84 @@
+---
+title: "Tables for categorical outcomes"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tables for categorical outcomes}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Counts and percentages answer many research questions before any model is
+needed. This lesson, inspired by the cross-tabulation chapters of Alan C.
+Acock's *A Gentle Introduction to Stata* (4th ed.), uses original text and
+code. The data are `birthwt` from the MASS package.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+births <- MASS::birthwt |>
+  mutate(
+    smoke = factor(smoke, labels = c("non-smoker", "smoker")),
+    race = factor(race, labels = c("white", "black", "other")),
+    low = factor(low, labels = c("normal", "low"))
+  )
+```
+
+## One variable
+
+```{r oneway}
+births |> tab(race)
+```
+
+## Two variables
+
+A two-way table needs a row variable and a column variable. In mStats, the
+*column* variable is the grouping variable, which keeps the code a pipeline.
+Ask for row percentages to compare groups, and for a chi-squared test.
+
+```{r twoway}
+births |>
+  group_by(smoke) |>
+  tab(low, row = TRUE, chi2 = TRUE)
+```
+
+Percentages should add to 100 in the direction you want to compare. Here each
+*row* of the table is a birth-weight group, and the percentages show the share
+who smoke within it.
+
+## Three variables
+
+An earlier grouping variable gives separate panels, so you can see whether the
+association holds within each race.
+
+```{r threeway}
+births |>
+  group_by(race, smoke) |>
+  tab(low, col = TRUE)
+```
+
+## Summaries inside the table
+
+`table_stat()` puts a statistic of a numeric variable in each cell. This is the
+mean mother's weight (in pounds) for each combination.
+
+```{r table-stat}
+births |>
+  group_by(smoke) |>
+  table_stat(race, var = lwt, statistic = c("n", "mean"))
+```
+
+## Measuring the association
+
+A chi-squared test says whether an association exists, not how strong it is.
+For a 2 by 2 table, `cs()` gives the risk ratio and `cc()` the odds ratio.
+
+```{r cc}
+births |>
+  mutate(smoke_yes = smoke == "smoker", low_yes = low == "low") |>
+  cc(low_yes, smoke_yes)
+```

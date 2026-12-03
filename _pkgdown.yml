@@ -133,3 +133,8 @@ articles:
     navbar: Acock, the R way
     contents:
       - questionnaire-to-analysis-ready-data
+      - adjusted-group-comparisons
+      - regression-diagnostics-and-interactions
+      - introductory-logistic-regression
+      - paired-and-repeated-measurements
+      - categorical-outcome-tables
