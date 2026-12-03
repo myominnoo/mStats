@@ -426,6 +426,11 @@ Stata’s \[ST\] commands.
 - [`stset()`](https://myominnoo.github.io/mStats/reference/stset.md)
   [`stsplit()`](https://myominnoo.github.io/mStats/reference/stset.md) :
   Declare and split survival-time data
+- [`stdescribe()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+  [`stsum()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+  [`stir()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+  [`stptime()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+  : Describe, summarize and compare survival-time data
 - [`sts_list()`](https://myominnoo.github.io/mStats/reference/sts.md)
   [`sts_test()`](https://myominnoo.github.io/mStats/reference/sts.md)
   [`sts_graph()`](https://myominnoo.github.io/mStats/reference/sts.md)

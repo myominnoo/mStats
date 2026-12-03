@@ -2,6 +2,17 @@
 
 ## mStats 4.2.0
 
+### Development
+
+- [`stdescribe()`](https://myominnoo.github.io/mStats/reference/stsummary.md),
+  [`stsum()`](https://myominnoo.github.io/mStats/reference/stsummary.md),
+  [`stir()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+  and
+  [`stptime()`](https://myominnoo.github.io/mStats/reference/stsummary.md):
+  describe declared survival data, summarize follow-up and Kaplan–Meier
+  quartiles, compare two unadjusted incidence rates, and tabulate
+  person-time and incidence rates.
+
 Each addition is benchmarked against examples printed in Stata’s \[R\]
 and \[ST\] manuals.
 

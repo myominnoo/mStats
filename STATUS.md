@@ -162,8 +162,8 @@ NEWS.
 1.  **Vignettes for 4.2.0**: agreement and diagnostic accuracy (`kap`,
     `roctab`, `roccomp`); competing risks (`stcrreg`, `stci`).
 2.  **4.3.0 for epidemiologists**: `binreg` (risk ratios and
-    differences), Stata’s `table`, `stdescribe`, `stsum`, `stir`,
-    `stptime`, `stmh`, `ltable`, `sts generate`, `nptrend`, `reri`.
+    differences), Stata’s `table`, `stmh`, `ltable`, `sts generate`,
+    `nptrend`, `reri`.
 3.  **More models**: `probit`, `oprobit`, `cloglog`, `zip`, `zinb`,
     `tobit`, `intreg`.
 4.  **CRAN**: the check is clean. Submitting is the owner’s decision,
