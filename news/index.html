@@ -69,6 +69,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="mstats-development-version">mStats (development version)<a class="anchor" aria-label="anchor" href="#mstats-development-version"></a></h2>
 <ul><li>
+<code><a href="../reference/zero-inflated.html">zip()</a></code> and <code><a href="../reference/zero-inflated.html">zinb()</a></code> take <code>inflate = ~ vars</code> for covariates in the inflation equation; results agree with <code>pscl::zeroinfl()</code>.</li>
+<li>
 <code><a href="../reference/table_stat.html">table_stat()</a></code>: statistics for each category of a row variable, with an optional column variable from <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by()</a></code>. It covers frequencies, percentages and every <code>tabstat</code> statistic, and is the R twin of Stata’s <code>table</code>. It is named apart from <code><a href="https://rdrr.io/r/base/table.html" class="external-link">base::table</a></code>.</li>
 </ul></div>
     <div class="section level2">

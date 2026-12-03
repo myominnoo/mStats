@@ -76,10 +76,10 @@ modelled on Stata's <code>zip</code> and <code>zinb</code>.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">zip</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, irr <span class="op">=</span> <span class="cn">FALSE</span>, exposure <span class="op">=</span> <span class="cn">NULL</span>, offset <span class="op">=</span> <span class="cn">NULL</span>,</span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">zip</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, inflate <span class="op">=</span> <span class="cn">NULL</span>, irr <span class="op">=</span> <span class="cn">FALSE</span>, exposure <span class="op">=</span> <span class="cn">NULL</span>, offset <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>    vce <span class="op">=</span> <span class="st">"default"</span>, cluster <span class="op">=</span> <span class="cn">NULL</span>, weight <span class="op">=</span> <span class="cn">NULL</span>, noconstant <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
-<span><span class="fu">zinb</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, irr <span class="op">=</span> <span class="cn">FALSE</span>, exposure <span class="op">=</span> <span class="cn">NULL</span>, offset <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span><span class="fu">zinb</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, inflate <span class="op">=</span> <span class="cn">NULL</span>, irr <span class="op">=</span> <span class="cn">FALSE</span>, exposure <span class="op">=</span> <span class="cn">NULL</span>, offset <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>     vce <span class="op">=</span> <span class="st">"default"</span>, cluster <span class="op">=</span> <span class="cn">NULL</span>, weight <span class="op">=</span> <span class="cn">NULL</span>, noconstant <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>     level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -92,6 +92,10 @@ modelled on Stata's <code>zip</code> and <code>zinb</code>.</p>
 
   <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>An outcome then predictors, or an outcome formula.</p></dd>
+
+  <dt id="arg-inflate">inflate<a class="anchor" aria-label="anchor" href="#arg-inflate"></a></dt>
+<dd><p>A one-sided formula for the inflation equation, such as
+    <code>~ age + sex</code>. It always has a constant. The default is a constant only.</p></dd>
 
   <dt id="arg-irr">irr<a class="anchor" aria-label="anchor" href="#arg-irr"></a></dt>
 <dd><p>Exponentiate count-equation coefficients as incidence-rate ratios.</p></dd>
@@ -159,10 +163,26 @@ dispersion (for <code>zinb()</code>) and inflation parameters.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         AgeF1 |  -0.2847736  0.2332622  -1.22  0.222  -0.7419591    0.172412</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         AgeF2 |   0.3406617   0.230922   1.48  0.140   -0.111937   0.7932605</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         AgeF3 |   0.2746958  0.2409354   1.14  0.254   -0.197529   0.7469206</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               |   -0.280694  0.1553151  -1.81  0.071   -0.585106  0.02371801</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      /lnalpha |   -0.280694  0.1553151  -1.81  0.071   -0.585106  0.02371801</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> inflate:_cons |   -3.480038  0.8081376  -4.31  0.000   -5.063959   -1.896117</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------------------------------------------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Inflation equation contains an intercept only.</span>
+<span class="r-in"><span><span class="fu">zip</span><span class="op">(</span><span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/quine.html" class="external-link">quine</a></span>, <span class="va">Days</span>, <span class="va">Sex</span>, inflate <span class="op">=</span> <span class="op">~</span> <span class="va">Age</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Zero-inflated Poisson regression</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Number of obs = 146</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Wald chi2(1) = 29.60</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Prob &gt; chi2 = 0.0000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log likelihood = -1197.063</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          Term | Coefficient   Std. err.      z  P&gt;|.|    [95% CI          ]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (Intercept) |     2.76116  0.02865343  96.36  0.000      2.705    2.81732</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          SexM |   0.2219935   0.0408032   5.44  0.000  0.1420207  0.3019663</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> inflate:_cons |   -2.525729   0.7348469  -3.44  0.001  -3.966002  -1.085455</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> inflate:AgeF1 |  -0.1368599   0.9468842  -0.14  0.885  -1.992719   1.718999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> inflate:AgeF2 |  -0.4187117    1.032626  -0.41  0.685  -2.442622   1.605199</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> inflate:AgeF3 |  -0.2151125      1.0355  -0.21  0.835  -2.244654   1.814429</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------------</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

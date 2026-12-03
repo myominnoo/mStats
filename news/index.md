@@ -2,6 +2,11 @@
 
 ## mStats (development version)
 
+- [`zip()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
+  and
+  [`zinb()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
+  take `inflate = ~ vars` for covariates in the inflation equation;
+  results agree with `pscl::zeroinfl()`.
 - [`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md):
   statistics for each category of a row variable, with an optional
   column variable from

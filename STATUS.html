@@ -86,9 +86,10 @@
 <p>The original mStats logo was restored from the historical <code>gh-pages</code> branch in the documentation-assets directory; pkgdown uses it for the site’s social preview image. Legacy <code>NEWS.html</code>, command-inventory and benchmark-method URLs redirect to their current locations.</p>
 <p>Explicit <code>Author</code> and <code>Maintainer</code> fields supplement <code>Authors@R</code> so current R CMD check versions accept the package metadata on every CI platform. The measurement help page has one argument entry per documented interface, so R CMD check no longer reports an Rd usage warning. The Acock questionnaire vignette calls <code><a href="reference/measurement.html">mStats::alpha()</a></code> explicitly, avoiding a conflicting <code><a href="reference/measurement.html">alpha()</a></code> brought in by the vignette-rendering environment. GitHub Actions cancels superseded same-branch package-check and pkgdown runs, so the latest commit reaches the CI matrix without waiting behind older pushes. The survival help pages document every formal argument, and <code>cran-comments.md</code> is excluded from the source package, preventing the R CMD check warnings identified by the 3 December CI run.</p>
 <p>AGENTS.md now tells agents to write a “Work in progress” handoff summary here when they are about to hit the usage limit. No such section is open.</p>
-<p>On 3 December 2026 the full verification ran clean on a machine with Pandoc 3.14 and the benchmark reference packages installed: <code>verify.R full</code> all passed, <code>check_pkgdown()</code> found no problems, and <code>benchmarks/run.R</code> reported 1773 matches, 30 known differences and 0 unexplained, of 1803 checks. The earlier 1775-check total predates the zero-inflated, censored and <code>stmh</code> blocks; the 28 added checks all match, so nothing regressed. <code>RESULTS.md</code> and the results CSVs were regenerated and committed.</p>
+<p>On 3 December 2026 the full verification ran clean on a machine with Pandoc 3.14 and the benchmark reference packages installed: <code>verify.R full</code> all passed, <code>check_pkgdown()</code> found no problems, and <code>benchmarks/run.R</code> reported 1797 matches, 30 known differences and 0 unexplained, of 1827 checks. The earlier 1775-check total predates the zero-inflated, censored and <code>stmh</code> blocks; the 28 added checks all match, so nothing regressed. <code>RESULTS.md</code> and the results CSVs were regenerated and committed.</p>
 <p>The logo lives in <code>pkgdown/assets/logo.png</code> (original) and <code>man/figures/logo.png</code> (240 px, used by the README and pkgdown). The README header carries badges for R CMD check, pkgdown, release, CRAN, licence, last commit, issues and lifecycle. The CRAN badge shows the old 3.x version until 4.x is submitted.</p>
 <p><code><a href="reference/table_stat.html">table_stat()</a></code> gives frequencies, percentages and any <code>tabstat</code> statistic by row category, with a column variable from <code>group_by()</code>. The package version is now <code>4.2.0.9000</code> and NEWS has a development section. The pkgdown theme uses the logo’s navy (<code>#203864</code>) as its primary colour and has a light/dark switch.</p>
+<p>The DESCRIPTION <code>Author</code> field now equals the one derived from <code>Authors@R</code>, so the CRAN Author NOTE is gone; the only local <code>--as-cran</code> NOTE is the development version number.</p>
 </div>
 <div class="section level2">
 <h2 id="where-things-stand">Where things stand<a class="anchor" aria-label="anchor" href="#where-things-stand"></a></h2>
@@ -106,7 +107,7 @@
 <td>
 <code>R CMD check</code> on Windows, macOS and Ubuntu (release, devel, oldrel-1)</td>
 </tr><tr><td>Accuracy</td>
-<td>1803 benchmark checks: 1773 match, 30 known differences, 0 unexplained</td>
+<td>1827 benchmark checks: 1797 match, 30 known differences, 0 unexplained</td>
 </tr><tr><td>CRAN</td>
 <td>Not submitted. CRAN still has an old 3.x release</td>
 </tr></tbody></table></div>
@@ -188,9 +189,9 @@
 <h2 id="where-we-go-next">Where we go next<a class="anchor" aria-label="anchor" href="#where-we-go-next"></a></h2>
 <p>In order of value. Each new command follows the same cycle: find the example printed in the Stata manual, add a benchmark block, write the command, then the help page, tests, journey, <code>_pkgdown.yml</code> entry and NEWS.</p>
 <ol style="list-style-type: decimal"><li>
-<strong>4.3.0</strong>: <code><a href="reference/table_stat.html">table_stat()</a></code> (Stata’s <code>table</code>) is in as development work; it is checked against base R, not a Stata manual example, so find a printed example and add a benchmark block. Then pick the rest of 4.3.0 and release.</li>
+<strong>4.3.0</strong>: <code><a href="reference/table_stat.html">table_stat()</a></code> (Stata’s <code>table</code>) is in as development work and matches the 24 values printed in [R] table’s layout examples (benchmark block <code>table-1</code>). Pick the rest of 4.3.0 and release.</li>
 <li>
-<strong>More models</strong>: extend <code>zip</code> and <code>zinb</code> with covariates in the inflation equation when a Stata-compatible interface is designed.</li>
+<strong>More models</strong>: <code>zip</code>/<code>zinb</code> take <code>inflate = ~ vars</code> (done, checked against <code>pscl::zeroinfl</code>). Next: other count or censored models.</li>
 <li>
 <strong>CRAN</strong>: the check is clean. Submitting is the owner’s decision, since it publishes under their name. <code>cran-comments.md</code> is prepared; a win-builder R-devel check was submitted on 3 December 2026. Review its emailed result before deciding whether to submit.</li>
 <li>
