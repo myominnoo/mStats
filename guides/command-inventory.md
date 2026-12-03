@@ -16,7 +16,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | Manual | mStats | R | next | later | out of scope |
 |---|---|---|---|---|---|
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
-| [R] Base reference | 41 | 32 | 37 | 144 | 46 |
+| [R] Base reference | 46 | 32 | 32 | 144 | 46 |
 | [ST] Survival analysis | 11 | 0 | 14 | 13 | 0 |
 
 ## [D] Data management
@@ -430,13 +430,13 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `sureg postestimation` | later |  |
 | `swilk` | R | `stats::shapiro.test()` |
 | `symmetry` | next |  |
-| `table` | next |  |
+| `table` | mStats | `table_stat` |
 | `table hypothesis tests` | later |  |
-| `table multiway` | next |  |
-| `table oneway` | next |  |
+| `table multiway` | mStats | `table_stat` |
+| `table oneway` | mStats | `table_stat` |
 | `table regression` | later |  |
-| `table summary` | next |  |
-| `table twoway` | next |  |
+| `table summary` | mStats | `table_stat` |
+| `table twoway` | mStats | `table_stat` |
 | `tabstat` | mStats | `tabstat` |
 | `tabulate oneway` | mStats | `tab` |
 | `tabulate twoway` | mStats | `tab (grouped)` |

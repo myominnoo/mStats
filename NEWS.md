@@ -1,3 +1,10 @@
+# mStats (development version)
+
+- `table_stat()`: statistics for each category of a row variable, with an
+  optional column variable from `group_by()`. It covers frequencies,
+  percentages and every `tabstat` statistic, and is the R twin of Stata's
+  `table`. It is named apart from `base::table`.
+
 # mStats 4.2.0
 
 ## Development

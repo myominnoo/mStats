@@ -79,6 +79,9 @@ stopifnot(all.equal(x$stats$chi2, unname(reference$statistic)),
 journey("tabstat", tabstat(dplyr::group_by(mtcars, am), mpg, wt, hp,
                            statistics = c("n", "mean", "sd", "median")))
 
+journey("table_stat", table_stat(dplyr::group_by(mtcars, am), cyl, var = mpg,
+                                 statistic = c("n", "mean")))
+
 # phase 2 ----------------------------------------------------------------------
 
 small <- data.frame(id = 1:4, site = c("b", "a", "b", "a"),

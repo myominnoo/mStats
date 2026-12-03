@@ -2,6 +2,10 @@ url: https://myominnoo.github.io/mStats/
 
 template:
   bootstrap: 5
+  light-switch: true
+  bslib:
+    primary: "#203864"
+    link-color: "#203864"
   opengraph:
     image:
       src: logo.png
@@ -22,6 +26,7 @@ reference:
       - summ
       - tab
       - tabstat
+      - table_stat
       - dtable
       - count_obs
       - list_obs
