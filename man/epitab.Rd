@@ -40,6 +40,8 @@ reri(data, outcome, exposure1, exposure2)
   \item{n1, n0}{Exposed and unexposed person-time.}
   \item{case_exposed, control_exposed}{Exposure of the case and of its
     matched control, one pair per row.}
+  \item{outcome}{Binary outcome for \code{reri()}.}
+  \item{exposure1, exposure2}{The two binary exposures for \code{reri()}.}
   \item{standard}{\code{"istandard"}, \code{"estandard"} or the name of a
     weight variable.}
   \item{ird, rd}{Standardize rate or risk differences instead of ratios.}
