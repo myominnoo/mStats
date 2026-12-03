@@ -181,6 +181,35 @@ Still on the "next" list: `probit`, `oprobit`, `cloglog`, `binreg`, `zip`,
 `icc`, `stdescribe`, `stsum`, `stir`, `stptime`, `stmh`, `stmc`, `ltable`,
 `sts generate`, `stcurve` and `stvary`.
 
+## Future vignette series: Acock, the R way
+
+Alan C. Acock's *A Gentle Introduction to Stata* (fourth edition) is a
+planned second source collection, distinct from the UCLA OARC command-learning
+series. Teach its analysis workflows in idiomatic R; do not translate chapters,
+copy its prose or code, or redistribute its Stata Press datasets.
+
+Build the series in this order:
+
+1. **From questionnaire to analysis-ready data**: coding plans, labelled
+   factors, reverse scoring, explicit missing-data rules and scale construction.
+2. **ANOVA, ANCOVA and adjusted comparisons**: `oneway()`, `anova_model()`,
+   regression, `margins()` and `marginsplot()`.
+3. **Multiple regression: diagnostics, interactions and nonlinear effects**:
+   fit a model, check it, then communicate adjusted effects.
+4. **Logistic regression: odds ratios to predicted probabilities**: a
+   beginner-oriented companion to the existing model-checking vignette.
+5. **Paired data and repeated measurements**: choose wide or long data,
+   reshape when needed and use paired inference; add a full repeated-measures
+   example only after that support exists.
+6. **Tables for categorical outcomes**: percentages, chi-squared tests,
+   odds/risk measures and plain-language reporting.
+
+Before writing the later lessons, assess these package additions: `esize()` for
+effect sizes, `icc()` for agreement/reliability, Cronbach's `alpha()` for
+multi-item scales, and repeated-measures ANOVA. Multiple imputation and SEM
+are useful but are separate, substantial projects rather than prerequisites for
+the initial series.
+
 ## Phases
 
 | Phase | Scope | Commands |

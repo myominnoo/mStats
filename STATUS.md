@@ -152,6 +152,21 @@ command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
    win-builder check first.
 4. **Close known differences**: Stata's exact variance for `stcrreg`.
 
+## Planned vignette series
+
+After the UCLA OARC series, build an **Acock, the R way** collection based on
+Alan C. Acock's *A Gentle Introduction to Stata* (fourth edition). It must use
+original prose, R-first examples and independently available data; do not copy
+the book's prose, code or Stata Press datasets.
+
+The sequence is: questionnaire-to-analysis-ready data; ANOVA/ANCOVA and
+adjusted comparisons; regression diagnostics, interactions and nonlinear
+effects; introductory logistic regression; paired/repeated data; and
+categorical-outcome tables. Existing functions support the first four in broad
+outline. Consider `esize()`, `icc()`, Cronbach's `alpha()`, and
+repeated-measures ANOVA before lessons that need them. Multiple imputation and
+SEM are deliberately deferred as larger projects.
+
 The full candidate list is the "next" rows of the
 [command inventory](guides/command-inventory.md). When something here is
 done, update this file in the same commit.
