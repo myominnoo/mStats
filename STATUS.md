@@ -42,7 +42,7 @@ when they are about to hit the usage limit. No such section is open.
 On 3 December 2026 the full verification ran clean on a machine with Pandoc
 3.14 and the benchmark reference packages installed: `verify.R full` all
 passed, `check_pkgdown()` found no problems, and `benchmarks/run.R` reported
-1773 matches, 30 known differences and 0 unexplained, of 1803 checks. The
+1797 matches, 30 known differences and 0 unexplained, of 1827 checks. The
 earlier 1775-check total predates the zero-inflated, censored and `stmh`
 blocks; the 28 added checks all match, so nothing regressed. `RESULTS.md` and
 the results CSVs were regenerated and committed.
@@ -57,6 +57,10 @@ category, with a column variable from `group_by()`. The package version is now
 `4.2.0.9000` and NEWS has a development section. The pkgdown theme uses the
 logo's navy (`#203864`) as its primary colour and has a light/dark switch.
 
+The DESCRIPTION `Author` field now equals the one derived from `Authors@R`, so
+the CRAN Author NOTE is gone; the only local `--as-cran` NOTE is the
+development version number.
+
 ## Where things stand
 
 | | |
@@ -65,7 +69,7 @@ logo's navy (`#203864`) as its primary colour and has a light/dark switch.
 | Branches | `main` only. `gh-pages` holds the built website; leave it to the pkgdown workflow |
 | Website | <https://myominnoo.github.io/mStats/>, rebuilt on every push to `main` |
 | CI | `R CMD check` on Windows, macOS and Ubuntu (release, devel, oldrel-1) |
-| Accuracy | 1803 benchmark checks: 1773 match, 30 known differences, 0 unexplained |
+| Accuracy | 1827 benchmark checks: 1797 match, 30 known differences, 0 unexplained |
 | CRAN | Not submitted. CRAN still has an old 3.x release |
 
 ## What has been done
@@ -195,9 +199,9 @@ In order of value. Each new command follows the same cycle: find the
 example printed in the Stata manual, add a benchmark block, write the
 command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
 
-1. **4.3.0**: `table_stat()` (Stata's `table`) is in as development work; it is
-   checked against base R, not a Stata manual example, so find a printed
-   example and add a benchmark block. Then pick the rest of 4.3.0 and release.
+1. **4.3.0**: `table_stat()` (Stata's `table`) is in as development work and matches the
+   24 values printed in [R] table's layout examples (benchmark block
+   `table-1`). Pick the rest of 4.3.0 and release.
 2. **More models**: extend `zip` and `zinb` with covariates in the inflation
    equation when a Stata-compatible interface is designed.
 3. **CRAN**: the check is clean. Submitting is the owner's decision, since

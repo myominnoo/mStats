@@ -18,3 +18,17 @@ block("stsummary-1", "stdescribe/stsum/stir/stptime", "[ST] stdescribe, stsum, s
   p <- stptime(s)$table
   stata("stptime", c("9118", "36", ".0039482"), c(p$person_time, p$failures, p$rate))
 })
+
+block("table-1", "table_stat", "[R] table, layout examples", {
+  d <- stata_data("auto")
+  lo <- table_stat(d, rep78, var = mpg, statistic = "min")$table
+  hi <- table_stat(d, rep78, var = mpg, statistic = "max")$table
+  stata("min mpg", c("18", "14", "12", "14", "17", "12"), lo$min)
+  stata("max mpg", c("24", "24", "29", "30", "41", "41"), hi$max)
+  m <- table_stat(d, rep78, var = mpg, statistic = "mean")$table
+  stata("mean mpg", c("21", "19.125", "19.43333", "21.66667", "27.36364", "21.28986"),
+        m$mean)
+  p <- table_stat(d, rep78, var = price, statistic = "mean")$table
+  stata("mean price", c("4564.5", "5967.625", "6429.233", "6071.5", "5913", "6146.043"),
+        p$mean)
+})

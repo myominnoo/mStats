@@ -2,7 +2,7 @@ Package: mStats
 Type: Package
 Title: Stata-Style Commands for Epidemiological and Statistical Analysis
 Version: 4.2.0.9000
-Author: Myo Minn Oo [aut, cre]
+Author: Myo Minn Oo [aut, cre] (ORCID: <https://orcid.org/0000-0003-4089-016X>)
 Maintainer: Myo Minn Oo <dr.myominnoo@gmail.com>
 Authors@R:
     c(person(given = "Myo Minn",

@@ -11,7 +11,7 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1607 | 1577 | 30 | 0 |
+| Stata manual | 1631 | 1601 | 30 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
 | R package or base R | 38 | 38 | 0 | 0 |
 
@@ -20,7 +20,7 @@ examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1646 | 1618 | 28 | 0 |
+| Development cases | 1670 | 1642 | 28 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -93,6 +93,7 @@ examples not used to build them.
 | `stset`, `stsplit` | Stata manual | 16 | 16 | 0 | 0 |
 | `summ` | Stata manual; NIST certified | 54 | 54 | 0 | 0 |
 | `tab` | Stata manual | 53 | 53 | 0 | 0 |
+| `table_stat` | Stata manual | 24 | 24 | 0 | 0 |
 | `tabodds` | Stata manual | 61 | 61 | 0 | 0 |
 | `tabstat` | Stata manual | 8 | 8 | 0 | 0 |
 | `test_parm` | Stata manual | 14 | 14 | 0 | 0 |
@@ -196,14 +197,14 @@ which usually computes less than the mStats command.
 
 | command | rows | seconds | reference |
 |---|---|---|---|
-| describe | 1000 | 0.001 |  |
+| describe | 1000 | 0.000 |  |
 | codebook | 1000 | 0.010 |  |
 | summ, detail | 1000 | 0.002 | 0.000 |
 | tab | 1000 | 0.002 | 0.000 |
 | tabstat | 1000 | 0.003 |  |
-| collapse_data | 1000 | 0.003 | 0.001 |
+| collapse_data | 1000 | 0.002 | 0.000 |
 | merge_data | 1000 | 0.001 | 0.001 |
-| cc | 1000 | 0.004 | 0.001 |
+| cc | 1000 | 0.004 | 0.000 |
 | ttest | 1000 | 0.001 | 0.001 |
 | ranksum | 1000 | 0.001 | 0.001 |
 | anova_model | 1000 | 0.002 | 0.001 |
@@ -211,8 +212,8 @@ which usually computes less than the mStats command.
 | regress | 1000 | 0.001 | 0.001 |
 | logit | 1000 | 0.002 | 0.001 |
 | poisson_reg | 1000 | 0.002 | 0.001 |
-| nbreg | 1000 | 0.005 | 0.009 |
-| ologit | 1000 | 0.007 | 0.006 |
+| nbreg | 1000 | 0.004 | 0.009 |
+| ologit | 1000 | 0.008 | 0.006 |
 | mlogit | 1000 | 0.002 | 0.002 |
 | clogit_reg | 1000 | 0.005 |  |
 | margins, dydx | 1000 | 0.002 |  |
@@ -221,29 +222,29 @@ which usually computes less than the mStats command.
 | sts_test | 1000 | 0.001 | 0.001 |
 | sts_list | 1000 | 0.001 | 0.001 |
 | describe | 100000 | 0.001 |  |
-| codebook | 100000 | 0.085 |  |
-| summ, detail | 100000 | 0.024 | 0.004 |
-| tab | 100000 | 0.010 | 0.003 |
+| codebook | 100000 | 0.090 |  |
+| summ, detail | 100000 | 0.027 | 0.004 |
+| tab | 100000 | 0.012 | 0.004 |
 | tabstat | 100000 | 0.014 |  |
-| collapse_data | 100000 | 0.011 | 0.024 |
-| merge_data | 100000 | 0.035 | 0.103 |
-| cc | 100000 | 0.097 | 0.004 |
+| collapse_data | 100000 | 0.012 | 0.025 |
+| merge_data | 100000 | 0.036 | 0.091 |
+| cc | 100000 | 0.096 | 0.005 |
 | ttest | 100000 | 0.005 | 0.008 |
-| ranksum | 100000 | 0.015 | 0.096 |
-| anova_model | 100000 | 0.056 | 0.016 |
-| pwcorr | 100000 | 0.011 | 0.001 |
-| regress | 100000 | 0.029 | 0.021 |
-| logit | 100000 | 0.054 | 0.072 |
-| poisson_reg | 100000 | 0.069 | 0.086 |
-| nbreg | 100000 | 0.302 | 0.586 |
-| ologit | 100000 | 0.648 | 0.605 |
-| mlogit | 100000 | 0.175 | 0.265 |
-| clogit_reg | 100000 | 0.340 |  |
-| margins, dydx | 100000 | 0.030 |  |
-| stcox | 100000 | 0.213 | 0.126 |
-| streg | 100000 | 0.303 | 0.146 |
-| sts_test | 100000 | 0.024 | 0.067 |
-| sts_list | 100000 | 0.024 | 0.068 |
+| ranksum | 100000 | 0.016 | 0.071 |
+| anova_model | 100000 | 0.065 | 0.018 |
+| pwcorr | 100000 | 0.012 | 0.001 |
+| regress | 100000 | 0.031 | 0.020 |
+| logit | 100000 | 0.058 | 0.075 |
+| poisson_reg | 100000 | 0.071 | 0.092 |
+| nbreg | 100000 | 0.325 | 0.682 |
+| ologit | 100000 | 0.731 | 0.657 |
+| mlogit | 100000 | 0.174 | 0.269 |
+| clogit_reg | 100000 | 0.354 |  |
+| margins, dydx | 100000 | 0.035 |  |
+| stcox | 100000 | 0.225 | 0.135 |
+| streg | 100000 | 0.408 | 0.161 |
+| sts_test | 100000 | 0.027 | 0.071 |
+| sts_list | 100000 | 0.027 | 0.073 |
 
 ## Cases and their sources
 
@@ -380,12 +381,13 @@ which usually computes less than the mStats command.
 | stcrreg-1 | stcrreg | [ST] stcrreg, example 1 |
 | margins-contrast-1 | margins | [R] logit postestimation, margins r.smoke, contrast |
 | stsummary-1 | stdescribe/stsum/stir/stptime | [ST] stdescribe, stsum, stir |
+| table-1 | table_stat | [R] table, layout examples |
 
 ## Package versions
 
 | Package | Version |
 |---|---|
-| mStats | 4.2.0 |
+| mStats | 4.2.0.9000 |
 | survival | 3.8.3 |
 | haven | 2.5.5 |
 | MASS | 7.3.65 |
