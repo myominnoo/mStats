@@ -78,7 +78,7 @@ value justify combining clearly different questions. `item = TRUE` reports an
 item-rest correlation and the alpha that would result if an item were removed.
 
 ```{r reliability}
-alpha(analysis_data, support_1, support_2, support_3, item = TRUE)
+mStats::alpha(analysis_data, support_1, support_2, support_3, item = TRUE)
 ```
 
 `alpha()` uses complete records, so its observation count is a useful audit
