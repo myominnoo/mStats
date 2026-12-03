@@ -2,11 +2,15 @@
 
 ## mStats (development version)
 
+- [`stcrreg()`](https://myominnoo.github.io/mStats/reference/stcox.md)
+  robust standard errors now include the correction for the estimated
+  censoring distribution and match Stata’s printed example.
 - [`zip()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
   and
   [`zinb()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
   take `inflate = ~ vars` for covariates in the inflation equation;
-  results agree with `pscl::zeroinfl()`.
+  results agree with
+  [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html).
 - [`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md):
   statistics for each category of a row variable, with an optional
   column variable from

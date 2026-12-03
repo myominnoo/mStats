@@ -90,6 +90,7 @@
 <p>The logo lives in <code>pkgdown/assets/logo.png</code> (original) and <code>man/figures/logo.png</code> (240 px, used by the README and pkgdown). The README header carries badges for R CMD check, pkgdown, release, CRAN, licence, last commit, issues and lifecycle. The CRAN badge shows the old 3.x version until 4.x is submitted.</p>
 <p><code><a href="reference/table_stat.html">table_stat()</a></code> gives frequencies, percentages and any <code>tabstat</code> statistic by row category, with a column variable from <code>group_by()</code>. The package version is now <code>4.2.0.9000</code> and NEWS has a development section. The pkgdown theme uses the logo’s navy (<code>#203864</code>) as its primary colour and has a light/dark switch.</p>
 <p>The DESCRIPTION <code>Author</code> field now equals the one derived from <code>Authors@R</code>, so the CRAN Author NOTE is gone; the only local <code>--as-cran</code> NOTE is the development version number.</p>
+<p><code><a href="reference/stcox.html">stcrreg()</a></code> now computes Fine and Gray’s variance with the censoring-weight correction (cumulative-sum implementation in <code>fine_gray_scores()</code>), written from the formulas in Stata’s [ST] stcrreg methods; its known difference is removed.</p>
 </div>
 <div class="section level2">
 <h2 id="where-things-stand">Where things stand<a class="anchor" aria-label="anchor" href="#where-things-stand"></a></h2>
@@ -107,7 +108,7 @@
 <td>
 <code>R CMD check</code> on Windows, macOS and Ubuntu (release, devel, oldrel-1)</td>
 </tr><tr><td>Accuracy</td>
-<td>1827 benchmark checks: 1797 match, 30 known differences, 0 unexplained</td>
+<td>1827 benchmark checks: 1801 match, 26 known differences, 0 unexplained</td>
 </tr><tr><td>CRAN</td>
 <td>Not submitted. CRAN still has an old 3.x release</td>
 </tr></tbody></table></div>
@@ -177,7 +178,7 @@
 <div class="section level2">
 <h2 id="known-gaps-and-differences">Known gaps and differences<a class="anchor" aria-label="anchor" href="#known-gaps-and-differences"></a></h2>
 <ul><li>
-<code><a href="reference/stcox.html">stcrreg()</a></code> robust standard errors agree with Stata’s to 3–4 significant digits; coefficients match exactly. No delayed entry.</li>
+<code><a href="reference/stcox.html">stcrreg()</a></code> has no delayed entry or weights. Its robust variance includes the censoring-distribution correction and matches Stata’s example to 6 digits.</li>
 <li>
 <code><a href="reference/oneway.html">anova_model()</a></code> partial sums of squares can differ from Stata’s with an empty cell (it warns).</li>
 <li>
@@ -191,11 +192,11 @@
 <ol style="list-style-type: decimal"><li>
 <strong>4.3.0</strong>: <code><a href="reference/table_stat.html">table_stat()</a></code> (Stata’s <code>table</code>) is in as development work and matches the 24 values printed in [R] table’s layout examples (benchmark block <code>table-1</code>). Pick the rest of 4.3.0 and release.</li>
 <li>
-<strong>More models</strong>: <code>zip</code>/<code>zinb</code> take <code>inflate = ~ vars</code> (done, checked against <code>pscl::zeroinfl</code>). Next: other count or censored models.</li>
+<strong>More models</strong>: <code>zip</code>/<code>zinb</code> take <code>inflate = ~ vars</code> (done, checked against <code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl</a></code>). Next: other count or censored models.</li>
 <li>
 <strong>CRAN</strong>: the check is clean. Submitting is the owner’s decision, since it publishes under their name. <code>cran-comments.md</code> is prepared; a win-builder R-devel check was submitted on 3 December 2026. Review its emailed result before deciding whether to submit.</li>
 <li>
-<strong>Close known differences</strong>: Stata’s exact variance for <code>stcrreg</code>.</li>
+<strong>Close known differences</strong>: 26 remain; most are Stata stopping its iterations at a looser tolerance. <code>stcrreg</code>’s variance is now exact.</li>
 </ol></div>
 <div class="section level2">
 <h2 id="planned-vignette-series">Planned vignette series<a class="anchor" aria-label="anchor" href="#planned-vignette-series"></a></h2>
