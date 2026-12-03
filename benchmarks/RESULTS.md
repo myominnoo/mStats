@@ -172,6 +172,63 @@ none.
 | SmLs08 | oneway | 3.3 | 3 |
 | SmLs09 | oneway | 3.3 | 3 |
 
+## Speed
+
+Median elapsed time of three runs on the machine above; timings depend
+on the computer. `reference` is the closest base R or package call,
+which usually computes less than the mStats command.
+
+| command | rows | seconds | reference |
+|---|---|---|---|
+| describe | 1000 | 0.000 |  |
+| codebook | 1000 | 0.014 |  |
+| summ, detail | 1000 | 0.003 | 0.001 |
+| tab | 1000 | 0.003 | 0.000 |
+| tabstat | 1000 | 0.004 |  |
+| collapse_data | 1000 | 0.004 | 0.001 |
+| merge_data | 1000 | 0.001 | 0.001 |
+| cc | 1000 | 0.005 | 0.001 |
+| ttest | 1000 | 0.002 | 0.000 |
+| ranksum | 1000 | 0.001 | 0.001 |
+| anova_model | 1000 | 0.003 | 0.001 |
+| pwcorr | 1000 | 0.001 | 0.000 |
+| regress | 1000 | 0.001 | 0.001 |
+| logit | 1000 | 0.002 | 0.002 |
+| poisson_reg | 1000 | 0.002 | 0.002 |
+| nbreg | 1000 | 0.006 | 0.014 |
+| ologit | 1000 | 0.009 | 0.008 |
+| mlogit | 1000 | 0.003 | 0.003 |
+| clogit_reg | 1000 | 0.006 |  |
+| margins, dydx | 1000 | 0.002 |  |
+| stcox | 1000 | 0.004 | 0.003 |
+| streg | 1000 | 0.007 | 0.003 |
+| sts_test | 1000 | 0.002 | 0.001 |
+| sts_list | 1000 | 0.001 | 0.001 |
+| describe | 100000 | 0.001 |  |
+| codebook | 100000 | 0.104 |  |
+| summ, detail | 100000 | 0.028 | 0.007 |
+| tab | 100000 | 0.014 | 0.004 |
+| tabstat | 100000 | 0.017 |  |
+| collapse_data | 100000 | 0.014 | 0.024 |
+| merge_data | 100000 | 0.046 | 0.113 |
+| cc | 100000 | 0.110 | 0.006 |
+| ttest | 100000 | 0.006 | 0.003 |
+| ranksum | 100000 | 0.017 | 0.088 |
+| anova_model | 100000 | 0.115 | 0.030 |
+| pwcorr | 100000 | 0.014 | 0.002 |
+| regress | 100000 | 0.040 | 0.021 |
+| logit | 100000 | 0.071 | 0.087 |
+| poisson_reg | 100000 | 0.096 | 0.105 |
+| nbreg | 100000 | 0.436 | 0.915 |
+| ologit | 100000 | 0.854 | 0.818 |
+| mlogit | 100000 | 0.206 | 0.392 |
+| clogit_reg | 100000 | 0.475 |  |
+| margins, dydx | 100000 | 0.040 |  |
+| stcox | 100000 | 0.285 | 0.164 |
+| streg | 100000 | 0.359 | 0.213 |
+| sts_test | 100000 | 0.031 | 0.087 |
+| sts_list | 100000 | 0.030 | 0.091 |
+
 ## Cases and their sources
 
 | Case | Command | Source |
