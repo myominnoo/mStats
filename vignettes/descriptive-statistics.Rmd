@@ -37,8 +37,9 @@ The module uses Stata's `auto` data, which has 74 cars and 12 variables.
 Stata loads it with `sysuse auto`. In R, read the file from Stata Press with
 haven:
 
-```{r load}
+```{r load, message = FALSE}
 library(mStats)
+library(dplyr)
 auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
 ```
 
@@ -104,13 +105,11 @@ tab(auto, foreign)
 
 ### Several one-way tables
 
-Stata's `tab1 rep78 foreign` makes one table per variable. mStats has no
-`tab1`, but a loop does the same:
+Stata's `tab1 rep78 foreign` makes one table per variable. `tab()` does this
+whenever you give it more than one variable:
 
 ```{r tab1}
-for (name in c("rep78", "foreign")) {
-  print(tab(auto, all_of(name)))
-}
+tab(auto, rep78, foreign)
 ```
 
 ### Table with a bar plot
@@ -125,11 +124,14 @@ cat(paste0(x$table$value, " | ", strrep("*", x$table$freq)), sep = "\n")
 
 ### Two-way tables
 
-Give two variables for a cross-tabulation. The first one runs down the rows and
-the second across the columns.
+For a cross-tabulation, group the data by the variable you want across the
+columns, then tabulate the one you want down the rows. This is Stata's
+`tabulate rep78 foreign`:
 
 ```{r tab-twoway}
-tab(auto, rep78, foreign)
+auto |>
+  group_by(foreign) |>
+  tab(rep78)
 ```
 
 ### Column percentages
@@ -138,9 +140,13 @@ Stata's `column` option is `col = TRUE`. Add `nofreq = TRUE` to show only the
 percentages. As in Stata, the order of the options makes no difference.
 
 ```{r tab-column}
-tab(auto, rep78, foreign, col = TRUE)
-tab(auto, rep78, foreign, col = TRUE, nofreq = TRUE)
-tab(auto, rep78, foreign, nofreq = TRUE, col = TRUE)
+auto |>
+  group_by(foreign) |>
+  tab(rep78, col = TRUE)
+
+auto |>
+  group_by(foreign) |>
+  tab(rep78, col = TRUE, nofreq = TRUE)
 ```
 
 ## Summary statistics
@@ -167,11 +173,11 @@ summ(auto, mpg, detail = TRUE)
 ### Summaries by group
 
 In Stata you `sort foreign` and then run `by foreign: summarize mpg`. In R,
-group the data with `dplyr::group_by()` first. No sorting is needed.
+group the data with `group_by()` first. No sorting is needed.
 
-```{r summ-by, eval = !is.null(auto) && requireNamespace("dplyr", quietly = TRUE)}
+```{r summ-by}
 auto |>
-  dplyr::group_by(foreign) |>
+  group_by(foreign) |>
   summ(mpg)
 ```
 
@@ -195,8 +201,8 @@ tabstat(auto, price, statistics = c("mean", "sd", "n"), by = rep78)
 | `inspect` | `inspect(auto)` |
 | `list make mpg in 1/10` | `list_obs(auto, make, mpg, rows = 1:10)` |
 | `tabulate rep78` | `tab(auto, rep78)` |
-| `tab1 rep78 foreign` | a loop over `tab()` |
-| `tabulate rep78 foreign, column` | `tab(auto, rep78, foreign, col = TRUE)` |
+| `tab1 rep78 foreign` | `tab(auto, rep78, foreign)` |
+| `tabulate rep78 foreign, column` | `auto \|> group_by(foreign) \|> tab(rep78, col = TRUE)` |
 | `summarize mpg, detail` | `summ(auto, mpg, detail = TRUE)` |
-| `by foreign: summarize mpg` | `auto \|> dplyr::group_by(foreign) \|> summ(mpg)` |
+| `by foreign: summarize mpg` | `auto \|> group_by(foreign) \|> summ(mpg)` |
 | `tabulate foreign, summarize(mpg)` | `tabstat(auto, mpg, statistics = c("mean", "sd", "n"), by = foreign)` |

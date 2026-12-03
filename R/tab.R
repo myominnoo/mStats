@@ -1,4 +1,9 @@
-# tab: modelled on Stata's `tabulate`, one-way and two-way.
+# tab: modelled on Stata's `tabulate`.
+#
+# Each variable gets its own one-way table, as Stata's tab1 does. For two-way
+# tables, group the data first: the last grouping variable runs across the
+# columns, and any earlier grouping variables split the output into panels,
+# as `by a: tabulate b c` does.
 
 tab <- function(data, ..., missing = FALSE, sort = FALSE, nolabel = FALSE,
                 row = FALSE, col = FALSE, cell = FALSE, expected = FALSE,
@@ -11,37 +16,56 @@ tab <- function(data, ..., missing = FALSE, sort = FALSE, nolabel = FALSE,
                   exact = exact)
   check_flags(options)
   positions <- select_columns(data, ...)
-  if (!length(positions) %in% 1:2) {
-    stop("`tab` takes one or two variables", call. = FALSE)
-  }
-  two_way <- length(positions) == 2L
+  if (!length(positions)) stop("`tab` needs at least one variable", call. = FALSE)
+
+  by <- if (inherits(data, "grouped_df")) dplyr::group_vars(data) else character()
+  two_way <- length(by) > 0L
+  across <- if (two_way) by[length(by)]
   pairs <- c("row", "col", "cell", "expected", "chi2", "lrchi2", "V", "exact")
   if (!two_way && any(unlist(options[pairs]))) {
-    stop("'", pairs[unlist(options[pairs])][1], "' needs two variables",
-         call. = FALSE)
+    stop("'", pairs[unlist(options[pairs])][1], "' needs a two-way table: ",
+         "group the data with dplyr::group_by() first", call. = FALSE)
   }
-  if (two_way && sort) stop("'sort' needs one variable", call. = FALSE)
+  if (two_way && sort) stop("'sort' is for one-way tables", call. = FALSE)
+  positions <- positions[!names(data)[positions] %in% by]
+  if (!length(positions)) {
+    stop("tabulate a variable other than the grouping variables", call. = FALSE)
+  }
 
-  categories <- lapply(positions, function(i) {
-    categorise(data[[i]], names(data)[i], nolabel)
+  # panels come from the grouping variables before the last one
+  # (dplyr is only needed, and only called, for grouped data)
+  panels <- if (two_way) dplyr::ungroup(data) else data
+  if (length(by) > 1L) {
+    panels <- dplyr::group_by(panels, dplyr::across(dplyr::all_of(by[-length(by)])))
+  }
+  if (two_way) {
+    columns <- categorise(data[[across]], across, nolabel)
+  }
+  pieces <- lapply(positions, function(i) {
+    name <- names(data)[i]
+    category <- categorise(data[[i]], name, nolabel)
+    result <- by_group(panels, function(rows) {
+      report <- if (two_way) {
+        two_way_table(list(category, columns), rows, options)
+      } else {
+        one_way_table(category, rows, options)
+      }
+      c(report, list(variables = c(name, across)))
+    })
+    result$table <- cbind(variable = rep(name, nrow(result$table)),
+                          result$table)
+    result
   })
-  result <- by_group(data, function(rows) {
-    if (two_way) {
-      two_way_table(categories, rows, options)
-    } else {
-      one_way_table(categories[[1]], rows, options)
-    }
+  reports <- unlist(lapply(pieces, `[[`, "reports"), recursive = FALSE)
+  stats <- lapply(reports, function(r) {
+    if (!is.null(r$stats)) cbind(variable = r$variables[1], r$stats)
   })
-  stats <- lapply(result$reports, `[[`, "stats")
-  if (!is.null(attr(data, "groups")) && length(stats)) {
-    stats <- do.call(rbind, stats)
-  } else if (length(stats)) {
-    stats <- stats[[1]]
-  } else stats <- NULL
+  stats <- if (two_way) do.call(rbind, stats)
   new_report("mstats_tab",
-             list(table = result$table, stats = stats, options = options,
-                  variables = names(data)[positions]),
-             result$reports)
+             list(table = do.call(rbind, lapply(pieces, `[[`, "table")),
+                  stats = stats, options = options,
+                  variables = names(data)[positions], by = by),
+             reports)
 }
 
 # Every row's category number, with the categories in ascending order.
@@ -182,10 +206,10 @@ category_names <- function(value, label) ifelse(nzchar(label), label, value)
 
 print.mstats_tab <- function(x, ...) {
   print_report(x, function(report, width) {
-    if (length(x$variables) == 1L) {
-      one_way_lines(report, x$variables, width)
+    if (length(report$variables) == 1L) {
+      one_way_lines(report, report$variables, width)
     } else {
-      two_way_lines(report, x$variables, x$options, width)
+      two_way_lines(report, report$variables, x$options, width)
     }
   })
 }

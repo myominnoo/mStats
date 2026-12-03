@@ -70,7 +70,7 @@ stopifnot(x$table$n == sum(airquality$Ozone > 50, na.rm = TRUE))
 journey("list", list_obs(mtcars, mpg, cyl, wt, rows = 1:7, mean = TRUE))
 x <- journey("tab-oneway", tab(mtcars, cyl))
 stopifnot(identical(x$table$freq, as.vector(table(mtcars$cyl))))
-x <- journey("tab-twoway", tab(mtcars, am, gear, row = TRUE, chi2 = TRUE,
+x <- journey("tab-twoway", tab(dplyr::group_by(mtcars, gear), am, row = TRUE, chi2 = TRUE,
                                exact = TRUE))
 reference <- suppressWarnings(chisq.test(table(mtcars$am, mtcars$gear),
                                          correct = FALSE))

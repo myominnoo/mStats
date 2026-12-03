@@ -119,7 +119,7 @@ block("hold-summ", "summ", "[R] summarize, by foreign", {
 })
 
 block("hold-tab", "tab", "[R] tabulate twoway, row percentages", {
-  x <- tab(stata_data("citytemp2"), region, agecat, row = TRUE)$table
+  x <- tab(dplyr::group_by(stata_data("citytemp2"), agecat), region, row = TRUE)$table
   stata("row percent", c("27.71", "50.00", "22.29", "57.04", "32.39",
                          "10.56", "55.60", "27.20", "17.20", "62.50", "28.52",
                          "8.98"), x$row_percent)

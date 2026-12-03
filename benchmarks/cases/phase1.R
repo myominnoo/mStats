@@ -69,13 +69,13 @@ block("tab-1", "tab", "[R] tabulate oneway and twoway", {
                      "2.56"), x$percent)
   stata("cumulative", c("2.56", "10.26", "28.21", "66.67", "94.87", "97.44",
                         "100.00"), x$cumulative)
-  y <- tab(stata_data("hiway2"), spdcat, rate, row = TRUE)$table
+  y <- tab(dplyr::group_by(stata_data("hiway2"), rate), spdcat, row = TRUE)$table
   stata("cells", c("3", "5", "3", "19", "6", "1", "2", "0", "0"), y$freq)
   stata("row percent", c("27.27", "45.45", "27.27", "73.08"),
         y$row_percent[1:4])
-  z <- tab(stata_data("citytemp2"), region, agecat, chi2 = TRUE)
+  z <- tab(dplyr::group_by(stata_data("citytemp2"), agecat), region, chi2 = TRUE)
   stata("chi2", "61.2877", z$stats$chi2)
-  a <- tab(stata_data("dose"), dose, `function`, chi2 = TRUE,
+  a <- tab(dplyr::group_by(stata_data("dose"), `function`), dose, chi2 = TRUE,
            lrchi2 = TRUE, V = TRUE, exact = TRUE)
   stata("tests", c("6.7780", "0.148", "6.9844", "0.137", "0.1879", "0.145"),
         unlist(a$stats[c("chi2", "p", "lrchi2", "p_lr", "cramers_v",

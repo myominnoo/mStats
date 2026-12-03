@@ -123,9 +123,8 @@ steps <- list(
       value("foreign: percent", c("70.27", "29.73"), y$table$percent))),
 
   step("tab1", "Several one-way tables", "tab1 rep78 foreign",
-    'for (name in c("rep78", "foreign")) {\n  print(tab(auto, all_of(name), nolabel = TRUE))\n}',
-    "A loop over the variable names gives the same tables.",
-    gap = "mStats has no tab1; use a loop."),
+    "tab(auto, rep78, foreign, nolabel = TRUE)",
+    "Given several variables, tab() makes one table for each, as tab1 does."),
 
   step("plot", "Table with a bar plot", "tabulate rep78, plot",
     'x <- tab(auto, rep78)\ncat(paste0(x$table$value, " | ", strrep("*", x$table$freq)), sep = "\\n")',
@@ -134,15 +133,15 @@ steps <- list(
     gap = "tab() has no plot option."),
 
   step("twoway", "Two-way table", "tabulate rep78 foreign",
-    "x <- tab(auto, rep78, foreign, nolabel = TRUE)\nx",
-    "Two variables give a cross-tabulation: first down, second across.",
+    "x <- auto |>\n  dplyr::group_by(foreign) |>\n  tab(rep78, nolabel = TRUE)\nx",
+    "Group by the column variable, then tabulate the row variable.",
     list(value("counts, row by row",
                c("2", "0", "8", "0", "27", "3", "9", "9", "2", "9"),
                x$table$freq))),
 
   step("column", "Column percentages",
     "tabulate rep78 foreign, column\ntabulate rep78 foreign, column nofreq",
-    "x <- tab(auto, rep78, foreign, nolabel = TRUE, col = TRUE)\nx\ntab(auto, rep78, foreign, nolabel = TRUE, col = TRUE, nofreq = TRUE)",
+    "by_origin <- dplyr::group_by(auto, foreign)\nx <- tab(by_origin, rep78, nolabel = TRUE, col = TRUE)\nx\ntab(by_origin, rep78, nolabel = TRUE, col = TRUE, nofreq = TRUE)",
     "Stata's column option is col = TRUE; nofreq = TRUE keeps only percentages. Argument order does not matter.",
     list(value("column percentages, row by row",
                c("4.17", "0.00", "16.67", "0.00", "56.25", "14.29", "18.75",

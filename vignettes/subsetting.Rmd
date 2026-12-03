@@ -43,12 +43,14 @@ auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta") |>
 
 ## Filter, then run the command
 
-`tabulate rep78 foreign if rep78 >= 4` becomes a filter followed by `tab()`:
+`tabulate rep78 foreign if rep78 >= 4` becomes a filter, then `group_by()`
+for the column variable, then `tab()`:
 
 ```{r tab-if}
 auto |>
   filter(rep78 >= 4) |>
-  tab(rep78, foreign)
+  group_by(foreign) |>
+  tab(rep78)
 ```
 
 Options work as usual. This adds column percentages and drops the counts:
@@ -56,7 +58,8 @@ Options work as usual. This adds column percentages and drops the counts:
 ```{r tab-if-col}
 auto |>
   filter(rep78 >= 4) |>
-  tab(rep78, foreign, col = TRUE, nofreq = TRUE)
+  group_by(foreign) |>
+  tab(rep78, col = TRUE, nofreq = TRUE)
 ```
 
 Because the filter is its own step, you can name a subset once and reuse it:

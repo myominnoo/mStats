@@ -39,7 +39,12 @@ library(mStats)
 describe(mtcars)
 codebook(airquality, Ozone, Month)
 summ(mtcars, mpg, wt, detail = TRUE)
-tab(mtcars, am, gear, row = TRUE, chi2 = TRUE)
+tab(mtcars, cyl, gear)                     # one-way table for each
+
+# two-way: group by the column variable
+mtcars |>
+  dplyr::group_by(gear) |>
+  tab(am, row = TRUE, chi2 = TRUE)
 
 # Stata's by: prefix is dplyr::group_by()
 mtcars |>

@@ -138,7 +138,7 @@ two <- data.frame(e = rep(c(0, 0, 1, 1), c(3, 1, 1, 3)),
                   o = rep(c(0, 1, 0, 1), c(3, 1, 1, 3)))
 
 test("tab two-way: counts and percentages", {
-  v <- tab(two, e, o)$table
+  v <- tab(dplyr::group_by(two, o), e)$table
   same(v$freq, c(3L, 1L, 1L, 3L))
   stopifnot(near(v$expected, rep(2, 4)), near(v$row_percent, c(75, 25, 25, 75)),
             near(v$col_percent, c(75, 25, 25, 75)),
@@ -148,36 +148,52 @@ test("tab two-way: counts and percentages", {
 # chi2 = 8 * (9 - 1)^2 / 4^4 = 2; Cramer's V = (9 - 1) / 16 = 0.5
 # Fisher: two-sided 34/70, one-sided 17/70
 test("tab two-way: tests of association", {
-  s <- tab(two, e, o, chi2 = TRUE, lrchi2 = TRUE, V = TRUE, exact = TRUE)$stats
+  s <- tab(dplyr::group_by(two, o), e, chi2 = TRUE, lrchi2 = TRUE, V = TRUE, exact = TRUE)$stats
   stopifnot(near(s$chi2, 2), near(s$df, 1), near(s$p, pchisq(2, 1, lower.tail = FALSE)),
             near(s$lrchi2, 2 * (6 * log(1.5) + 2 * log(0.5))),
             near(s$cramers_v, 0.5), near(s$p_exact, 34 / 70),
             near(s$p_exact_one_sided, 17 / 70))
   flipped <- transform(two, o = 1 - o)
-  stopifnot(near(tab(flipped, e, o, V = TRUE)$stats$cramers_v, -0.5))
+  stopifnot(near(tab(dplyr::group_by(flipped, o), e, V = TRUE)$stats$cramers_v, -0.5))
 })
 
 test("tab: printing, options and errors", {
-  out <- shown(tab(two, e, o, row = TRUE, col = TRUE, chi2 = TRUE,
+  out <- shown(tab(dplyr::group_by(two, o), e, row = TRUE, col = TRUE, chi2 = TRUE,
                    exact = TRUE))
   for (text in c("Total", "75.00", "Pearson chi2(1)", "2.0000",
                  "Fisher's exact", "0.486")) stopifnot(has(out, text))
-  stopifnot(!has(shown(tab(two, e, o, row = TRUE, nofreq = TRUE)), "  3 "))
-  fits(tab(mtcars, hp, carb, row = TRUE, col = TRUE, cell = TRUE,
+  stopifnot(!has(shown(tab(dplyr::group_by(two, o), e, row = TRUE, nofreq = TRUE)), "  3 "))
+  fits(tab(dplyr::group_by(mtcars, carb), hp, row = TRUE, col = TRUE, cell = TRUE,
            expected = TRUE, chi2 = TRUE))
   fits(tab(d, s))
   fits(tab(d[0, ], s))
-  fits(tab(d[0, ], s, g, chi2 = TRUE))
-  fits(tab(data.frame(a = strrep("z", 100), b = 1), a, b))
-  expect_error_like(tab(d), "one or two")
-  expect_error_like(tab(d, x, s, g), "one or two")
-  expect_error_like(tab(d, s, row = TRUE), "two variables")
-  expect_error_like(tab(two, e, o, sort = TRUE), "one variable")
-  if (requireNamespace("dplyr", quietly = TRUE)) {
-    x <- tab(dplyr::group_by(mtcars, am), cyl)
-    same(sum(x$table$freq), 32L)
-    stopifnot(has(shown(x), "-> am = 1"))
-  }
+  fits(tab(dplyr::group_by(d[0, ], g), s, chi2 = TRUE))
+  fits(tab(dplyr::group_by(data.frame(a = strrep("z", 100), b = 1), b), a))
+  expect_error_like(tab(d), "at least one")
+  expect_error_like(tab(d, s, row = TRUE), "group_by")
+  expect_error_like(tab(dplyr::group_by(two, o), e, sort = TRUE), "one-way")
+  expect_error_like(tab(dplyr::group_by(two, o), o), "other than")
+})
+
+test("tab: several variables give one one-way table each", {
+  x <- tab(d, s, g)
+  same(unique(x$table$variable), c("s", "g"))
+  same(x$table$freq[x$table$variable == "g"], c(4L, 5L))
+  out <- shown(x)
+  stopifnot(has(out, "low"), has(out, "a"))
+})
+
+test("tab: grouping gives two-way tables, earlier groups give panels", {
+  x <- tab(dplyr::group_by(mtcars, am), cyl)
+  same(sum(x$table$freq), 32L)
+  same(unique(x$table$col_value), c("0", "1"))
+  y <- tab(dplyr::group_by(mtcars, vs, am), cyl, gear, chi2 = TRUE)
+  same(nrow(y$stats), 4L)
+  same(sum(y$table$freq), 64L)
+  stopifnot(has(shown(y), "-> vs = 1"), has(shown(y), "Columns: am"))
+  ref <- table(mtcars$cyl, mtcars$am)
+  stopifnot(near(tab(dplyr::group_by(mtcars, am), cyl, chi2 = TRUE)$stats$chi2,
+                 unname(suppressWarnings(chisq.test(ref, correct = FALSE))$statistic)))
 })
 
 # tabstat ----------------------------------------------------------------------
