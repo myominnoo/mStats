@@ -167,6 +167,20 @@ default time scale (to confirm).
 models, `linktest`, `estat ovtest`, `estat hettest`, `kdensity` and the
 graphs of residuals (users can draw these with ggplot2 from `predict()`).
 
+## Next release: 4.2.0
+
+Status: implemented on `dev-3.6.0`, 2 December 2026, from the "next" list in
+the command inventory. Added `linktest`, `estat_ovtest`, `estat_hettest`,
+`kap`, `roctab`, `roccomp`, `stci`, `stcrreg`, `marginsplot`, and contrasts
+and `over` in `margins`. All are benchmarked against the manuals
+(`benchmarks/cases/phase8.R`). `stcrreg` standard errors agree with Stata to
+3-4 significant digits (see `benchmarks/known-differences.csv`).
+
+Still on the "next" list: `probit`, `oprobit`, `cloglog`, `binreg`, `zip`,
+`zinb`, `tobit`, `intreg`, `table`, `nptrend`, `symmetry`, `reri`, `esize`,
+`icc`, `stdescribe`, `stsum`, `stir`, `stptime`, `stmh`, `stmc`, `ltable`,
+`sts generate`, `stcurve` and `stvary`.
+
 ## Phases
 
 | Phase | Scope | Commands |

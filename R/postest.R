@@ -367,9 +367,10 @@ slope_function <- function(fit, outcome) {
 }
 
 margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
-                    outcome = NULL, level = 95) {
+                    over = NULL, contrast = FALSE, outcome = NULL,
+                    level = 95) {
   check_fit(fit)
-  check_flags(list(atmeans = atmeans))
+  check_flags(list(atmeans = atmeans, contrast = contrast))
   z_value(level)
   predict_mean <- mean_function(fit, outcome)
   predict_slope <- slope_function(fit, outcome)
@@ -387,6 +388,17 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
   unknown <- setdiff(c(variables, dydx, base::names(at)), predictors)
   if (length(unknown)) {
     stop("'", unknown[1], "' is not a predictor", call. = FALSE)
+  }
+  if (contrast && (!length(variables) || length(dydx))) {
+    stop("'contrast' compares the margins of the variables named in ...",
+         call. = FALSE)
+  }
+  if (!is.null(over)) {
+    if (!is.character(over) || length(over) != 1L ||
+        !over %in% base::names(m$data)) {
+      stop("'over' must name one variable used in the model", call. = FALSE)
+    }
+    over_values <- plain_frame(m$data, base::names(m$data))[m$rows, over]
   }
   discrete <- function(name) {
     v <- data[[name]]
@@ -425,6 +437,8 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
   estimates <- list()
   gradients <- list()
   labels <- character()
+  keys <- character()
+  key <- ""
   add <- function(label, f) {
     value <- f(b)
     gradient <- vapply(seq_along(b), function(j) {
@@ -437,6 +451,7 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
     estimates[[length(estimates) + 1L]] <<- value
     gradients[[length(gradients) + 1L]] <<- gradient
     labels[length(labels) + 1L] <<- label
+    keys[length(keys) + 1L] <<- key
   }
   with_value <- function(frame, name, value) {
     original <- frame[[name]]
@@ -449,6 +464,23 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
     v <- data[[name]]
     if (is.factor(v)) levels(droplevels(v)) else sort(unique(v))
   }
+  all_data <- data
+  all_w <- w
+  all_offset <- offset
+  all_trials <- trials
+  groups <- if (is.null(over)) list(NULL) else {
+    as.list(sort(unique(over_values[!is.na(over_values)])))
+  }
+  for (group in groups) {
+  prefix <- character()
+  if (!is.null(group)) {
+    selected <- !is.na(over_values) & over_values == group
+    data <- all_data[selected, , drop = FALSE]
+    w <- all_w[selected]
+    offset <- all_offset[selected]
+    trials <- all_trials[selected]
+    prefix <- paste0(over, "=", format(group))
+  }
   for (i in seq_len(scenarios)) {
     frame <- data
     suffix <- character()
@@ -457,7 +489,7 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
       suffix <- c(suffix, paste0(name, "=", format(settings[[name]][i])))
     }
     describe_at <- function(label) {
-      paste(c(label[nzchar(label)], suffix), collapse = ", ")
+      paste(c(prefix, label[nzchar(label)], suffix), collapse = ", ")
     }
     if (length(dydx)) {
       for (name in dydx) {
@@ -515,23 +547,116 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
       }
     } else if (length(variables)) {
       for (name in variables) {
+        key <- paste(c(name, prefix, suffix), collapse = "\r")
         for (value in levels_of(name)) {
           add(describe_at(paste0(name, "=", value)),
               average(with_value(frame, name, value)))
         }
       }
+      key <- ""
     } else {
-      add(describe_at(if (length(suffix)) "" else "overall"), average(frame))
+      add(describe_at(if (length(suffix) || length(prefix)) "" else "overall"),
+          average(frame))
     }
   }
+  }
   g <- do.call(rbind, gradients)
-  v <- g %*% fit$vcov %*% t(g)
   value <- stats::setNames(unlist(estimates), labels)
+  if (contrast) {
+    return(margins_contrasts(fit, value, g, keys, data = m$data,
+                             level = level))
+  }
+  v <- g %*% fit$vcov %*% t(g)
   table <- coefficient_table(value, v, fit$df, level)
   new_report("mstats_margins",
              list(table = table, level = level, df = fit$df,
-                  derivative = length(dydx) > 0L, atmeans = atmeans),
+                  derivative = length(dydx) > 0L, atmeans = atmeans,
+                  over = over),
              list(list(title = "", table = table)))
+}
+
+# Each level against the first (Stata's r. operator), with a joint Wald test
+# per variable.
+margins_contrasts <- function(fit, value, g, keys, data, level) {
+  value_label <- function(name, x) {
+    labels <- attr(data[[name]], "labels", exact = TRUE)
+    if (is.null(labels)) return(x)
+    hit <- match(x, as.character(labels))
+    ifelse(is.na(hit), x, base::names(labels)[hit])
+  }
+  estimates <- numeric()
+  gradients <- list()
+  labels <- character()
+  tests <- list()
+  for (k in unique(keys[nzchar(keys)])) {
+    at <- which(keys == k)
+    parts <- strsplit(k, "\r", fixed = TRUE)[[1]]
+    name <- parts[1]
+    context <- parts[-1]
+    lead <- if (length(context)) paste0(paste(context, collapse = ", "), ": ") else ""
+    levels <- vapply(base::names(value)[at], function(label) {
+      piece <- strsplit(label, ", ", fixed = TRUE)[[1]]
+      sub(paste0("^", name, "="), "", piece[startsWith(piece, paste0(name, "="))])
+    }, "")
+    shown <- value_label(name, levels)
+    d <- cbind(-1, diag(length(at) - 1L))
+    est <- drop(d %*% value[at])
+    grad <- d %*% g[at, , drop = FALSE]
+    vc <- grad %*% fit$vcov %*% t(grad)
+    chi2 <- drop(t(est) %*% solve(vc, est))
+    df <- length(est)
+    tests[[length(tests) + 1L]] <- data.frame(
+      term = paste0(lead, name), df = df, chi2 = chi2,
+      p = stats::pchisq(chi2, df, lower.tail = FALSE),
+      stringsAsFactors = FALSE)
+    estimates <- c(estimates, est)
+    labels <- c(labels, paste0(lead, name, " (", shown[-1], " vs ", shown[1], ")"))
+    gradients[[length(gradients) + 1L]] <- grad
+  }
+  grad <- do.call(rbind, gradients)
+  v <- grad %*% fit$vcov %*% t(grad)
+  table <- coefficient_table(stats::setNames(estimates, labels), v, fit$df,
+                             level)
+  tests <- do.call(rbind, tests)
+  new_report("mstats_margins_contrast",
+             list(table = table, tests = tests, level = level, df = fit$df),
+             list(list(title = "", table = table)))
+}
+
+print.mstats_margins_contrast <- function(x, ...) {
+  width <- getOption("width")
+  t <- x$tests
+  cat("Contrasts of predictive margins (delta method)\n\n")
+  cat(table_lines(list(c("", t$term), c("df", t$df),
+                       c("chi2", format_fixed(t$chi2, 2)),
+                       c("P>chi2", format_fixed(t$p, 4))), width), sep = "\n")
+  cat("\n")
+  tab <- x$table
+  cat(table_lines(list(
+    c("Contrast of", tab$term),
+    c("Contrast", format_values(tab$estimate)),
+    c("Std. err.", format_values(tab$se)),
+    c(paste0("[", x$level, "% conf."), format_values(tab$lower)),
+    c("interval]", format_values(tab$upper))), width), sep = "\n")
+  invisible(x)
+}
+
+# A plot of margins with their confidence intervals, like Stata's marginsplot.
+marginsplot <- function(x, ...) {
+  if (!inherits(x, c("mstats_margins", "mstats_margins_contrast"))) {
+    stop("`marginsplot` takes the result of margins()", call. = FALSE)
+  }
+  t <- x$table
+  k <- nrow(t)
+  graphics::plot(seq_len(k), t$estimate, ylim = range(t$lower, t$upper),
+                 xlim = c(0.5, k + 0.5), xaxt = "n", pch = 19,
+                 xlab = "", ylab = if (inherits(x, "mstats_margins_contrast"))
+                   "Contrast" else "Margin", ...)
+  graphics::arrows(seq_len(k), t$lower, seq_len(k), t$upper, angle = 90,
+                   code = 3, length = 0.05)
+  graphics::axis(1, at = seq_len(k), labels = t$term, cex.axis = 0.8)
+  if (inherits(x, "mstats_margins_contrast")) graphics::abline(h = 0, lty = 2)
+  invisible(x)
 }
 
 print.mstats_margins <- function(x, ...) {

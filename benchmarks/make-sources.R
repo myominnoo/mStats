@@ -22,7 +22,7 @@ stata <- c(
   "fullauto", "newautos", "regsmpl", "census9", "census3", "census4",
   "kva", "drugtr", "stan3", "drugtr2", "mfail", "catheter", "diet", "mfail3",
   "cancer", "hip3", "bc", "drug2", "kva2", "stan2", "stanford", "ocancer",
-  "smrchd", "regress", "leukemia")
+  "smrchd", "regress", "leukemia", "rate2", "hanley", "ct", "ct2", "page2", "hypoxia")
 nist <- c(
   paste0("univ/data/", c("PiDigits", "Lottery", "Lew", "Mavro", "Michelso",
                          "NumAcc1", "NumAcc2", "NumAcc3", "NumAcc4"), ".dat"),

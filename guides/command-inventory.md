@@ -206,7 +206,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `cnsreg` | later |  |
 | `cnsreg postestimation` | later |  |
 | `constraint` | out of scope |  |
-| `contrast` | next |  |
+| `contrast` | mStats | `margins(contrast = TRUE)` |
 | `contrast postestimation` | later |  |
 | `correlate` | mStats | `correlate, pwcorr` |
 | `cpoisson` | later |  |
@@ -294,14 +294,14 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `ivtobit postestimation` | later |  |
 | `jackknife` | R | `boot` |
 | `jackknife postestimation` | later |  |
-| `kappa` | next |  |
+| `kappa` | mStats | `kap` |
 | `kdensity` | R | `ggplot2::geom_density()` |
 | `ksmirnov` | R | `stats::ks.test()` |
 | `kwallis` | R | `stats::kruskal.test()` |
 | `ladder` | later |  |
 | `level` | out of scope |  |
 | `lincom` | mStats | `lincom` |
-| `linktest` | next |  |
+| `linktest` | mStats | `linktest` |
 | `lnskew0` | later |  |
 | `log` | R | `sink(), Quarto` |
 | `logistic` | mStats | `logistic` |
@@ -318,7 +318,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `makespline` | next |  |
 | `margins` | mStats | `margins` |
 | `margins postestimation` | later |  |
-| `marginsplot` | next |  |
+| `marginsplot` | mStats | `marginsplot` |
 | `mean` | R | `summ()` |
 | `mean postestimation` | later |  |
 | `mfp` | next |  |
@@ -387,13 +387,13 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `regress postestimation` | mStats | `predict, estat_vif` |
 | `reri` | next |  |
 | `roc` | later |  |
-| `roccomp` | next |  |
+| `roccomp` | mStats | `roccomp` |
 | `rocfit` | later |  |
 | `rocfit postestimation` | later |  |
 | `rocreg` | later |  |
 | `rocreg postestimation` | later |  |
 | `rocregplot` | later |  |
-| `roctab` | next |  |
+| `roctab` | mStats | `roctab` |
 | `rreg` | later |  |
 | `rreg postestimation` | later |  |
 | `runtest` | later |  |
@@ -479,10 +479,10 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `ltable` | next |  |
 | `snapspan` | later |  |
 | `stbase` | later |  |
-| `stci` | next |  |
+| `stci` | mStats | `stci` |
 | `stcox` | mStats | `stcox` |
 | `stcox postestimation` | mStats | `predict, estat_phtest` |
-| `stcrreg` | next |  |
+| `stcrreg` | mStats | `stcrreg` |
 | `stcrreg postestimation` | later |  |
 | `stcurve` | next |  |
 | `stdescribe` | next |  |

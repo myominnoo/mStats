@@ -39,6 +39,8 @@ reference:
       - ranksum
       - oneway
       - ci
+      - kap
+      - roc
   - title: Epidemiology
     desc: Stata's [Epi] tables.
     contents:
@@ -50,11 +52,13 @@ reference:
       - regress
       - postestimation
       - estat
+      - specification
   - title: Survival analysis
     desc: Stata's [ST] commands.
     contents:
       - stset
       - sts
+      - stci
       - stcox
   - title: Helpers
     contents:

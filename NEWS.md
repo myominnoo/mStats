@@ -1,3 +1,26 @@
+# mStats 4.1.0.9000 (development, toward 4.2.0)
+
+Each addition is benchmarked against examples printed in Stata's [R] and [ST]
+manuals.
+
+## New commands
+
+- `linktest()`, `estat_ovtest()` and `estat_hettest()`: link test, Ramsey's
+  RESET test and the Breusch--Pagan/Cook--Weisberg test, with `rhs` and
+  multiple-testing adjustments.
+- `kap()`: Cohen's kappa for two raters, with Stata's `w` and `w2` weights
+  or your own matrix.
+- `roctab()` and `roccomp()`: nonparametric ROC area with DeLong standard
+  errors, and the test comparing correlated areas.
+- `stci()`: percentiles, restricted and extended means of survival time.
+- `stcrreg()`: Fine and Gray's competing-risks regression.
+- `marginsplot()`: plot margins and contrasts.
+
+## Changes
+
+- `margins()` gains `contrast = TRUE` (each level against the first, with a
+  joint Wald test, as `margins r.x, contrast` does) and `over =`.
+
 # mStats 4.1.0
 
 Model checking and a descriptive Table 1. Values are checked against

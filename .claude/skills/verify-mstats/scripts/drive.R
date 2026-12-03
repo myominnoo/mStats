@@ -189,4 +189,29 @@ lroc(lfit)
 invisible(dev.off())
 stopifnot(file.size("lroc.png") > 0)
 
+# phase 8: specification, agreement, ROC, stci, stcrreg, contrasts ------------
+
+rfit <- regress(mtcars, mpg ~ wt + hp)
+journey("linktest", linktest(rfit))
+journey("estat-ovtest", estat_ovtest(rfit))
+journey("estat-hettest", estat_hettest(rfit, rhs = TRUE, mtest = "holm"))
+ratings <- data.frame(a = c(1, 2, 2, 3, 3, 3, 1, 2), b = c(1, 2, 3, 3, 2, 3, 1, 1))
+journey("kap", kap(ratings, a, b, wgt = "w", tab = TRUE))
+scores <- data.frame(y = mtcars$am, s = -mtcars$wt, q = mtcars$qsec)
+journey("roctab", roctab(scores, y, s, detail = TRUE))
+journey("roccomp", roccomp(scores, y, s, q))
+journey("stci", stci(s, by = sex))
+journey("stci-rmean", stci(s, rmean = TRUE))
+mg <- survival::mgus2
+mg$etime <- with(mg, ifelse(pstat == 1, ptime, futime))
+mg$event <- with(mg, ifelse(pstat == 1, 1, 2 * death))
+journey("stcrreg", stcrreg(stset(mg, etime, failure = event, failure_values = 1),
+                           age, sex, compete = event == 2))
+cfit <- logit(transform(mtcars, cyl = factor(cyl)), am ~ wt + cyl)
+journey("margins-contrast", margins(cfit, cyl, contrast = TRUE))
+png("marginsplot.png")
+marginsplot(margins(cfit, cyl))
+invisible(dev.off())
+stopifnot(file.size("marginsplot.png") > 0)
+
 cat("\nAll journeys completed\n")

@@ -353,3 +353,75 @@ predict_survival <- function(fit, data, type, x, b) {
   t <- data[["_t"]]
   exp(dist$pieces(numeric(length(t)), t, numeric(length(t)), eta, a)$loglik)
 }
+
+# competing risks --------------------------------------------------------------
+
+stcrreg <- function(data, ..., compete, noshr = FALSE, level = 95) {
+  check_flags(list(noshr = noshr))
+  z_value(level)
+  if (missing(compete)) {
+    stop("'compete' must mark the competing events, such as compete = type == 2",
+         call. = FALSE)
+  }
+  competing <- rlang::eval_tidy(rlang::enquo(compete), as.data.frame(data))
+  if (!is.logical(competing) && !is.numeric(competing)) {
+    stop("'compete' must mark competing events, such as compete = type == 2",
+         call. = FALSE)
+  }
+  competing <- as.logical(competing)
+  competing[is.na(competing)] <- FALSE
+  if (length(competing) != nrow(data)) {
+    stop("'compete' must give one value per row", call. = FALSE)
+  }
+  data$`_compete` <- competing
+  m <- st_model(data, rlang::exprs(...), parent.frame(), rlang::quo(NULL),
+                "robust", list(compete = data$`_compete`))
+  keep <- colnames(m$x) != "(Intercept)"
+  m$assign <- m$assign[keep]
+  x <- m$x <- m$x[, keep, drop = FALSE]
+  t <- m$extra$t
+  d <- m$y
+  if (any(m$extra$t0 > 0)) {
+    stop("stcrreg does not support delayed entry or split records",
+         call. = FALSE)
+  }
+  if (any(d == 1 & m$extra$compete)) {
+    stop("competing events must be stset as censored", call. = FALSE)
+  }
+  if (!ncol(x)) stop("stcrreg needs at least one covariate", call. = FALSE)
+  status <- factor(ifelse(d == 1, 1L, ifelse(m$extra$compete, 2L, 0L)),
+                   levels = 0:2, labels = c("censor", "event", "compete"))
+  frame <- data.frame(t = t, status = status, id = seq_along(t))
+  frame$x <- x
+  id <- NULL # finegray() finds `id` among the columns of `frame`
+  fg <- survival::finegray(survival::Surv(t, status) ~ ., data = frame,
+                           etype = "event", id = id, timefix = FALSE)
+  result <- survival::coxph(
+    survival::Surv(fgstart, fgstop, fgstatus) ~ x, data = fg,
+    weights = fg$fgwt, cluster = fg$id, ties = "breslow",
+    control = survival::coxph.control(eps = 1e-12, toler.chol = 1e-14,
+                                      iter.max = 100, timefix = FALSE))
+  b <- stats::setNames(as.numeric(result$coefficients), colnames(x))
+  # robust variance, scaled by G / (G - 1) as Stata does for clustered data
+  groups <- length(t)
+  v <- as.matrix(result$var) * groups / (groups - 1)
+  dimnames(v) <- list(colnames(x), colnames(x))
+  ll <- result$loglik[2]
+  chi2 <- wald_chi2(b, v, seq_along(b))$chi2
+  df <- length(b)
+  counts <- m$counts
+  counts$competing <- sum(m$extra$compete & d == 0)
+  counts$censored <- sum(d == 0) - counts$competing
+  stats <- c(counts, list(test = "Wald", chi2 = chi2, df_model = df,
+                          p = stats::pchisq(chi2, df, lower.tail = FALSE),
+                          ll = ll, ll0 = result$loglik[1]))
+  table <- coefficient_table(b, v, Inf, level, !noshr, m$omitted)
+  new_fit("stcrreg", "Competing-risks regression", m,
+          list(coefficients = b, vcov = v), table, stats, Inf, level, !noshr,
+          if (noshr) "Coefficient" else "SHR",
+          notes = c("Robust standard errors",
+                    paste0("Failed = ", sum(d), ", competing = ",
+                           counts$competing, ", censored = ",
+                           counts$censored)),
+          cox = result)
+}
