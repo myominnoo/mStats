@@ -67,3 +67,13 @@ R-first research workflows inspired by A Gentle Introduction to Stata.
 
 - [From questionnaire to analysis-ready
   data](https://myominnoo.github.io/mStats/articles/questionnaire-to-analysis-ready-data.md):
+- [Comparing groups, with and without
+  adjustment](https://myominnoo.github.io/mStats/articles/adjusted-group-comparisons.md):
+- [Regression diagnostics, interactions and
+  curves](https://myominnoo.github.io/mStats/articles/regression-diagnostics-and-interactions.md):
+- [Introductory logistic
+  regression](https://myominnoo.github.io/mStats/articles/introductory-logistic-regression.md):
+- [Paired and repeated
+  measurements](https://myominnoo.github.io/mStats/articles/paired-and-repeated-measurements.md):
+- [Tables for categorical
+  outcomes](https://myominnoo.github.io/mStats/articles/categorical-outcome-tables.md):
