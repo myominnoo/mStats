@@ -130,6 +130,28 @@ sts_list <- function(data, by = NULL, cumhaz = FALSE, failure = FALSE,
                   failure = failure, max_rows = max_rows), result$reports)
 }
 
+# Generate a survivor or cumulative-hazard estimate for each declared record.
+# The estimate at a record's analysis time is the step-function value in force
+# after events at that time, mirroring `sts generate`.
+sts_generate <- function(data, type = c("survival", "cumhaz"), name = NULL) {
+  check_data(data)
+  type <- match.arg(type)
+  st <- st_data(data)
+  if (is.null(name)) name <- if (type == "survival") "_sts" else "_cumhaz"
+  if (!is.character(name) || length(name) != 1L || !nzchar(name)) {
+    stop("'name' must be one non-empty column name", call. = FALSE)
+  }
+  result <- rep(NA_real_, nrow(data))
+  rows <- which(st$use)
+  table <- km_estimates(event_table(st$t0[rows], st$t[rows], st$d[rows],
+                                    st$id[rows]), type == "cumhaz", FALSE, 95)
+  at <- findInterval(st$t[rows], table$time)
+  result[rows] <- ifelse(at == 0, if (type == "survival") 1 else 0,
+                         table$estimate[pmax(at, 1L)])
+  data[[name]] <- result
+  data
+}
+
 print.mstats_sts_list <- function(x, ...) {
   title <- if (x$cumhaz) {
     "Nelson-Aalen cumulative hazard function"

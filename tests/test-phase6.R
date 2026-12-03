@@ -82,6 +82,15 @@ test("survivor functions handle requested times and groups", {
   ok(nrow(drawn) > 0)
 })
 
+test("sts_generate aligns step estimates with declared records", {
+  d <- stset(transform(mtcars, dead = am), mpg, failure = dead)
+  generated_survival <- sts_generate(d)
+  generated_hazard <- sts_generate(d, type = "cumhaz", name = "hazard")
+  ok("_sts" %in% names(generated_survival), "hazard" %in% names(generated_hazard),
+     all(generated_survival$`_sts` >= 0 & generated_survival$`_sts` <= 1),
+     all(generated_hazard$hazard >= 0))
+})
+
 test("no failures, one group and empty data do not crash", {
   d <- data.frame(t = 1:5, e = 0, g = 1)
   y <- stset(d, t, failure = e)

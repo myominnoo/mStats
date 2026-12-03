@@ -2,6 +2,7 @@
 \alias{sts_list}
 \alias{sts_test}
 \alias{sts_graph}
+\alias{sts_generate}
 \alias{strate}
 \title{Survivor functions, tests and rates}
 \description{Modelled on Stata's \code{sts} and \code{strate}.}
@@ -11,6 +12,7 @@ sts_list(data, by = NULL, cumhaz = FALSE, failure = FALSE, at = NULL,
 sts_test(data, groups, test = "logrank", strata = NULL)
 sts_graph(data, by = NULL, cumhaz = FALSE, failure = FALSE, ci = FALSE,
           level = 95, ...)
+sts_generate(data, type = c("survival", "cumhaz"), name = NULL)
 strate(data, ..., per = 1, smr = NULL, level = 95)
 }
 \arguments{
