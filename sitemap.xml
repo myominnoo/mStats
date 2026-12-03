@@ -1,72 +1,69 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/404.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/LICENSE-text.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/LICENSE.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/articles/codebook.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/articles/cut.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/articles/egen.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/articles/index.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/articles/tag_duplicates.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/authors.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/index.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/news/index.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/append.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/codebook.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/coder.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/count_functions.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/cut.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/decode.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/egen.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/encode.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/index.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/label.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/mStats-package.html</loc>
-  </url>
-  <url>
-    <loc>https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference/tag_duplicates.html</loc>
-  </url>
+<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
+<url><loc>https://myominnoo.github.io/mStats/404.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/AGENTS.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/CLAUDE.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/LICENSE-text.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/PLAN.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/across-variables.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/checking-a-logistic-model.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/collapsing.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/combining-data.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/creating-variables.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/dates.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/descriptive-statistics.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/getting-help.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/graphics-combining.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/graphics-introduction.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/graphics-options.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/graphics-scatter.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/graphics-twoway.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/importing-text-data.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/index.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/keeping-and-dropping.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/labelling.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/missing-values.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/reading-and-saving.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/reshaping-long-to-wide.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/reshaping-wide-to-long.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/statistical-tests.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/subsetting.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/articles/syntax.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/authors.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/index.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/news/index.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/append_data.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/ci.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/codebook.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/collapse_data.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/correlate.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/count_obs.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/describe.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/dstdize.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/dtable.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/duplicates.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/egen.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/encode.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/epitab.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/estat.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/index.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/inspect.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/labels.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/list_obs.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/merge_data.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/oneway.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/postestimation.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/ranksum.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/recode_vars.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/reexports.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/regress.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/reshape.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/stcox.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/sts.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/stset.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/summ.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/tab.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/tabodds.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/tabstat.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/ttest.html</loc></url>
 </urlset>
+

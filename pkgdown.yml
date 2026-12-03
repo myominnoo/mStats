@@ -1,13 +1,31 @@
-pandoc: 2.19.2
-pkgdown: 2.0.7
+pandoc: 3.8.3
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  codebook: codebook.html
-  cut: cut.html
-  egen: egen.html
-  tag_duplicates: tag_duplicates.html
-last_built: 2023-11-28T03:22Z
+  across-variables: across-variables.html
+  checking-a-logistic-model: checking-a-logistic-model.html
+  collapsing: collapsing.html
+  combining-data: combining-data.html
+  creating-variables: creating-variables.html
+  dates: dates.html
+  descriptive-statistics: descriptive-statistics.html
+  getting-help: getting-help.html
+  graphics-combining: graphics-combining.html
+  graphics-introduction: graphics-introduction.html
+  graphics-options: graphics-options.html
+  graphics-scatter: graphics-scatter.html
+  graphics-twoway: graphics-twoway.html
+  importing-text-data: importing-text-data.html
+  keeping-and-dropping: keeping-and-dropping.html
+  labelling: labelling.html
+  missing-values: missing-values.html
+  reading-and-saving: reading-and-saving.html
+  reshaping-long-to-wide: reshaping-long-to-wide.html
+  reshaping-wide-to-long: reshaping-wide-to-long.html
+  statistical-tests: statistical-tests.html
+  subsetting: subsetting.html
+  syntax: syntax.html
+last_built: 2026-12-03T01:15Z
 urls:
-  reference: https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/reference
-  article: https://myominnoo.github.io/mStats/, https://github.com/myominnoo/mStats/articles
-
+  reference: https://myominnoo.github.io/mStats/reference
+  article: https://myominnoo.github.io/mStats/articles
