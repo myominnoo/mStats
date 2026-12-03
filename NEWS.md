@@ -1,0 +1,81 @@
+# mStats 4.0.0
+
+mStats 4.0.0 is a rebuild. Each command now follows its Stata counterpart's
+help page, and its numbers are checked against values printed in Stata's
+manuals (see `benchmarks/RESULTS.md`). Code written for 3.x will need changes.
+
+## Breaking changes
+
+### Removed or renamed functions
+
+| 3.x | 4.0.0 |
+|---|---|
+| `append()` | `append_data()` |
+| `coder()`, `cut()` | `recode_vars()`, or `egen()` with `cut()` |
+| `label()` | `label_data()`, `label_variable()`, `label_define()`, `label_values()` |
+| `tag_duplicates()` | `duplicates(action = "tag")` |
+| `N_()`, `n_()` | `dplyr::n()` and `dplyr::row_number()`, or `seq_len(nrow(data))` |
+
+### Grouping uses `dplyr::group_by()`
+
+Work that Stata repeats with `by varlist:` is done on grouped data:
+
+```r
+auto |>
+  dplyr::group_by(foreign) |>
+  summ(mpg)
+```
+
+- `egen()`, `collapse_data()` and `tabstat()` no longer have a `by` argument.
+  Group the data first. For `tabstat()`, one grouping variable gives a single
+  table with a section per group and a total, as Stata's `by()` option does.
+- `by =` stays where it defines the comparison or the strata of a single
+  estimate: `ttest()`, `prtest()`, `ranksum()`, `cc()`, `cs()`, `ir()`,
+  `dstdize()` and `istdize()`.
+
+### `tab()`
+
+- Each variable gets its own one-way table, as with Stata's `tab1`:
+  `tab(auto, rep78, foreign)`.
+- For a two-way table, group by the column variable:
+  `auto |> dplyr::group_by(foreign) |> tab(rep78)` is Stata's
+  `tabulate rep78 foreign`. Earlier grouping variables split the output into
+  separate tables, as `by a: tabulate b c` does.
+- `row`, `col`, `cell`, `expected`, `chi2`, `lrchi2`, `V` and `exact` need
+  grouped data.
+- The result's `table` has a new `variable` column.
+
+## New commands
+
+- Data: `describe()`, `codebook()`, `inspect()`, `count_obs()`, `list_obs()`,
+  `duplicates()`, `encode()`, `decode()`, `merge_data()`, `append_data()`,
+  `reshape_long()`, `reshape_wide()`, `collapse_data()`, `egen()`,
+  `recode_vars()`, and the `label_*()` family.
+- Summaries and tests: `summ()`, `tab()`, `tabstat()`, `correlate()`,
+  `pwcorr()`, `ttest()`, `ttesti()`, `prtest()`, `prtesti()`, `ranksum()`,
+  `signrank()`, `oneway()`, `anova_model()`, and the `ci_*()` and `cii_*()`
+  confidence intervals.
+- Epidemiology: `cs()`, `csi()`, `cc()`, `cci()`, `ir()`, `iri()`, `mcc()`,
+  `mcci()`, `tabodds()`, `mhodds()`, `dstdize()`, `istdize()`.
+- Models: `regress()`, `logit()`, `logistic()`, `poisson_reg()`, `nbreg()`,
+  `glm_reg()`, `ologit()`, `mlogit()`, `clogit_reg()`, with `margins()`,
+  `lincom()` and `test_parm()` afterwards.
+- Survival: `stset()`, `stsplit()`, `sts_list()`, `sts_graph()`,
+  `sts_test()`, `strate()`, `stcox()`, `streg()`.
+
+## Speed
+
+- `logit()`, `poisson_reg()` and `mlogit()` compute the information matrix
+  exactly instead of by numerical differences; `nbreg()` does so for its
+  coefficients. `logit()` is about 2.5 times and `mlogit()` about 4.5 times faster than before,
+  `nbreg()` twice as fast.
+- `streg()` reuses the log times between iterations and skips the delayed-entry
+  terms when nothing enters late, which makes it over 3 times faster.
+
+## Documentation
+
+- 22 vignettes follow UCLA OARC's Stata Learning Modules the R way, with
+  tidyverse code: describing data, subsets, missing values, syntax, statistical
+  tests, help, reading and saving files, text data, dates, labels, creating
+  variables, keeping and dropping, collapsing, working across variables,
+  combining data, reshaping both ways, and five on graphics with ggplot2.
