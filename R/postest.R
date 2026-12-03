@@ -40,11 +40,13 @@ offset_for <- function(fit, data) {
 # probabilities of each outcome category for a design matrix
 category_probabilities <- function(fit, x, b) {
   k <- length(fit$outcomes)
-  if (fit$command == "ologit") {
+  if (fit$command %in% c("ologit", "oprobit")) {
     p <- ncol(x)
     eta <- drop(x %*% b[seq_len(p)]) + numeric(nrow(x))
     cumulative <- vapply(b[p + seq_len(k - 1L)], function(cut) {
-      stats::plogis(cut - eta)
+      if (fit$command == "ologit") stats::plogis(cut - eta) else {
+        stats::pnorm(cut - eta)
+      }
     }, numeric(nrow(x)))
     cumulative <- cbind(0, matrix(cumulative, nrow(x)), 1)
     result <- cumulative[, -1, drop = FALSE] -
@@ -61,7 +63,7 @@ category_probabilities <- function(fit, x, b) {
 
 # the prediction a margin averages: the mean, or one outcome's probability
 mean_function <- function(fit, outcome) {
-  if (fit$command %in% c("ologit", "mlogit")) {
+  if (fit$command %in% c("ologit", "oprobit", "mlogit")) {
     if (is.null(outcome)) {
       stop("choose an 'outcome': ", paste(fit$outcomes, collapse = ", "),
            call. = FALSE)
@@ -91,9 +93,9 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
   fit <- object
   extra <- list(...)
   if (length(extra)) stop("unknown argument to predict", call. = FALSE)
-  categorical <- fit$command %in% c("ologit", "mlogit")
+  categorical <- fit$command %in% c("ologit", "oprobit", "mlogit")
   default <- switch(fit$command, regress = "xb", logit = "pr",
-                    logistic = "pr", ologit = "pr", mlogit = "pr",
+                    logistic = "pr", ologit = "pr", oprobit = "pr", mlogit = "pr",
                     poisson_reg = "n", nbreg = "n", glm_reg = "mu",
                     clogit_reg = "xb", stcox = "hr", streg = "time")
   if (is.null(type)) type <- default
@@ -103,7 +105,8 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
     logit = , logistic = c("pr", "xb", "stdp", "pearson", "deviance",
                            "rstandard", "hat", "dx2", "ddeviance", "dbeta",
                            "number"),
-    ologit = c("pr", "xb", "stdp"), mlogit = "pr",
+    ologit = c("pr", "xb", "stdp"), oprobit = c("pr", "xb", "stdp"),
+    mlogit = "pr",
     poisson_reg = c("n", "ir", "xb", "stdp", "pearson", "deviance"),
     nbreg = c("n", "ir", "xb", "stdp"),
     glm_reg = c("mu", "xb", "stdp", "pearson", "deviance"),

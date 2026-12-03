@@ -12,6 +12,8 @@
   unadjusted incidence rates, and tabulate person-time and incidence rates.
 - New vignettes cover agreement and diagnostic accuracy, and competing-risks
   survival analysis.
+- `probit()`, `cloglog()` and `oprobit()`: binary probit and complementary
+  log-log regression, and ordered probit regression.
 
 Each addition is benchmarked against examples printed in Stata's [R] and [ST]
 manuals.

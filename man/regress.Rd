@@ -2,17 +2,21 @@
 \alias{regress}
 \alias{logit}
 \alias{logistic}
+\alias{probit}
+\alias{cloglog}
 \alias{poisson_reg}
 \alias{nbreg}
 \alias{ologit}
+\alias{oprobit}
 \alias{mlogit}
 \alias{clogit_reg}
 \alias{glm_reg}
 \title{Regression models}
 \description{
 Modelled on Stata's \code{regress}, \code{logit}, \code{logistic},
-\code{poisson}, \code{nbreg}, \code{ologit}, \code{mlogit}, \code{clogit} and
-\code{glm}.
+\code{poisson}, \code{nbreg}, \code{ologit}, \code{oprobit}, \code{mlogit},
+\code{clogit} and \code{glm}. \code{probit} and \code{cloglog} fit binary
+models with their respective links.
 }
 \usage{
 regress(data, ..., vce = "default", cluster = NULL, weight = NULL,
@@ -21,6 +25,10 @@ logit(data, ..., or = FALSE, vce = "default", cluster = NULL, weight = NULL,
       noconstant = FALSE, level = 95)
 logistic(data, ..., vce = "default", cluster = NULL, weight = NULL,
          noconstant = FALSE, level = 95)
+probit(data, ..., vce = "default", cluster = NULL, weight = NULL,
+       noconstant = FALSE, level = 95)
+cloglog(data, ..., vce = "default", cluster = NULL, weight = NULL,
+        noconstant = FALSE, level = 95)
 poisson_reg(data, ..., irr = FALSE, exposure = NULL, offset = NULL,
             vce = "default", cluster = NULL, weight = NULL,
             noconstant = FALSE, level = 95)
@@ -29,6 +37,8 @@ nbreg(data, ..., irr = FALSE, exposure = NULL, offset = NULL,
       level = 95)
 ologit(data, ..., or = FALSE, vce = "default", cluster = NULL, weight = NULL,
        level = 95)
+oprobit(data, ..., vce = "default", cluster = NULL, weight = NULL,
+        level = 95)
 mlogit(data, ..., base = NULL, rrr = FALSE, vce = "default", cluster = NULL,
        weight = NULL, noconstant = FALSE, level = 95)
 clogit_reg(data, ..., group, or = FALSE, level = 95)

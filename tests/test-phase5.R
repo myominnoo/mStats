@@ -82,6 +82,19 @@ test("mlogit and ologit predictions are probabilities", {
   ok(nrow(x$table) == 1)
 })
 
+test("probit, complementary log-log and ordered probit use their links", {
+  p <- probit(mtcars, am, wt)
+  ref <- glm(am ~ wt, family = binomial(link = "probit"), data = mtcars,
+             control = tight)
+  ok(max(abs(coef(p) - coef(ref))) < 1e-6,
+     max(abs(coef(cloglog(mtcars, am, wt)) -
+                 coef(glm(am ~ wt, family = binomial(link = "cloglog"),
+                          data = mtcars, control = tight)))) < 1e-6)
+  o <- oprobit(mtcars, gear, mpg)
+  ok(max(abs(rowSums(predict(o)) - 1)) < 1e-8,
+     identical(o$command, "oprobit"))
+})
+
 test("marginal effects match their formulas", {
   x <- logit(mtcars, am, wt)
   p <- predict(x)
@@ -110,6 +123,7 @@ test("every model prints at narrow widths", {
   for (x in list(regress(d, mpg, wt), logit(d, am, wt),
                  logistic(d, am, wt), poisson_reg(d, carb, wt, irr = TRUE),
                  nbreg(MASS::quine, Days, Sex), ologit(d, gear, mpg),
+                 probit(d, am, wt), cloglog(d, am, wt), oprobit(d, gear, mpg),
                  mlogit(d, gear, mpg), clogit_reg(d, am, wt, group = g),
                  glm_reg(d, mpg, wt), glm_reg(d, am, wt, family = "binomial",
                                               link = "probit"))) {

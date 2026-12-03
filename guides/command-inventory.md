@@ -200,7 +200,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `ci` | mStats | `ci_*(), cii_*()` |
 | `clogit` | mStats | `clogit_reg` |
 | `clogit postestimation` | mStats | `predict` |
-| `cloglog` | next |  |
+| `cloglog` | mStats | `cloglog` |
 | `cloglog postestimation` | later |  |
 | `cls` | out of scope |  |
 | `cnsreg` | later |  |
@@ -351,7 +351,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `ologit` | mStats | `ologit` |
 | `ologit postestimation` | mStats | `predict` |
 | `oneway` | mStats | `oneway` |
-| `oprobit` | next |  |
+| `oprobit` | mStats | `oprobit` |
 | `oprobit postestimation` | later |  |
 | `orthog` | later |  |
 | `pcorr` | R | `ppcor` |
@@ -367,7 +367,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `poisson postestimation` | mStats | `predict, estat_gof` |
 | `predict` | mStats | `predict` |
 | `predictnl` | later |  |
-| `probit` | next |  |
+| `probit` | mStats | `probit` |
 | `probit postestimation` | later |  |
 | `proportion` | next |  |
 | `proportion postestimation` | later |  |

@@ -128,6 +128,27 @@ logistic <- function(data, ..., vce = "default", cluster = NULL,
                 level, "logistic")
 }
 
+# Alternative binary-response links use the shared GLM likelihood engine.
+probit <- function(data, ..., vce = "default", cluster = NULL,
+                   weight = NULL, noconstant = FALSE, level = 95) {
+  fit <- glm_reg(data, ..., family = "binomial", link = "probit", vce = vce,
+                 cluster = {{ cluster }}, weight = {{ weight }},
+                 noconstant = noconstant, level = level)
+  fit$command <- "probit"
+  fit$title <- "Probit regression"
+  fit
+}
+
+cloglog <- function(data, ..., vce = "default", cluster = NULL,
+                    weight = NULL, noconstant = FALSE, level = 95) {
+  fit <- glm_reg(data, ..., family = "binomial", link = "cloglog", vce = vce,
+                 cluster = {{ cluster }}, weight = {{ weight }},
+                 noconstant = noconstant, level = level)
+  fit$command <- "cloglog"
+  fit$title <- "Complementary log-log regression"
+  fit
+}
+
 # counts -----------------------------------------------------------------------
 
 outcome_count <- function(y) {
@@ -308,13 +329,15 @@ outcome_categories <- function(y) {
   list(code = match(y, values), values = as.character(values))
 }
 
-ologit <- function(data, ..., or = FALSE, vce = "default", cluster = NULL,
-                   weight = NULL, level = 95) {
+ordered_command <- function(data, ..., or = FALSE, vce = "default",
+                            cluster = NULL, weight = NULL, level = 95,
+                            link = c("logit", "probit"), command,
+                            title) {
+  link <- match.arg(link)
   check_flags(list(or = or))
   z_value(level)
   formula <- model_formula(rlang::exprs(...), parent.frame())
-  m <- prepare_ml(data, formula, rlang::enquo(cluster), rlang::enquo(weight),
-                  vce, FALSE)
+  m <- prepare_ml(data, formula, cluster, weight, vce, FALSE)
   outcome <- outcome_categories(m$y)
   k <- length(outcome$values)
   if (k < 2L) stop("the outcome does not vary", call. = FALSE)
@@ -325,6 +348,11 @@ ologit <- function(data, ..., or = FALSE, vce = "default", cluster = NULL,
   p <- ncol(x)
   y <- outcome$code
   w <- m$w
+  distribution <- if (link == "logit") {
+    list(cdf = stats::plogis, density = stats::dlogis, quantile = stats::qlogis)
+  } else {
+    list(cdf = stats::pnorm, density = stats::dnorm, quantile = stats::qnorm)
+  }
   cuts <- p + seq_len(k - 1L)
   bounds <- function(t) {
     eta <- drop(x %*% t[seq_len(p)]) + numeric(length(y))
@@ -334,9 +362,10 @@ ologit <- function(data, ..., or = FALSE, vce = "default", cluster = NULL,
   probability <- function(b) {
     # where low > 0, the upper-tail form avoids cancellation
     upper <- b$low > 0
-    pr <- stats::plogis(b$high) - stats::plogis(b$low)
+    pr <- distribution$cdf(b$high) - distribution$cdf(b$low)
     if (any(upper)) {
-      pr[upper] <- stats::plogis(-b$low[upper]) - stats::plogis(-b$high[upper])
+      pr[upper] <- distribution$cdf(-b$low[upper]) -
+        distribution$cdf(-b$high[upper])
     }
     pr
   }
@@ -349,14 +378,14 @@ ologit <- function(data, ..., or = FALSE, vce = "default", cluster = NULL,
   score <- function(t) {
     b <- bounds(t)
     pr <- probability(b)
-    high <- stats::dlogis(b$high) / pr
-    low <- stats::dlogis(b$low) / pr
+    high <- distribution$density(b$high) / pr
+    low <- distribution$density(b$low) / pr
     cbind(x * (low - high), high * is_cut - low * above_cut)
   }
   counts <- vapply(seq_len(k), function(j) sum(w[y == j]), numeric(1))
   start <- c(stats::setNames(numeric(p), colnames(x)),
              stats::setNames(
-               stats::qlogis(cumsum(counts)[-k] / sum(counts)),
+               distribution$quantile(cumsum(counts)[-k] / sum(counts)),
                paste0("/cut", seq_len(k - 1L))))
   fit <- ml_fit(start, loglik, score, w, c(column_scale(x), rep(1, k - 1L)))
   ll0 <- sum(counts * log(counts / sum(counts)))
@@ -368,10 +397,26 @@ ologit <- function(data, ..., or = FALSE, vce = "default", cluster = NULL,
   limits <- coefficient_table(fit$coefficients[cuts],
                               fit$vcov[cuts, cuts, drop = FALSE], Inf, level)
   limits$statistic <- limits$p <- NA_real_
-  new_fit("ologit", "Ordered logistic regression", m, fit,
+  new_fit(command, title, m, fit,
           rbind(table, limits), fit$stats, Inf, level, or,
           if (or) "Odds ratio" else "Coefficient",
           notes = vce_note(m$type), outcomes = outcome$values)
+}
+
+ologit <- function(data, ..., or = FALSE, vce = "default", cluster = NULL,
+                   weight = NULL, level = 95) {
+  ordered_command(data, ..., or = or, vce = vce,
+                  cluster = rlang::enquo(cluster), weight = rlang::enquo(weight),
+                  level = level, link = "logit",
+                  command = "ologit", title = "Ordered logistic regression")
+}
+
+oprobit <- function(data, ..., vce = "default", cluster = NULL,
+                    weight = NULL, level = 95) {
+  ordered_command(data, ..., vce = vce,
+                  cluster = rlang::enquo(cluster), weight = rlang::enquo(weight),
+                  level = level, link = "probit",
+                  command = "oprobit", title = "Ordered probit regression")
 }
 
 mlogit <- function(data, ..., base = NULL, rrr = FALSE, vce = "default",
