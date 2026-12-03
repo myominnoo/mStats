@@ -65,6 +65,15 @@ strate(data, ..., per = 1, smr = NULL, level = 95)
 
   Rows to print.
 
+- type:
+
+  For `sts_generate()`, whether to generate Kaplan–Meier `"survival"`
+  estimates or Nelson–Aalen `"cumhaz"` estimates.
+
+- name:
+
+  For `sts_generate()`, the name of the generated numeric column.
+
 ## Details
 
 Smoothed hazard curves and adjusted survivor functions are not

@@ -40,6 +40,19 @@
 - [`ltable()`](https://myominnoo.github.io/mStats/reference/stsummary.md):
   interval-based actuarial life tables after
   [`stset()`](https://myominnoo.github.io/mStats/reference/stset.md).
+- [`zip()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
+  and
+  [`zinb()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md):
+  zero-inflated Poisson and negative-binomial count models with an
+  intercept-only structural-zero equation.
+- [`tobit()`](https://myominnoo.github.io/mStats/reference/censored-models.md)
+  and
+  [`intreg()`](https://myominnoo.github.io/mStats/reference/censored-models.md):
+  normal regression for one- or two-sided censored outcomes and directly
+  observed outcome intervals.
+- [`stmh()`](https://myominnoo.github.io/mStats/reference/stsummary.md):
+  Mantel–Haenszel summary incidence-rate ratios across strata after
+  [`stset()`](https://myominnoo.github.io/mStats/reference/stset.md).
 
 Each addition is benchmarked against examples printed in Stata’s \[R\]
 and \[ST\] manuals.

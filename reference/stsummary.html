@@ -80,6 +80,7 @@ stsum, stir and stptime."><meta property="og:image" content="https://myominnoo.g
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">stdescribe</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
 <span><span class="fu">stsum</span><span class="op">(</span><span class="va">data</span>, by <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span><span class="fu">stir</span><span class="op">(</span><span class="va">data</span>, <span class="va">exposure</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
+<span><span class="fu">stmh</span><span class="op">(</span><span class="va">data</span>, <span class="va">exposure</span>, <span class="va">strata</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
 <span><span class="fu">ltable</span><span class="op">(</span><span class="va">data</span>, interval <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu">stptime</span><span class="op">(</span><span class="va">data</span>, by <span class="op">=</span> <span class="cn">NULL</span>, at <span class="op">=</span> <span class="cn">NULL</span>, trim <span class="op">=</span> <span class="cn">FALSE</span>, per <span class="op">=</span> <span class="fl">1</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -96,6 +97,10 @@ stsum, stir and stptime."><meta property="og:image" content="https://myominnoo.g
   <dt id="arg-exposure">exposure<a class="anchor" aria-label="anchor" href="#arg-exposure"></a></dt>
 <dd><p>A binary variable; its higher level is the exposed group.</p></dd>
 
+  <dt id="arg-strata">strata<a class="anchor" aria-label="anchor" href="#arg-strata"></a></dt>
+<dd><p>A categorical variable defining Mantel–Haenszel strata for
+    <code>stmh()</code>.</p></dd>
+
   <dt id="arg-at">at<a class="anchor" aria-label="anchor" href="#arg-at"></a></dt>
 <dd><p>Upper endpoints of analysis-time intervals.</p></dd>
 
@@ -108,6 +113,9 @@ stsum, stir and stptime."><meta property="og:image" content="https://myominnoo.g
   <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
 <dd><p>Confidence level in percent.</p></dd>
 
+  <dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>
+<dd><p>Width of the life-table intervals used by <code>ltable()</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -116,7 +124,9 @@ gaps between records for an id. <code>stsum()</code> reports time at risk, incid
 rate, subjects and Kaplan–Meier survival quartiles. <code>stir()</code> compares
 unadjusted incidence rates in two exposure groups. <code>stptime()</code> partitions
 each record's person-time across the requested intervals; an event belongs to
-the interval containing its exit time.</p>
+the interval containing its exit time.
+<code>stmh()</code> combines stratum-specific incidence-rate comparisons as a
+Mantel–Haenszel rate ratio.</p>
     </div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -160,6 +170,32 @@ the interval containing its exit time.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Rate ratio = 0.6063</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [95% CI 0.4373, 0.8406]</span>
+<span class="r-in"><span><span class="fu">stmh</span><span class="op">(</span><span class="va">s</span>, <span class="va">sex</span>, <span class="va">inst</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mantel--Haenszel incidence-rate ratio</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> inst | Exposed fail.  Unexposed fail.  Exposed time  Unexposed time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    |             7               20      4222.000        5636.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    |             2                2       808.000         329.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    |             7                8      3197.000        3583.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    |             1                3       293.000        1656.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    |             1                5      1365.000        1106.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    |             4                8      1418.000        2551.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7    |             2                4       674.000        1787.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10   |             3                1       946.000         283.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11   |             5                6      2002.000        3292.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12   |             5               13      3102.000        3855.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13   |             3                9      2504.000        4050.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15   |             1                3      1044.000        1029.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16   |             5                7      2700.000        2870.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21   |             3                8       594.000        1982.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22   |             3               10      2538.000        4130.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26   |             1                1      1683.000         222.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32   |             0                2      1244.000         291.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33   |             0                1       173.000         105.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rate ratio = 0.6267  [95% CI 0.4467, 0.8793]</span>
 <span class="r-in"><span><span class="fu">stptime</span><span class="op">(</span><span class="va">s</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">300</span>, <span class="fl">600</span><span class="op">)</span>, per <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimated person-time and incidence rate</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

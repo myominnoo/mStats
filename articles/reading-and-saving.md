@@ -107,7 +107,7 @@ much an object takes:
 ``` r
 
 format(object.size(auto), units = "Kb")
-#> [1] "20.6 Kb"
+#> [1] "38.9 Kb"
 ```
 
 ## Quick reference

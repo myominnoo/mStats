@@ -9,6 +9,7 @@ Survival-time summaries modelled on Stata's `stdescribe`, `stsum`,
 stdescribe(data)
 stsum(data, by = NULL)
 stir(data, exposure, level = 95)
+stmh(data, exposure, strata, level = 95)
 ltable(data, interval = 1)
 stptime(data, by = NULL, at = NULL, trim = FALSE, per = 1, level = 95)
 ```
@@ -28,6 +29,10 @@ stptime(data, by = NULL, at = NULL, trim = FALSE, per = 1, level = 95)
 
   A binary variable; its higher level is the exposed group.
 
+- strata:
+
+  A categorical variable defining Mantel–Haenszel strata for `stmh()`.
+
 - at:
 
   Upper endpoints of analysis-time intervals.
@@ -44,6 +49,10 @@ stptime(data, by = NULL, at = NULL, trim = FALSE, per = 1, level = 95)
 
   Confidence level in percent.
 
+- interval:
+
+  Width of the life-table intervals used by `ltable()`.
+
 ## Details
 
 `stdescribe()` reports how the declared records are arranged, including
@@ -51,7 +60,9 @@ gaps between records for an id. `stsum()` reports time at risk,
 incidence rate, subjects and Kaplan–Meier survival quartiles. `stir()`
 compares unadjusted incidence rates in two exposure groups. `stptime()`
 partitions each record's person-time across the requested intervals; an
-event belongs to the interval containing its exit time.
+event belongs to the interval containing its exit time. `stmh()`
+combines stratum-specific incidence-rate comparisons as a
+Mantel–Haenszel rate ratio.
 
 ## Value
 
@@ -95,6 +106,32 @@ stir(s, sex)
 #> ------------------------------------------
 #> Rate ratio = 0.6063
 #> [95% CI 0.4373, 0.8406]
+stmh(s, sex, inst)
+#> Mantel--Haenszel incidence-rate ratio
+#> 
+#> -------------------------------------------------------------------
+#> inst | Exposed fail.  Unexposed fail.  Exposed time  Unexposed time
+#> -------------------------------------------------------------------
+#> 1    |             7               20      4222.000        5636.000
+#> 2    |             2                2       808.000         329.000
+#> 3    |             7                8      3197.000        3583.000
+#> 4    |             1                3       293.000        1656.000
+#> 5    |             1                5      1365.000        1106.000
+#> 6    |             4                8      1418.000        2551.000
+#> 7    |             2                4       674.000        1787.000
+#> 10   |             3                1       946.000         283.000
+#> 11   |             5                6      2002.000        3292.000
+#> 12   |             5               13      3102.000        3855.000
+#> 13   |             3                9      2504.000        4050.000
+#> 15   |             1                3      1044.000        1029.000
+#> 16   |             5                7      2700.000        2870.000
+#> 21   |             3                8       594.000        1982.000
+#> 22   |             3               10      2538.000        4130.000
+#> 26   |             1                1      1683.000         222.000
+#> 32   |             0                2      1244.000         291.000
+#> 33   |             0                1       173.000         105.000
+#> -------------------------------------------------------------------
+#> Rate ratio = 0.6267  [95% CI 0.4467, 0.8793]
 stptime(s, at = c(100, 300, 600), per = 1000)
 #> Estimated person-time and incidence rate
 #> 

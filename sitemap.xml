@@ -39,6 +39,7 @@
 <url><loc>https://myominnoo.github.io/mStats/index.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/news/index.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/append_data.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/censored-models.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/ci.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/codebook.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/collapse_data.html</loc></url>
@@ -78,5 +79,6 @@
 <url><loc>https://myominnoo.github.io/mStats/reference/tabodds.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/tabstat.html</loc></url>
 <url><loc>https://myominnoo.github.io/mStats/reference/ttest.html</loc></url>
+<url><loc>https://myominnoo.github.io/mStats/reference/zero-inflated.html</loc></url>
 </urlset>
 

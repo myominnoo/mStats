@@ -39,7 +39,10 @@ explicitly, avoiding a conflicting
 [`alpha()`](https://myominnoo.github.io/mStats/reference/measurement.md)
 brought in by the vignette-rendering environment. GitHub Actions cancels
 superseded same-branch package-check and pkgdown runs, so the latest
-commit reaches the CI matrix without waiting behind older pushes.
+commit reaches the CI matrix without waiting behind older pushes. The
+survival help pages document every formal argument, and
+`cran-comments.md` is excluded from the source package, preventing the R
+CMD check warnings identified by the 3 December CI run.
 
 ## Where things stand
 
@@ -99,7 +102,10 @@ tested generalized-linear and ordered-response likelihood machinery.
 `binreg` provides log-link risk ratios and identity-link risk
 differences. `nptrend` adds a tie-adjusted nonparametric trend test for
 ordered groups. `sts_generate` returns record-aligned Kaplan–Meier or
-Nelson–Aalen values.
+Nelson–Aalen values. `zip` and `zinb` add zero-inflated count models
+with an intercept-only structural-zero equation. `tobit` and `intreg`
+fit censored-normal and interval-normal regressions. `stmh` supplies a
+stratified Mantel–Haenszel incidence-rate ratio.
 
 ## Decisions to keep
 
@@ -190,8 +196,9 @@ example printed in the Stata manual, add a benchmark block, write the
 command, then the help page, tests, journey, `_pkgdown.yml` entry and
 NEWS.
 
-1.  **4.3.0 for epidemiologists**: Stata’s `table`, `stmh`.
-2.  **More models**: `zip`, `zinb`, `tobit`, `intreg`.
+1.  **4.3.0 for epidemiologists**: Stata’s `table`.
+2.  **More models**: extend `zip` and `zinb` with covariates in the
+    inflation equation when a Stata-compatible interface is designed.
 3.  **CRAN**: the check is clean. Submitting is the owner’s decision,
     since it publishes under their name. `cran-comments.md` is prepared;
     a win-builder R-devel check was submitted on 3 December 2026. Review

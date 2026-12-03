@@ -438,6 +438,12 @@ Stata’s \[Epi\] tables.
   [`clogit_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
   [`glm_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
   : Regression models
+- [`zip()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
+  [`zinb()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
+  : Zero-inflated count regression
+- [`tobit()`](https://myominnoo.github.io/mStats/reference/censored-models.md)
+  [`intreg()`](https://myominnoo.github.io/mStats/reference/censored-models.md)
+  : Tobit and interval regression
 - [`predict(`*`<mstats_fit>`*`)`](https://myominnoo.github.io/mStats/reference/postestimation.md)
   [`test_parm()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
   [`lincom()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
@@ -477,6 +483,7 @@ Stata’s \[ST\] commands.
 - [`stdescribe()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`stsum()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`stir()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+  [`stmh()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`ltable()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`stptime()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   : Describe, summarize and compare survival-time data
