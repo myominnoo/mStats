@@ -123,7 +123,7 @@ result if an item were removed.
 
 ``` r
 
-alpha(analysis_data, support_1, support_2, support_3, item = TRUE)
+mStats::alpha(analysis_data, support_1, support_2, support_3, item = TRUE)
 #> Scale reliability coefficient: Cronbach's alpha
 #> Number of items = 3   Number of observations = 7
 #> Alpha = 0.9552   Average interitem correlation = 0.8829
