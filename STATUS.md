@@ -14,6 +14,11 @@ Related documents:
   printed output.
 - [AGENTS.md](AGENTS.md): rules for working in this repository.
 
+## Handoff rule
+
+Every completed repository task updates this file in the same commit, even if
+the update only records that the task made no roadmap or architecture change.
+
 ## Where things stand
 
 | | |

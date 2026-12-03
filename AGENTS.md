@@ -4,8 +4,10 @@
 
 Read [STATUS.md](STATUS.md) before starting work. It records what has been
 done, the decisions to keep, how the code is organised, how to verify a
-change, and what comes next. When you finish a piece of work that changes any
-of that, update STATUS.md in the same commit.
+change, and what comes next. After every completed task, update STATUS.md in
+the same commit. This applies even when no roadmap item changed: record the
+completion, verification result, or explicitly state that the task made no
+handoff-relevant change.
 
 ## Commit and push after every task
 
