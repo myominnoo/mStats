@@ -19,69 +19,79 @@ Doing the same thing to many columns at once, which Stata does with
 [Working across variables using foreach](https://stats.oarc.ucla.edu/stata/modules/working-across-variables-using-foreach/).
 In R you rarely need a loop for this.
 
+The data are the `Indometh` study in base R: six volunteers were given an
+injection of indomethacin, and the drug's concentration in their blood
+(mcg/ml) was measured at eleven times after the dose, from 15 minutes to eight
+hours. One row per volunteer and one column per sample is the wide layout the
+UCLA module starts from.
+
 ```{r load, message = FALSE}
 library(mStats)
 library(dplyr)
 library(tidyr)
 
-income <- tibble::tribble(
-  ~famid, ~inc1, ~inc2, ~inc3, ~inc4, ~inc5, ~inc6, ~inc7, ~inc8, ~inc9, ~inc10, ~inc11, ~inc12,
-       1,  3281,  3413,  3114,  2500,  2700,  3500,  3114,  3319,  3514,   1282,   2434,   2818,
-       2,  4042,  3084,  3108,  3150,  3800,  3100,  1531,  2914,  3819,   4124,   4274,   4471,
-       3,  6015,  6123,  6113,  6100,  6100,  6200,  6186,  6132,  3123,   4231,   6039,   6215
-)
+times <- c(0.25, 0.5, 0.75, 1, 1.25, 2, 3, 4, 5, 6, 8)  # hours after the dose
+
+drug <- as_tibble(Indometh) |>
+  mutate(Subject = as.integer(as.character(Subject)),
+         sample = match(time, times)) |>
+  select(-time) |>
+  pivot_wider(names_from = sample, names_prefix = "conc", values_from = conc)
+
+drug
 ```
 
 ## The same calculation on every column: `across()`
 
 `across()` applies a function to every column you pick, inside `mutate()` or
-`summarise()`. `.names` sets the new names; `{.col}` is the old name:
+`summarise()`. `.names` sets the new names; `{.col}` is the old name. Drug
+concentrations are usually analysed on the log scale:
 
 ```{r across}
-income |>
-  mutate(across(inc1:inc12, \(x) x * 0.10, .names = "tax{.col}")) |>
-  select(famid, starts_with("taxinc"))
+drug |>
+  mutate(across(conc1:conc11, log, .names = "log_{.col}")) |>
+  select(Subject, log_conc1:log_conc4)
 ```
 
-The twelve `generate` lines, or the `foreach` loop, become one line, and the
-column range works as Stata's `inc1-inc12` does.
+Eleven `generate` lines, or the `foreach` loop, become one line, and the
+column range works as Stata's `conc1-conc11` does.
 
 ## Calculations that combine columns: go long first
 
-Quarterly totals mean adding months 1 to 3, 4 to 6, and so on. Working out
-the month numbers by hand, as the `foreach` version does, is error-prone.
-Instead, reshape so each month is a row; then the quarter is a simple
-calculation and the sum is a grouped summary:
+Averaging the early, middle and late samples means adding columns 1 to 4, 5 to
+8 and 9 to 11. Working out the sample numbers by hand, as the `foreach`
+version does, is error-prone. Instead, reshape so each sample is a row; then
+the phase is a simple calculation and the mean is a grouped summary:
 
-```{r quarters}
-monthly <- income |>
-  pivot_longer(inc1:inc12, names_to = "month", names_prefix = "inc",
-               names_transform = as.integer, values_to = "inc")
+```{r phases}
+long <- drug |>
+  pivot_longer(conc1:conc11, names_to = "sample", names_prefix = "conc",
+               names_transform = as.integer, values_to = "conc")
 
-monthly |>
-  mutate(quarter = (month - 1) %/% 3 + 1) |>
-  group_by(famid, quarter) |>
-  summarise(inc = sum(inc), .groups = "drop") |>
-  pivot_wider(names_from = quarter, names_prefix = "incqtr",
-              values_from = inc)
+long |>
+  mutate(phase = (sample - 1) %/% 4 + 1) |>
+  group_by(Subject, phase) |>
+  summarise(conc = mean(conc), .groups = "drop") |>
+  pivot_wider(names_from = phase, names_prefix = "phase",
+              values_from = conc)
 ```
 
 ## Comparing each column with the one before
 
-Flagging months when income fell needs each month's previous value. In long
-form, `lag()` gives it within each family:
+Flagging samples where the concentration fell needs each sample's previous
+value. In long form, `lag()` gives it within each volunteer:
 
 ```{r lag}
-monthly |>
-  group_by(famid) |>
-  mutate(lowinc = as.integer(inc < lag(inc))) |>
+long |>
+  group_by(Subject) |>
+  mutate(fell = as.integer(conc < lag(conc))) |>
   ungroup() |>
-  pivot_wider(id_cols = famid, names_from = month, names_prefix = "lowinc",
-              values_from = lowinc) |>
-  select(-lowinc1)
+  pivot_wider(id_cols = Subject, names_from = sample, names_prefix = "fell",
+              values_from = fell) |>
+  select(-fell1)
 ```
 
-Month 1 has no previous month, so its flag is `NA` and is dropped. Stata's
+Sample 1 has no previous sample, so its flag is `NA` and is dropped. Stata's
 loop needed an extra `replace` line to set 0 rather than missing; here the
 comparison already gives 0 or 1.
 
@@ -90,10 +100,10 @@ comparison already gives 0 or 1.
 `egen()`'s row functions take several columns at once:
 
 ```{r egen}
-income |>
-  egen(year_total = rowtotal(inc1, inc2, inc3, inc4, inc5, inc6, inc7, inc8,
-                             inc9, inc10, inc11, inc12)) |>
-  select(famid, year_total)
+drug |>
+  egen(mean_conc = rowmean(conc1, conc2, conc3, conc4, conc5, conc6, conc7,
+                           conc8, conc9, conc10, conc11)) |>
+  select(Subject, mean_conc)
 ```
 
 ## When you do need a loop
@@ -102,8 +112,8 @@ For work that is not a column calculation, such as fitting a model per
 outcome, loop over names with `purrr::map()` or a plain `for` loop:
 
 ```{r loop}
-for (v in c("inc1", "inc6", "inc12")) {
-  cat(v, "mean:", mean(income[[v]]), "\n")
+for (v in c("conc1", "conc6", "conc11")) {
+  cat(v, "mean:", mean(drug[[v]]), "\n")
 }
 ```
 
@@ -111,7 +121,7 @@ for (v in c("inc1", "inc6", "inc12")) {
 
 | Stata | R |
 |---|---|
-| `foreach v of varlist inc1-inc12 { gen tax`v' = `v' * .1 }` | `mutate(across(inc1:inc12, \(x) x * .1, .names = "tax{.col}"))` |
-| `foreach q of numlist 1/4 { ... }` | reshape long, compute, `group_by()` + `summarise()` |
-| `inc`curmon' < inc`lastmon'` | `inc < lag(inc)` in long form |
-| `forvalues i = 1/12 { ... }` | `for (i in 1:12) { ... }` |
+| `foreach v of varlist conc1-conc11 { gen log`v' = ln(`v') }` | `mutate(across(conc1:conc11, log, .names = "log_{.col}"))` |
+| `foreach q of numlist 1/3 { ... }` | reshape long, compute, `group_by()` + `summarise()` |
+| `conc`cur' < conc`last'` | `conc < lag(conc)` in long form |
+| `forvalues i = 1/11 { ... }` | `for (i in 1:11) { ... }` |

@@ -9,12 +9,17 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+ok <- requireNamespace("irr", quietly = TRUE) &&
+  requireNamespace("pROC", quietly = TRUE) &&
+  requireNamespace("dplyr", quietly = TRUE)
+knitr::opts_chunk$set(eval = ok)
 ```
 
 Agreement and diagnostic accuracy answer different questions. Agreement asks
 whether two raters give comparable classifications. Accuracy asks whether a
 measurement separates people with and without a condition. This vignette uses
-small reproducible datasets so that the calculations remain visible.
+two small public datasets: anxiety ratings from the irr package and a
+biomarker study from the pROC package.
 
 ```{r load, message = FALSE}
 library(mStats)
@@ -23,47 +28,53 @@ library(dplyr)
 
 ## Agreement beyond chance
 
-Two clinicians classify eight images on an ordered three-level scale. The
-ratings agree often, but some agreement would occur simply because both
-clinicians use the middle category often.
+In the `anxiety` data of the irr package, three raters scored the anxiety of
+20 people on a six-point scale. Some agreement would occur by chance alone, so
+look at two of the raters:
 
 ```{r ratings}
-ratings <- tibble(
-  clinician_a = c(1, 2, 2, 3, 3, 3, 1, 2),
-  clinician_b = c(1, 2, 3, 3, 2, 3, 1, 1)
-)
+anxiety <- new.env()
+data(anxiety, package = "irr", envir = anxiety)
+ratings <- anxiety$anxiety
 
-kap(ratings, clinician_a, clinician_b, tab = TRUE)
+kap(ratings, rater1, rater2)
 ```
 
 `kap()` reports observed agreement, the agreement expected from each rater's
-category frequencies, and Cohen's kappa. For an ordered scale, nearby
-disagreements can count less heavily than distant ones:
+category frequencies, and Cohen's kappa. Here the raters agree on 30% of the
+people, where chance alone would give 20.5%, so kappa is small (0.12).
+
+For an ordered scale, nearby disagreements can count less heavily than distant
+ones:
 
 ```{r weighted-kappa}
-kap(ratings, clinician_a, clinician_b, wgt = "w")
+kap(ratings, rater1, rater2, wgt = "w")
 ```
 
-The weighted result is not automatically preferable. Choose weights before
-looking at the data, and only when the scale's spacing makes that meaningful.
+The weighted kappa is higher (0.19) because most disagreements are by only one
+or two points. The weighted result is not automatically preferable. Choose
+weights before looking at the data, and only when the scale's spacing makes
+that meaningful.
 
 ## Accuracy of a continuous score
 
-Here `am` is the known binary outcome and a lower vehicle weight is used as a
-toy diagnostic score. `mutate()` makes the direction explicit: a higher score
-should mean more evidence for the event.
+The `aSAH` data of the pROC package follow 113 patients after a subarachnoid
+haemorrhage. The outcome after six months is good or poor, and two blood
+biomarkers, S100B and NDKA, were measured on admission. `mutate()` makes the
+event explicit as 0 and 1: a higher score should mean more evidence for it.
 
 ```{r scores}
-scores <- mtcars |>
-  transmute(disease = am, score = -wt, quarter_mile = qsec)
+scores <- pROC::aSAH |>
+  transmute(poor = as.integer(outcome == "Poor"), s100b, ndka)
 
-roctab(scores, disease, score, detail = TRUE)
+roctab(scores, poor, s100b, detail = TRUE)
 ```
 
-The ROC area is the probability that a randomly chosen case has a higher score
-than a randomly chosen noncase, with ties split evenly. The detailed table is
-useful for selecting a threshold, but it does not select one for you: false
-positive and false negative consequences belong to the scientific context.
+The ROC area is the probability that a randomly chosen patient with a poor
+outcome has a higher score than a randomly chosen patient with a good one, with
+ties split evenly. For S100B it is 0.73. The detailed table is useful for
+selecting a threshold, but it does not select one for you: false positive and
+false negative consequences belong to the clinical context.
 
 ## Comparing scores on the same people
 
@@ -71,13 +82,16 @@ positive and false negative consequences belong to the scientific context.
 analysing each score separately would discard that information.
 
 ```{r compare}
-roccomp(scores, disease, score, quarter_mile)
+roccomp(scores, poor, s100b, ndka)
 ```
+
+S100B (0.73) has the larger area, but with 113 patients the difference from
+NDKA (0.61) is not statistically convincing (p = 0.16).
 
 ## Quick reference
 
 | Stata | R with mStats |
 |---|---|
-| `kap rater_a rater_b, wgt(w)` | `kap(d, rater_a, rater_b, wgt = "w")` |
-| `roctab disease score, detail` | `roctab(d, disease, score, detail = TRUE)` |
-| `roccomp disease score_a score_b` | `roccomp(d, disease, score_a, score_b)` |
+| `kap rater1 rater2, wgt(w)` | `kap(d, rater1, rater2, wgt = "w")` |
+| `roctab poor s100b, detail` | `roctab(d, poor, s100b, detail = TRUE)` |
+| `roccomp poor s100b ndka` | `roccomp(d, poor, s100b, ndka)` |

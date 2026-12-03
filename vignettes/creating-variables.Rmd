@@ -9,22 +9,24 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-url <- "https://www.stata-press.com/data/r19/auto.dta"
-ok <- requireNamespace("haven", quietly = TRUE) &&
-  requireNamespace("dplyr", quietly = TRUE) &&
-  !inherits(try(haven::read_dta(url), silent = TRUE), "try-error")
+ok <- requireNamespace("Epi", quietly = TRUE) &&
+  requireNamespace("dplyr", quietly = TRUE)
 knitr::opts_chunk$set(eval = ok)
 ```
 
 Computing new variables and grouping values into categories. This follows
 UCLA OARC's module
-[Creating and recoding variables](https://stats.oarc.ucla.edu/stata/modules/creating-and-recoding-variables/).
+[Creating and recoding variables](https://stats.oarc.ucla.edu/stata/modules/creating-and-recoding-variables/),
+using the `births` data of the Epi package: 500 singleton births, with birth
+weight in grams, weeks of gestation, maternal age and the baby's sex.
 
 ```{r load, message = FALSE}
 library(mStats)
 library(dplyr)
 
-auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
+data(births, package = "Epi")
+births <- births |>
+  mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
 
 ## Computing new variables
@@ -34,54 +36,56 @@ a variable; an existing name changes it. Several can be made in one step, and
 later ones can use earlier ones:
 
 ```{r mutate}
-auto <- auto |>
+births <- births |>
   mutate(
-    len_ft = length / 12,
-    length2 = length^2,
-    loglen = log(length),
-    zlength = (length - mean(length)) / sd(length)
+    bw_kg = bweight / 1000,
+    bw2 = bweight^2,
+    logbw = log(bweight),
+    zbw = (bweight - mean(bweight)) / sd(bweight)
   )
 
-summ(auto, length, len_ft, length2, loglen, zlength)
+summ(births, bweight, bw_kg, bw2, logbw, zbw)
 ```
 
 Computing the mean and standard deviation in place, rather than typing
-rounded values as the UCLA module does, makes `zlength` exactly 0 on average
-with a standard deviation of 1.
+rounded values, makes `zbw` exactly 0 on average with a standard deviation
+of 1.
 
 ## Grouping values into categories
 
 `case_when()` takes conditions in order and uses the first that holds. It
-replaces Stata's `generate` followed by several `replace ... if` lines:
+replaces Stata's `generate` followed by several `replace ... if` lines. Here,
+gestation is grouped into preterm (under 37 weeks), early term and full term:
 
 ```{r case-when}
-auto <- auto |>
-  mutate(mpg3 = case_when(
-    mpg <= 18 ~ 1,
-    mpg <= 23 ~ 2,
+births <- births |>
+  mutate(gest3 = case_when(
+    is.na(gestwks) ~ NA,
+    gestwks < 37 ~ 1,
+    gestwks < 40 ~ 2,
     .default = 3
   ))
 
-tab(auto, mpg3)
+tab(births, gest3, missing = TRUE)
 ```
 
-Because the conditions are checked in order, the second line only sees cars
-above 18, so there is no need to write `mpg >= 19 & mpg <= 23`.
+Because the conditions are checked in order, the third line only sees babies
+at 37 weeks or more, so there is no need to write
+`gestwks >= 37 & gestwks < 40`.
 
-One trap: `case_when()` treats a condition that is `NA` as not met, so a car
-with no `mpg` would fall through to `.default` and get 3. `mpg` has no missing
-values, but when a variable does, give missing values their own line first,
-such as `is.na(mpg) ~ NA`, or write the last condition out in full instead of
-using `.default`.
+The first line matters. `case_when()` treats a condition that is `NA` as not
+met, so the ten babies with no recorded gestation would otherwise fall
+through to `.default` and be counted as full term. When a variable has missing
+values, give them their own line first, as above.
 
 `cut()` does the same with break points, and returns a labelled factor:
 
 ```{r cut}
-auto |>
-  mutate(mpg3 = cut(mpg, breaks = c(-Inf, 18, 23, Inf),
-                    labels = c("18 or less", "19 to 23", "24 or more"))) |>
-  group_by(foreign) |>
-  tab(mpg3, col = TRUE)
+births |>
+  mutate(gest3 = cut(gestwks, breaks = c(-Inf, 36.99, 39.99, Inf),
+                     labels = c("Preterm", "Early term", "Full term"))) |>
+  group_by(sex) |>
+  tab(gest3, col = TRUE)
 ```
 
 ## Stata's recode rules
@@ -90,35 +94,36 @@ If you prefer Stata's rule syntax, `recode_vars()` takes the same rules, with
 optional value labels:
 
 ```{r recode}
-auto |>
-  recode_vars(mpg, rules = c("min/18 = 1 'low'", "19/23 = 2 'middle'",
-                             "24/max = 3 'high'"),
-              generate = "mpg3a") |>
-  tab(mpg3a)
+births |>
+  recode_vars(bweight, rules = c("min/2499 = 1 'low'", "2500/3999 = 2 'normal'",
+                                 "4000/max = 3 'high'"),
+              generate = "bw3") |>
+  tab(bw3)
 ```
 
 ## Different cut points by group
 
-The UCLA module splits mileage at each group's median. With `group_by()`, the
-median is worked out within each group, so one line does it for both:
+Boys are heavier than girls on average, so one might split birth weight at
+each sex's median. With `group_by()`, the median is worked out within each
+group, so one line does it for both:
 
 ```{r by-group}
-auto |>
-  group_by(foreign) |>
-  mutate(above_median = as.integer(mpg > median(mpg))) |>
+births |>
+  group_by(sex) |>
+  mutate(above_median = as.integer(bweight > median(bweight))) |>
   tab(above_median)
 ```
 
-That gives the two-way table of `above_median` by `foreign`, because the data
+That gives the two-way table of `above_median` by `sex`, because the data
 are still grouped. Call `ungroup()` when the grouping is no longer needed.
 
 ## Quick reference
 
 | Stata | R |
 |---|---|
-| `generate y = x / 12` | `mutate(y = x / 12)` |
-| `replace y = x / 12` | `mutate(y = x / 12)` |
-| `generate z = (x - 187.93) / 22.27` | `mutate(z = (x - mean(x)) / sd(x))` |
-| `gen c = 1 if x <= 18` + `replace` lines | `mutate(c = case_when(x <= 18 ~ 1, ...))` |
-| `recode x (min/18=1) (19/23=2), gen(c)` | `recode_vars(data, x, rules = c("min/18 = 1", "19/23 = 2"), generate = "c")` |
+| `generate y = x / 1000` | `mutate(y = x / 1000)` |
+| `replace y = x / 1000` | `mutate(y = x / 1000)` |
+| `generate z = (x - 3137) / 637` | `mutate(z = (x - mean(x)) / sd(x))` |
+| `gen c = 1 if x < 37` + `replace` lines | `mutate(c = case_when(x < 37 ~ 1, ...))` |
+| `recode x (min/2499=1) (2500/3999=2), gen(c)` | `recode_vars(data, x, rules = c("min/2499 = 1", "2500/3999 = 2"), generate = "c")` |
 | `by g: ... median` | `group_by(g) \|> mutate(... median(x))` |

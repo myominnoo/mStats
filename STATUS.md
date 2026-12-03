@@ -36,7 +36,12 @@ The survival help pages document every formal argument, and
 `cran-comments.md` is excluded from the source package, preventing the R CMD
 check warnings identified by the 3 December CI run.
 
-AGENTS.md now tells agents to write a "Work in progress" handoff summary here
+Every vignette now uses a small public package dataset (see
+[guides/vignette-datasets.md](guides/vignette-datasets.md)); none downloads data
+at build time. `AGENTS.md` now says to commit and push after a major change,
+not after small tasks.
+
+AGENTS.md also tells agents to write a "Work in progress" handoff summary here
 when they are about to hit the usage limit. No such section is open.
 
 On 3 December 2026 the full verification ran clean on a machine with Pandoc

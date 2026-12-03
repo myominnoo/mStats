@@ -10,21 +10,20 @@ vignette: >
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
                       fig.height = 4, out.width = "100%")
-url <- "https://stats.oarc.ucla.edu/stat/stata/notes/hsb2.dta"
-ok <- all(vapply(c("haven", "ggplot2"), requireNamespace,
-                 logical(1), quietly = TRUE)) &&
-  !inherits(try(haven::read_dta(url), silent = TRUE), "try-error")
+ok <- all(vapply(c("Epi", "ggplot2"), requireNamespace,
+                 logical(1), quietly = TRUE))
 knitr::opts_chunk$set(eval = ok)
 ```
 
 Titles, notes, axis labels, size and colours. This follows UCLA OARC's module
-[Common graph options](https://stats.oarc.ucla.edu/stata/modules/graph8/gen-opts/).
+[Common graph options](https://stats.oarc.ucla.edu/stata/modules/graph8/gen-opts/),
+using the `births` data of the Epi package.
 
 ```{r load, message = FALSE}
 library(ggplot2)
 
-hsb2 <- haven::read_dta("https://stats.oarc.ucla.edu/stat/stata/notes/hsb2.dta")
-p <- ggplot(hsb2, aes(write, read)) + geom_point()
+data(births, package = "Epi")
+p <- ggplot(births, aes(gestwks, bweight)) + geom_point()
 ```
 
 ## Text: `labs()`
@@ -34,18 +33,18 @@ caption here, and `xtitle()` and `ytitle()` are `x` and `y`:
 
 ```{r labs}
 p + labs(
-  title = "Scatterplot of Reading and Writing",
-  subtitle = "Sample of 200 Students",
-  caption = "High School and Beyond data, from UCLA OARC",
-  x = "Score on Writing Test",
-  y = "Score on Reading Test"
+  title = "Birth Weight and Gestation",
+  subtitle = "500 Singleton Births",
+  caption = "births data, Epi package",
+  x = "Gestation (weeks)",
+  y = "Birth weight (g)"
 )
 ```
 
 A title on two lines uses `\n`:
 
 ```{r two-lines}
-p + labs(title = "Scatterplot of Reading and Writing\nSample of 200 Students")
+p + labs(title = "Birth Weight and Gestation\n500 Singleton Births")
 ```
 
 ## How the text looks: `theme()`
@@ -56,7 +55,7 @@ Where the text goes and how it looks is set with `theme()` and
 
 ```{r title-style}
 p +
-  labs(title = "Scatterplot of Reading and Writing") +
+  labs(title = "Birth Weight and Gestation") +
   theme(plot.title = element_text(colour = "black", size = 14, hjust = 0))
 ```
 
@@ -64,7 +63,7 @@ A title in a coloured box uses `element_textbox()` from the ggtext package. In
 plain ggplot2, a filled label does a similar job inside the plot:
 
 ```{r boxed}
-p + annotate("label", x = 35, y = 75, label = "Reading and Writing",
+p + annotate("label", x = 28, y = 4000, label = "Birth weight and gestation",
              fill = "cyan", colour = "magenta")
 ```
 
@@ -74,7 +73,7 @@ The size of a saved graph is set when you save it, not in the plot. The 4 by
 2 shape of Stata's `xsize(4) ysize(2)` is:
 
 ```{r save, eval = FALSE}
-ggsave("scores.png", p, width = 4, height = 2)
+ggsave("births.png", p, width = 4, height = 2)
 ```
 
 Stata's `scale(1.5)` enlarges every piece of text. In ggplot2, set the base
@@ -91,7 +90,7 @@ p + theme_grey(base_size = 16)
 
 ```{r colours}
 p +
-  labs(title = "Scatterplot of Reading and Writing") +
+  labs(title = "Birth Weight and Gestation") +
   theme(
     plot.background = element_rect(fill = "wheat", colour = "red",
                                    linewidth = 2),

@@ -26,12 +26,18 @@ Imports:
     utils
 Suggests:
     dplyr,
+    Epi,
     ggplot2,
     haven,
+    irr,
+    ISwR,
     knitr,
     lubridate,
     MASS,
+    mice,
+    outbreaks,
     patchwork,
+    pROC,
     pscl,
     readr,
     rmarkdown,

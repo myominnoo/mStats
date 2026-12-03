@@ -9,24 +9,28 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-lbw <- NULL
-if (all(vapply(c("dplyr", "haven"), requireNamespace, logical(1),
-               quietly = TRUE))) {
-  lbw <- tryCatch(
-    haven::read_dta("https://www.stata-press.com/data/r19/lbw.dta"),
-    error = function(e) NULL
-  )
-}
-knitr::opts_chunk$set(eval = !is.null(lbw))
+ok <- requireNamespace("MASS", quietly = TRUE) &&
+  requireNamespace("dplyr", quietly = TRUE)
+knitr::opts_chunk$set(eval = ok)
 ```
 
 Fitting a model is half the job; the other half is asking whether it fits.
 This vignette follows one analysis from start to finish: the low birth weight
-data that Stata's manual uses for `logistic`, with each check done in mStats.
+data of Hosmer and Lemeshow, distributed as `birthwt` in the MASS package, with
+each check done in mStats.
 
 ```{r load, message = FALSE}
 library(mStats)
 library(dplyr)
+
+lbw <- MASS::birthwt |>
+  mutate(
+    id = row_number(),
+    smoke = factor(smoke, levels = 0:1, labels = c("non-smoker", "smoker")),
+    race = factor(race, levels = 1:3, labels = c("white", "black", "other")),
+    ht = factor(ht, levels = 0:1, labels = c("no", "yes")),
+    ui = factor(ui, levels = 0:1, labels = c("no", "yes"))
+  )
 ```
 
 The data hold 189 births; `low` marks a birth weight under 2500 g.

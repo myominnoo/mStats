@@ -9,34 +9,33 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-knitr::opts_chunk$set(eval = all(vapply(c("dplyr", "tidyr", "tibble"),
+knitr::opts_chunk$set(eval = all(vapply(c("dplyr", "tidyr", "tibble", "ISwR"),
                                         requireNamespace, logical(1),
                                         quietly = TRUE)))
 ```
 
-Turning one row per child into one row per family with a column per child.
-This follows UCLA OARC's module
+Turning one row per volunteer per sample into one row per volunteer with a
+column per sample. This follows UCLA OARC's module
 [Reshaping data long to wide](https://stats.oarc.ucla.edu/stata/modules/reshaping-data-long-to-wide/).
 The tidyverse tool is `tidyr::pivot_wider()`; mStats also has
 `reshape_wide()`, which follows Stata's `reshape wide`.
+
+The data are the `Indometh` study in base R: six volunteers were injected with
+indomethacin, and the drug's concentration in blood (mcg/ml) was measured at
+timed samples. It is already long, one row per volunteer and sample. The
+first four samples are enough to see the idea:
 
 ```{r load, message = FALSE}
 library(mStats)
 library(dplyr)
 library(tidyr)
 
-kids <- tibble::tribble(
-  ~famid, ~kidname, ~birth, ~age, ~wt, ~sex,
-       1,   "Beth",      1,    9,  60,  "f",
-       1,    "Bob",      2,    6,  40,  "m",
-       1,   "Barb",      3,    3,  20,  "f",
-       2,   "Andy",      1,    8,  80,  "m",
-       2,     "Al",      2,    6,  50,  "m",
-       2,    "Ann",      3,    2,  20,  "f",
-       3,   "Pete",      1,    6,  60,  "m",
-       3,    "Pam",      2,    4,  40,  "f",
-       3,   "Phil",      3,    2,  20,  "m"
-)
+drug <- as_tibble(Indometh) |>
+  mutate(Subject = as.integer(as.character(Subject)),
+         sample = match(time, unique(time))) |>
+  filter(sample <= 4)
+
+drug
 ```
 
 ## One variable
@@ -44,60 +43,57 @@ kids <- tibble::tribble(
 Say which column holds the new column names, and which holds the values:
 
 ```{r one}
-kids |>
-  pivot_wider(id_cols = famid, names_from = birth, names_prefix = "age",
-              values_from = age)
+drug |>
+  pivot_wider(id_cols = Subject, names_from = sample, names_prefix = "conc",
+              values_from = conc)
 
-kids |>
-  select(famid, birth, age) |>
-  reshape_wide("age", i = famid, j = birth)
+drug |>
+  select(Subject, sample, conc) |>
+  reshape_wide("conc", i = Subject, j = sample)
 ```
 
-`id_cols` keeps only the family identifier, which does the job of dropping
-`kidname`, `sex` and `wt` first.
+`id_cols` keeps only the volunteer identifier, which does the job of dropping
+`time` first.
 
 ## Several variables
 
 Give every variable to spread in `values_from`. tidyr names the new columns
-`variable_birth`; `names_sep = ""` gives Stata's `age1` style:
+`variable_sample`; `names_sep = ""` gives Stata's `conc1` style:
 
 ```{r several}
-kids |>
-  pivot_wider(id_cols = famid, names_from = birth,
-              values_from = c(kidname, age, wt, sex), names_sep = "")
+drug |>
+  pivot_wider(id_cols = Subject, names_from = sample,
+              values_from = c(time, conc), names_sep = "")
 
-reshape_wide(kids, c("kidname", "age", "wt", "sex"), i = famid, j = birth)
+reshape_wide(drug, c("time", "conc"), i = Subject, j = sample)
 ```
 
-A family with fewer children gets `NA` in the columns it has no child for.
+A volunteer with fewer samples would get `NA` in the columns they have no
+sample for.
 
 ## Text suffixes
 
-Here the column names come from text, `dad` and `mom`:
+Here the column names come from text, `active` and `plac`. The pain scores of
+the `ashina` crossover trial (ISwR package) are stacked into long form first:
 
 ```{r text}
-dadmoml <- tibble::tribble(
-  ~famid, ~name,  ~inc,  ~dadmom,
-       2, "Art",  22000, "dad",
-       1, "Bill", 30000, "dad",
-       3, "Paul", 25000, "dad",
-       1, "Bess", 15000, "mom",
-       3, "Pat",  50000, "mom",
-       2, "Amy",  18000, "mom"
-)
+pain <- ISwR::ashina |>
+  as_tibble() |>
+  mutate(patient = row_number()) |>
+  pivot_longer(c(vas.active, vas.plac), names_to = "treatment",
+               names_prefix = "vas.", values_to = "vas") |>
+  select(patient, treatment, vas)
 
-dadmoml |>
-  pivot_wider(names_from = dadmom, values_from = c(name, inc),
-              names_sep = "") |>
-  arrange(famid)
+pain |>
+  pivot_wider(names_from = treatment, values_from = vas, names_sep = "")
 
-reshape_wide(dadmoml, c("name", "inc"), i = famid, j = dadmom)
+reshape_wide(pain, "vas", i = patient, j = treatment)
 ```
 
 ## Quick reference
 
 | Stata | tidyr | mStats |
 |---|---|---|
-| `reshape wide age, i(famid) j(birth)` | `pivot_wider(id_cols = famid, names_from = birth, values_from = age, names_prefix = "age")` | `reshape_wide(d, "age", i = famid, j = birth)` |
-| `reshape wide kidname age, i(famid) j(birth)` | `pivot_wider(names_from = birth, values_from = c(kidname, age), names_sep = "")` | `reshape_wide(d, c("kidname", "age"), i = famid, j = birth)` |
+| `reshape wide conc, i(Subject) j(sample)` | `pivot_wider(id_cols = Subject, names_from = sample, values_from = conc, names_prefix = "conc")` | `reshape_wide(d, "conc", i = Subject, j = sample)` |
+| `reshape wide time conc, i(Subject) j(sample)` | `pivot_wider(names_from = sample, values_from = c(time, conc), names_sep = "")` | `reshape_wide(d, c("time", "conc"), i = Subject, j = sample)` |
 | `..., string` | (any text works) | (any text works) |

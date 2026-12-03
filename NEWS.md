@@ -1,5 +1,10 @@
 # mStats (development version)
 
+- All vignettes now use small public epidemiology datasets from R packages
+  (Epi, MASS, outbreaks, mice, irr, pROC, ISwR) instead of Stata Press and UCLA
+  data files, so they build offline and without downloads. The lessons keep
+  their Stata-tutorial structure. The packages are in `Suggests`, and each
+  vignette skips its code when one is missing.
 - Five new Acock, the R way vignettes: adjusted group comparisons,
   regression diagnostics and interactions, introductory logistic regression,
   paired and repeated measurements, and tables for categorical outcomes.

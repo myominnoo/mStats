@@ -10,10 +10,8 @@ vignette: >
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
                       fig.height = 4, out.width = "100%")
-url <- "https://www.stata-press.com/data/r19/auto.dta"
-ok <- all(vapply(c("haven", "dplyr", "ggplot2"), requireNamespace,
-                 logical(1), quietly = TRUE)) &&
-  !inherits(try(haven::read_dta(url), silent = TRUE), "try-error")
+ok <- all(vapply(c("Epi", "dplyr", "ggplot2"), requireNamespace,
+                 logical(1), quietly = TRUE))
 knitr::opts_chunk$set(eval = ok)
 ```
 
@@ -21,17 +19,24 @@ mStats does not draw general graphs. In R, the standard tool is
 [ggplot2](https://ggplot2.tidyverse.org/), part of the tidyverse. This
 vignette makes the graphs in UCLA OARC's module
 [Introduction to graphs in Stata](https://stats.oarc.ucla.edu/stata/modules/graph8/intro/introduction-to-graphs-in-stata/).
+The data are the `births` data of the Epi package: 500 singleton births in a
+London hospital, with birth weight, weeks of gestation, whether the birth was
+preterm, maternal age and the baby's sex.
 
 ```{r load, message = FALSE}
 library(dplyr)
 library(ggplot2)
 
-auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta") |>
-  mutate(origin = haven::as_factor(foreign))
+data(births, package = "Epi")
+births <- births |>
+  mutate(
+    sex = factor(sex, levels = 1:2, labels = c("Male", "Female")),
+    preterm = factor(preterm, levels = 0:1, labels = c("Term", "Preterm"))
+  )
 ```
 
-Value-labelled variables such as `foreign` arrive as numbers. `as_factor()`
-turns them into factors so the graphs show the labels.
+Coded variables such as `sex` and `preterm` arrive as numbers. `factor()`
+gives them labels so the graphs show words.
 
 ## How a ggplot is built
 
@@ -42,48 +47,48 @@ draw them. Layers are added with `+`.
 ## Histograms
 
 ```{r hist}
-ggplot(auto, aes(mpg)) +
-  geom_histogram(binwidth = 2)
+ggplot(births, aes(bweight)) +
+  geom_histogram(binwidth = 250)
 ```
 
 For a variable with a few values, a bar chart of percentages matches Stata's
-`hist rep78, percent discrete`:
+`hist preterm, percent discrete`:
 
 ```{r discrete}
-auto |>
-  filter(!is.na(rep78)) |>
-  ggplot(aes(factor(rep78))) +
+births |>
+  filter(!is.na(preterm)) |>
+  ggplot(aes(preterm)) +
   geom_bar(aes(y = after_stat(100 * count / sum(count)))) +
-  labs(x = "Repair record", y = "Percent")
+  labs(x = "Gestation", y = "Percent")
 ```
 
 ## Box plots
 
 ```{r box}
-ggplot(auto, aes(y = mpg)) +
+ggplot(births, aes(y = bweight)) +
   geom_boxplot()
 ```
 
-Side by side by origin, as with `over(foreign)`:
+Side by side by sex, as with `over(sex)`:
 
 ```{r box-over}
-ggplot(auto, aes(origin, mpg)) +
+ggplot(births, aes(sex, bweight)) +
   geom_boxplot()
 ```
 
 `outliers = FALSE` hides the outlying points, like `noout`:
 
 ```{r box-noout}
-ggplot(auto, aes(origin, mpg)) +
+ggplot(births, aes(sex, bweight)) +
   geom_boxplot(outliers = FALSE)
 ```
 
-In separate panels, as with `by(foreign)`, use facets:
+In separate panels, as with `by(sex)`, use facets:
 
 ```{r box-by}
-ggplot(auto, aes(y = mpg)) +
+ggplot(births, aes(y = bweight)) +
   geom_boxplot() +
-  facet_wrap(vars(origin))
+  facet_wrap(vars(sex))
 ```
 
 ## Bar chart instead of a pie
@@ -92,17 +97,17 @@ Pie charts are hard to read, and ggplot2 has no pie layer. A bar chart shows
 the same shares more clearly:
 
 ```{r bar}
-auto |>
-  count(rep78) |>
-  ggplot(aes(factor(rep78), n)) +
+births |>
+  count(preterm) |>
+  ggplot(aes(preterm, n)) +
   geom_col() +
-  labs(x = "Repair record", y = "Cars", title = "Repair Record 1978")
+  labs(x = "Gestation", y = "Babies", title = "Term and preterm births")
 ```
 
 ## Scatter plots and fitted lines
 
 ```{r scatter}
-ggplot(auto, aes(weight, mpg)) +
+ggplot(births, aes(gestwks, bweight)) +
   geom_point()
 ```
 
@@ -111,28 +116,31 @@ the 95% confidence interval, as in Stata's `lfitci`; `se = FALSE` drops it, as
 in `lfit`:
 
 ```{r fit}
-ggplot(auto, aes(weight, mpg)) +
+ggplot(births, aes(gestwks, bweight)) +
   geom_point() +
   geom_smooth(method = "lm", formula = y ~ x, se = FALSE)
 ```
 
-Label each point with the car's name. `check_overlap = TRUE` skips labels that
-would collide:
+Label each point with the baby's identity number. `check_overlap = TRUE` skips
+labels that would collide. Only the first 60 babies are shown, to keep the
+labels readable:
 
 ```{r labels}
-ggplot(auto, aes(weight, mpg)) +
+births |>
+  filter(id <= 60) |>
+  ggplot(aes(gestwks, bweight)) +
   geom_point() +
-  geom_text(aes(label = make), size = 2.5, angle = 45, hjust = 0,
+  geom_text(aes(label = id), size = 2.5, angle = 45, hjust = 0,
             check_overlap = TRUE)
 ```
 
-By origin, with confidence bands:
+By sex, with confidence bands:
 
 ```{r fit-by}
-ggplot(auto, aes(weight, mpg)) +
+ggplot(births, aes(gestwks, bweight)) +
   geom_point() +
   geom_smooth(method = "lm", formula = y ~ x) +
-  facet_wrap(vars(origin))
+  facet_wrap(vars(sex))
 ```
 
 ## Scatterplot matrix
@@ -140,18 +148,18 @@ ggplot(auto, aes(weight, mpg)) +
 ggplot2 has no matrix layer. Base R's `pairs()` draws one in a line:
 
 ```{r matrix}
-pairs(auto[c("mpg", "weight", "price")])
+pairs(births[c("bweight", "gestwks", "matage")])
 ```
 
 ## Quick reference
 
 | Stata | ggplot2 |
 |---|---|
-| `histogram mpg` | `ggplot(auto, aes(mpg)) + geom_histogram()` |
-| `graph box mpg, over(foreign)` | `ggplot(auto, aes(origin, mpg)) + geom_boxplot()` |
-| `..., by(foreign)` | `+ facet_wrap(vars(origin))` |
-| `scatter mpg weight` | `ggplot(auto, aes(weight, mpg)) + geom_point()` |
-| `lfit mpg weight` | `+ geom_smooth(method = "lm", se = FALSE)` |
-| `lfitci mpg weight` | `+ geom_smooth(method = "lm")` |
-| `mlabel(make)` | `+ geom_text(aes(label = make))` |
-| `graph matrix mpg weight price` | `pairs(auto[c("mpg", "weight", "price")])` |
+| `histogram bweight` | `ggplot(births, aes(bweight)) + geom_histogram()` |
+| `graph box bweight, over(sex)` | `ggplot(births, aes(sex, bweight)) + geom_boxplot()` |
+| `..., by(sex)` | `+ facet_wrap(vars(sex))` |
+| `scatter bweight gestwks` | `ggplot(births, aes(gestwks, bweight)) + geom_point()` |
+| `lfit bweight gestwks` | `+ geom_smooth(method = "lm", se = FALSE)` |
+| `lfitci bweight gestwks` | `+ geom_smooth(method = "lm")` |
+| `mlabel(id)` | `+ geom_text(aes(label = id))` |
+| `graph matrix bweight gestwks matage` | `pairs(births[c("bweight", "gestwks", "matage")])` |

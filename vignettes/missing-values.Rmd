@@ -10,7 +10,7 @@ vignette: >
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 knitr::opts_chunk$set(eval = requireNamespace("dplyr", quietly = TRUE) &&
-                        requireNamespace("tibble", quietly = TRUE))
+                        requireNamespace("mice", quietly = TRUE))
 ```
 
 How mStats and R treat missing values, and where that differs from Stata. The
@@ -21,20 +21,15 @@ examples follow UCLA OARC's module
 library(mStats)
 library(dplyr)
 
-# reaction times in three trials; NA marks a missing value
-trials <- tibble::tribble(
-  ~id, ~trial1, ~trial2, ~trial3,
-    1,     1.5,     1.4,     1.6,
-    2,     1.5,      NA,     1.9,
-    3,      NA,     2.0,     1.6,
-    4,      NA,      NA,     2.2,
-    5,     1.9,     2.1,     2.0,
-    6,     1.8,     2.0,     1.9,
-    7,      NA,      NA,      NA
-)
+# 25 adults from a US health survey; NA marks a missing value.
+# age: 1 = 20-39, 2 = 40-59, 3 = 60 or over; bmi in kg/m2; hyp: 1 = no, 2 = yes;
+# chl: total serum cholesterol in mg/dL
+health <- mice::nhanes |> as_tibble()
+health
 ```
 
-R writes a missing value as `NA`, where Stata uses a dot.
+R writes a missing value as `NA`, where Stata uses a dot. Of the 25 people,
+only 13 have every measurement.
 
 ## Summaries use what is there
 
@@ -42,80 +37,81 @@ Each variable is summarised from its own non-missing values, so the counts
 differ:
 
 ```{r summ}
-summ(trials, trial1:trial3)
+summ(health, bmi, hyp, chl)
 ```
 
 `tab()` leaves missing values out unless you ask for them. With
 `missing = TRUE` they get their own row and count towards the percentages:
 
 ```{r tab}
-tab(trials, trial1:trial3)
-tab(trials, trial2, missing = TRUE)
+tab(health, hyp)
+tab(health, hyp, missing = TRUE)
 ```
 
 ## Correlations: listwise or pairwise
 
-`correlate()` keeps only rows with every variable present, here three of
-seven. `pwcorr()` uses each pair's complete rows, so each correlation can rest
-on a different number:
+`correlate()` keeps only rows with every variable present, here 13 of 25.
+`pwcorr()` uses each pair's complete rows, so each correlation can rest on a
+different number:
 
 ```{r corr}
-correlate(trials, trial1:trial3)
-pwcorr(trials, trial1:trial3, obs = TRUE)
+correlate(health, bmi, chl)
+pwcorr(health, bmi, chl, obs = TRUE)
 ```
 
 ## Arithmetic with missing values
 
-Any sum that touches an `NA` is `NA`, in R as in Stata:
+Any calculation that touches an `NA` is `NA`, in R as in Stata:
 
 ```{r arithmetic}
-trials |>
-  mutate(sum1 = trial1 + trial2 + trial3,
-         avg1 = (trial1 + trial2 + trial3) / 3)
+health |>
+  mutate(chl_per_bmi = chl / bmi) |>
+  select(bmi, chl, chl_per_bmi)
 ```
 
-The row functions in `egen()` skip missing values instead. `rowtotal()`
-treats a row with nothing at all as 0, unless you set `missing = TRUE`:
+The row functions in `egen()` count what is missing instead of failing:
 
 ```{r egen}
-trials |>
-  egen(sum2 = rowtotal(trial1, trial2, trial3),
-       sum3 = rowtotal(trial1, trial2, trial3, missing = TRUE),
-       avg2 = rowmean(trial1, trial2, trial3),
-       miss = rowmiss(trial1, trial2, trial3),
-       nomiss = rownonmiss(trial1, trial2, trial3))
+health |>
+  egen(miss = rowmiss(bmi, hyp, chl),
+       nomiss = rownonmiss(bmi, hyp, chl)) |>
+  select(bmi, hyp, chl, miss, nomiss)
 ```
 
-The same in plain dplyr uses `rowSums()` and `rowMeans()` with
-`na.rm = TRUE`:
+`rowtotal()` and `rowmean()` skip missing values in the same way, which is
+useful for scores built from several items. The same count in plain dplyr uses
+`rowSums()` on `is.na()`:
 
 ```{r dplyr-rows}
-trials |>
-  mutate(avg2 = rowMeans(pick(trial1:trial3), na.rm = TRUE),
-         miss = rowSums(is.na(pick(trial1:trial3))))
+health |>
+  mutate(miss = rowSums(is.na(pick(bmi:chl)))) |>
+  count(miss)
 ```
-
-`rowMeans()` gives `NaN`, not `NA`, for a row with no values at all.
 
 ## Comparisons: the biggest difference from Stata
 
-Stata treats a missing value as larger than any number, so `trial2 < 1.5` is
-false for missing trials and they are silently coded 0. In R, comparing with
-`NA` gives `NA`, so the result stays missing:
+Stata treats a missing value as larger than any number, so `bmi >= 30` is
+true for people with no BMI, and they would silently be counted as obese. In R,
+comparing with `NA` gives `NA`, so the result stays missing:
 
 ```{r compare}
-trials |>
-  mutate(fast = trial2 < 1.5) |>
-  select(id, trial2, fast)
+health |>
+  mutate(obese = bmi >= 30) |>
+  select(bmi, obese) |>
+  head(8)
 ```
 
-That is usually what you want. To code missing as 0 on purpose, say so:
+That is usually what you want: the nine people without a BMI are not obese,
+they are unknown. To code missing as 0 on purpose, say so:
 
 ```{r compare-explicit}
-trials |>
-  mutate(fast = if_else(trial2 < 1.5, 1, 0, missing = 0)) |>
-  select(id, trial2, fast)
+health |>
+  mutate(obese = if_else(bmi >= 30, 1, 0, missing = 0)) |>
+  count(obese)
 ```
+
+Only three people have a BMI of 30 or more. Counting the missing as obese, as
+Stata would, would have given twelve.
 
 ## Quick reference
 
@@ -126,5 +122,5 @@ trials |>
 | `egen s = rowtotal(a b c)` | `egen(data, s = rowtotal(a, b, c))` |
 | `egen s = rowtotal(a b c), missing` | `egen(data, s = rowtotal(a, b, c, missing = TRUE))` |
 | `egen m = rowmiss(a b c)` | `egen(data, m = rowmiss(a, b, c))` |
-| `gen y = (x < 1.5) if x != .` | `mutate(y = x < 1.5)` |
+| `gen y = (x >= 30) if x != .` | `mutate(y = x >= 30)` |
 | `!missing(x)` | `!is.na(x)` |

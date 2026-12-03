@@ -9,10 +9,8 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-url <- "https://www.stata-press.com/data/r19/auto.dta"
-ok <- requireNamespace("haven", quietly = TRUE) &&
-  requireNamespace("dplyr", quietly = TRUE) &&
-  !inherits(try(haven::read_dta(url), silent = TRUE), "try-error")
+ok <- requireNamespace("MASS", quietly = TRUE) &&
+  requireNamespace("dplyr", quietly = TRUE)
 knitr::opts_chunk$set(eval = ok)
 ```
 
@@ -26,7 +24,7 @@ module
 library(mStats)
 library(dplyr)
 
-auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
+births <- MASS::birthwt
 ```
 
 | Stata part | In mStats |
@@ -43,21 +41,21 @@ auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
 With no variables, a command covers every column, as in Stata:
 
 ```{r summ-all}
-summ(auto)
+summ(births)
 ```
 
 Name the variables you want:
 
 ```{r summ-some}
-summ(auto, mpg, price)
+summ(births, age, lwt, bwt)
 ```
 
 tidyselect helpers pick columns by pattern, which Stata does with wildcards
-such as `t*`:
+such as `l*`:
 
 ```{r select}
-summ(auto, starts_with("t"))
-summ(auto, price:weight)
+summ(births, starts_with("l"))
+summ(births, age:smoke)
 ```
 
 ## Subsets of rows
@@ -65,19 +63,19 @@ summ(auto, price:weight)
 `if` becomes `filter()`. Conditions separated by commas must all hold:
 
 ```{r if}
-auto |>
-  filter(foreign == 1) |>
-  summ(mpg, price)
+births |>
+  filter(smoke == 1) |>
+  summ(age, bwt)
 
-auto |>
-  filter(foreign == 1, mpg < 30) |>
-  summ(mpg, price)
+births |>
+  filter(smoke == 1, age < 25) |>
+  summ(age, bwt)
 ```
 
 `in 1/10` becomes `slice(1:10)`:
 
 ```{r in}
-auto |>
+births |>
   slice(1:10) |>
   summ()
 ```
@@ -88,19 +86,19 @@ Options are named arguments. Their order does not matter, and there is no
 comma to forget:
 
 ```{r options}
-auto |>
-  filter(foreign == 1, mpg < 30) |>
-  summ(mpg, price, detail = TRUE)
+births |>
+  filter(smoke == 1, age < 25) |>
+  summ(age, bwt, detail = TRUE)
 ```
 
 ## Repeating for each group
 
-Stata needs the data sorted before `by foreign:`. `group_by()` does not:
+Stata needs the data sorted before `by smoke:`. `group_by()` does not:
 
 ```{r by}
-auto |>
-  group_by(foreign) |>
-  summ(mpg, price)
+births |>
+  group_by(smoke) |>
+  summ(age, bwt)
 ```
 
 ## Reading a help page

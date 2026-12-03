@@ -9,75 +9,77 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(eval = requireNamespace("MASS", quietly = TRUE))
 ```
 
 A plain comparison of group means can mislead when the groups differ in
 something else that affects the outcome. This R-first lesson is inspired by the
 analysis-of-variance chapters of Alan C. Acock's *A Gentle Introduction to
 Stata* (4th ed.). The wording and code are original, and the data are R's
-built-in `mtcars`, not the book's files.
+`birthwt` data of the MASS package (189 births at a Massachusetts hospital),
+not the book's files.
 
 ```{r load, message = FALSE}
 library(mStats)
 library(dplyr)
 
-cars <- mtcars |>
-  mutate(cyl = factor(cyl, labels = c("four", "six", "eight")))
+births <- MASS::birthwt |>
+  mutate(race = factor(race, levels = 1:3,
+                       labels = c("white", "black", "other")))
 ```
 
 ## The unadjusted comparison
 
-`oneway()` tests whether fuel economy (`mpg`) differs across the three
-cylinder groups.
+`oneway()` tests whether birth weight in grams (`bwt`) differs across the three
+maternal race groups.
 
 ```{r oneway}
-oneway(cars, mpg, cyl)
+oneway(births, bwt, race)
 ```
 
-Four-cylinder cars are clearly more economical. But they are also lighter, so
-part of that gap may be about weight, not cylinders.
+Babies of white mothers are heavier on average. But the groups may also differ
+in the mother's own weight, which affects birth weight, so part of that gap may
+be about her weight, not race.
 
 ## Adjusting for a covariate
 
-Adding weight to the model makes an analysis of covariance. The formula lists
+Adding the mother's weight at her last menstrual period (`lwt`, in pounds) to the model makes an analysis of covariance. The formula lists
 the factor and the covariate, and `continuous` marks the covariate so it is not
 treated as a category.
 
 ```{r ancova}
-anova_model(cars, mpg ~ cyl + wt, continuous = "wt")
+anova_model(births, bwt ~ race + lwt, continuous = "lwt")
 ```
 
-The cylinder term is still significant, but its sum of squares is much smaller
-than in the one-way table: weight explains a good share of what looked like a
-cylinder effect.
+Compare the sum of squares for `race` with the one-way table. Where it falls,
+the mother's weight explains part of what looked like a race difference.
 
 ## Adjusted means
 
-Group means that hold weight at its average are easier to interpret than
+Group means that hold maternal weight at its average are easier to interpret than
 coefficients. Fit the same model as a regression and ask `margins()` for each
 group.
 
 ```{r margins}
-fit <- regress(cars, mpg ~ cyl + wt)
-margins(fit, cyl)
+fit <- regress(births, bwt ~ race + lwt)
+margins(fit, race)
 ```
 
-Compare these with the raw means from `tabstat()`. The adjusted gap between
-four- and eight-cylinder cars is narrower.
+Compare these with the raw means from `tabstat()`. Check how far the adjusted gaps differ from the raw ones.
 
 ```{r raw-means}
-cars |>
-  group_by(cyl) |>
-  tabstat(mpg, wt, statistics = c("n", "mean"))
+births |>
+  group_by(race) |>
+  tabstat(bwt, lwt, statistics = c("n", "mean"))
 ```
 
 ## Testing a pair of groups
 
 `lincom()` estimates any linear combination of the coefficients, such as the
-difference between the six- and eight-cylinder adjusted means.
+difference between the black and other adjusted means.
 
 ```{r lincom}
-lincom(fit, "cylsix - cyleight")
+lincom(fit, "raceblack - raceother")
 ```
 
 ## What to check

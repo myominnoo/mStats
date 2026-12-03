@@ -9,23 +9,22 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-url <- "https://www.stata-press.com/data/r19/auto.dta"
-ok <- requireNamespace("haven", quietly = TRUE) &&
-  requireNamespace("dplyr", quietly = TRUE) &&
-  !inherits(try(haven::read_dta(url), silent = TRUE), "try-error")
+ok <- all(vapply(c("Epi", "haven", "dplyr"), requireNamespace,
+                 logical(1), quietly = TRUE))
 knitr::opts_chunk$set(eval = ok)
 ```
 
 Choosing which columns and rows to work with. This follows UCLA OARC's module
 [Subsetting data](https://stats.oarc.ucla.edu/stata/modules/ubsetting-data/).
 The [Working with subsets of data](subsetting.html) vignette covers conditions
-in more depth.
+in more depth. The data are the `births` data of the Epi package: 500
+singleton births, ten of them with no recorded gestation.
 
 ```{r load, message = FALSE}
 library(mStats)
 library(dplyr)
 
-auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
+data(births, package = "Epi")
 ```
 
 ## Variables: `select()`
@@ -33,22 +32,22 @@ auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
 `select()` keeps the columns you name. A minus sign drops them instead:
 
 ```{r select}
-auto |>
-  select(make, mpg, price) |>
+births |>
+  select(id, bweight, gestwks) |>
   describe(short = TRUE)
 
-auto |>
-  select(-displacement, -gear_ratio) |>
+births |>
+  select(-lowbw, -preterm) |>
   describe(short = TRUE)
 ```
 
 Stata changes the data in memory, so the UCLA module saves under a new name to
-protect the original. In R, `auto` itself is unchanged unless you assign the
+protect the original. In R, `births` itself is unchanged unless you assign the
 result back to it. Assign to a new name to keep both:
 
 ```{r assign}
-small <- select(auto, make, mpg, price)
-ncol(auto)
+small <- select(births, id, bweight, gestwks)
+ncol(births)
 ncol(small)
 ```
 
@@ -58,33 +57,42 @@ ncol(small)
 opposite condition:
 
 ```{r filter}
-tab(auto, rep78, missing = TRUE)
+births |>
+  summ(gestwks)
 
-auto |>
-  filter(!is.na(rep78)) |>
-  tab(rep78, missing = TRUE)
+births |>
+  filter(!is.na(gestwks)) |>
+  summ(gestwks)
 ```
 
-`keep if rep78 <= 3` keeps 40 cars in both Stata and R, but for different
-reasons. Stata leaves out the missing values because it treats them as larger
-than 3; R's `filter()` leaves out any row where the condition is `NA`:
+`keep if gestwks < 37` keeps the preterm babies in both Stata and R, but for
+different reasons about the missing values. Stata leaves them out because it
+treats a missing value as larger than any number; R's `filter()` leaves out any
+row where the condition is `NA`:
 
 ```{r keep}
-auto |>
-  filter(rep78 <= 3) |>
-  tab(rep78, missing = TRUE)
+births |>
+  filter(gestwks < 37) |>
+  summ(gestwks)
 ```
+
+The two differ for `keep if gestwks >= 37`. Stata keeps the missing values
+because they count as large; R drops them. State the missing-value rule you
+want, such as `filter(is.na(gestwks) | gestwks >= 37)`.
 
 ## Reading only part of a file
 
 Stata's `use varlist if exp using file` reads just some columns and rows.
 haven reads only the columns you name with `col_select`, which saves memory
-with big files. Rows are filtered after reading:
+with big files. Rows are filtered after reading. To show it, the births are
+first saved as a Stata file in a temporary folder:
 
 ```{r read-part}
-haven::read_dta("https://www.stata-press.com/data/r19/auto.dta",
-                col_select = c(make, mpg, price, rep78)) |>
-  filter(rep78 <= 3) |>
+file <- tempfile(fileext = ".dta")
+haven::write_dta(births, file)
+
+haven::read_dta(file, col_select = c(id, bweight, gestwks)) |>
+  filter(gestwks < 37) |>
   describe(short = TRUE)
 ```
 
@@ -95,8 +103,8 @@ for filtering on a variable left out of the list, as long as you read it.
 
 | Stata | R |
 |---|---|
-| `keep make mpg price` | `select(make, mpg, price)` |
-| `drop displacement gear_ratio` | `select(-displacement, -gear_ratio)` |
-| `drop if missing(rep78)` | `filter(!is.na(rep78))` |
-| `keep if rep78 <= 3` | `filter(rep78 <= 3)` |
-| `use make mpg using auto` | `haven::read_dta("auto.dta", col_select = c(make, mpg))` |
+| `keep id bweight gestwks` | `select(id, bweight, gestwks)` |
+| `drop lowbw preterm` | `select(-lowbw, -preterm)` |
+| `drop if missing(gestwks)` | `filter(!is.na(gestwks))` |
+| `keep if gestwks < 37` | `filter(gestwks < 37)` |
+| `use id bweight using births` | `haven::read_dta("births.dta", col_select = c(id, bweight))` |

@@ -60,22 +60,24 @@ vignette("subsetting", package = "mStats")
 ## Example data
 
 Stata ships sample data that `sysuse auto` loads, and `sysuse dir` lists. R
-does the same with `data()`. Base R's datasets are always available:
+does the same with `data()`. Base R's datasets are always available, and the
+MASS package that comes with R holds many more. The mStats vignettes use
+small epidemiology datasets such as `birthwt`, a study of low birth weight:
 
 ```{r}
-head(mtcars)
+head(MASS::birthwt)
 ```
 
 ```{r, eval = FALSE}
 data()                         # every dataset in the loaded packages
 data(package = "datasets")     # just base R's
+data(package = "MASS")         # the MASS package's
 ```
 
-The mStats vignettes use Stata's own example files, read straight from Stata
-Press with haven:
+Each dataset has a help page of its own that names its source:
 
 ```{r, eval = FALSE}
-auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
+?MASS::birthwt
 ```
 
 ## Help on the web
@@ -94,4 +96,4 @@ auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
 | `help summarize` | `?summ` |
 | `search memory` | `??memory` |
 | `sysuse dir` | `data()` |
-| `sysuse auto` | `haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")` |
+| `sysuse auto` | `data(birthwt, package = "MASS")` (any packaged dataset) |

@@ -9,40 +9,51 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-knitr::opts_chunk$set(eval = all(vapply(c("dplyr", "tidyr", "tibble"),
+knitr::opts_chunk$set(eval = all(vapply(c("dplyr", "tidyr", "tibble", "ISwR"),
                                         requireNamespace, logical(1),
                                         quietly = TRUE)))
 ```
 
-Turning one row per family with a column per year into one row per family per
-year. This follows UCLA OARC's module
+Turning one row per volunteer with a column per sample into one row per
+volunteer per sample. This follows UCLA OARC's module
 [Reshaping data wide to long](https://stats.oarc.ucla.edu/stata/modules/reshaping-data-wide-to-long/).
 The tidyverse tool is `tidyr::pivot_longer()`; mStats also has
 `reshape_long()`, which follows Stata's `reshape long`.
+
+The first two examples use the `Indometh` study in base R: six volunteers were
+injected with indomethacin, and the drug's concentration in blood (mcg/ml) was
+measured at timed samples. The last uses `ashina` from the ISwR package, a
+crossover trial in which 16 patients with migraine rated their pain on a
+visual scale (VAS) after an active drug and after a placebo. Spreadsheets
+usually hold such data wide, with one column per sample or treatment:
 
 ```{r load, message = FALSE}
 library(mStats)
 library(dplyr)
 library(tidyr)
 
-faminc <- tibble::tribble(
-  ~famid, ~faminc96, ~faminc97, ~faminc98,
-       3,     75000,     76000,     77000,
-       1,     40000,     40500,     41000,
-       2,     45000,     45400,     45800
-)
+# the first four samples, one column per sample
+drug <- as_tibble(Indometh) |>
+  mutate(Subject = as.integer(as.character(Subject)),
+         sample = match(time, unique(time))) |>
+  filter(sample <= 4)
+
+conc_wide <- drug |>
+  pivot_wider(id_cols = Subject, names_from = sample, names_prefix = "conc",
+              values_from = conc)
+conc_wide
 ```
 
 ## One variable
 
 Name the columns to stack, where the new name column goes, and where the
-values go. `names_prefix` removes the stem so only the year is left:
+values go. `names_prefix` removes the stem so only the sample number is left:
 
 ```{r one}
-long <- faminc |>
-  pivot_longer(starts_with("faminc"), names_to = "year",
-               names_prefix = "faminc", names_transform = as.integer,
-               values_to = "faminc")
+long <- conc_wide |>
+  pivot_longer(starts_with("conc"), names_to = "sample",
+               names_prefix = "conc", names_transform = as.integer,
+               values_to = "conc")
 long
 ```
 
@@ -50,63 +61,57 @@ The same with mStats, in Stata's terms: the stub, the identifier `i` and the
 new variable `j`:
 
 ```{r reshape-long}
-reshape_long(faminc, "faminc", i = famid, j = "year")
+reshape_long(conc_wide, "conc", i = Subject, j = "sample")
 ```
 
 ## Two variables at once
 
-Each child's height and weight were measured at ages 1 and 2:
+Suppose the time of each sample was kept next to its concentration, for the
+first two samples:
 
-```{r kids}
-kidshtwt <- tibble::tribble(
-  ~famid, ~birth, ~ht1, ~ht2, ~wt1, ~wt2,
-       1,      1,  2.8,  3.4,   19,   28,
-       1,      2,  2.9,  3.8,   21,   28,
-       1,      3,  2.2,  2.9,   20,   23,
-       2,      1,  2.0,  3.2,   25,   30,
-       2,      2,  1.8,  2.8,   20,   33,
-       2,      3,  1.9,  2.4,   22,   33,
-       3,      1,  2.2,  3.3,   22,   28,
-       3,      2,  2.3,  3.4,   20,   30,
-       3,      3,  2.1,  2.9,   22,   31
-)
+```{r two-data}
+both_wide <- drug |>
+  filter(sample <= 2) |>
+  pivot_wider(id_cols = Subject, names_from = sample,
+              values_from = c(time, conc), names_sep = "")
+both_wide
 ```
 
-The column names hold two things, the measure and the age. `names_pattern`
+The column names hold two things, the measure and the sample. `names_pattern`
 splits them, and `".value"` says the first part names the value columns:
 
 ```{r two}
-kidshtwt |>
-  pivot_longer(ht1:wt2, names_to = c(".value", "age"),
+both_wide |>
+  pivot_longer(time1:conc2, names_to = c(".value", "sample"),
                names_pattern = "([a-z]+)([0-9])",
-               names_transform = list(age = as.integer))
+               names_transform = list(sample = as.integer))
 ```
 
-With mStats, give both stubs. Two identifier variables together pick out each
-child, as `i(famid birth)` does:
+With mStats, give both stubs:
 
 ```{r two-mstats}
-reshape_long(kidshtwt, c("ht", "wt"), i = c(famid, birth), j = "age")
+reshape_long(both_wide, c("time", "conc"), i = Subject, j = "sample")
 ```
 
-## Letters instead of numbers
+Several identifier variables together can pick out each row, as
+`i(famid birth)` does in Stata: `i = c(var1, var2)`.
 
-Here the suffixes are `d` for dad and `m` for mom:
+## Text instead of numbers
+
+Here the column suffixes are words, `active` and `plac`, for the two
+treatments:
 
 ```{r letters}
-dadmomw <- tibble::tribble(
-  ~famid, ~named, ~incd, ~namem, ~incm,
-       1, "Bill", 30000, "Bess", 15000,
-       2,  "Art", 22000,  "Amy", 18000,
-       3, "Paul", 25000,  "Pat", 50000
-)
+pain <- ISwR::ashina |>
+  as_tibble() |>
+  mutate(patient = row_number()) |>
+  select(patient, vas.active, vas.plac)
 
-dadmomw |>
-  pivot_longer(-famid, names_to = c(".value", "dadmom"),
-               names_pattern = "(name|inc)(d|m)")
+pain |>
+  pivot_longer(-patient, names_to = "treatment", names_prefix = "vas.",
+               values_to = "vas")
 
-reshape_long(dadmomw, c("name", "inc"), i = famid, j = "dadmom",
-             string = TRUE)
+reshape_long(pain, "vas.", i = patient, j = "treatment", string = TRUE)
 ```
 
 ## Checking the result
@@ -115,13 +120,13 @@ A long dataset should have one row for each identifier and suffix. mStats's
 `duplicates()` reports any repeats:
 
 ```{r check}
-duplicates(long, famid, year)
+duplicates(long, Subject, sample)
 ```
 
 ## Quick reference
 
 | Stata | tidyr | mStats |
 |---|---|---|
-| `reshape long faminc, i(famid) j(year)` | `pivot_longer(starts_with("faminc"), names_prefix = "faminc")` | `reshape_long(d, "faminc", i = famid, j = "year")` |
-| `reshape long ht wt, i(famid birth) j(age)` | `pivot_longer(names_to = c(".value", "age"), names_pattern = ...)` | `reshape_long(d, c("ht", "wt"), i = c(famid, birth), j = "age")` |
+| `reshape long conc, i(Subject) j(sample)` | `pivot_longer(starts_with("conc"), names_prefix = "conc")` | `reshape_long(d, "conc", i = Subject, j = "sample")` |
+| `reshape long time conc, i(Subject) j(sample)` | `pivot_longer(names_to = c(".value", "sample"), names_pattern = ...)` | `reshape_long(d, c("time", "conc"), i = Subject, j = "sample")` |
 | `..., string` | (any text works) | `string = TRUE` |

@@ -9,25 +9,28 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(eval = requireNamespace("Epi", quietly = TRUE))
 ```
 
 A regression is a claim about how the data behave. This lesson, inspired by the
 regression chapters of Alan C. Acock's *A Gentle Introduction to Stata*
 (4th ed.), checks that claim and then relaxes it with an interaction and a
-curve. Text and code are original; the data are R's built-in `mtcars`.
+curve. Text and code are original; the data are the `births` data of the Epi package (500 singleton
+births).
 
 ```{r load, message = FALSE}
 library(mStats)
 library(dplyr)
 
-cars <- mtcars |>
-  mutate(am = factor(am, labels = c("automatic", "manual")))
+data(births, package = "Epi")
+births <- births |>
+  mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
 
 ## A first model
 
 ```{r first}
-fit <- regress(cars, mpg ~ wt + am)
+fit <- regress(births, bweight ~ gestwks + sex)
 fit
 ```
 
@@ -49,20 +52,20 @@ predictors carry nearly the same information.
 
 ## Does the slope depend on the group?
 
-An interaction lets weight have a different slope for automatic and manual
-cars.
+An interaction lets birth weight rise at a different rate with gestation for
+boys and girls.
 
 ```{r interaction}
-inter <- regress(cars, mpg ~ wt * am)
+inter <- regress(births, bweight ~ gestwks * sex)
 inter
 ```
 
-The `wt:ammanual` row is the *difference* in slopes. The slope for manual cars
+The `gestwks:sexFemale` row is the *difference* in slopes. The slope for girls
 is the sum of two coefficients, which `lincom()` computes with its standard
 error.
 
 ```{r slope}
-lincom(inter, "wt + `wt:ammanual`")
+lincom(inter, "gestwks + `gestwks:sexFemale`")
 ```
 
 Notice the inflation factors rise when an interaction is added. Correlation
@@ -79,16 +82,17 @@ When the link test or a residual plot suggests curvature, add a squared term
 with `I()`.
 
 ```{r curve}
-curve <- regress(cars, mpg ~ wt + I(wt^2))
+curve <- regress(births, bweight ~ gestwks + I(gestwks^2))
 curve$table
 ```
 
-The squared term is clearly non-zero. Predicted values show what that means.
+Check whether the squared term is clearly non-zero. Predicted values show what
+it means.
 
 ```{r predict}
-grid <- data.frame(wt = c(2, 3, 4, 5))
-cbind(grid, mpg_hat = predict(curve, newdata = grid))
+grid <- data.frame(gestwks = c(28, 34, 38, 42))
+cbind(grid, bweight_hat = predict(curve, newdata = grid))
 ```
 
-Keep the grid inside the observed range of weights: a quadratic can behave
+Keep the grid inside the observed range of gestation: a quadratic can behave
 oddly outside it.
