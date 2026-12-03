@@ -104,6 +104,17 @@ test("binreg reports risk ratios and risk differences", {
      rr$measure == "rr", rd$measure == "rd")
 })
 
+test("zero-inflated count models return fitted count and inflation parameters", {
+  d <- MASS::quine
+  a <- zip(d, Days, Sex)
+  b <- zinb(d, Days, Sex, Age)
+  ok(inherits(a, "mstats_fit"), inherits(b, "mstats_fit"),
+     is.finite(logLik(a)), is.finite(logLik(b)),
+     any(a$table$term == "inflate:_cons"),
+     any(b$table$term == "inflate:_cons"),
+     b$distribution == "nbinomial")
+})
+
 test("marginal effects match their formulas", {
   x <- logit(mtcars, am, wt)
   p <- predict(x)

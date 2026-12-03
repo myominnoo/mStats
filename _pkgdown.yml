@@ -61,6 +61,7 @@ reference:
       - probit
       - cloglog
       - oprobit
+      - zero-inflated
       - postestimation
       - estat
       - specification
