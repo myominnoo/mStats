@@ -1,0 +1,100 @@
+---
+title: "Labelling data, variables and values"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Labelling data, variables and values}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+url <- "https://www.stata-press.com/data/r19/auto.dta"
+ok <- requireNamespace("haven", quietly = TRUE) &&
+  requireNamespace("dplyr", quietly = TRUE) &&
+  !inherits(try(haven::read_dta(url), silent = TRUE), "try-error")
+knitr::opts_chunk$set(eval = ok)
+```
+
+Labels for the dataset, its variables and their values, which mStats shows in
+its output. This follows UCLA OARC's module
+[Labeling data, variables and values](https://stats.oarc.ucla.edu/stata/modules/labeling-data/).
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+# start from a copy with no labels, as the UCLA module does
+auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta") |>
+  haven::zap_labels() |>
+  haven::zap_label()
+```
+
+## The dataset label
+
+```{r data-label}
+auto <- label_data(auto, "Auto data for the year 1978")
+describe(auto, short = TRUE)
+```
+
+## Variable labels
+
+`label_variable()` takes `variable = "text"` pairs, so several can be set in
+one call:
+
+```{r var-labels}
+auto <- auto |>
+  label_variable(
+    rep78 = "Repair record in 1978",
+    price = "Price of the car in 1978",
+    mpg = "Miles per gallon",
+    foreign = "Origin of the car, foreign or domestic"
+  )
+
+describe(auto, rep78, price, mpg, foreign)
+```
+
+## Value labels
+
+As in Stata, value labels take two steps: define a set, then attach it to one
+or more variables:
+
+```{r value-labels}
+origin <- label_define(`Domestic car` = 0, `Foreign car` = 1)
+auto <- label_values(auto, foreign, labels = origin)
+```
+
+From then on, mStats commands show the labels:
+
+```{r use-labels}
+tab(auto, foreign)
+ttest(auto, mpg, by = foreign)
+```
+
+`nolabel = TRUE` shows the codes instead:
+
+```{r nolabel}
+tab(auto, foreign, nolabel = TRUE)
+```
+
+## Labels and other R packages
+
+mStats stores labels the way haven does, so they survive `haven::write_dta()`
+and come back from `haven::read_dta()`. Most R functions ignore them, though.
+For plots and models outside mStats, turn a labelled variable into a factor:
+
+```{r factor}
+auto |>
+  mutate(foreign = haven::as_factor(foreign)) |>
+  count(foreign)
+```
+
+## Quick reference
+
+| Stata | mStats |
+|---|---|
+| `label data "text"` | `label_data(data, "text")` |
+| `label variable mpg "text"` | `label_variable(data, mpg = "text")` |
+| `label define yn 0 "no" 1 "yes"` | `yn <- label_define(no = 0, yes = 1)` |
+| `label values foreign yn` | `label_values(data, foreign, labels = yn)` |
+| `tabulate foreign, nolabel` | `tab(data, foreign, nolabel = TRUE)` |

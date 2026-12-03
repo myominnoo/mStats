@@ -1,0 +1,97 @@
+---
+title: "Summarising groups into one row each"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Summarising groups into one row each}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(eval = requireNamespace("dplyr", quietly = TRUE) &&
+                        requireNamespace("tibble", quietly = TRUE))
+```
+
+Turning one row per person into one row per group, as Stata's `collapse`
+does. This follows UCLA OARC's module
+[Collapsing data across observations](https://stats.oarc.ucla.edu/stata/modules/collapsing-data-across-observations/).
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+kids <- tibble::tribble(
+  ~famid, ~kidname, ~birth, ~age, ~wt, ~sex,
+       1,   "Beth",      1,    9,  60,  "f",
+       1,    "Bob",      2,    6,  40,  "m",
+       1,   "Barb",      3,    3,  20,  "f",
+       2,   "Andy",      1,    8,  80,  "m",
+       2,     "Al",      2,    6,  50,  "m",
+       2,    "Ann",      3,    2,  20,  "f",
+       3,   "Pete",      1,    6,  60,  "m",
+       3,    "Pam",      2,    4,  40,  "f",
+       3,   "Phil",      3,    2,  20,  "m"
+)
+```
+
+## With dplyr: `group_by()` and `summarise()`
+
+The tidyverse way is to group, then summarise. Each named result becomes a
+column, and you get one row per group:
+
+```{r summarise}
+kids |>
+  summarise(avgage = mean(age))
+
+kids |>
+  group_by(famid) |>
+  summarise(
+    avgage = mean(age),
+    avgwt = mean(wt),
+    numkids = n(),
+    girls = sum(sex == "f"),
+    boys = sum(sex == "m")
+  )
+```
+
+Counting girls and boys needs no dummy variables: `sex == "f"` is `TRUE` or
+`FALSE`, and `sum()` counts the `TRUE`s. This replaces Stata's
+`tabulate sex, generate()` followed by `collapse (sum)`.
+
+Unlike Stata's `collapse`, `summarise()` does not replace `kids`. The result is
+a new object, so there is no need to reload the data between examples.
+
+## With mStats: `collapse_data()`
+
+`collapse_data()` gives the same result and knows Stata's statistic names,
+such as `count()` for non-missing values, `p75()` and `semean()`. A bare
+variable means its mean, as in Stata:
+
+```{r collapse}
+kids |>
+  group_by(famid) |>
+  collapse_data(age, avgwt = mean(wt), numkids = count(birth))
+```
+
+## Keeping the summary next to each row
+
+To add a group's summary to every row in it, rather than reducing the data,
+use `mutate()` on grouped data:
+
+```{r mutate}
+kids |>
+  group_by(famid) |>
+  mutate(family_mean_age = mean(age)) |>
+  ungroup()
+```
+
+## Quick reference
+
+| Stata | R |
+|---|---|
+| `collapse age` | `summarise(avgage = mean(age))` |
+| `collapse age, by(famid)` | `group_by(famid) \|> summarise(age = mean(age))` |
+| `collapse (count) n=birth, by(famid)` | `group_by(famid) \|> summarise(n = sum(!is.na(birth)))` |
+| `tab sex, gen(d)` + `collapse (sum)` | `summarise(girls = sum(sex == "f"))` |
+| `egen m = mean(age), by(famid)` | `group_by(famid) \|> mutate(m = mean(age))` |

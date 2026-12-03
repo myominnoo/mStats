@@ -1,0 +1,157 @@
+---
+title: "Graphics: an introduction"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Graphics: an introduction}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
+                      fig.height = 4, out.width = "100%")
+url <- "https://www.stata-press.com/data/r19/auto.dta"
+ok <- all(vapply(c("haven", "dplyr", "ggplot2"), requireNamespace,
+                 logical(1), quietly = TRUE)) &&
+  !inherits(try(haven::read_dta(url), silent = TRUE), "try-error")
+knitr::opts_chunk$set(eval = ok)
+```
+
+mStats does not draw general graphs. In R, the standard tool is
+[ggplot2](https://ggplot2.tidyverse.org/), part of the tidyverse. This
+vignette makes the graphs in UCLA OARC's module
+[Introduction to graphs in Stata](https://stats.oarc.ucla.edu/stata/modules/graph8/intro/introduction-to-graphs-in-stata/).
+
+```{r load, message = FALSE}
+library(dplyr)
+library(ggplot2)
+
+auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta") |>
+  mutate(origin = haven::as_factor(foreign))
+```
+
+Value-labelled variables such as `foreign` arrive as numbers. `as_factor()`
+turns them into factors so the graphs show the labels.
+
+## How a ggplot is built
+
+Every ggplot has the same three parts: the data, a mapping of variables to
+positions or colours with `aes()`, and one or more layers (`geom_*()`) that
+draw them. Layers are added with `+`.
+
+## Histograms
+
+```{r hist}
+ggplot(auto, aes(mpg)) +
+  geom_histogram(binwidth = 2)
+```
+
+For a variable with a few values, a bar chart of percentages matches Stata's
+`hist rep78, percent discrete`:
+
+```{r discrete}
+auto |>
+  filter(!is.na(rep78)) |>
+  ggplot(aes(factor(rep78))) +
+  geom_bar(aes(y = after_stat(100 * count / sum(count)))) +
+  labs(x = "Repair record", y = "Percent")
+```
+
+## Box plots
+
+```{r box}
+ggplot(auto, aes(y = mpg)) +
+  geom_boxplot()
+```
+
+Side by side by origin, as with `over(foreign)`:
+
+```{r box-over}
+ggplot(auto, aes(origin, mpg)) +
+  geom_boxplot()
+```
+
+`outliers = FALSE` hides the outlying points, like `noout`:
+
+```{r box-noout}
+ggplot(auto, aes(origin, mpg)) +
+  geom_boxplot(outliers = FALSE)
+```
+
+In separate panels, as with `by(foreign)`, use facets:
+
+```{r box-by}
+ggplot(auto, aes(y = mpg)) +
+  geom_boxplot() +
+  facet_wrap(vars(origin))
+```
+
+## Bar chart instead of a pie
+
+Pie charts are hard to read, and ggplot2 has no pie layer. A bar chart shows
+the same shares more clearly:
+
+```{r bar}
+auto |>
+  count(rep78) |>
+  ggplot(aes(factor(rep78), n)) +
+  geom_col() +
+  labs(x = "Repair record", y = "Cars", title = "Repair Record 1978")
+```
+
+## Scatter plots and fitted lines
+
+```{r scatter}
+ggplot(auto, aes(weight, mpg)) +
+  geom_point()
+```
+
+Add a straight-line fit with `geom_smooth(method = "lm")`. The shaded band is
+the 95% confidence interval, as in Stata's `lfitci`; `se = FALSE` drops it, as
+in `lfit`:
+
+```{r fit}
+ggplot(auto, aes(weight, mpg)) +
+  geom_point() +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE)
+```
+
+Label each point with the car's name. `check_overlap = TRUE` skips labels that
+would collide:
+
+```{r labels}
+ggplot(auto, aes(weight, mpg)) +
+  geom_point() +
+  geom_text(aes(label = make), size = 2.5, angle = 45, hjust = 0,
+            check_overlap = TRUE)
+```
+
+By origin, with confidence bands:
+
+```{r fit-by}
+ggplot(auto, aes(weight, mpg)) +
+  geom_point() +
+  geom_smooth(method = "lm", formula = y ~ x) +
+  facet_wrap(vars(origin))
+```
+
+## Scatterplot matrix
+
+ggplot2 has no matrix layer. Base R's `pairs()` draws one in a line:
+
+```{r matrix}
+pairs(auto[c("mpg", "weight", "price")])
+```
+
+## Quick reference
+
+| Stata | ggplot2 |
+|---|---|
+| `histogram mpg` | `ggplot(auto, aes(mpg)) + geom_histogram()` |
+| `graph box mpg, over(foreign)` | `ggplot(auto, aes(origin, mpg)) + geom_boxplot()` |
+| `..., by(foreign)` | `+ facet_wrap(vars(origin))` |
+| `scatter mpg weight` | `ggplot(auto, aes(weight, mpg)) + geom_point()` |
+| `lfit mpg weight` | `+ geom_smooth(method = "lm", se = FALSE)` |
+| `lfitci mpg weight` | `+ geom_smooth(method = "lm")` |
+| `mlabel(make)` | `+ geom_text(aes(label = make))` |
+| `graph matrix mpg weight price` | `pairs(auto[c("mpg", "weight", "price")])` |

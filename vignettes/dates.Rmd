@@ -1,0 +1,135 @@
+---
+title: "Working with dates"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Working with dates}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(eval = all(vapply(c("dplyr", "lubridate", "tibble"),
+                                        requireNamespace, logical(1),
+                                        quietly = TRUE)))
+```
+
+Turning text into dates, building dates from parts, and calculating with
+them, using [lubridate](https://lubridate.tidyverse.org/). This follows UCLA
+OARC's module
+[Reading dates into Stata and using date variables](https://stats.oarc.ucla.edu/stata/modules/using-dates-in-stata/).
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+library(lubridate)
+```
+
+## R's dates
+
+Stata stores a date as the number of days since 1 January 1960 and needs a
+`%d` format to show it. R's `Date` class counts days since 1 January 1970 but
+always prints as a date, so there is no format step.
+
+## Text to dates
+
+lubridate's parsers are named after the order of the parts: `dmy()` for day,
+month, year; `mdy()` for month, day, year; and so on. Like Stata's `date()`,
+they accept many ways of writing the same date:
+
+```{r parse}
+people <- tibble::tribble(
+  ~name,  ~bday,
+  "John", " 1 Jan 1960",
+  "Mary", "11 Jul 1955",
+  "Kate", "12 Nov 1962",
+  "Mark", " 8 Jun 1959"
+)
+
+people |>
+  mutate(birthday = dmy(bday))
+```
+
+Mixed separators are fine in one column:
+
+```{r mixed}
+mdy(c("4-12-1990", "4.12.1990", "Apr 12, 1990", "Apr12,1990",
+      "April 12, 1990", "4/12.1990", "Apr121990"))
+```
+
+lubridate even reads `"Apr121990"`, which Stata's `date()` turns into a
+missing value. A date it cannot read becomes `NA` with a warning, so check for
+missing values after parsing.
+
+## Dates from parts
+
+When month, day and year are in separate columns, `make_date()` combines them,
+as Stata's `mdy()` does:
+
+```{r parts}
+births <- tibble::tribble(
+  ~month, ~day, ~year,
+       7,   11,  1948,
+       1,    1,  1960,
+      10,   15,  1970,
+      12,   10,  1971
+)
+
+births <- births |>
+  mutate(birthday = make_date(year, month, day))
+births
+```
+
+With two-digit years, add the century yourself before combining. Adding 1900
+is only right if every date is in the 1900s:
+
+```{r two-digit}
+tibble::tibble(month = 7, day = 11, year = 48) |>
+  mutate(birthday = make_date(year + 1900, month, day))
+```
+
+## Calculating with dates
+
+Subtracting dates gives the days between them. For ages, lubridate's
+`interval()` and `%/%` count whole years correctly, birthdays included. That
+avoids the error that dividing days by 365.25 makes near a birthday:
+
+```{r age}
+births |>
+  mutate(
+    days_to_2000 = as.numeric(ymd("2000-01-01") - birthday),
+    age_2000 = interval(birthday, ymd("2000-01-01")) %/% years(1)
+  )
+```
+
+## Parts of a date
+
+```{r components}
+births |>
+  mutate(m = month(birthday), d = day(birthday), y = year(birthday),
+         weekday = wday(birthday, label = TRUE))
+```
+
+`wday()` counts Sunday as 1 by default; Stata's `dow()` counts it as 0.
+`label = TRUE` avoids the question by showing the day's name.
+
+## Dates in mStats
+
+mStats commands show dates as dates. `summ()` reports the earliest and latest:
+
+```{r mstats}
+summ(births, birthday)
+list_obs(births, birthday)
+```
+
+## Quick reference
+
+| Stata | R with lubridate |
+|---|---|
+| `date(s, "DMY")` | `dmy(s)` |
+| `date(s, "MDY")` | `mdy(s)` |
+| `mdy(m, d, y)` | `make_date(y, m, d)` |
+| `format d %d` | not needed |
+| `month(d)`, `day(d)`, `year(d)` | `month(d)`, `day(d)`, `year(d)` |
+| `dow(d)` | `wday(d) - 1`, or `wday(d, label = TRUE)` |
+| `(mdy(1,1,2000) - d) / 365.25` | `interval(d, ymd("2000-01-01")) %/% years(1)` |

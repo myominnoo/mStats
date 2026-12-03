@@ -1,0 +1,130 @@
+---
+title: "Missing values"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Missing values}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(eval = requireNamespace("dplyr", quietly = TRUE) &&
+                        requireNamespace("tibble", quietly = TRUE))
+```
+
+How mStats and R treat missing values, and where that differs from Stata. The
+examples follow UCLA OARC's module
+[Missing values](https://stats.oarc.ucla.edu/stata/modules/missing-values/).
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+# reaction times in three trials; NA marks a missing value
+trials <- tibble::tribble(
+  ~id, ~trial1, ~trial2, ~trial3,
+    1,     1.5,     1.4,     1.6,
+    2,     1.5,      NA,     1.9,
+    3,      NA,     2.0,     1.6,
+    4,      NA,      NA,     2.2,
+    5,     1.9,     2.1,     2.0,
+    6,     1.8,     2.0,     1.9,
+    7,      NA,      NA,      NA
+)
+```
+
+R writes a missing value as `NA`, where Stata uses a dot.
+
+## Summaries use what is there
+
+Each variable is summarised from its own non-missing values, so the counts
+differ:
+
+```{r summ}
+summ(trials, trial1:trial3)
+```
+
+`tab()` leaves missing values out unless you ask for them. With
+`missing = TRUE` they get their own row and count towards the percentages:
+
+```{r tab}
+tab(trials, trial1:trial3)
+tab(trials, trial2, missing = TRUE)
+```
+
+## Correlations: listwise or pairwise
+
+`correlate()` keeps only rows with every variable present, here three of
+seven. `pwcorr()` uses each pair's complete rows, so each correlation can rest
+on a different number:
+
+```{r corr}
+correlate(trials, trial1:trial3)
+pwcorr(trials, trial1:trial3, obs = TRUE)
+```
+
+## Arithmetic with missing values
+
+Any sum that touches an `NA` is `NA`, in R as in Stata:
+
+```{r arithmetic}
+trials |>
+  mutate(sum1 = trial1 + trial2 + trial3,
+         avg1 = (trial1 + trial2 + trial3) / 3)
+```
+
+The row functions in `egen()` skip missing values instead. `rowtotal()`
+treats a row with nothing at all as 0, unless you set `missing = TRUE`:
+
+```{r egen}
+trials |>
+  egen(sum2 = rowtotal(trial1, trial2, trial3),
+       sum3 = rowtotal(trial1, trial2, trial3, missing = TRUE),
+       avg2 = rowmean(trial1, trial2, trial3),
+       miss = rowmiss(trial1, trial2, trial3),
+       nomiss = rownonmiss(trial1, trial2, trial3))
+```
+
+The same in plain dplyr uses `rowSums()` and `rowMeans()` with
+`na.rm = TRUE`:
+
+```{r dplyr-rows}
+trials |>
+  mutate(avg2 = rowMeans(pick(trial1:trial3), na.rm = TRUE),
+         miss = rowSums(is.na(pick(trial1:trial3))))
+```
+
+`rowMeans()` gives `NaN`, not `NA`, for a row with no values at all.
+
+## Comparisons: the biggest difference from Stata
+
+Stata treats a missing value as larger than any number, so `trial2 < 1.5` is
+false for missing trials and they are silently coded 0. In R, comparing with
+`NA` gives `NA`, so the result stays missing:
+
+```{r compare}
+trials |>
+  mutate(fast = trial2 < 1.5) |>
+  select(id, trial2, fast)
+```
+
+That is usually what you want. To code missing as 0 on purpose, say so:
+
+```{r compare-explicit}
+trials |>
+  mutate(fast = if_else(trial2 < 1.5, 1, 0, missing = 0)) |>
+  select(id, trial2, fast)
+```
+
+## Quick reference
+
+| Stata | R |
+|---|---|
+| `.` | `NA` |
+| `tab1 x y, missing` | `tab(data, x, y, missing = TRUE)` |
+| `egen s = rowtotal(a b c)` | `egen(data, s = rowtotal(a, b, c))` |
+| `egen s = rowtotal(a b c), missing` | `egen(data, s = rowtotal(a, b, c, missing = TRUE))` |
+| `egen m = rowmiss(a b c)` | `egen(data, m = rowmiss(a, b, c))` |
+| `gen y = (x < 1.5) if x != .` | `mutate(y = x < 1.5)` |
+| `!missing(x)` | `!is.na(x)` |

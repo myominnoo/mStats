@@ -24,10 +24,15 @@ Imports:
     utils
 Suggests:
     dplyr,
+    ggplot2,
     haven,
     knitr,
+    lubridate,
     MASS,
+    patchwork,
+    readr,
     rmarkdown,
-    tibble
+    tibble,
+    tidyr
 VignetteBuilder: knitr
 URL: https://myominnoo.github.io/mStats/

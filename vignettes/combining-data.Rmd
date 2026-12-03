@@ -1,0 +1,125 @@
+---
+title: "Combining data: appending and merging"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Combining data: appending and merging}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(eval = requireNamespace("dplyr", quietly = TRUE) &&
+                        requireNamespace("tibble", quietly = TRUE))
+```
+
+Stacking datasets on top of each other, and joining them side by side on a
+key. This follows UCLA OARC's module
+[Combining data](https://stats.oarc.ucla.edu/stata/modules/combining-data/).
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+dads <- tibble::tribble(
+  ~famid, ~name,  ~inc,
+       2, "Art",  22000,
+       1, "Bill", 30000,
+       3, "Paul", 25000
+)
+moms <- tibble::tribble(
+  ~famid, ~name,  ~inc,
+       1, "Bess", 15000,
+       3, "Pat",  50000,
+       2, "Amy",  18000
+)
+faminc <- tibble::tribble(
+  ~famid, ~faminc96, ~faminc97, ~faminc98,
+       3,     75000,     76000,     77000,
+       1,     40000,     40500,     41000,
+       2,     45000,     45400,     45800
+)
+kids <- tibble::tribble(
+  ~famid, ~kidname, ~birth, ~age,
+       1,   "Beth",      1,    9,
+       1,    "Bob",      2,    6,
+       1,   "Barb",      3,    3,
+       2,   "Andy",      1,    8,
+       2,     "Al",      2,    6,
+       2,    "Ann",      3,    2,
+       3,   "Pete",      1,    6,
+       3,    "Pam",      2,    4,
+       3,   "Phil",      3,    2
+)
+```
+
+## Appending: one dataset under another
+
+`bind_rows()` stacks data frames. Naming them with `.id` adds a column that
+says where each row came from, so there is no need to add a marker to each
+file first, as the UCLA module does:
+
+```{r append}
+parents <- bind_rows(dad = dads, mom = moms, .id = "momdad")
+parents
+```
+
+mStats's `append_data()` behaves like Stata's `append`, numbering the sources
+from 0:
+
+```{r append-data}
+append_data(dads, moms, generate = "source")
+```
+
+## One-to-one merge
+
+Each family has one dad and one row of income. Stata needs both files sorted
+on the key first; R does not. `left_join()` keeps every dad and adds the
+matching income:
+
+```{r join}
+left_join(dads, faminc, by = "famid")
+```
+
+`merge_data()` is mStats's version of Stata's `merge`. It adds a `_merge`
+column and prints how many rows matched, so mismatches are hard to miss. The
+`type` argument says which side must be unique, and it stops with an error if
+that is not true:
+
+```{r merge}
+merge_data(dads, faminc, by = famid, type = "1:1")
+```
+
+## One-to-many merge
+
+Each dad has several children. Joining the dads onto the kids repeats each
+dad's row for each child:
+
+```{r one-to-many}
+left_join(kids, dads, by = "famid")
+
+merge_data(dads, kids, by = famid, type = "1:m")
+```
+
+dplyr checks this too: `relationship = "one-to-many"` makes `left_join()`
+stop if a key repeats on the wrong side.
+
+## Finding rows that do not match
+
+Stata reports unmatched rows in `_merge`. In dplyr, `anti_join()` lists the
+rows of the first data frame with no partner in the second:
+
+```{r anti}
+anti_join(kids, filter(dads, famid != 3), by = "famid")
+```
+
+## Quick reference
+
+| Stata | R |
+|---|---|
+| `append using moms` | `bind_rows(dads, moms)` |
+| `gen momdad = "dad"` before appending | `bind_rows(dad = dads, mom = moms, .id = "momdad")` |
+| `merge 1:1 famid using faminc` | `left_join(dads, faminc, by = "famid")` or `merge_data(dads, faminc, by = famid)` |
+| `merge 1:m famid using kids` | `merge_data(dads, kids, by = famid, type = "1:m")` |
+| `tab _merge` | `tab(merged, "_merge")`, or `anti_join()` for the misses |
+| `sort famid` before merging | not needed |

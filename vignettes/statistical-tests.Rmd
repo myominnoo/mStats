@@ -1,0 +1,123 @@
+---
+title: "An overview of statistical tests"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{An overview of statistical tests}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+url <- "https://www.stata-press.com/data/r19/auto.dta"
+ok <- requireNamespace("haven", quietly = TRUE) &&
+  requireNamespace("dplyr", quietly = TRUE) &&
+  !inherits(try(haven::read_dta(url), silent = TRUE), "try-error")
+knitr::opts_chunk$set(eval = ok)
+```
+
+A tour of common tests, following UCLA OARC's module
+[A statistical sampler in Stata](https://stats.oarc.ucla.edu/stata/modules/a-statistical-sampler-in-stata/).
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
+```
+
+## t-test
+
+Do foreign cars get better mileage? `ttest` with `by` compares the two groups:
+
+```{r ttest}
+ttest(auto, mpg, by = foreign)
+```
+
+Foreign cars average about 24.8 mpg against 19.8 for domestic cars, with
+p = 0.0005.
+
+## Chi-squared test
+
+Is the repair record related to where the car was made? Group by the column
+variable and ask `tab()` for the test:
+
+```{r chi2}
+auto |>
+  group_by(foreign) |>
+  tab(rep78, chi2 = TRUE)
+```
+
+Several cells hold fewer than five cars, so the chi-squared approximation is
+shaky. Fisher's exact test does not rely on it:
+
+```{r exact}
+auto |>
+  group_by(foreign) |>
+  tab(rep78, chi2 = TRUE, exact = TRUE)
+```
+
+## Correlation
+
+`correlate()` uses only cars with every variable recorded, so all
+correlations rest on the same 69 cars:
+
+```{r correlate}
+correlate(auto, price, mpg, weight, rep78)
+```
+
+`pwcorr()` uses every pair that is complete, so the numbers of cars differ;
+`obs = TRUE` shows them:
+
+```{r pwcorr}
+pwcorr(auto, price, mpg, weight, rep78, obs = TRUE)
+```
+
+## Regression
+
+The UCLA module drops cars with a repair record of 2 or less, or none, before
+fitting. In R that is a filter, and it leaves 59 cars. Remember that `filter()`
+drops missing values by itself:
+
+```{r regress}
+good <- auto |> filter(rep78 >= 3)
+
+regress(good, mpg, price, weight)
+```
+
+Stata makes a dummy variable for each level with `tabulate, generate()`. In R,
+`factor()` does it inside the model, using the first level as the base:
+
+```{r regress-factor}
+regress(good, mpg, price, weight, factor(rep78))
+```
+
+## Analysis of variance
+
+`oneway()` compares mean mileage across repair records. `tabulate = TRUE` adds
+the group means:
+
+```{r oneway}
+oneway(good, mpg, rep78, tabulate = TRUE)
+```
+
+With covariates, use `anova_model()` with a formula. Name the continuous
+variables, as Stata's `c.` prefix does:
+
+```{r anova}
+anova_model(good, mpg ~ rep78 + price + weight,
+            continuous = c("price", "weight"))
+```
+
+## Quick reference
+
+| Stata | R with mStats |
+|---|---|
+| `ttest mpg, by(foreign)` | `ttest(auto, mpg, by = foreign)` |
+| `tabulate rep78 foreign, chi2 exact` | `auto \|> group_by(foreign) \|> tab(rep78, chi2 = TRUE, exact = TRUE)` |
+| `correlate price mpg` | `correlate(auto, price, mpg)` |
+| `pwcorr price mpg, obs` | `pwcorr(auto, price, mpg, obs = TRUE)` |
+| `regress mpg price weight` | `regress(auto, mpg, price, weight)` |
+| `regress mpg i.rep78` | `regress(auto, mpg, factor(rep78))` |
+| `oneway mpg rep78, tabulate` | `oneway(auto, mpg, rep78, tabulate = TRUE)` |
+| `anova mpg rep78 c.price` | `anova_model(auto, mpg ~ rep78 + price, continuous = "price")` |

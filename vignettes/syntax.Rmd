@@ -1,0 +1,116 @@
+---
+title: "How mStats commands are written"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{How mStats commands are written}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+url <- "https://www.stata-press.com/data/r19/auto.dta"
+ok <- requireNamespace("haven", quietly = TRUE) &&
+  requireNamespace("dplyr", quietly = TRUE) &&
+  !inherits(try(haven::read_dta(url), silent = TRUE), "try-error")
+knitr::opts_chunk$set(eval = ok)
+```
+
+Stata commands share one shape:
+`[by varlist:] command [varlist] [if exp] [in range] [, options]`. mStats keeps
+the same parts but writes them the R way. This vignette follows UCLA OARC's
+module
+[An overview of Stata syntax](https://stats.oarc.ucla.edu/stata/modules/an-overview-of-stata-syntax/).
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
+```
+
+| Stata part | In mStats |
+|---|---|
+| the data in memory | the first argument, usually piped in with `\|>` |
+| `varlist` | bare column names, or tidyselect helpers |
+| `if exp` | `filter()` before the command |
+| `in range` | `slice()` before the command |
+| `, options` | named arguments |
+| `by varlist:` | `group_by()` before the command |
+
+## The data and the variables
+
+With no variables, a command covers every column, as in Stata:
+
+```{r summ-all}
+summ(auto)
+```
+
+Name the variables you want:
+
+```{r summ-some}
+summ(auto, mpg, price)
+```
+
+tidyselect helpers pick columns by pattern, which Stata does with wildcards
+such as `t*`:
+
+```{r select}
+summ(auto, starts_with("t"))
+summ(auto, price:weight)
+```
+
+## Subsets of rows
+
+`if` becomes `filter()`. Conditions separated by commas must all hold:
+
+```{r if}
+auto |>
+  filter(foreign == 1) |>
+  summ(mpg, price)
+
+auto |>
+  filter(foreign == 1, mpg < 30) |>
+  summ(mpg, price)
+```
+
+`in 1/10` becomes `slice(1:10)`:
+
+```{r in}
+auto |>
+  slice(1:10) |>
+  summ()
+```
+
+## Options
+
+Options are named arguments. Their order does not matter, and there is no
+comma to forget:
+
+```{r options}
+auto |>
+  filter(foreign == 1, mpg < 30) |>
+  summ(mpg, price, detail = TRUE)
+```
+
+## Repeating for each group
+
+Stata needs the data sorted before `by foreign:`. `group_by()` does not:
+
+```{r by}
+auto |>
+  group_by(foreign) |>
+  summ(mpg, price)
+```
+
+## Reading a help page
+
+Each help page starts with a usage line, the R counterpart of Stata's syntax
+diagram. `?summ` shows:
+
+```{r, eval = FALSE}
+summ(data, ..., detail = FALSE, separator = 5)
+```
+
+`data` comes first, `...` takes the variables, and everything with `=` is an
+option with its default value.

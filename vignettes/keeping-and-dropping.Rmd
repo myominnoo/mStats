@@ -1,0 +1,102 @@
+---
+title: "Keeping and dropping variables and observations"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Keeping and dropping variables and observations}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+url <- "https://www.stata-press.com/data/r19/auto.dta"
+ok <- requireNamespace("haven", quietly = TRUE) &&
+  requireNamespace("dplyr", quietly = TRUE) &&
+  !inherits(try(haven::read_dta(url), silent = TRUE), "try-error")
+knitr::opts_chunk$set(eval = ok)
+```
+
+Choosing which columns and rows to work with. This follows UCLA OARC's module
+[Subsetting data](https://stats.oarc.ucla.edu/stata/modules/ubsetting-data/).
+The [Working with subsets of data](subsetting.html) vignette covers conditions
+in more depth.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+
+auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
+```
+
+## Variables: `select()`
+
+`select()` keeps the columns you name. A minus sign drops them instead:
+
+```{r select}
+auto |>
+  select(make, mpg, price) |>
+  describe(short = TRUE)
+
+auto |>
+  select(-displacement, -gear_ratio) |>
+  describe(short = TRUE)
+```
+
+Stata changes the data in memory, so the UCLA module saves under a new name to
+protect the original. In R, `auto` itself is unchanged unless you assign the
+result back to it. Assign to a new name to keep both:
+
+```{r assign}
+small <- select(auto, make, mpg, price)
+ncol(auto)
+ncol(small)
+```
+
+## Observations: `filter()`
+
+`filter()` keeps the rows where a condition holds. Stata's `drop if` is the
+opposite condition:
+
+```{r filter}
+tab(auto, rep78, missing = TRUE)
+
+auto |>
+  filter(!is.na(rep78)) |>
+  tab(rep78, missing = TRUE)
+```
+
+`keep if rep78 <= 3` keeps 40 cars in both Stata and R, but for different
+reasons. Stata leaves out the missing values because it treats them as larger
+than 3; R's `filter()` leaves out any row where the condition is `NA`:
+
+```{r keep}
+auto |>
+  filter(rep78 <= 3) |>
+  tab(rep78, missing = TRUE)
+```
+
+## Reading only part of a file
+
+Stata's `use varlist if exp using file` reads just some columns and rows.
+haven reads only the columns you name with `col_select`, which saves memory
+with big files. Rows are filtered after reading:
+
+```{r read-part}
+haven::read_dta("https://www.stata-press.com/data/r19/auto.dta",
+                col_select = c(make, mpg, price, rep78)) |>
+  filter(rep78 <= 3) |>
+  describe(short = TRUE)
+```
+
+Unlike Stata, the filter can use any column you read, so there is no error
+for filtering on a variable left out of the list, as long as you read it.
+
+## Quick reference
+
+| Stata | R |
+|---|---|
+| `keep make mpg price` | `select(make, mpg, price)` |
+| `drop displacement gear_ratio` | `select(-displacement, -gear_ratio)` |
+| `drop if missing(rep78)` | `filter(!is.na(rep78))` |
+| `keep if rep78 <= 3` | `filter(rep78 <= 3)` |
+| `use make mpg using auto` | `haven::read_dta("auto.dta", col_select = c(make, mpg))` |
