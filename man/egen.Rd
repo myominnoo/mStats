@@ -4,12 +4,11 @@
 \description{Modelled on Stata's \code{egen}: add variables computed with
 Stata's egen functions.}
 \usage{
-egen(data, ..., by = NULL)
+egen(data, ...)
 }
 \arguments{
-  \item{data}{A data frame; \code{dplyr} groups act like \code{by}.}
+  \item{data}{A data frame; group it with \code{dplyr::group_by()} to work within groups.}
   \item{...}{Named expressions, such as \code{avg = mean(x)}.}
-  \item{by}{Variables defining groups.}
 }
 \details{
 Inside \code{egen} these names have Stata's meaning and take precedence over
@@ -25,10 +24,15 @@ base R. Within group: \code{mean}, \code{median}, \code{sd}, \code{max},
 \code{anymatch(..., values)} and \code{concat(..., punct)}.
 
 \code{group} and \code{tag} number or mark combinations within each
-\code{by} group. Missing values are ignored; \code{total} treats them as zero.
+group. Missing values are ignored; \code{total} treats them as zero.
 }
 \value{\code{data} with the new variables added.}
 \examples{
-head(egen(mtcars, avg = mean(mpg), rk = rank(mpg), by = cyl))
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  mtcars |>
+    dplyr::group_by(cyl) |>
+    egen(avg = mean(mpg), rk = rank(mpg)) |>
+    head()
+}
 head(egen(airquality, tot = rowtotal(Ozone, Solar.R)))
 }

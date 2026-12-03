@@ -76,16 +76,15 @@ reference <- suppressWarnings(chisq.test(table(mtcars$am, mtcars$gear),
                                          correct = FALSE))
 stopifnot(all.equal(x$stats$chi2, unname(reference$statistic)),
           all.equal(x$stats$p, reference$p.value))
-journey("tabstat", tabstat(mtcars, mpg, wt, hp,
-                           statistics = c("n", "mean", "sd", "median"),
-                           by = am))
+journey("tabstat", tabstat(dplyr::group_by(mtcars, am), mpg, wt, hp,
+                           statistics = c("n", "mean", "sd", "median")))
 
 # phase 2 ----------------------------------------------------------------------
 
 small <- data.frame(id = 1:4, site = c("b", "a", "b", "a"),
                     v1 = c(1, 2, NA, 4), v2 = c(5, NA, 7, 8))
-x <- journey("egen", egen(small, total = rowtotal(v1, v2),
-                          top = max(v2), by = site))
+x <- journey("egen", egen(dplyr::group_by(small, site), total = rowtotal(v1, v2),
+                          top = max(v2)))
 stopifnot(identical(x$total, c(6, 2, 7, 12)), identical(x$top, c(7, 8, 7, 8)))
 journey("recode", recode_vars(small, v1, rules = c("1/2 = 0 'low'",
                               "3/max = 1 'high'"), generate = "level"))
@@ -101,8 +100,8 @@ x <- journey("merge", merge_data(small, data.frame(site = c("a", "c"),
 stopifnot(nrow(x) == 5)
 journey("append", append_data(small[1:2, ], small[3:4, c("id", "v1")],
                               generate = "source"))
-x <- journey("collapse", collapse_data(mtcars, mpg = mean(mpg),
-             n = count(mpg), med = median(wt), by = cyl))
+x <- journey("collapse", collapse_data(dplyr::group_by(mtcars, cyl), mpg = mean(mpg),
+             n = count(mpg), med = median(wt)))
 stopifnot(all.equal(x$mpg, as.vector(tapply(mtcars$mpg, mtcars$cyl, mean))),
           all.equal(x$med, as.vector(tapply(mtcars$wt, mtcars$cyl, median))))
 long <- journey("reshape-long", reshape_long(small, "v", i = id, j = "wave"))

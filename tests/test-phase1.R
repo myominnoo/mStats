@@ -209,19 +209,19 @@ test("tabstat: statistics by name", {
 })
 
 test("tabstat: by, total, casewise and layout", {
-  x <- tabstat(mtcars, mpg, wt, by = am)
+  x <- tabstat(dplyr::group_by(mtcars, am), mpg, wt)
   same(x$table$am, c("0", "0", "1", "1", "Total", "Total"))
   stopifnot(near(x$table$value[x$table$am == "Total"],
                  c(mean(mtcars$mpg), mean(mtcars$wt))))
-  stopifnot(!has(tabstat(mtcars, mpg, by = am, total = FALSE)$table$am,
+  stopifnot(!has(tabstat(dplyr::group_by(mtcars, am), mpg, total = FALSE)$table$am,
                  "Total"))
   pairs <- data.frame(a = c(1, 2, NA), b = c(NA, 2, 3))
   same(tabstat(pairs, a, b, statistics = "n")$table$value, c(2, 2))
   same(tabstat(pairs, a, b, statistics = "n", casewise = TRUE)$table$value,
        c(1, 1))
-  out <- shown(tabstat(mtcars, mpg, wt, statistics = c("mean", "sd"), by = am))
+  out <- shown(tabstat(dplyr::group_by(mtcars, am), mpg, wt, statistics = c("mean", "sd")))
   stopifnot(has(out, "mpg"), has(out, "Total"))
-  fits(tabstat(mtcars, statistics = c("mean", "sd", "p50"), by = cyl))
+  fits(tabstat(dplyr::group_by(mtcars, cyl), statistics = c("mean", "sd", "p50")))
   fits(tabstat(mtcars, columns = "statistics",
                statistics = c("n", "mean", "min", "max")))
   expect_error_like(tabstat(d, x, statistics = "avg"), "avg")

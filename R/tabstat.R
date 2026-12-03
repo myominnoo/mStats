@@ -27,7 +27,7 @@ stat_functions <- list(
   iqr = function(x) percentile(x, 75) - percentile(x, 25)
 )
 
-tabstat <- function(data, ..., statistics = "mean", by = NULL,
+tabstat <- function(data, ..., statistics = "mean",
                     columns = c("variables", "statistics"), total = TRUE,
                     missing = FALSE, casewise = FALSE) {
   check_data(data)
@@ -41,17 +41,18 @@ tabstat <- function(data, ..., statistics = "mean", by = NULL,
     stop("unknown statistic: ", paste(unknown, collapse = ", "), call. = FALSE)
   }
 
-  by_quo <- rlang::enquo(by)
-  by_position <- if (!rlang::quo_is_null(by_quo)) {
-    unname(tidyselect::eval_select(by_quo, data))
+  # as with Stata's by() option, a grouping variable gives one table with a
+  # section per group and a total
+  by_position <- NULL
+  if (inherits(data, "grouped_df")) {
+    by_name <- dplyr::group_vars(data)
+    if (length(by_name) > 1L) {
+      stop("group by one variable for `tabstat`", call. = FALSE)
+    }
+    data <- dplyr::ungroup(data)
+    by_position <- match(by_name, names(data))
   }
   groups <- group_rows(data)
-  if (!is.null(by_position) && !is.null(groups$keys)) {
-    stop("use either `by` or grouped data, not both", call. = FALSE)
-  }
-  if (length(by_position) > 1L) {
-    stop("`by` takes one variable", call. = FALSE)
-  }
   selected <- select_columns(data, ...)
   if (is.null(selected)) {
     selected <- which(vapply(data, function(x) !is.null(numeric_values(x)),

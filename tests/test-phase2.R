@@ -11,8 +11,8 @@ attr(d$x, "label") <- "Ex"
 # egen -------------------------------------------------------------------------
 
 test("egen: statistics constant within groups", {
-  r <- egen(d, m = mean(x), t = total(x), n = count(x), md = median(x),
-            hi = max(x), lo = min(x), by = g)
+  r <- egen(dplyr::group_by(d, g), m = mean(x), t = total(x), n = count(x), md = median(x),
+            hi = max(x), lo = min(x))
   stopifnot(near(r$m, rep(c(1.5, 6), each = 3)))
   same(r$t, rep(c(3, 18), each = 3))
   same(r$n, rep(c(2L, 3L), each = 3))
@@ -85,7 +85,7 @@ test("egen: outer variables, groups and errors", {
     r <- egen(dplyr::group_by(d, g), m = max(x))
     same(r$m, rep(c(2, 10), each = 3))
     stopifnot(inherits(r, "grouped_df"))
-    t <- egen(tibble::as_tibble(d), m = max(x), by = g)
+    t <- egen(dplyr::group_by(tibble::as_tibble(d), g), m = max(x))
     stopifnot(inherits(t, "tbl_df"))
   }
   expect_error_like(egen(d, x = mean(y)), "already")
@@ -293,9 +293,9 @@ test("append_data: stacks rows and columns", {
 # collapse ---------------------------------------------------------------------
 
 test("collapse_data: statistics by group, sorted", {
-  r <- collapse_data(d, m = mean(x), s = sum(x), n = count(x), md = median(x),
+  r <- collapse_data(dplyr::group_by(d, g), m = mean(x), s = sum(x), n = count(x), md = median(x),
                      f = first(x), l = last(x), fnm = firstnm(y),
-                     lnm = lastnm(y), q = p25(x), by = g)
+                     lnm = lastnm(y), q = p25(x))
   same(r$g, c("a", "b"))
   stopifnot(near(r$m, c(1.5, 6)), near(r$md, c(1.5, 4)), near(r$q, c(1, 4)))
   same(r$s, c(3, 18))
@@ -311,7 +311,7 @@ test("collapse_data: defaults, casewise, percent and errors", {
   stopifnot(near(r$x, 4.2), near(r$y, 2.75), nrow(r) == 1L)
   stopifnot(near(collapse_data(d, x, y, cw = TRUE)$x,
                  mean(c(1, 4, 4, 10))))
-  r <- collapse_data(d, p = percent(x), se = semean(x), q = iqr(x), by = g)
+  r <- collapse_data(dplyr::group_by(d, g), p = percent(x), se = semean(x), q = iqr(x))
   stopifnot(near(r$p, c(40, 60)), near(r$se[1], sd(c(1, 2)) / sqrt(2)))
   none <- data.frame(x = NA_real_)
   r <- collapse_data(none, s = sum(x), m = mean(x), h = max(x))
@@ -324,7 +324,7 @@ test("collapse_data: defaults, casewise, percent and errors", {
   }
   expect_error_like(collapse_data(d, x * 2), "name")
   expect_error_like(collapse_data(d, m = x), "one value")
-  expect_error_like(collapse_data(d, g = count(x), by = g), "twice")
+  expect_error_like(collapse_data(dplyr::group_by(d, g), g = count(x)), "twice")
 })
 
 # reshape ----------------------------------------------------------------------

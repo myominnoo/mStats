@@ -84,8 +84,8 @@ block("tab-1", "tab", "[R] tabulate oneway and twoway", {
 
 block("tabstat-1", "tabstat", "[R] tabstat, examples", {
   d <- stata_data("auto")
-  x <- tabstat(d, price, weight, mpg, rep78,
-               statistics = c("mean", "sd", "min", "max"), by = foreign)
+  x <- tabstat(dplyr::group_by(d, foreign), price, weight, mpg, rep78,
+               statistics = c("mean", "sd", "min", "max"))
   numbers <- as.data.frame(x)
   value <- function(variable, statistic) {
     numbers$value[numbers$variable == variable &

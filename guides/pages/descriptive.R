@@ -184,8 +184,8 @@ steps <- list(
 
   step("tabsum", "Table of summaries",
     "tabulate foreign, summarize(mpg)\ntabulate rep78, summarize(price)",
-    paste0('x <- tabstat(auto, mpg, statistics = c("mean", "sd", "n"), by = foreign)\nx\n',
-           'y <- tabstat(auto, price, statistics = c("mean", "sd", "n"), by = rep78)\ny'),
+    paste0('x <- tabstat(dplyr::group_by(auto, foreign), mpg, statistics = c("mean", "sd", "n"))\nx\n',
+           'y <- tabstat(dplyr::group_by(auto, rep78), price, statistics = c("mean", "sd", "n"))\ny'),
     "tabstat() with by gives the same mean, standard deviation and count.",
     list(
       value("mpg means: domestic, foreign, total",

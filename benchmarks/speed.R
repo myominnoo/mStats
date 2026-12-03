@@ -40,8 +40,8 @@ speed_results <- function(sizes = c(1000, 100000)) {
     time_it("summ, detail", summ(d, x, y, detail = TRUE), summary(d[c("x", "y")]))
     time_it("tab", tab(dplyr::group_by(d, case), group, chi2 = TRUE),
             chisq.test(table(d$group, d$case)))
-    time_it("tabstat", tabstat(d, x, y, by = group))
-    time_it("collapse_data", collapse_data(d, x = mean(x), by = group),
+    time_it("tabstat", tabstat(dplyr::group_by(d, group), x, y))
+    time_it("collapse_data", collapse_data(dplyr::group_by(d, group), x = mean(x)),
             aggregate(x ~ group, d, mean))
     time_it("merge_data", merge_data(d, data.frame(group = letters[1:5],
             w = 1:5), by = group, type = "m:1", report = FALSE),

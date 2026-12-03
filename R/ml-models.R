@@ -225,7 +225,23 @@ nbreg <- function(data, ..., irr = FALSE, exposure = NULL, offset = NULL,
         (y + size) / (size + mu)
       cbind(x * ((y - mu) / (1 + alpha * mu)), -size * by_size)
     }
-    list(loglik = loglik, score = score)
+    # exact for the coefficients; the ln(alpha) row and column come from
+    # central differences of the gradient in that direction alone
+    hessian <- function(t) {
+      alpha <- exp(t[p + 1L])
+      mu <- exp(drop(x %*% t[seq_len(p)]) + m$offset)
+      info <- matrix(0, p + 1L, p + 1L)
+      info[seq_len(p), seq_len(p)] <-
+        crossprod(x, x * (w * mu * (1 + alpha * y) / (1 + alpha * mu)^2))
+      h <- 1e-5
+      step <- replace(numeric(p + 1L), p + 1L, h)
+      column <- (colSums(w * score(t - step)) -
+                   colSums(w * score(t + step))) / (2 * h)
+      info[, p + 1L] <- column
+      info[p + 1L, ] <- column
+      info
+    }
+    list(loglik = loglik, score = score, hessian = hessian)
   }
   fit_one <- function(x) {
     parts <- negative_binomial(x)
@@ -236,7 +252,8 @@ nbreg <- function(data, ..., irr = FALSE, exposure = NULL, offset = NULL,
     mu <- exp(drop(x %*% first$coefficients) + m$offset)
     moment <- sum(w * ((y - mu)^2 - y)) / sum(w * mu^2)
     start <- c(first$coefficients, "/lnalpha" = log(max(moment, 0.05)))
-    fit <- ml_fit(start, parts$loglik, parts$score, w, c(column_scale(x), 1))
+    fit <- ml_fit(start, parts$loglik, parts$score, w, c(column_scale(x), 1),
+                  hessian = parts$hessian)
     fit$score <- parts$score
     fit$poisson <- first$loglik
     fit

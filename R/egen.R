@@ -3,11 +3,11 @@
 # Each expression is evaluated one group at a time in a data mask where the
 # names of Stata's egen functions take precedence over base R.
 
-egen <- function(data, ..., by = NULL) {
+egen <- function(data, ...) {
   check_data(data)
   expressions <- rlang::enquos(...)
   check_new_names(names(expressions), names(data), length(expressions))
-  by_columns <- by_positions(data, rlang::enquo(by))
+  by_columns <- by_positions(data)
   sets <- row_sets(data, by_columns)
 
   for (n in seq_along(expressions)) {
@@ -47,15 +47,9 @@ check_new_names <- function(new, existing, count) {
   }
 }
 
-by_positions <- function(data, quo) {
-  if (rlang::quo_is_null(quo)) {
-    keys <- group_rows(data)$keys
-    return(match(names(keys), names(data)))
-  }
-  if (inherits(data, "grouped_df")) {
-    stop("use either `by` or grouped data, not both", call. = FALSE)
-  }
-  unname(tidyselect::eval_select(quo, data))
+# The grouping columns of grouped data, as positions.
+by_positions <- function(data) {
+  match(names(group_rows(data)$keys), names(data))
 }
 
 # The rows of every combination of the `by` columns, in sorted order.

@@ -55,7 +55,7 @@ mtcars |>
 Manage data:
 
 ```r
-cars <- egen(mtcars, mean_mpg = mean(mpg), by = cyl)
+cars <- egen(dplyr::group_by(mtcars, cyl), mean_mpg = mean(mpg))
 cars <- recode_vars(cars, mpg,
                     rules = c("min/20 = 1 'low'", "20/max = 2 'high'"),
                     generate = "economy")

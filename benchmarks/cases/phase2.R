@@ -12,7 +12,7 @@ block("duplicates-1", "duplicates", "[D] duplicates, example 1", {
 block("collapse-1", "collapse_data", "[D] collapse, examples", {
   d <- stata_data("college")
   rows <- d[rep(seq_len(nrow(d)), d$number), ]
-  x <- collapse_data(rows, gpa = mean(gpa), hour = mean(hour), by = year)
+  x <- collapse_data(dplyr::group_by(rows, year), gpa = mean(gpa), hour = mean(hour))
   stata("gpa", c("2.788889", "2.991667", "3.233333", "3.257143"),
         single(x$gpa))
   stata("hour", c("29.44444", "31.83333", "32.11111", "31.71428"),

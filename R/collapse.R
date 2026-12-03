@@ -1,6 +1,6 @@
 # collapse_data: modelled on Stata's `collapse`.
 
-collapse_data <- function(data, ..., by = NULL, cw = FALSE) {
+collapse_data <- function(data, ..., cw = FALSE) {
   check_data(data)
   check_flags(list(cw = cw))
   expressions <- rlang::enquos(...)
@@ -18,7 +18,7 @@ collapse_data <- function(data, ..., by = NULL, cw = FALSE) {
       rlang::call2("mean", rlang::quo_get_expr(expressions[[n]])),
       rlang::quo_get_env(expressions[[n]]))
   }
-  by_columns <- by_positions(data, rlang::enquo(by))
+  by_columns <- by_positions(data)
   taken <- c(names[duplicated(names)], intersect(names, names(data)[by_columns]))
   if (length(taken)) {
     stop("variable '", taken[1], "' would appear twice", call. = FALSE)

@@ -185,11 +185,16 @@ auto |>
 
 `tabulate foreign, summarize(mpg)` gives the mean, standard deviation and count
 of one variable for each group. `tab()` has no `summarize()` option, but
-`tabstat()` with `by` gives the same numbers:
+`tabstat()` on grouped data gives the same numbers:
 
 ```{r tabstat}
-tabstat(auto, mpg, statistics = c("mean", "sd", "n"), by = foreign)
-tabstat(auto, price, statistics = c("mean", "sd", "n"), by = rep78)
+auto |>
+  group_by(foreign) |>
+  tabstat(mpg, statistics = c("mean", "sd", "n"))
+
+auto |>
+  group_by(rep78) |>
+  tabstat(price, statistics = c("mean", "sd", "n"))
 ```
 
 ## Quick reference
@@ -205,4 +210,4 @@ tabstat(auto, price, statistics = c("mean", "sd", "n"), by = rep78)
 | `tabulate rep78 foreign, column` | `auto \|> group_by(foreign) \|> tab(rep78, col = TRUE)` |
 | `summarize mpg, detail` | `summ(auto, mpg, detail = TRUE)` |
 | `by foreign: summarize mpg` | `auto \|> group_by(foreign) \|> summ(mpg)` |
-| `tabulate foreign, summarize(mpg)` | `tabstat(auto, mpg, statistics = c("mean", "sd", "n"), by = foreign)` |
+| `tabulate foreign, summarize(mpg)` | `auto \|> group_by(foreign) \|> tabstat(mpg, statistics = c("mean", "sd", "n"))` |
