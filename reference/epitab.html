@@ -88,7 +88,8 @@ immediate forms.</p>
 <span>   standard <span class="op">=</span> <span class="cn">NULL</span>, pool <span class="op">=</span> <span class="cn">FALSE</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
 <span><span class="fu">cci</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, <span class="va">c</span>, <span class="va">d</span>, woolf <span class="op">=</span> <span class="cn">FALSE</span>, cornfield <span class="op">=</span> <span class="cn">FALSE</span>, exact <span class="op">=</span> <span class="cn">FALSE</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
 <span><span class="fu">mcc</span><span class="op">(</span><span class="va">data</span>, <span class="va">case_exposed</span>, <span class="va">control_exposed</span>, weight <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
-<span><span class="fu">mcci</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, <span class="va">c</span>, <span class="va">d</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">mcci</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, <span class="va">c</span>, <span class="va">d</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
+<span><span class="fu">reri</span><span class="op">(</span><span class="va">data</span>, <span class="va">outcome</span>, <span class="va">exposure1</span>, <span class="va">exposure2</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -118,6 +119,12 @@ immediate forms.</p>
   <dt id="arg-case-exposed-control-exposed">case_exposed, control_exposed<a class="anchor" aria-label="anchor" href="#arg-case-exposed-control-exposed"></a></dt>
 <dd><p>Exposure of the case and of its
     matched control, one pair per row.</p></dd>
+
+  <dt id="arg-outcome">outcome<a class="anchor" aria-label="anchor" href="#arg-outcome"></a></dt>
+<dd><p>Binary outcome for <code>reri()</code>.</p></dd>
+
+  <dt id="arg-exposure-exposure-">exposure1, exposure2<a class="anchor" aria-label="anchor" href="#arg-exposure-exposure-"></a></dt>
+<dd><p>The two binary exposures for <code>reri()</code>.</p></dd>
 
   <dt id="arg-standard">standard<a class="anchor" aria-label="anchor" href="#arg-standard"></a></dt>
 <dd><p><code>"istandard"</code>, <code>"estandard"</code> or the name of a

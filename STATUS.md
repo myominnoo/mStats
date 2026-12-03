@@ -37,7 +37,9 @@ warning. The Acock questionnaire vignette calls
 [`mStats::alpha()`](https://myominnoo.github.io/mStats/reference/measurement.md)
 explicitly, avoiding a conflicting
 [`alpha()`](https://myominnoo.github.io/mStats/reference/measurement.md)
-brought in by the vignette-rendering environment.
+brought in by the vignette-rendering environment. GitHub Actions cancels
+superseded same-branch package-check and pkgdown runs, so the latest
+commit reaches the CI matrix without waiting behind older pushes.
 
 ## Where things stand
 
@@ -95,7 +97,9 @@ Also the pkgdown site, the command inventory and this document.
 Development work adds `probit`, `cloglog` and `oprobit`, sharing the
 tested generalized-linear and ordered-response likelihood machinery.
 `binreg` provides log-link risk ratios and identity-link risk
-differences.
+differences. `nptrend` adds a tie-adjusted nonparametric trend test for
+ordered groups. `sts_generate` returns record-aligned Kaplan–Meier or
+Nelson–Aalen values.
 
 ## Decisions to keep
 
@@ -186,12 +190,12 @@ example printed in the Stata manual, add a benchmark block, write the
 command, then the help page, tests, journey, `_pkgdown.yml` entry and
 NEWS.
 
-1.  **4.3.0 for epidemiologists**: Stata’s `table`, `stmh`, `ltable`,
-    `sts generate`, `nptrend`, `reri`.
+1.  **4.3.0 for epidemiologists**: Stata’s `table`, `stmh`.
 2.  **More models**: `zip`, `zinb`, `tobit`, `intreg`.
 3.  **CRAN**: the check is clean. Submitting is the owner’s decision,
-    since it publishes under their name. Prepare `cran-comments.md` and
-    run a win-builder check first.
+    since it publishes under their name. `cran-comments.md` is prepared;
+    a win-builder R-devel check was submitted on 3 December 2026. Review
+    its emailed result before deciding whether to submit.
 4.  **Close known differences**: Stata’s exact variance for `stcrreg`.
 
 ## Planned vignette series

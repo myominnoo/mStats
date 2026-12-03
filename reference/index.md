@@ -74,6 +74,7 @@ Stata’s \[D\] and \[R\] commands for a first look at a dataset.
   Tests of means and proportions
 - [`ranksum()`](https://myominnoo.github.io/mStats/reference/ranksum.md)
   [`signrank()`](https://myominnoo.github.io/mStats/reference/ranksum.md)
+  [`nptrend()`](https://myominnoo.github.io/mStats/reference/ranksum.md)
   : Rank tests
 - [`oneway()`](https://myominnoo.github.io/mStats/reference/oneway.md)
   [`anova_model()`](https://myominnoo.github.io/mStats/reference/oneway.md)
@@ -127,7 +128,8 @@ Stata’s \[Epi\] tables.
   [`cc()`](https://myominnoo.github.io/mStats/reference/epitab.md)
   [`cci()`](https://myominnoo.github.io/mStats/reference/epitab.md)
   [`mcc()`](https://myominnoo.github.io/mStats/reference/epitab.md)
-  [`mcci()`](https://myominnoo.github.io/mStats/reference/epitab.md) :
+  [`mcci()`](https://myominnoo.github.io/mStats/reference/epitab.md)
+  [`reri()`](https://myominnoo.github.io/mStats/reference/epitab.md) :
   Tables for epidemiologists
 - [`tabodds()`](https://myominnoo.github.io/mStats/reference/tabodds.md)
   [`mhodds()`](https://myominnoo.github.io/mStats/reference/tabodds.md)
@@ -191,11 +193,13 @@ Stata’s \[ST\] commands.
 - [`stdescribe()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`stsum()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`stir()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+  [`ltable()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`stptime()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   : Describe, summarize and compare survival-time data
 - [`sts_list()`](https://myominnoo.github.io/mStats/reference/sts.md)
   [`sts_test()`](https://myominnoo.github.io/mStats/reference/sts.md)
   [`sts_graph()`](https://myominnoo.github.io/mStats/reference/sts.md)
+  [`sts_generate()`](https://myominnoo.github.io/mStats/reference/sts.md)
   [`strate()`](https://myominnoo.github.io/mStats/reference/sts.md) :
   Survivor functions, tests and rates
 - [`stci()`](https://myominnoo.github.io/mStats/reference/stci.md)

@@ -10,6 +10,7 @@ sts_list(data, by = NULL, cumhaz = FALSE, failure = FALSE, at = NULL,
 sts_test(data, groups, test = "logrank", strata = NULL)
 sts_graph(data, by = NULL, cumhaz = FALSE, failure = FALSE, ci = FALSE,
           level = 95, ...)
+sts_generate(data, type = c("survival", "cumhaz"), name = NULL)
 strate(data, ..., per = 1, smr = NULL, level = 95)
 ```
 

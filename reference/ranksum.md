@@ -7,6 +7,7 @@ Modelled on Stata's `ranksum` and `signrank`.
 ``` r
 ranksum(data, x, by, exact = NULL)
 signrank(data, x, y = NULL, mu = 0, exact = NULL)
+nptrend(data, x, by)
 ```
 
 ## Arguments
@@ -69,4 +70,14 @@ signrank(sleep, extra)
 #> z = 2.690
 #> Prob > |z| = 0.0071
 #> Exact prob = 0.0054
+nptrend(PlantGrowth, weight, by = group)
+#> ----------------------------
+#> Group | Obs  Rank sum  Score
+#> ----------------------------
+#>     1 |  10     147.5   5.50
+#>     2 |  10     103.5  15.50
+#>     3 |  10       214  25.50
+#> ----------------------------
+#> z = 1.718
+#> Prob > z = 0.0429
 ```

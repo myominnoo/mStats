@@ -31,6 +31,15 @@
   regression.
 - [`binreg()`](https://myominnoo.github.io/mStats/reference/regress.md):
   binomial regression with risk-ratio or risk-difference output.
+- [`nptrend()`](https://myominnoo.github.io/mStats/reference/ranksum.md):
+  Cuzick-style nonparametric trend test across ordered groups.
+- [`sts_generate()`](https://myominnoo.github.io/mStats/reference/sts.md):
+  record-aligned Kaplan–Meier survival or Nelson–Aalen cumulative-hazard
+  estimates after
+  [`stset()`](https://myominnoo.github.io/mStats/reference/stset.md).
+- [`ltable()`](https://myominnoo.github.io/mStats/reference/stsummary.md):
+  interval-based actuarial life tables after
+  [`stset()`](https://myominnoo.github.io/mStats/reference/stset.md).
 
 Each addition is benchmarked against examples printed in Stata’s \[R\]
 and \[ST\] manuals.

@@ -18,6 +18,7 @@ cc(data, case, exposed, by = NULL, weight = NULL, woolf = FALSE,
 cci(a, b, c, d, woolf = FALSE, cornfield = FALSE, exact = FALSE, level = 95)
 mcc(data, case_exposed, control_exposed, weight = NULL, level = 95)
 mcci(a, b, c, d, level = 95)
+reri(data, outcome, exposure1, exposure2)
 ```
 
 ## Arguments
@@ -53,6 +54,14 @@ mcci(a, b, c, d, level = 95)
 - case_exposed, control_exposed:
 
   Exposure of the case and of its matched control, one pair per row.
+
+- outcome:
+
+  Binary outcome for `reri()`.
+
+- exposure1, exposure2:
+
+  The two binary exposures for `reri()`.
 
 - standard:
 
