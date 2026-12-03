@@ -44,4 +44,15 @@ test("ltable calculates actuarial interval survival", {
      x$table$survival[2] <= x$table$survival[1])
 })
 
+test("stmh combines stratified incidence rates", {
+  d <- data.frame(time = c(2, 3, 2, 4, 3, 4, 2, 3),
+                  fail = c(1, 0, 0, 1, 1, 0, 0, 1),
+                  exposure = c(0, 0, 1, 1, 0, 0, 1, 1),
+                  stratum = rep(c("a", "b"), each = 4))
+  s <- stset(d, time, failure = fail)
+  x <- stmh(s, exposure, stratum)
+  ok(nrow(x$table) == 2, is.finite(x$stats$rate_ratio),
+     x$stats$rate_ratio > 0)
+})
+
 finish()

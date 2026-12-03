@@ -150,6 +150,50 @@ stir <- function(data, exposure, level = 95) {
              exposure = names(data)[at], level = level), list())
 }
 
+# Mantel--Haenszel summary incidence-rate ratio across categorical strata.
+stmh <- function(data, exposure, strata, level = 95) {
+  st <- st_data(data)
+  z <- z_value(level)
+  exposure_at <- epi_column(data, rlang::enquo(exposure), "exposure")
+  strata_at <- some_columns(data, rlang::enquo(strata))
+  if (length(strata_at) != 1L) stop("'strata' must name one variable", call. = FALSE)
+  e <- plain_column(data[[exposure_at]])
+  s <- plain_column(data[[strata_at]])
+  rows <- which(st$use & !is.na(e) & !is.na(s))
+  levels <- sort(unique(e[rows]))
+  if (length(levels) != 2L) stop("'exposure' must have exactly two levels", call. = FALSE)
+  groups <- split(rows, s[rows], drop = TRUE)
+  one <- function(i) {
+    exposed <- e[i] == levels[2]
+    time1 <- sum((st$t[i] - st$t0[i])[exposed])
+    time0 <- sum((st$t[i] - st$t0[i])[!exposed])
+    data.frame(stratum = as.character(s[i[1]]), exposed_failures = sum(st$d[i][exposed]),
+               unexposed_failures = sum(st$d[i][!exposed]), exposed_time = time1,
+               unexposed_time = time0, stringsAsFactors = FALSE)
+  }
+  table <- do.call(rbind, lapply(groups, one)); rownames(table) <- NULL
+  usable <- table$exposed_time > 0 & table$unexposed_time > 0
+  if (!any(usable)) stop("no stratum contains both exposure groups", call. = FALSE)
+  table <- table[usable, , drop = FALSE]
+  total_time <- table$exposed_time + table$unexposed_time
+  numerator <- sum(table$exposed_failures * table$unexposed_time / total_time)
+  denominator <- sum(table$unexposed_failures * table$exposed_time / total_time)
+  if (numerator == 0 || denominator == 0) stop("both exposure groups need failures", call. = FALSE)
+  ratio <- numerator / denominator
+  # The usual large-sample MH rate-ratio variance, treating stratum event
+  # counts as independent Poisson variables.
+  variance <- sum(table$exposed_failures * (table$unexposed_time / total_time)^2) /
+    numerator^2 + sum(table$unexposed_failures * (table$exposed_time / total_time)^2) /
+    denominator^2
+  se <- sqrt(variance)
+  stats <- data.frame(rate_ratio = ratio, se_log = se,
+                      lower = exp(log(ratio) - z * se),
+                      upper = exp(log(ratio) + z * se))
+  new_report("mstats_stmh", list(table = table, stats = stats,
+             exposure = names(data)[exposure_at], strata = names(data)[strata_at],
+             level = level), list())
+}
+
 ltable <- function(data, interval = 1) {
   check_data(data)
   check_numbers(interval)
@@ -196,5 +240,19 @@ print.mstats_stir <- function(x, ...) {
                    format_fixed(s$upper, 4), "]"))
   cat("Incidence-rate comparison\n", table_lines(columns, getOption("width")),
       line, sep = "\n")
+  invisible(x)
+}
+
+print.mstats_stmh <- function(x, ...) {
+  t <- x$table; s <- x$stats[1, ]
+  columns <- list(c(x$strata, t$stratum), c("Exposed fail.", format_values(t$exposed_failures)),
+                  c("Unexposed fail.", format_values(t$unexposed_failures)),
+                  c("Exposed time", format_fixed(t$exposed_time, 3)),
+                  c("Unexposed time", format_fixed(t$unexposed_time, 3)))
+  cat("Mantel--Haenszel incidence-rate ratio\n",
+      table_lines(columns, getOption("width")),
+      paste0("Rate ratio = ", format_fixed(s$rate_ratio, 4), "  [", x$level,
+             "% CI ", format_fixed(s$lower, 4), ", ", format_fixed(s$upper, 4), "]"),
+      sep = "\n")
   invisible(x)
 }

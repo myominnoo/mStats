@@ -93,6 +93,7 @@ generalized-linear and ordered-response likelihood machinery.
 `zip` and `zinb` add zero-inflated count models with an intercept-only
 structural-zero equation.
 `tobit` and `intreg` fit censored-normal and interval-normal regressions.
+`stmh` supplies a stratified Mantel--Haenszel incidence-rate ratio.
 
 ## Decisions to keep
 
@@ -173,7 +174,7 @@ In order of value. Each new command follows the same cycle: find the
 example printed in the Stata manual, add a benchmark block, write the
 command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
 
-1. **4.3.0 for epidemiologists**: Stata's `table`, `stmh`.
+1. **4.3.0 for epidemiologists**: Stata's `table`.
 2. **More models**: extend `zip` and `zinb` with covariates in the inflation
    equation when a Stata-compatible interface is designed.
 3. **CRAN**: the check is clean. Submitting is the owner's decision, since

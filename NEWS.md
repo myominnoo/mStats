@@ -23,6 +23,8 @@
   models with an intercept-only structural-zero equation.
 - `tobit()` and `intreg()`: normal regression for one- or two-sided censored
   outcomes and directly observed outcome intervals.
+- `stmh()`: Mantel--Haenszel summary incidence-rate ratios across strata after
+  `stset()`.
 
 Each addition is benchmarked against examples printed in Stata's [R] and [ST]
 manuals.

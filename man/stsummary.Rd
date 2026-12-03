@@ -2,6 +2,7 @@
 \alias{stdescribe}
 \alias{stsum}
 \alias{stir}
+\alias{stmh}
 \alias{ltable}
 \alias{stptime}
 \title{Describe, summarize and compare survival-time data}
@@ -11,6 +12,7 @@
 stdescribe(data)
 stsum(data, by = NULL)
 stir(data, exposure, level = 95)
+stmh(data, exposure, strata, level = 95)
 ltable(data, interval = 1)
 stptime(data, by = NULL, at = NULL, trim = FALSE, per = 1, level = 95)
 }
@@ -18,6 +20,8 @@ stptime(data, by = NULL, at = NULL, trim = FALSE, per = 1, level = 95)
   \item{data}{Data declared with \code{\link{stset}}.}
   \item{by}{A grouping variable for separate summaries or person-time rates.}
   \item{exposure}{A binary variable; its higher level is the exposed group.}
+  \item{strata}{A categorical variable defining Mantel--Haenszel strata for
+    \code{stmh()}.}
   \item{at}{Upper endpoints of analysis-time intervals.}
   \item{trim}{Exclude time outside the intervals named by \code{at}.}
   \item{per}{Units of analysis time per reported rate.}
@@ -31,6 +35,8 @@ rate, subjects and Kaplan--Meier survival quartiles. \code{stir()} compares
 unadjusted incidence rates in two exposure groups. \code{stptime()} partitions
 each record's person-time across the requested intervals; an event belongs to
 the interval containing its exit time.
+\code{stmh()} combines stratum-specific incidence-rate comparisons as a
+Mantel--Haenszel rate ratio.
 }
 \value{A report with a \code{table}; \code{stir()} also has \code{stats}.}
 \examples{
@@ -39,5 +45,6 @@ s <- stset(lung, time, failure = dead)
 stdescribe(s)
 stsum(s, by = sex)
 stir(s, sex)
+stmh(s, sex, inst)
 stptime(s, at = c(100, 300, 600), per = 1000)
 }
