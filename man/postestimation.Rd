@@ -20,7 +20,15 @@ margins(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE, outcome = NULL,
   \item{object, fit}{A model from an mStats command.}
   \item{newdata}{New data; by default the data used for the fit.}
   \item{type}{For example \code{"xb"}, \code{"pr"}, \code{"n"},
-    \code{"residuals"}, \code{"stdp"}, \code{"leverage"} or \code{"cooksd"}.}
+    \code{"residuals"}, \code{"stdp"}, \code{"leverage"} or \code{"cooksd"}.
+    After \code{logit} and \code{logistic} also \code{"pearson"},
+    \code{"deviance"}, \code{"rstandard"}, \code{"hat"}, \code{"dx2"},
+    \code{"ddeviance"}, \code{"dbeta"} and \code{"number"} (covariate
+    pattern), computed per covariate pattern; after \code{poisson_reg} and
+    \code{glm_reg}, \code{"pearson"} and \code{"deviance"}; after
+    \code{stcox}, \code{"csnell"}, \code{"mgale"} and \code{"schoenfeld"}
+    (a data frame, one column per covariate, \code{NA} for censored rows).
+    These residual types are for the estimation data only.}
   \item{outcome}{Outcome category of \code{ologit} or \code{mlogit}.}
   \item{...}{For \code{test_parm}, coefficient names, a term, or equalities as
     text. For \code{margins}, variables whose levels get predictive margins.}

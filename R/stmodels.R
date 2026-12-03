@@ -117,7 +117,8 @@ stcox <- function(data, ..., ties = "breslow", nohr = FALSE, strata = NULL,
           list(coefficients = b, vcov = v), table, stats, Inf, level, !nohr,
           if (nohr) "Coefficient" else "Haz. ratio",
           notes = c(vce_note(m$type),
-                    st_counts(m$counts)), ties = ties)
+                    st_counts(m$counts)), ties = ties,
+          cox = result, cox_frame = frame)
 }
 
 st_counts <- function(counts) {

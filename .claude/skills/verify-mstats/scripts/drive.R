@@ -169,4 +169,24 @@ sts_graph(s, by = sex)
 invisible(dev.off())
 stopifnot(file.size("sts-graph.png") > 0)
 
+# phase 7: model checking and Table 1 ----------------------------------------
+
+journey("estat-phtest", estat_phtest(fit, detail = TRUE))
+journey("predict-schoenfeld", head(predict(fit, type = "schoenfeld")))
+lfit <- logistic(mtcars, am ~ wt + hp)
+journey("estat-gof", estat_gof(lfit, group = 4, table = TRUE))
+journey("estat-classification", estat_classification(lfit))
+x <- journey("lroc", lroc(lfit, nograph = TRUE))
+stopifnot(x$area > 0.5, x$area <= 1)
+journey("lsens", lsens(lfit, nograph = TRUE))
+journey("estat-ic", estat_ic(lfit, logistic(mtcars, am ~ wt)))
+journey("estat-vif", estat_vif(regress(mtcars, mpg ~ wt + hp + disp)))
+journey("predict-dbeta", head(predict(lfit, type = "dbeta")))
+journey("dtable", transform(mtcars, cyl = factor(cyl)) |>
+          dplyr::group_by(am) |> dtable(mpg, wt, cyl, test = TRUE))
+png("lroc.png")
+lroc(lfit)
+invisible(dev.off())
+stopifnot(file.size("lroc.png") > 0)
+
 cat("\nAll journeys completed\n")

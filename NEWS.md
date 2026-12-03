@@ -1,3 +1,35 @@
+# mStats 4.1.0
+
+Model checking and a descriptive Table 1. Values are checked against
+Stata's [R] logistic postestimation examples (see `benchmarks/RESULTS.md`).
+
+## New commands
+
+- `estat_gof()`: Pearson goodness of fit over covariate patterns, and the
+  Hosmer--Lemeshow test with `group =`, after `logit()`, `logistic()` and
+  `poisson_reg()`.
+- `estat_classification()`, `lroc()` and `lsens()`: classification table,
+  ROC curve and area, sensitivity and specificity by cutoff.
+- `estat_ic()`: AIC and BIC for one or several models.
+- `estat_vif()`: variance inflation factors after `regress()`.
+- `estat_phtest()`: test of proportional hazards after `stcox()`.
+- `dtable()`: Table 1, with mean (SD) or n (%) and optional tests; columns
+  come from `group_by()`.
+
+All take the fitted model (or data) first, so they work at the end of a pipe.
+
+## `predict()`
+
+- After `logit()` and `logistic()`: `"pearson"`, `"deviance"`,
+  `"rstandard"`, `"hat"`, `"dx2"`, `"ddeviance"`, `"dbeta"` and `"number"`,
+  computed per covariate pattern as Stata does.
+- After `poisson_reg()` and `glm_reg()`: `"pearson"` and `"deviance"`.
+- After `stcox()`: `"csnell"`, `"mgale"` and `"schoenfeld"`.
+
+## Documentation
+
+- New vignette, "Checking a logistic model".
+
 # mStats 4.0.0
 
 mStats 4.0.0 is a rebuild. Each command now follows its Stata counterpart's

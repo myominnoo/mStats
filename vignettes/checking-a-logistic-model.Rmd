@@ -1,0 +1,132 @@
+---
+title: "Checking a logistic model"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Checking a logistic model}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+lbw <- NULL
+if (all(vapply(c("dplyr", "haven"), requireNamespace, logical(1),
+               quietly = TRUE))) {
+  lbw <- tryCatch(
+    haven::read_dta("https://www.stata-press.com/data/r19/lbw.dta"),
+    error = function(e) NULL
+  )
+}
+knitr::opts_chunk$set(eval = !is.null(lbw))
+```
+
+Fitting a model is half the job; the other half is asking whether it fits.
+This vignette follows one analysis from start to finish: the low birth weight
+data that Stata's manual uses for `logistic`, with each check done in mStats.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+```
+
+The data hold 189 births; `low` marks a birth weight under 2500 g.
+
+## Describe the sample first
+
+`dtable()` gives the usual "Table 1". Group by the column variable, here
+smoking during pregnancy. Labelled and factor variables get counts and
+percentages; numeric ones get mean (SD):
+
+```{r table1}
+lbw |>
+  group_by(smoke) |>
+  dtable(age, lwt, race, ht, factor = ht, test = TRUE)
+```
+
+The test column compares smokers with non-smokers: one-way ANOVA for numeric
+variables, Pearson's chi-squared for categories.
+
+## Fit the model
+
+```{r fit}
+fit <- logistic(lbw, low ~ age + lwt + factor(race) + smoke + ptl + ht + ui)
+fit
+```
+
+## Goodness of fit
+
+Stata computes Pearson's statistic over covariate patterns, not single
+observations; two mothers with identical covariates share a pattern.
+
+```{r gof}
+estat_gof(fit)
+```
+
+With continuous covariates nearly every pattern is unique, so the Hosmer and
+Lemeshow version groups observations by predicted risk instead:
+
+```{r hl}
+fit |> estat_gof(group = 10, table = TRUE)
+```
+
+A large p-value says the observed and expected counts agree within chance.
+
+## Classification and discrimination
+
+At a cutoff of 0.5:
+
+```{r classify}
+estat_classification(fit)
+```
+
+Sensitivity is low because few mothers have a predicted risk above 0.5.
+`lsens()` shows how sensitivity and specificity trade off as the cutoff moves,
+and `lroc()` summarises discrimination over all cutoffs:
+
+```{r roc, fig.width = 5, fig.height = 5}
+lroc(fit)
+```
+
+## Influential observations
+
+`predict()` gives Pregibon's influence statistic and the other diagnostics.
+Because they live in an ordinary vector, the tidyverse finds the observations
+worth a closer look:
+
+```{r influence}
+lbw |>
+  mutate(p = predict(fit),
+         dbeta = predict(fit, type = "dbeta"),
+         dx2 = predict(fit, type = "dx2")) |>
+  slice_max(dbeta, n = 5) |>
+  select(id, low, age, lwt, race, smoke, p, dbeta, dx2)
+```
+
+Unlike Stata, where these become new variables in the data in memory, R keeps
+them separate until you add them with `mutate()`; the data on disk never
+change.
+
+## Comparing models
+
+`estat_ic()` takes several models at once:
+
+```{r ic}
+small <- logistic(lbw, low ~ lwt + factor(race) + smoke + ht)
+estat_ic(fit, small)
+```
+
+The criteria disagree here: the full model has the lower AIC, the smaller one
+the lower BIC, because BIC penalises each extra term more heavily once there
+are more than a handful of observations.
+
+## Quick reference
+
+| Stata | mStats |
+|---|---|
+| `dtable age lwt i.race, by(smoke, tests)` | `group_by(d, smoke) \|> dtable(age, lwt, race, test = TRUE)` |
+| `estat gof` | `estat_gof(fit)` |
+| `estat gof, group(10) table` | `estat_gof(fit, group = 10, table = TRUE)` |
+| `estat classification` | `estat_classification(fit)` |
+| `lroc`, `lsens` | `lroc(fit)`, `lsens(fit)` |
+| `predict db, dbeta` | `mutate(d, db = predict(fit, type = "dbeta"))` |
+| `estat ic` | `estat_ic(fit, other)` |

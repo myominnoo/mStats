@@ -100,15 +100,31 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
   allowed <- switch(fit$command,
     regress = c("xb", "stdp", "stdf", "residuals", "rstandard", "rstudent",
                 "leverage", "cooksd"),
-    logit = , logistic = c("pr", "xb", "stdp"),
+    logit = , logistic = c("pr", "xb", "stdp", "pearson", "deviance",
+                           "rstandard", "hat", "dx2", "ddeviance", "dbeta",
+                           "number"),
     ologit = c("pr", "xb", "stdp"), mlogit = "pr",
-    poisson_reg = , nbreg = c("n", "ir", "xb", "stdp"),
-    glm_reg = c("mu", "xb", "stdp"), clogit_reg = c("xb", "stdp"),
-    stcox = c("hr", "xb", "stdp"),
+    poisson_reg = c("n", "ir", "xb", "stdp", "pearson", "deviance"),
+    nbreg = c("n", "ir", "xb", "stdp"),
+    glm_reg = c("mu", "xb", "stdp", "pearson", "deviance"),
+    clogit_reg = c("xb", "stdp"),
+    stcox = c("hr", "xb", "stdp", "csnell", "mgale", "schoenfeld"),
     streg = c("time", "surv", "hr", "xb", "stdp"))
   if (!type %in% allowed) {
     stop("'type' must be one of ", paste(allowed, collapse = ", "),
          call. = FALSE)
+  }
+  # residuals and influence: defined on the estimation sample only
+  residual_types <- c("pearson", "deviance", "hat", "dx2", "ddeviance",
+                      "dbeta", "number", "csnell", "mgale", "schoenfeld")
+  if (type %in% residual_types ||
+      (type == "rstandard" && fit$command != "regress")) {
+    if (!is.null(newdata)) {
+      stop("'", type, "' is for the estimation data", call. = FALSE)
+    }
+    n <- nrow(fit$model$data)
+    if (type == "schoenfeld") return(schoenfeld_residuals(fit, n))
+    return(predict_residuals(fit, type, n))
   }
   data <- if (is.null(newdata)) fit$model$data else newdata
   check_data(data)
