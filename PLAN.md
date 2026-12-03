@@ -10,9 +10,8 @@ should be able to type its R twin, use familiar options and read familiar output
 
 ## Basis and limits
 
-The command groupings come from Stata's online help for `codebook` and the
-epidemiology tables, plus general knowledge of Stata. Text could not be
-extracted from the User's Guide, so its command list has not been checked yet.
+The command groupings come from Stata's online help, the [D], [R] and [ST]
+reference manuals (see the inventory) and general knowledge of Stata.
 
 ## Where `main` stands
 
@@ -47,7 +46,8 @@ Read old code without switching branches, for example
 Phases 1 to 6 are implemented, tested and benchmarked: see
 [benchmarks/RESULTS.md](benchmarks/RESULTS.md). Values were compared with those
 printed in Stata's manuals; Stata itself has not been run. Phase 0's command
-inventory from the guide is still to do.
+inventory is in [guides/command-inventory.md](guides/command-inventory.md),
+built from the [D], [R] and [ST] manuals' entries.
 
 Names that differ from Stata, to avoid clashes with R or dplyr: `summ`, `tab`,
 `count_obs`, `list_obs`, `recode_vars`, `label_data`, `label_variable`,
