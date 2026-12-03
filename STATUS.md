@@ -29,6 +29,10 @@ branch in the documentation-assets directory; pkgdown uses it for the
 site’s social preview image. Legacy `NEWS.html`, command-inventory and
 benchmark-method URLs redirect to their current locations.
 
+Explicit `Author` and `Maintainer` fields supplement `Authors@R` so
+current R CMD check versions accept the package metadata on every CI
+platform.
+
 ## Where things stand
 
 |  |  |
