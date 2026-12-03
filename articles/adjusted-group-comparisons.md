@@ -4,114 +4,118 @@ A plain comparison of group means can mislead when the groups differ in
 something else that affects the outcome. This R-first lesson is inspired
 by the analysis-of-variance chapters of Alan C. Acock’s *A Gentle
 Introduction to Stata* (4th ed.). The wording and code are original, and
-the data are R’s built-in `mtcars`, not the book’s files.
+the data are R’s `birthwt` data of the MASS package (189 births at a
+Massachusetts hospital), not the book’s files.
 
 ``` r
 
 library(mStats)
 library(dplyr)
 
-cars <- mtcars |>
-  mutate(cyl = factor(cyl, labels = c("four", "six", "eight")))
+births <- MASS::birthwt |>
+  mutate(race = factor(race, levels = 1:3,
+                       labels = c("white", "black", "other")))
 ```
 
 ## The unadjusted comparison
 
 [`oneway()`](https://myominnoo.github.io/mStats/reference/oneway.md)
-tests whether fuel economy (`mpg`) differs across the three cylinder
-groups.
+tests whether birth weight in grams (`bwt`) differs across the three
+maternal race groups.
 
 ``` r
 
-oneway(cars, mpg, cyl)
+oneway(births, bwt, race)
 #> Analysis of variance
 #> --------------------------------------------------------
-#>         Source |       SS  df        MS      F  Prob > F
+#>         Source |       SS   df        MS     F  Prob > F
 #> --------------------------------------------------------
-#> Between groups | 824.7846   2  412.3923  39.70    0.0000
-#>  Within groups | 301.2626  29  10.38837                 
-#>          Total | 1126.047  31   36.3241                 
+#> Between groups |  5015725    2   2507863  4.91    0.0083
+#>  Within groups | 94953931  186    510505                
+#>          Total | 99969656  188  531753.5                
 #> --------------------------------------------------------
-#> Bartlett's equal-variances test: chi2(2) = 8.3934  Prob>chi2 = 0.015
+#> Bartlett's equal-variances test: chi2(2) = 0.6595  Prob>chi2 = 0.719
 ```
 
-Four-cylinder cars are clearly more economical. But they are also
-lighter, so part of that gap may be about weight, not cylinders.
+Babies of white mothers are heavier on average. But the groups may also
+differ in the mother’s own weight, which affects birth weight, so part
+of that gap may be about her weight, not race.
 
 ## Adjusting for a covariate
 
-Adding weight to the model makes an analysis of covariance. The formula
-lists the factor and the covariate, and `continuous` marks the covariate
-so it is not treated as a category.
+Adding the mother’s weight at her last menstrual period (`lwt`, in
+pounds) to the model makes an analysis of covariance. The formula lists
+the factor and the covariate, and `continuous` marks the covariate so it
+is not treated as a category.
 
 ``` r
 
-anova_model(cars, mpg ~ cyl + wt, continuous = "wt")
-#> Number of obs = 32   R-squared = 0.8374
-#> Root MSE = 2.556914   Adj R-squared = 0.8200
+anova_model(births, bwt ~ race + lwt, continuous = "lwt")
+#> Number of obs = 189   R-squared = 0.0853
+#> Root MSE = 703.0605   Adj R-squared = 0.0704
 #> --------------------------------------------------
-#>   Source | Partial SS  df        MS      F  Prob>F
+#>   Source | Partial SS   df        MS     F  Prob>F
 #> --------------------------------------------------
-#>    Model |   942.9885   3  314.3295  48.08  0.0000
-#>      cyl |   95.26329   2  47.63164   7.29  0.0028
-#>       wt |   118.2039   1  118.2039  18.08  0.0002
-#> Residual |   183.0586  28  6.537809               
-#>    Total |   1126.047  31   36.3241               
+#>    Model |    8525248    3   2841749  5.75  0.0009
+#>     race |    5076610    2   2538305  5.14  0.0068
+#>      lwt |    3509523    1   3509523  7.10  0.0084
+#> Residual |   91444408  185  494294.1              
+#>    Total |   99969656  188  531753.5              
 #> --------------------------------------------------
 ```
 
-The cylinder term is still significant, but its sum of squares is much
-smaller than in the one-way table: weight explains a good share of what
-looked like a cylinder effect.
+Compare the sum of squares for `race` with the one-way table. Where it
+falls, the mother’s weight explains part of what looked like a race
+difference.
 
 ## Adjusted means
 
-Group means that hold weight at its average are easier to interpret than
-coefficients. Fit the same model as a regression and ask
+Group means that hold maternal weight at its average are easier to
+interpret than coefficients. Fit the same model as a regression and ask
 [`margins()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
 for each group.
 
 ``` r
 
-fit <- regress(cars, mpg ~ cyl + wt)
-margins(fit, cyl)
+fit <- regress(births, bwt ~ race + lwt)
+margins(fit, race)
 #> Margins (delta method)
-#> -----------------------------------------------------------------
-#>        At |   Margin  Std. err.      t  P>|.|   [95% CI         ]
-#> -----------------------------------------------------------------
-#>  cyl=four | 23.67753   1.042847  22.70  0.000  21.54136  25.81371
-#>   cyl=six | 19.42195   0.969365  20.04  0.000   17.4363  21.40761
-#> cyl=eight | 17.60668  0.9025074  19.51  0.000  15.75797  19.45538
-#> -----------------------------------------------------------------
+#> ------------------------------------------------------------------
+#>         At |   Margin  Std. err.      t  P>|.|   [95% CI         ]
+#> ------------------------------------------------------------------
+#> race=white | 3092.285   71.86257  43.03  0.000   2950.51  3234.061
+#> race=black | 2640.447   141.0524  18.72  0.000  2362.169  2918.725
+#> race=other | 2850.985   87.58817  32.55  0.000  2678.185  3023.785
+#> ------------------------------------------------------------------
 ```
 
 Compare these with the raw means from
 [`tabstat()`](https://myominnoo.github.io/mStats/reference/tabstat.md).
-The adjusted gap between four- and eight-cylinder cars is narrower.
+Check how far the adjusted gaps differ from the raw ones.
 
 ``` r
 
-cars |>
-  group_by(cyl) |>
-  tabstat(mpg, wt, statistics = c("n", "mean"))
+births |>
+  group_by(race) |>
+  tabstat(bwt, lwt, statistics = c("n", "mean"))
 #> ---------------------------
-#> cyl    |      mpg        wt
+#> race   |      bwt       lwt
 #> ---------------------------
-#> four   |                   
-#>   n    |       11        11
-#>   mean | 26.66364  2.285727
+#> white  |                   
+#>   n    |       96        96
+#>   mean | 3102.719  132.0521
 #> ---------------------------
-#> six    |                   
-#>   n    |        7         7
-#>   mean | 19.74286  3.117143
+#> black  |                   
+#>   n    |       26        26
+#>   mean | 2719.692  146.8077
 #> ---------------------------
-#> eight  |                   
-#>   n    |       14        14
-#>   mean |     15.1  3.999214
+#> other  |                   
+#>   n    |       67        67
+#>   mean | 2805.284  120.0149
 #> ---------------------------
 #> Total  |                   
-#>   n    |       32        32
-#>   mean | 20.09062   3.21725
+#>   n    |      189       189
+#>   mean | 2944.587  129.8148
 #> ---------------------------
 ```
 
@@ -119,16 +123,16 @@ cars |>
 
 [`lincom()`](https://myominnoo.github.io/mStats/reference/postestimation.md)
 estimates any linear combination of the coefficients, such as the
-difference between the six- and eight-cylinder adjusted means.
+difference between the black and other adjusted means.
 
 ``` r
 
-lincom(fit, "cylsix - cyleight")
-#> --------------------------------------------------------------------------
-#>       Combination | Estimate  Std. err.     t  P>|.|     [95% CI         ]
-#> --------------------------------------------------------------------------
-#> cylsix - cyleight | 1.815277   1.357634  1.34  0.192  -0.9657102  4.596265
-#> --------------------------------------------------------------------------
+lincom(fit, "raceblack - raceother")
+#> ------------------------------------------------------------------------------
+#>           Combination |  Estimate  Std. err.      t  P>|.|    [95% CI        ]
+#> ------------------------------------------------------------------------------
+#> raceblack - raceother | -210.5373   169.0787  -1.25  0.215  -544.1077  123.033
+#> ------------------------------------------------------------------------------
 ```
 
 ## What to check

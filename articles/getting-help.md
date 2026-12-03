@@ -59,32 +59,34 @@ vignette("subsetting", package = "mStats")
 Stata ships sample data that `sysuse auto` loads, and `sysuse dir`
 lists. R does the same with
 [`data()`](https://rdrr.io/r/utils/data.html). Base R’s datasets are
-always available:
+always available, and the MASS package that comes with R holds many
+more. The mStats vignettes use small epidemiology datasets such as
+`birthwt`, a study of low birth weight:
 
 ``` r
 
-head(mtcars)
-#>                    mpg cyl disp  hp drat    wt  qsec vs am gear carb
-#> Mazda RX4         21.0   6  160 110 3.90 2.620 16.46  0  1    4    4
-#> Mazda RX4 Wag     21.0   6  160 110 3.90 2.875 17.02  0  1    4    4
-#> Datsun 710        22.8   4  108  93 3.85 2.320 18.61  1  1    4    1
-#> Hornet 4 Drive    21.4   6  258 110 3.08 3.215 19.44  1  0    3    1
-#> Hornet Sportabout 18.7   8  360 175 3.15 3.440 17.02  0  0    3    2
-#> Valiant           18.1   6  225 105 2.76 3.460 20.22  1  0    3    1
+head(MASS::birthwt)
+#>    low age lwt race smoke ptl ht ui ftv  bwt
+#> 85   0  19 182    2     0   0  0  1   0 2523
+#> 86   0  33 155    3     0   0  0  0   3 2551
+#> 87   0  20 105    1     1   0  0  0   1 2557
+#> 88   0  21 108    1     1   0  0  1   2 2594
+#> 89   0  18 107    1     1   0  0  1   0 2600
+#> 91   0  21 124    3     0   0  0  0   0 2622
 ```
 
 ``` r
 
 data()                         # every dataset in the loaded packages
 data(package = "datasets")     # just base R's
+data(package = "MASS")         # the MASS package's
 ```
 
-The mStats vignettes use Stata’s own example files, read straight from
-Stata Press with haven:
+Each dataset has a help page of its own that names its source:
 
 ``` r
 
-auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
+?MASS::birthwt
 ```
 
 ## Help on the web
@@ -103,4 +105,4 @@ auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
 | `help summarize` | [`?summ`](https://myominnoo.github.io/mStats/reference/summ.md) |
 | `search memory` | `??memory` |
 | `sysuse dir` | [`data()`](https://rdrr.io/r/utils/data.html) |
-| `sysuse auto` | `haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")` |
+| `sysuse auto` | `data(birthwt, package = "MASS")` (any packaged dataset) |

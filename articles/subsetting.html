@@ -105,91 +105,96 @@ argument. Filter the data with <code><a href="https://dplyr.tidyverse.org/refere
 result into the command. This vignette covers the ideas in UCLA OARC’s
 module <a href="https://stats.oarc.ucla.edu/stata/modules/using-if-with-stata-commands/" class="external-link">Using
 if with Stata commands</a>.</p>
+<p>The examples use the <code>births</code> data of the Epi package: 500
+singleton births, ten of them with no recorded gestation.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">read_dta</a></span><span class="op">(</span><span class="st">"https://www.stata-press.com/data/r19/auto.dta"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">make</span>, <span class="va">price</span>, <span class="va">mpg</span>, <span class="va">rep78</span>, <span class="va">foreign</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">births</span>, package <span class="op">=</span> <span class="st">"Epi"</span><span class="op">)</span></span>
+<span><span class="va">births</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">bweight</span>, <span class="va">gestwks</span>, <span class="va">matage</span>, <span class="va">hyp</span>, <span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sex</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Male"</span>, <span class="st">"Female"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="filter-then-run-the-command">Filter, then run the command<a class="anchor" aria-label="anchor" href="#filter-then-run-the-command"></a>
 </h2>
-<p><code>tabulate rep78 foreign if rep78 &gt;= 4</code> becomes a
-filter, then <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by()</a></code> for the column variable, then
+<p><code>tabulate hyp sex if gestwks &gt;= 37</code> becomes a filter,
+then <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by()</a></code> for the column variable, then
 <code><a href="../reference/tab.html">tab()</a></code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">rep78</span> <span class="op">&gt;=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">rep78</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Columns: foreign</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span>
-<span><span class="co">#&gt; rep78 | Domestic  Foreign  Total</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span>
-<span><span class="co">#&gt;     4 |        9        9     18</span></span>
-<span><span class="co">#&gt;     5 |        2        9     11</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span>
-<span><span class="co">#&gt; Total |       11       18     29</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">gestwks</span> <span class="op">&gt;=</span> <span class="fl">37</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">hyp</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Columns: sex</span></span>
+<span><span class="co">#&gt; ---------------------------</span></span>
+<span><span class="co">#&gt;   hyp | Male  Female  Total</span></span>
+<span><span class="co">#&gt; ---------------------------</span></span>
+<span><span class="co">#&gt;     0 |  193     182    375</span></span>
+<span><span class="co">#&gt;     1 |   32      20     52</span></span>
+<span><span class="co">#&gt; ---------------------------</span></span>
+<span><span class="co">#&gt; Total |  225     202    427</span></span>
+<span><span class="co">#&gt; ---------------------------</span></span></code></pre></div>
 <p>Options work as usual. This adds column percentages and drops the
 counts:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">rep78</span> <span class="op">&gt;=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">rep78</span>, col <span class="op">=</span> <span class="cn">TRUE</span>, nofreq <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Columns: foreign</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; rep78 | Domestic  Foreign   Total</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;     4 |    81.82    50.00   62.07</span></span>
-<span><span class="co">#&gt;     5 |    18.18    50.00   37.93</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; Total |   100.00   100.00  100.00</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">gestwks</span> <span class="op">&gt;=</span> <span class="fl">37</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">hyp</span>, col <span class="op">=</span> <span class="cn">TRUE</span>, nofreq <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Columns: sex</span></span>
+<span><span class="co">#&gt; ------------------------------</span></span>
+<span><span class="co">#&gt;   hyp |   Male  Female   Total</span></span>
+<span><span class="co">#&gt; ------------------------------</span></span>
+<span><span class="co">#&gt;     0 |  85.78   90.10   87.82</span></span>
+<span><span class="co">#&gt;     1 |  14.22    9.90   12.18</span></span>
+<span><span class="co">#&gt; ------------------------------</span></span>
+<span><span class="co">#&gt; Total | 100.00  100.00  100.00</span></span>
+<span><span class="co">#&gt; ------------------------------</span></span></code></pre></div>
 <p>Because the filter is its own step, you can name a subset once and
 reuse it:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">reliable</span> <span class="op">&lt;-</span> <span class="va">auto</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">rep78</span> <span class="op">&gt;=</span> <span class="fl">4</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">term</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">gestwks</span> <span class="op">&gt;=</span> <span class="fl">37</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">reliable</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">price</span>, <span class="va">mpg</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.   Min    Max</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt;    price |  29  6011.379   2055.312  3748  11995</span></span>
-<span><span class="co">#&gt;      mpg |  29  23.82759   7.066364    14     41</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="va">reliable</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/count_obs.html">count_obs</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   29</span></span></code></pre></div>
+<span><span class="va">term</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">bweight</span>, <span class="va">matage</span><span class="op">)</span></span>
+<span><span class="co">#&gt; -----------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.   Min   Max</span></span>
+<span><span class="co">#&gt; -----------------------------------------------</span></span>
+<span><span class="co">#&gt;  bweight | 427      3281   482.0946  1546  4553</span></span>
+<span><span class="co">#&gt;   matage | 427  34.07963    3.88185    23    43</span></span>
+<span><span class="co">#&gt; -----------------------------------------------</span></span>
+<span><span class="va">term</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/count_obs.html">count_obs</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   427</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="missing-values-the-main-difference-from-stata">Missing values: the main difference from Stata<a class="anchor" aria-label="anchor" href="#missing-values-the-main-difference-from-stata"></a>
 </h2>
 <p>Stata treats a missing value as larger than any number. So in Stata,
-<code>list if rep78 &gt;= 4</code> also lists the five cars with no
-repair record, and you have to add <code>&amp; !missing(rep78)</code> to
-leave them out.</p>
+<code>list if gestwks &gt;= 37</code> also lists the ten babies with no
+recorded gestation, and you have to add
+<code>&amp; !missing(gestwks)</code> to leave them out.</p>
 <p>R works the other way. A comparison with <code>NA</code> gives
 <code>NA</code>, and <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code> keeps only rows where the
 condition is <code>TRUE</code>. So missing values drop out on their
 own:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">rep78</span> <span class="op">&gt;=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">gestwks</span> <span class="op">&gt;=</span> <span class="fl">37</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/count_obs.html">count_obs</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   29</span></span></code></pre></div>
-<p>That gives 29 cars, the answer Stata only gets with
-<code>!missing(rep78)</code>.</p>
+<span><span class="co">#&gt;   427</span></span></code></pre></div>
+<p>That is the answer Stata only gets with
+<code>!missing(gestwks)</code>.</p>
 <p>When you do want the missing rows, ask for them explicitly:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">rep78</span> <span class="op">&gt;=</span> <span class="fl">4</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">rep78</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">gestwks</span> <span class="op">&gt;=</span> <span class="fl">37</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">gestwks</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/count_obs.html">count_obs</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   34</span></span></code></pre></div>
+<span><span class="co">#&gt;   437</span></span></code></pre></div>
 <p>One case still needs care. <code>!=</code> also returns
-<code>NA</code> for missing values, so <code>filter(rep78 != 3)</code>
-leaves out cars with no record. Add <code>| is.na(rep78)</code> if they
-belong in the result.</p>
+<code>NA</code> for missing values, so
+<code>filter(gestwks != 40)</code> leaves out babies with no recorded
+gestation. Add <code>| is.na(gestwks)</code> if they belong in the
+result.</p>
 </div>
 <div class="section level2">
 <h2 id="combining-conditions">Combining conditions<a class="anchor" aria-label="anchor" href="#combining-conditions"></a>
@@ -198,61 +203,68 @@ belong in the result.</p>
 Stata. <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code> also accepts several conditions separated
 by commas, which are combined with “and”.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">rep78</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">|</span> <span class="va">rep78</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">price</span><span class="op">)</span></span>
-<span><span class="co">#&gt; --------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs  Mean  Std. dev.   Min    Max</span></span>
-<span><span class="co">#&gt; --------------------------------------------</span></span>
-<span><span class="co">#&gt;    price |  10  5687   3216.375  3667  14500</span></span>
-<span><span class="co">#&gt; --------------------------------------------</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">matage</span> <span class="op">&lt;</span> <span class="fl">20</span> <span class="op">|</span> <span class="va">matage</span> <span class="op">&gt;</span> <span class="fl">40</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs     Mean  Std. dev.   Min   Max</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
+<span><span class="co">#&gt;  bweight |  12  3097.75   640.5431  1741  4057</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span></code></pre></div>
 <p>For a list of values, <code>%in%</code> is shorter and clearer than a
 chain of <code>|</code>:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">rep78</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">3</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">price</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.   Min    Max</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt;    price |  59  6223.847   2880.454  3291  15906</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span></code></pre></div>
-<p>Stata’s <code>inrange(rep78, 3, 5)</code> is
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">gestwks</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">38</span><span class="op">:</span><span class="fl">40</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span></span>
+<span><span class="co">#&gt; -----------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.   Min   Max</span></span>
+<span><span class="co">#&gt; -----------------------------------------------</span></span>
+<span><span class="co">#&gt;  bweight | 321  3256.174     479.17  1546  4553</span></span>
+<span><span class="co">#&gt; -----------------------------------------------</span></span></code></pre></div>
+<p>Stata’s <code>inrange(matage, 25, 35)</code> is
 <code><a href="https://dplyr.tidyverse.org/reference/between.html" class="external-link">dplyr::between()</a></code>:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/between.html" class="external-link">between</a></span><span class="op">(</span><span class="va">rep78</span>, <span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">price</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.   Min    Max</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt;    price |  59  6223.847   2880.454  3291  15906</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span></code></pre></div>
-<p>All three give the same 59 cars. Commas combine conditions with
-“and”:</p>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/between.html" class="external-link">between</a></span><span class="op">(</span><span class="va">matage</span>, <span class="fl">25</span>, <span class="fl">35</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.  Min   Max</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
+<span><span class="co">#&gt;  bweight | 312  3121.125   657.5355  628  4553</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span></code></pre></div>
+<p>Commas combine conditions with “and”:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">foreign</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">price</span> <span class="op">&lt;</span> <span class="fl">6000</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/list_obs.html">list_obs</a></span><span class="op">(</span><span class="va">make</span>, <span class="va">price</span>, <span class="va">mpg</span><span class="op">)</span></span>
-<span><span class="co">#&gt; +-------------------------------</span></span>
-<span><span class="co">#&gt; |    |           make  price  mpg</span></span>
-<span><span class="co">#&gt; +-------------------------------</span></span>
-<span><span class="co">#&gt; |  1 |     Datsun 210   4589   35</span></span>
-<span><span class="co">#&gt; |  2 |     Datsun 510   5079   24</span></span>
-<span><span class="co">#&gt; |  3 |    Fiat Strada   4296   21</span></span>
-<span><span class="co">#&gt; |  4 |   Honda Accord   5799   25</span></span>
-<span><span class="co">#&gt; |  5 |    Honda Civic   4499   28</span></span>
-<span><span class="co">#&gt; +-------------------------------</span></span>
-<span><span class="co">#&gt; |  6 |      Mazda GLC   3995   30</span></span>
-<span><span class="co">#&gt; |  7 | Renault Le Car   3895   26</span></span>
-<span><span class="co">#&gt; |  8 |         Subaru   3798   35</span></span>
-<span><span class="co">#&gt; |  9 |  Toyota Celica   5899   18</span></span>
-<span><span class="co">#&gt; | 10 | Toyota Corolla   3748   31</span></span>
-<span><span class="co">#&gt; +-------------------------------</span></span>
-<span><span class="co">#&gt; | 11 |  Toyota Corona   5719   18</span></span>
-<span><span class="co">#&gt; | 12 |      VW Diesel   5397   41</span></span>
-<span><span class="co">#&gt; | 13 |      VW Rabbit   4697   25</span></span>
-<span><span class="co">#&gt; +-------------------------------</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">hyp</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">bweight</span> <span class="op">&lt;</span> <span class="fl">2500</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/list_obs.html">list_obs</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">bweight</span>, <span class="va">gestwks</span>, <span class="va">matage</span><span class="op">)</span></span>
+<span><span class="co">#&gt; +----------------------------------</span></span>
+<span><span class="co">#&gt; |    |  id  bweight  gestwks  matage</span></span>
+<span><span class="co">#&gt; +----------------------------------</span></span>
+<span><span class="co">#&gt; |  1 |  61     2002    36.48      37</span></span>
+<span><span class="co">#&gt; |  2 |  62     2213    37.68      39</span></span>
+<span><span class="co">#&gt; |  3 |  69     1946    37.89      33</span></span>
+<span><span class="co">#&gt; |  4 |  93     2418    36.37      35</span></span>
+<span><span class="co">#&gt; |  5 | 118     2092    37.96      31</span></span>
+<span><span class="co">#&gt; +----------------------------------</span></span>
+<span><span class="co">#&gt; |  6 | 123     1663    35.14      37</span></span>
+<span><span class="co">#&gt; |  7 | 162     2428    37.22      37</span></span>
+<span><span class="co">#&gt; |  8 | 165     1999    36.85      39</span></span>
+<span><span class="co">#&gt; |  9 | 181     1019    28.04      31</span></span>
+<span><span class="co">#&gt; | 10 | 214      708    27.33      27</span></span>
+<span><span class="co">#&gt; +----------------------------------</span></span>
+<span><span class="co">#&gt; | 11 | 221     2404    36.94      40</span></span>
+<span><span class="co">#&gt; | 12 | 226      981    27.99      29</span></span>
+<span><span class="co">#&gt; | 13 | 253      693    30.71      34</span></span>
+<span><span class="co">#&gt; | 14 | 262     1570    34.02      28</span></span>
+<span><span class="co">#&gt; | 15 | 272     2090    37.22      31</span></span>
+<span><span class="co">#&gt; +----------------------------------</span></span>
+<span><span class="co">#&gt; | 16 | 313     1595    30.52      33</span></span>
+<span><span class="co">#&gt; | 17 | 370     1541    32.53      31</span></span>
+<span><span class="co">#&gt; | 18 | 381     1824        .      33</span></span>
+<span><span class="co">#&gt; | 19 | 429     1874    34.19      30</span></span>
+<span><span class="co">#&gt; | 20 | 439     1324    31.29      25</span></span>
+<span><span class="co">#&gt; +----------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="summaries-for-each-subset">Summaries for each subset<a class="anchor" aria-label="anchor" href="#summaries-for-each-subset"></a>
@@ -260,45 +272,24 @@ chain of <code>|</code>:</p>
 <p>To repeat a summary over every level of a variable, group the data
 rather than writing one filter per level:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">rep78</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">rep78</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">price</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">gestwks</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; -&gt; rep78 = 1</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs    Mean  Std. dev.   Min   Max</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
-<span><span class="co">#&gt;    price |   2  4564.5   522.5519  4195  4934</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
+<span><span class="co">#&gt; -&gt; sex = Male</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.  Min   Max</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
+<span><span class="co">#&gt;  bweight | 256  3235.352   635.4645  693  4553</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; -&gt; rep78 = 2</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.   Min    Max</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt;    price |   8  5967.625   3579.357  3667  14500</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; -&gt; rep78 = 3</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.   Min    Max</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt;    price |  30  6429.233    3525.14  3291  15906</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; -&gt; rep78 = 4</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs    Mean  Std. dev.   Min   Max</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
-<span><span class="co">#&gt;    price |  18  6071.5   1709.608  3829  9735</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; -&gt; rep78 = 5</span></span>
-<span><span class="co">#&gt; --------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs  Mean  Std. dev.   Min    Max</span></span>
-<span><span class="co">#&gt; --------------------------------------------</span></span>
-<span><span class="co">#&gt;    price |  11  5913   2615.763  3748  11995</span></span>
-<span><span class="co">#&gt; --------------------------------------------</span></span></code></pre></div>
+<span><span class="co">#&gt; -&gt; sex = Female</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.  Min   Max</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
+<span><span class="co">#&gt;  bweight | 234  3031.509   629.2233  628  4300</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="taking-a-random-sample">Taking a random sample<a class="anchor" aria-label="anchor" href="#taking-a-random-sample"></a>
@@ -309,15 +300,15 @@ result can be reproduced:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">auto</span> <span class="op">|&gt;</span></span>
+<span><span class="va">births</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_sample</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">price</span>, <span class="va">mpg</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.   Min    Max</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt;    price |  18  5561.944   2520.005  3291  14500</span></span>
-<span><span class="co">#&gt;      mpg |  18  20.61111   3.987316    14     28</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">bweight</span>, <span class="va">matage</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs     Mean  Std. dev.   Min   Max</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span>
+<span><span class="co">#&gt;  bweight | 125  3169.52   606.4461  1324  4516</span></span>
+<span><span class="co">#&gt;   matage | 125   33.616   4.157744    23    41</span></span>
+<span><span class="co">#&gt; ----------------------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>
@@ -333,30 +324,30 @@ result can be reproduced:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>cmd if x &gt;= 4</code></td>
-<td><code>data \|&gt; filter(x &gt;= 4) \|&gt; cmd()</code></td>
+<td><code>cmd if x &gt;= 37</code></td>
+<td><code>data \|&gt; filter(x &gt;= 37) \|&gt; cmd()</code></td>
 </tr>
 <tr class="even">
-<td><code>if x &gt;= 4 &amp; !missing(x)</code></td>
+<td><code>if x &gt;= 37 &amp; !missing(x)</code></td>
 <td>
-<code>filter(x &gt;= 4)</code> (missing values drop out)</td>
+<code>filter(x &gt;= 37)</code> (missing values drop out)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>if x &gt;= 4</code> keeping missing</td>
-<td><code>filter(x &gt;= 4 \| is.na(x))</code></td>
+<code>if x &gt;= 37</code> keeping missing</td>
+<td><code>filter(x &gt;= 37 \| is.na(x))</code></td>
 </tr>
 <tr class="even">
 <td><code>if x == 1 \| x == 2</code></td>
 <td><code>filter(x %in% c(1, 2))</code></td>
 </tr>
 <tr class="odd">
-<td><code>if inrange(x, 3, 5)</code></td>
-<td><code>filter(between(x, 3, 5))</code></td>
+<td><code>if inrange(x, 25, 35)</code></td>
+<td><code>filter(between(x, 25, 35))</code></td>
 </tr>
 <tr class="even">
-<td><code>if a == 1 &amp; b &lt; 6000</code></td>
-<td><code>filter(a == 1, b &lt; 6000)</code></td>
+<td><code>if a == 1 &amp; b &lt; 2500</code></td>
+<td><code>filter(a == 1, b &lt; 2500)</code></td>
 </tr>
 <tr class="odd">
 <td><code>by x: cmd</code></td>

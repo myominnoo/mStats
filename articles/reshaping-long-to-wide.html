@@ -99,121 +99,165 @@
 
     
     
-<p>Turning one row per child into one row per family with a column per
-child. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/reshaping-data-long-to-wide/" class="external-link">Reshaping
+<p>Turning one row per volunteer per sample into one row per volunteer
+with a column per sample. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/reshaping-data-long-to-wide/" class="external-link">Reshaping
 data long to wide</a>. The tidyverse tool is
 <code><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">tidyr::pivot_wider()</a></code>; mStats also has
 <code><a href="../reference/reshape.html">reshape_wide()</a></code>, which follows Stata’s
 <code>reshape wide</code>.</p>
+<p>The data are the <code>Indometh</code> study in base R: six
+volunteers were injected with indomethacin, and the drug’s concentration
+in blood (mcg/ml) was measured at timed samples. It is already long, one
+row per volunteer and sample. The first four samples are enough to see
+the idea:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">kids</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">famid</span>, <span class="op">~</span><span class="va">kidname</span>, <span class="op">~</span><span class="va">birth</span>, <span class="op">~</span><span class="va">age</span>, <span class="op">~</span><span class="va">wt</span>, <span class="op">~</span><span class="va">sex</span>,</span>
-<span>       <span class="fl">1</span>,   <span class="st">"Beth"</span>,      <span class="fl">1</span>,    <span class="fl">9</span>,  <span class="fl">60</span>,  <span class="st">"f"</span>,</span>
-<span>       <span class="fl">1</span>,    <span class="st">"Bob"</span>,      <span class="fl">2</span>,    <span class="fl">6</span>,  <span class="fl">40</span>,  <span class="st">"m"</span>,</span>
-<span>       <span class="fl">1</span>,   <span class="st">"Barb"</span>,      <span class="fl">3</span>,    <span class="fl">3</span>,  <span class="fl">20</span>,  <span class="st">"f"</span>,</span>
-<span>       <span class="fl">2</span>,   <span class="st">"Andy"</span>,      <span class="fl">1</span>,    <span class="fl">8</span>,  <span class="fl">80</span>,  <span class="st">"m"</span>,</span>
-<span>       <span class="fl">2</span>,     <span class="st">"Al"</span>,      <span class="fl">2</span>,    <span class="fl">6</span>,  <span class="fl">50</span>,  <span class="st">"m"</span>,</span>
-<span>       <span class="fl">2</span>,    <span class="st">"Ann"</span>,      <span class="fl">3</span>,    <span class="fl">2</span>,  <span class="fl">20</span>,  <span class="st">"f"</span>,</span>
-<span>       <span class="fl">3</span>,   <span class="st">"Pete"</span>,      <span class="fl">1</span>,    <span class="fl">6</span>,  <span class="fl">60</span>,  <span class="st">"m"</span>,</span>
-<span>       <span class="fl">3</span>,    <span class="st">"Pam"</span>,      <span class="fl">2</span>,    <span class="fl">4</span>,  <span class="fl">40</span>,  <span class="st">"f"</span>,</span>
-<span>       <span class="fl">3</span>,   <span class="st">"Phil"</span>,      <span class="fl">3</span>,    <span class="fl">2</span>,  <span class="fl">20</span>,  <span class="st">"m"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">Indometh</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Subject <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">Subject</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>         sample <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sample</span> <span class="op">&lt;=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">drug</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 24 × 4</span></span></span>
+<span><span class="co">#&gt;    Subject  time  conc sample</span></span>
+<span><span class="co">#&gt;      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>       1  0.25  1.5       1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>       1  0.5   0.94      2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>       1  0.75  0.78      3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>       1  1     0.48      4</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>       2  0.25  2.03      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>       2  0.5   1.63      2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>       2  0.75  0.71      3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>       2  1     0.7       4</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>       3  0.25  2.72      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>       3  0.5   1.49      2</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 14 more rows</span></span></span></code></pre></div>
 <div class="section level2">
 <h2 id="one-variable">One variable<a class="anchor" aria-label="anchor" href="#one-variable"></a>
 </h2>
 <p>Say which column holds the new column names, and which holds the
 values:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kids</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>id_cols <span class="op">=</span> <span class="va">famid</span>, names_from <span class="op">=</span> <span class="va">birth</span>, names_prefix <span class="op">=</span> <span class="st">"age"</span>,</span>
-<span>              values_from <span class="op">=</span> <span class="va">age</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
-<span><span class="co">#&gt;   famid  age1  age2  age3</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1     9     6     3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2     8     6     2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3     6     4     2</span></span>
+<code class="sourceCode R"><span><span class="va">drug</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>id_cols <span class="op">=</span> <span class="va">Subject</span>, names_from <span class="op">=</span> <span class="va">sample</span>, names_prefix <span class="op">=</span> <span class="st">"conc"</span>,</span>
+<span>              values_from <span class="op">=</span> <span class="va">conc</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
+<span><span class="co">#&gt;   Subject conc1 conc2 conc3 conc4</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>       1  1.5   0.94  0.78  0.48</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>       2  2.03  1.63  0.71  0.7 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>       3  2.72  1.49  1.16  0.8 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4  1.85  1.39  1.02  0.89</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5  2.05  1.04  0.81  0.39</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6  2.31  1.44  1.03  0.84</span></span>
 <span></span>
-<span><span class="va">kids</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">famid</span>, <span class="va">birth</span>, <span class="va">age</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/reshape.html">reshape_wide</a></span><span class="op">(</span><span class="st">"age"</span>, i <span class="op">=</span> <span class="va">famid</span>, j <span class="op">=</span> <span class="va">birth</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
-<span><span class="co">#&gt;   famid  age1  age2  age3</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1     9     6     3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2     8     6     2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3     6     4     2</span></span></code></pre></div>
-<p><code>id_cols</code> keeps only the family identifier, which does the
-job of dropping <code>kidname</code>, <code>sex</code> and
-<code>wt</code> first.</p>
+<span><span class="va">drug</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Subject</span>, <span class="va">sample</span>, <span class="va">conc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/reshape.html">reshape_wide</a></span><span class="op">(</span><span class="st">"conc"</span>, i <span class="op">=</span> <span class="va">Subject</span>, j <span class="op">=</span> <span class="va">sample</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
+<span><span class="co">#&gt;   Subject conc1 conc2 conc3 conc4</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>       1  1.5   0.94  0.78  0.48</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>       2  2.03  1.63  0.71  0.7 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>       3  2.72  1.49  1.16  0.8 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4  1.85  1.39  1.02  0.89</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5  2.05  1.04  0.81  0.39</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6  2.31  1.44  1.03  0.84</span></span></code></pre></div>
+<p><code>id_cols</code> keeps only the volunteer identifier, which does
+the job of dropping <code>time</code> first.</p>
 </div>
 <div class="section level2">
 <h2 id="several-variables">Several variables<a class="anchor" aria-label="anchor" href="#several-variables"></a>
 </h2>
 <p>Give every variable to spread in <code>values_from</code>. tidyr
-names the new columns <code>variable_birth</code>;
-<code>names_sep = ""</code> gives Stata’s <code>age1</code> style:</p>
+names the new columns <code>variable_sample</code>;
+<code>names_sep = ""</code> gives Stata’s <code>conc1</code> style:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kids</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>id_cols <span class="op">=</span> <span class="va">famid</span>, names_from <span class="op">=</span> <span class="va">birth</span>,</span>
-<span>              values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">kidname</span>, <span class="va">age</span>, <span class="va">wt</span>, <span class="va">sex</span><span class="op">)</span>, names_sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 13</span></span></span>
-<span><span class="co">#&gt;   famid kidname1 kidname2 kidname3  age1  age2  age3   wt1   wt2   wt3 sex1 </span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 Beth     Bob      Barb         9     6     3    60    40    20 f    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 Andy     Al       Ann          8     6     2    80    50    20 m    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Pete     Pam      Phil         6     4     2    60    40    20 m    </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: sex2 &lt;chr&gt;, sex3 &lt;chr&gt;</span></span></span>
+<code class="sourceCode R"><span><span class="va">drug</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>id_cols <span class="op">=</span> <span class="va">Subject</span>, names_from <span class="op">=</span> <span class="va">sample</span>,</span>
+<span>              values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">conc</span><span class="op">)</span>, names_sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 9</span></span></span>
+<span><span class="co">#&gt;   Subject time1 time2 time3 time4 conc1 conc2 conc3 conc4</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>       1  0.25   0.5  0.75     1  1.5   0.94  0.78  0.48</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>       2  0.25   0.5  0.75     1  2.03  1.63  0.71  0.7 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>       3  0.25   0.5  0.75     1  2.72  1.49  1.16  0.8 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4  0.25   0.5  0.75     1  1.85  1.39  1.02  0.89</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5  0.25   0.5  0.75     1  2.05  1.04  0.81  0.39</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6  0.25   0.5  0.75     1  2.31  1.44  1.03  0.84</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/reshape.html">reshape_wide</a></span><span class="op">(</span><span class="va">kids</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kidname"</span>, <span class="st">"age"</span>, <span class="st">"wt"</span>, <span class="st">"sex"</span><span class="op">)</span>, i <span class="op">=</span> <span class="va">famid</span>, j <span class="op">=</span> <span class="va">birth</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 13</span></span></span>
-<span><span class="co">#&gt;   famid kidname1  age1   wt1 sex1  kidname2  age2   wt2 sex2  kidname3  age3</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 Beth         9    60 f     Bob          6    40 m     Barb         3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 Andy         8    80 m     Al           6    50 m     Ann          2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Pete         6    60 m     Pam          4    40 f     Phil         2</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: wt3 &lt;dbl&gt;, sex3 &lt;chr&gt;</span></span></span></code></pre></div>
-<p>A family with fewer children gets <code>NA</code> in the columns it
-has no child for.</p>
+<span><span class="fu"><a href="../reference/reshape.html">reshape_wide</a></span><span class="op">(</span><span class="va">drug</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"conc"</span><span class="op">)</span>, i <span class="op">=</span> <span class="va">Subject</span>, j <span class="op">=</span> <span class="va">sample</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 9</span></span></span>
+<span><span class="co">#&gt;   Subject time1 conc1 time2 conc2 time3 conc3 time4 conc4</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>       1  0.25  1.5    0.5  0.94  0.75  0.78     1  0.48</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>       2  0.25  2.03   0.5  1.63  0.75  0.71     1  0.7 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>       3  0.25  2.72   0.5  1.49  0.75  1.16     1  0.8 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4  0.25  1.85   0.5  1.39  0.75  1.02     1  0.89</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5  0.25  2.05   0.5  1.04  0.75  0.81     1  0.39</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6  0.25  2.31   0.5  1.44  0.75  1.03     1  0.84</span></span></code></pre></div>
+<p>A volunteer with fewer samples would get <code>NA</code> in the
+columns they have no sample for.</p>
 </div>
 <div class="section level2">
 <h2 id="text-suffixes">Text suffixes<a class="anchor" aria-label="anchor" href="#text-suffixes"></a>
 </h2>
-<p>Here the column names come from text, <code>dad</code> and
-<code>mom</code>:</p>
+<p>Here the column names come from text, <code>active</code> and
+<code>plac</code>. The pain scores of the <code>ashina</code> crossover
+trial (ISwR package) are stacked into long form first:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dadmoml</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">famid</span>, <span class="op">~</span><span class="va">name</span>,  <span class="op">~</span><span class="va">inc</span>,  <span class="op">~</span><span class="va">dadmom</span>,</span>
-<span>       <span class="fl">2</span>, <span class="st">"Art"</span>,  <span class="fl">22000</span>, <span class="st">"dad"</span>,</span>
-<span>       <span class="fl">1</span>, <span class="st">"Bill"</span>, <span class="fl">30000</span>, <span class="st">"dad"</span>,</span>
-<span>       <span class="fl">3</span>, <span class="st">"Paul"</span>, <span class="fl">25000</span>, <span class="st">"dad"</span>,</span>
-<span>       <span class="fl">1</span>, <span class="st">"Bess"</span>, <span class="fl">15000</span>, <span class="st">"mom"</span>,</span>
-<span>       <span class="fl">3</span>, <span class="st">"Pat"</span>,  <span class="fl">50000</span>, <span class="st">"mom"</span>,</span>
-<span>       <span class="fl">2</span>, <span class="st">"Amy"</span>,  <span class="fl">18000</span>, <span class="st">"mom"</span></span>
-<span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">pain</span> <span class="op">&lt;-</span> <span class="fu">ISwR</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/ISwR/man/ashina.html" class="external-link">ashina</a></span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>patient <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/row_number.html" class="external-link">row_number</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">vas.active</span>, <span class="va">vas.plac</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"treatment"</span>,</span>
+<span>               names_prefix <span class="op">=</span> <span class="st">"vas."</span>, values_to <span class="op">=</span> <span class="st">"vas"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">patient</span>, <span class="va">treatment</span>, <span class="va">vas</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">dadmoml</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">dadmom</span>, values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">name</span>, <span class="va">inc</span><span class="op">)</span>,</span>
-<span>              names_sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">famid</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
-<span><span class="co">#&gt;   famid namedad namemom incdad incmom</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 Bill    Bess     <span style="text-decoration: underline;">30</span>000  <span style="text-decoration: underline;">15</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 Art     Amy      <span style="text-decoration: underline;">22</span>000  <span style="text-decoration: underline;">18</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Paul    Pat      <span style="text-decoration: underline;">25</span>000  <span style="text-decoration: underline;">50</span>000</span></span>
+<span><span class="va">pain</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">treatment</span>, values_from <span class="op">=</span> <span class="va">vas</span>, names_sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 16 × 3</span></span></span>
+<span><span class="co">#&gt;    patient active  plac</span></span>
+<span><span class="co">#&gt;      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>       1   -<span style="color: #BB0000;">167</span>  -<span style="color: #BB0000;">102</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>       2   -<span style="color: #BB0000;">127</span>   -<span style="color: #BB0000;">39</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>       3    -<span style="color: #BB0000;">58</span>    32</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>       4   -<span style="color: #BB0000;">103</span>    28</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>       5    -<span style="color: #BB0000;">35</span>    16</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>       6   -<span style="color: #BB0000;">164</span>   -<span style="color: #BB0000;">42</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>       7     -<span style="color: #BB0000;">3</span>   -<span style="color: #BB0000;">27</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>       8     25   -<span style="color: #BB0000;">30</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>       9    -<span style="color: #BB0000;">61</span>   -<span style="color: #BB0000;">47</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>      10    -<span style="color: #BB0000;">45</span>     8</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>      11    -<span style="color: #BB0000;">38</span>    12</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>      12     29    11</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>      13      2    -<span style="color: #BB0000;">9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>      14    -<span style="color: #BB0000;">18</span>    -<span style="color: #BB0000;">1</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>      15    -<span style="color: #BB0000;">74</span>     3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span>      16    -<span style="color: #BB0000;">72</span>   -<span style="color: #BB0000;">36</span></span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/reshape.html">reshape_wide</a></span><span class="op">(</span><span class="va">dadmoml</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"inc"</span><span class="op">)</span>, i <span class="op">=</span> <span class="va">famid</span>, j <span class="op">=</span> <span class="va">dadmom</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
-<span><span class="co">#&gt;   famid namedad incdad namemom incmom</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 Bill     <span style="text-decoration: underline;">30</span>000 Bess     <span style="text-decoration: underline;">15</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 Art      <span style="text-decoration: underline;">22</span>000 Amy      <span style="text-decoration: underline;">18</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Paul     <span style="text-decoration: underline;">25</span>000 Pat      <span style="text-decoration: underline;">50</span>000</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/reshape.html">reshape_wide</a></span><span class="op">(</span><span class="va">pain</span>, <span class="st">"vas"</span>, i <span class="op">=</span> <span class="va">patient</span>, j <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 16 × 3</span></span></span>
+<span><span class="co">#&gt;    patient vasactive vasplac</span></span>
+<span><span class="co">#&gt;      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>       1      -<span style="color: #BB0000;">167</span>    -<span style="color: #BB0000;">102</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>       2      -<span style="color: #BB0000;">127</span>     -<span style="color: #BB0000;">39</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>       3       -<span style="color: #BB0000;">58</span>      32</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>       4      -<span style="color: #BB0000;">103</span>      28</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>       5       -<span style="color: #BB0000;">35</span>      16</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>       6      -<span style="color: #BB0000;">164</span>     -<span style="color: #BB0000;">42</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>       7        -<span style="color: #BB0000;">3</span>     -<span style="color: #BB0000;">27</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>       8        25     -<span style="color: #BB0000;">30</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>       9       -<span style="color: #BB0000;">61</span>     -<span style="color: #BB0000;">47</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>      10       -<span style="color: #BB0000;">45</span>       8</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>      11       -<span style="color: #BB0000;">38</span>      12</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>      12        29      11</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>      13         2      -<span style="color: #BB0000;">9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>      14       -<span style="color: #BB0000;">18</span>      -<span style="color: #BB0000;">1</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>      15       -<span style="color: #BB0000;">74</span>       3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span>      16       -<span style="color: #BB0000;">72</span>     -<span style="color: #BB0000;">36</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>
@@ -231,14 +275,14 @@ has no child for.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>reshape wide age, i(famid) j(birth)</code></td>
-<td><code>pivot_wider(id_cols = famid, names_from = birth, values_from = age, names_prefix = "age")</code></td>
-<td><code>reshape_wide(d, "age", i = famid, j = birth)</code></td>
+<td><code>reshape wide conc, i(Subject) j(sample)</code></td>
+<td><code>pivot_wider(id_cols = Subject, names_from = sample, values_from = conc, names_prefix = "conc")</code></td>
+<td><code>reshape_wide(d, "conc", i = Subject, j = sample)</code></td>
 </tr>
 <tr class="even">
-<td><code>reshape wide kidname age, i(famid) j(birth)</code></td>
-<td><code>pivot_wider(names_from = birth, values_from = c(kidname, age), names_sep = "")</code></td>
-<td><code>reshape_wide(d, c("kidname", "age"), i = famid, j = birth)</code></td>
+<td><code>reshape wide time conc, i(Subject) j(sample)</code></td>
+<td><code>pivot_wider(names_from = sample, values_from = c(time, conc), names_sep = "")</code></td>
+<td><code>reshape_wide(d, c("time", "conc"), i = Subject, j = sample)</code></td>
 </tr>
 <tr class="odd">
 <td><code>..., string</code></td>

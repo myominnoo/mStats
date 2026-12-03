@@ -103,40 +103,42 @@
 inspired by the regression chapters of Alan C. Acock’s <em>A Gentle
 Introduction to Stata</em> (4th ed.), checks that claim and then relaxes
 it with an interaction and a curve. Text and code are original; the data
-are R’s built-in <code>mtcars</code>.</p>
+are the <code>births</code> data of the Epi package (500 singleton
+births).</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">cars</span> <span class="op">&lt;-</span> <span class="va">mtcars</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>am <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">am</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"automatic"</span>, <span class="st">"manual"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">births</span>, package <span class="op">=</span> <span class="st">"Epi"</span><span class="op">)</span></span>
+<span><span class="va">births</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sex</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Male"</span>, <span class="st">"Female"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="a-first-model">A first model<a class="anchor" aria-label="anchor" href="#a-first-model"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/regress.html">regress</a></span><span class="op">(</span><span class="va">cars</span>, <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">am</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/regress.html">regress</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">bweight</span> <span class="op">~</span> <span class="va">gestwks</span> <span class="op">+</span> <span class="va">sex</span><span class="op">)</span></span>
 <span><span class="va">fit</span></span>
 <span><span class="co">#&gt; Linear regression</span></span>
-<span><span class="co">#&gt; Number of obs = 32</span></span>
-<span><span class="co">#&gt; F(2, 29) = 44.17</span></span>
+<span><span class="co">#&gt; Number of obs = 490</span></span>
+<span><span class="co">#&gt; F(2, 487) = 273.77</span></span>
 <span><span class="co">#&gt; Prob &gt; F = 0.0000</span></span>
-<span><span class="co">#&gt; R-squared = 0.7528</span></span>
-<span><span class="co">#&gt; Adj R-squared = 0.7358</span></span>
-<span><span class="co">#&gt; Root MSE = 3.09794</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;   Source |       SS  df        MS</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;    Model | 847.7275   2  423.8637</span></span>
-<span><span class="co">#&gt; Residual | 278.3197  29  9.597231</span></span>
-<span><span class="co">#&gt;    Total | 1126.047  31   36.3241</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;        Term | Coefficient  Std. err.      t  P&gt;|.|    [95% CI          ]</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; (Intercept) |    37.32155   3.054638  12.22  0.000   31.07411   43.56899</span></span>
-<span><span class="co">#&gt;          wt |   -5.352811  0.7882438  -6.79  0.000  -6.964951  -3.740672</span></span>
-<span><span class="co">#&gt;    ammanual | -0.02361522   1.545645  -0.02  0.988  -3.184815   3.137584</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span></code></pre></div>
+<span><span class="co">#&gt; R-squared = 0.5293</span></span>
+<span><span class="co">#&gt; Adj R-squared = 0.5273</span></span>
+<span><span class="co">#&gt; Root MSE = 440.0171</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;   Source |        SS   df        MS</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;    Model | 106012024    2  53006012</span></span>
+<span><span class="co">#&gt; Residual |  94290519  487    193615</span></span>
+<span><span class="co">#&gt;    Total | 200302543  489  409616.7</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt; -------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt;        Term | Coefficient  Std. err.       t  P&gt;|.|    [95% CI          ]</span></span>
+<span><span class="co">#&gt; -------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; (Intercept) |   -4374.089   334.4113  -13.08  0.000  -5031.156  -3717.021</span></span>
+<span><span class="co">#&gt;     gestwks |    196.3436   8.599464   22.83  0.000   179.4469   213.2402</span></span>
+<span><span class="co">#&gt;   sexFemale |   -189.9113    39.8007   -4.77  0.000  -268.1136   -111.709</span></span>
+<span><span class="co">#&gt; -------------------------------------------------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="do-the-residuals-behave">Do the residuals behave?<a class="anchor" aria-label="anchor" href="#do-the-residuals-behave"></a>
@@ -149,42 +151,49 @@ are R’s built-in <code>mtcars</code>.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/specification.html">estat_hettest</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Breusch-Pagan/Cook-Weisberg test for heteroskedasticity</span></span>
 <span><span class="co">#&gt; Assumption: Normal error terms</span></span>
-<span><span class="co">#&gt; Variable: Fitted values of mpg</span></span>
+<span><span class="co">#&gt; Variable: Fitted values of bweight</span></span>
 <span><span class="co">#&gt; H0: Constant variance</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; chi2(1) = 0.04</span></span>
-<span><span class="co">#&gt; Prob &gt; chi2 = 0.8499</span></span>
+<span><span class="co">#&gt; chi2(1) = 0.00</span></span>
+<span><span class="co">#&gt; Prob &gt; chi2 = 0.9766</span></span>
 <span><span class="fu"><a href="../reference/specification.html">linktest</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Link test: Linear regression</span></span>
-<span><span class="co">#&gt; Number of obs = 32</span></span>
-<span><span class="co">#&gt; F(2, 29) = 65.75</span></span>
+<span><span class="co">#&gt; Number of obs = 490</span></span>
+<span><span class="co">#&gt; F(2, 487) = 275.09</span></span>
 <span><span class="co">#&gt; Prob &gt; F = 0.0000</span></span>
-<span><span class="co">#&gt; R-squared = 0.8193</span></span>
-<span><span class="co">#&gt; Adj R-squared = 0.8069</span></span>
-<span><span class="co">#&gt; Root MSE = 2.648678</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;   Source |       SS  df        MS</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;    Model | 922.5978   2  461.2989</span></span>
-<span><span class="co">#&gt; Residual | 203.4493  29  7.015495</span></span>
-<span><span class="co">#&gt;    Total | 1126.047  31   36.3241</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; ---------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;        Term | Coefficient   Std. err.      t  P&gt;|.|     [95% CI           ]</span></span>
-<span><span class="co">#&gt; ---------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; (Intercept) |    13.58621    4.566787   2.98  0.006    4.246085    22.92634</span></span>
-<span><span class="co">#&gt;        _hat |  -0.5550333   0.4846224  -1.15  0.261   -1.546197   0.4361308</span></span>
-<span><span class="co">#&gt;      _hatsq |  0.04104711  0.01256484   3.27  0.003  0.01534914  0.06674509</span></span>
-<span><span class="co">#&gt; ---------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; R-squared = 0.5305</span></span>
+<span><span class="co">#&gt; Adj R-squared = 0.5285</span></span>
+<span><span class="co">#&gt; Root MSE = 439.455</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;   Source |        SS   df        MS</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;    Model | 106252761    2  53126381</span></span>
+<span><span class="co">#&gt; Residual |  94049782  487  193120.7</span></span>
+<span><span class="co">#&gt;    Total | 200302543  489  409616.7</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt; ----------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt;        Term |   Coefficient     Std. err.      t  P&gt;|.|        [95% CI</span></span>
+<span><span class="co">#&gt; ----------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; (Intercept) |     -307.0181        306.51  -1.00  0.317      -909.2633</span></span>
+<span><span class="co">#&gt;        _hat |      1.249241     0.2272782   5.50  0.000      0.8026737</span></span>
+<span><span class="co">#&gt;      _hatsq | -4.721059e-05  4.228459e-05  -1.12  0.265  -0.0001302933</span></span>
+<span><span class="co">#&gt; ----------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; --------------------------</span></span>
+<span><span class="co">#&gt;        Term |            ]</span></span>
+<span><span class="co">#&gt; --------------------------</span></span>
+<span><span class="co">#&gt; (Intercept) |     295.2271</span></span>
+<span><span class="co">#&gt;        _hat |     1.695808</span></span>
+<span><span class="co">#&gt;      _hatsq | 3.587216e-05</span></span>
+<span><span class="co">#&gt; --------------------------</span></span>
 <span><span class="fu"><a href="../reference/estat.html">estat_vif</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt; -------------------------</span></span>
-<span><span class="co">#&gt; Variable |  VIF     1/VIF</span></span>
-<span><span class="co">#&gt; -------------------------</span></span>
-<span><span class="co">#&gt;       wt | 1.92  0.520450</span></span>
-<span><span class="co">#&gt; ammanual | 1.92  0.520450</span></span>
-<span><span class="co">#&gt; -------------------------</span></span>
-<span><span class="co">#&gt; Mean VIF | 1.92          </span></span>
-<span><span class="co">#&gt; -------------------------</span></span></code></pre></div>
+<span><span class="co">#&gt; --------------------------</span></span>
+<span><span class="co">#&gt;  Variable |  VIF     1/VIF</span></span>
+<span><span class="co">#&gt; --------------------------</span></span>
+<span><span class="co">#&gt;   gestwks | 1.00  0.999765</span></span>
+<span><span class="co">#&gt; sexFemale | 1.00  0.999765</span></span>
+<span><span class="co">#&gt; --------------------------</span></span>
+<span><span class="co">#&gt;  Mean VIF | 1.00          </span></span>
+<span><span class="co">#&gt; --------------------------</span></span></code></pre></div>
 <p>A small p-value in the first two is a reason to look harder, not
 proof that the model is wrong. High variance inflation factors (above
 about 10) mean two predictors carry nearly the same information.</p>
@@ -192,57 +201,62 @@ about 10) mean two predictors carry nearly the same information.</p>
 <div class="section level2">
 <h2 id="does-the-slope-depend-on-the-group">Does the slope depend on the group?<a class="anchor" aria-label="anchor" href="#does-the-slope-depend-on-the-group"></a>
 </h2>
-<p>An interaction lets weight have a different slope for automatic and
-manual cars.</p>
+<p>An interaction lets birth weight rise at a different rate with
+gestation for boys and girls.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">inter</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/regress.html">regress</a></span><span class="op">(</span><span class="va">cars</span>, <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">*</span> <span class="va">am</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">inter</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/regress.html">regress</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">bweight</span> <span class="op">~</span> <span class="va">gestwks</span> <span class="op">*</span> <span class="va">sex</span><span class="op">)</span></span>
 <span><span class="va">inter</span></span>
 <span><span class="co">#&gt; Linear regression</span></span>
-<span><span class="co">#&gt; Number of obs = 32</span></span>
-<span><span class="co">#&gt; F(3, 28) = 46.57</span></span>
+<span><span class="co">#&gt; Number of obs = 490</span></span>
+<span><span class="co">#&gt; F(3, 486) = 182.48</span></span>
 <span><span class="co">#&gt; Prob &gt; F = 0.0000</span></span>
-<span><span class="co">#&gt; R-squared = 0.8330</span></span>
-<span><span class="co">#&gt; Adj R-squared = 0.8151</span></span>
-<span><span class="co">#&gt; Root MSE = 2.591247</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;   Source |       SS  df        MS</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;    Model | 938.0395   3  312.6798</span></span>
-<span><span class="co">#&gt; Residual | 188.0077  28  6.714559</span></span>
-<span><span class="co">#&gt;    Total | 1126.047  31   36.3241</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;        Term | Coefficient  Std. err.      t  P&gt;|.|    [95% CI          ]</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; (Intercept) |    31.41606   3.020109  10.40  0.000   25.22964   37.60247</span></span>
-<span><span class="co">#&gt;          wt |   -3.785908  0.7856478  -4.82  0.000  -5.395234  -2.176581</span></span>
-<span><span class="co">#&gt;    ammanual |    14.87842   4.264042   3.49  0.002   6.143928   23.61292</span></span>
-<span><span class="co">#&gt; wt:ammanual |    -5.29836   1.444699  -3.67  0.001  -8.257693  -2.339028</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span></code></pre></div>
-<p>The <code>wt:ammanual</code> row is the <em>difference</em> in
-slopes. The slope for manual cars is the sum of two coefficients, which
+<span><span class="co">#&gt; R-squared = 0.5297</span></span>
+<span><span class="co">#&gt; Adj R-squared = 0.5268</span></span>
+<span><span class="co">#&gt; Root MSE = 440.2511</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;   Source |        SS   df        MS</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;    Model | 106105542    3  35368514</span></span>
+<span><span class="co">#&gt; Residual |  94197001  486    193821</span></span>
+<span><span class="co">#&gt;    Total | 200302543  489  409616.7</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt; ------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt;              Term | Coefficient  Std. err.      t  P&gt;|.|    [95% CI          ]</span></span>
+<span><span class="co">#&gt; ------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt;       (Intercept) |   -4645.941   514.8973  -9.02  0.000  -5657.641  -3634.242</span></span>
+<span><span class="co">#&gt;           gestwks |    203.3581   13.26672  15.33  0.000   177.2909   229.4253</span></span>
+<span><span class="co">#&gt;         sexFemale |    278.9305   676.1348   0.41  0.680  -1049.578   1607.439</span></span>
+<span><span class="co">#&gt; gestwks:sexFemale |   -12.10667   17.42919  -0.69  0.488  -46.35255    22.1392</span></span>
+<span><span class="co">#&gt; ------------------------------------------------------------------------------</span></span></code></pre></div>
+<p>The <code>gestwks:sexFemale</code> row is the <em>difference</em> in
+slopes. The slope for girls is the sum of two coefficients, which
 <code><a href="../reference/postestimation.html">lincom()</a></code> computes with its standard error.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/postestimation.html">lincom</a></span><span class="op">(</span><span class="va">inter</span>, <span class="st">"wt + `wt:ammanual`"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; -----------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;        Combination |  Estimate  Std. err.      t  P&gt;|.|    [95% CI          ]</span></span>
-<span><span class="co">#&gt; -----------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; wt + `wt:ammanual` | -9.084268     1.2124  -7.49  0.000  -11.56776  -6.600779</span></span>
-<span><span class="co">#&gt; -----------------------------------------------------------------------------</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/postestimation.html">lincom</a></span><span class="op">(</span><span class="va">inter</span>, <span class="st">"gestwks + `gestwks:sexFemale`"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ---------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt;                   Combination | Estimate  Std. err.      t  P&gt;|.|   [95% CI</span></span>
+<span><span class="co">#&gt; ---------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; gestwks + `gestwks:sexFemale` | 191.2514   11.30358  16.92  0.000  169.0415</span></span>
+<span><span class="co">#&gt; ---------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; ----------------------------------------</span></span>
+<span><span class="co">#&gt;                   Combination |        ]</span></span>
+<span><span class="co">#&gt; ----------------------------------------</span></span>
+<span><span class="co">#&gt; gestwks + `gestwks:sexFemale` | 213.4613</span></span>
+<span><span class="co">#&gt; ----------------------------------------</span></span></code></pre></div>
 <p>Notice the inflation factors rise when an interaction is added.
 Correlation between a variable and its product is expected; centring the
 variable first reduces it without changing the fit.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/estat.html">estat_vif</a></span><span class="op">(</span><span class="va">inter</span><span class="op">)</span></span>
-<span><span class="co">#&gt; -----------------------------</span></span>
-<span><span class="co">#&gt;    Variable |   VIF     1/VIF</span></span>
-<span><span class="co">#&gt; -----------------------------</span></span>
-<span><span class="co">#&gt;    ammanual | 20.90  0.047844</span></span>
-<span><span class="co">#&gt; wt:ammanual | 15.37  0.065075</span></span>
-<span><span class="co">#&gt;          wt |  2.73  0.366536</span></span>
-<span><span class="co">#&gt; -----------------------------</span></span>
-<span><span class="co">#&gt;    Mean VIF | 13.00          </span></span>
-<span><span class="co">#&gt; -----------------------------</span></span></code></pre></div>
+<span><span class="co">#&gt; ------------------------------------</span></span>
+<span><span class="co">#&gt;          Variable |    VIF     1/VIF</span></span>
+<span><span class="co">#&gt; ------------------------------------</span></span>
+<span><span class="co">#&gt; gestwks:sexFemale | 289.12  0.003459</span></span>
+<span><span class="co">#&gt;         sexFemale | 288.35  0.003468</span></span>
+<span><span class="co">#&gt;           gestwks |   2.38  0.420509</span></span>
+<span><span class="co">#&gt; ------------------------------------</span></span>
+<span><span class="co">#&gt;          Mean VIF | 193.28          </span></span>
+<span><span class="co">#&gt; ------------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="a-curve-instead-of-a-line">A curve instead of a line<a class="anchor" aria-label="anchor" href="#a-curve-instead-of-a-line"></a>
@@ -250,23 +264,27 @@ variable first reduces it without changing the fit.</p>
 <p>When the link test or a residual plot suggests curvature, add a
 squared term with <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">curve</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/regress.html">regress</a></span><span class="op">(</span><span class="va">cars</span>, <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">wt</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">curve</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/regress.html">regress</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">bweight</span> <span class="op">~</span> <span class="va">gestwks</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">gestwks</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">curve</span><span class="op">$</span><span class="va">table</span></span>
-<span><span class="co">#&gt;          term   estimate        se statistic            p       lower     upper</span></span>
-<span><span class="co">#&gt; 1 (Intercept)  49.930811 4.2112880 11.856423 1.213142e-12  41.3177599 58.543862</span></span>
-<span><span class="co">#&gt; 2          wt -13.380337 2.5140052 -5.322319 1.035750e-05 -18.5220551 -8.238619</span></span>
-<span><span class="co">#&gt; 3     I(wt^2)   1.171087 0.3594456  3.258037 2.859895e-03   0.4359382  1.906236</span></span></code></pre></div>
-<p>The squared term is clearly non-zero. Predicted values show what that
-means.</p>
+<span><span class="co">#&gt;           term     estimate          se statistic            p        lower</span></span>
+<span><span class="co">#&gt; 1  (Intercept) -8247.693621 2303.735213 -3.580140 0.0003778475 -12774.18108</span></span>
+<span><span class="co">#&gt; 2      gestwks   406.461711  127.296455  3.193032 0.0014989838    156.34364</span></span>
+<span><span class="co">#&gt; 3 I(gestwks^2)    -2.893052    1.753789 -1.649601 0.0996694332     -6.33898</span></span>
+<span><span class="co">#&gt;           upper</span></span>
+<span><span class="co">#&gt; 1 -3721.2061656</span></span>
+<span><span class="co">#&gt; 2   656.5797819</span></span>
+<span><span class="co">#&gt; 3     0.5528757</span></span></code></pre></div>
+<p>Check whether the squared term is clearly non-zero. Predicted values
+show what it means.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">grid</span>, mpg_hat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">curve</span>, newdata <span class="op">=</span> <span class="va">grid</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   wt  mpg_hat</span></span>
-<span><span class="co">#&gt; 1  2 27.85448</span></span>
-<span><span class="co">#&gt; 2  3 20.32958</span></span>
-<span><span class="co">#&gt; 3  4 15.14685</span></span>
-<span><span class="co">#&gt; 4  5 12.30630</span></span></code></pre></div>
-<p>Keep the grid inside the observed range of weights: a quadratic can
+<code class="sourceCode R"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>gestwks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">28</span>, <span class="fl">34</span>, <span class="fl">38</span>, <span class="fl">42</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">grid</span>, bweight_hat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">curve</span>, newdata <span class="op">=</span> <span class="va">grid</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   gestwks bweight_hat</span></span>
+<span><span class="co">#&gt; 1      28    865.0815</span></span>
+<span><span class="co">#&gt; 2      34   2227.6364</span></span>
+<span><span class="co">#&gt; 3      38   3020.2842</span></span>
+<span><span class="co">#&gt; 4      42   3720.3544</span></span></code></pre></div>
+<p>Keep the grid inside the observed range of gestation: a quadratic can
 behave oddly outside it.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

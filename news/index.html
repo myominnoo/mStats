@@ -73,7 +73,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="mstats-development-version">mStats (development version)<a class="anchor" aria-label="anchor" href="#mstats-development-version"></a></h2>
-<ul><li>Five new Acock, the R way vignettes: adjusted group comparisons, regression diagnostics and interactions, introductory logistic regression, paired and repeated measurements, and tables for categorical outcomes.</li>
+<ul><li>All vignettes now use small public epidemiology datasets from R packages (Epi, MASS, outbreaks, mice, irr, pROC, ISwR) instead of Stata Press and UCLA data files, so they build offline and without downloads. The lessons keep their Stata-tutorial structure. The packages are in <code>Suggests</code>, and each vignette skips its code when one is missing.</li>
+<li>Five new Acock, the R way vignettes: adjusted group comparisons, regression diagnostics and interactions, introductory logistic regression, paired and repeated measurements, and tables for categorical outcomes.</li>
 <li>
 <code><a href="../reference/stcox.html">stcrreg()</a></code> robust standard errors now include the correction for the estimated censoring distribution and match Stata’s printed example.</li>
 <li>

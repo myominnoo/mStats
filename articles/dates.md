@@ -12,41 +12,63 @@ library(dplyr)
 library(lubridate)
 ```
 
+The examples use the 2013 outbreak of influenza A(H7N9) in China, a line
+list of 136 cases from the outbreaks package, with the dates on which
+each case fell ill, went to hospital and had an outcome recorded.
+
 ## R’s dates
 
 Stata stores a date as the number of days since 1 January 1960 and needs
 a `%d` format to show it. R’s `Date` class counts days since 1 January
-1970 but always prints as a date, so there is no format step.
+1970 but always prints as a date, so there is no format step. The
+outbreak data already hold real dates:
+
+``` r
+
+flu <- outbreaks::fluH7N9_china_2013 |> as_tibble()
+flu |>
+  select(case_id, date_of_onset, date_of_hospitalisation, date_of_outcome) |>
+  head(4)
+#> # A tibble: 4 × 4
+#>   case_id date_of_onset date_of_hospitalisation date_of_outcome
+#>   <fct>   <date>        <date>                  <date>         
+#> 1 1       2013-02-19    NA                      2013-03-04     
+#> 2 2       2013-02-27    2013-03-03              2013-03-10     
+#> 3 3       2013-03-09    2013-03-19              2013-04-09     
+#> 4 4       2013-03-19    2013-03-27              NA
+```
 
 ## Text to dates
 
-lubridate’s parsers are named after the order of the parts:
+Dates often arrive as text. lubridate’s parsers are named after the
+order of the parts:
 [`dmy()`](https://lubridate.tidyverse.org/reference/ymd.html) for day,
 month, year;
 [`mdy()`](https://lubridate.tidyverse.org/reference/ymd.html) for month,
 day, year; and so on. Like Stata’s
 [`date()`](https://lubridate.tidyverse.org/reference/date.html), they
-accept many ways of writing the same date:
+accept many ways of writing the same date. Here are the first four onset
+dates typed as text, in different styles:
 
 ``` r
 
-people <- tibble::tribble(
-  ~name,  ~bday,
-  "John", " 1 Jan 1960",
-  "Mary", "11 Jul 1955",
-  "Kate", "12 Nov 1962",
-  "Mark", " 8 Jun 1959"
+typed <- tibble::tribble(
+  ~case, ~onset_text,
+      1, " 19 Feb 2013",
+      2, "27 Feb 2013",
+      3, " 9 Mar 2013",
+      4, "19 March 2013"
 )
 
-people |>
-  mutate(birthday = dmy(bday))
+typed |>
+  mutate(onset = dmy(onset_text))
 #> # A tibble: 4 × 3
-#>   name  bday          birthday  
-#>   <chr> <chr>         <date>    
-#> 1 John  " 1 Jan 1960" 1960-01-01
-#> 2 Mary  "11 Jul 1955" 1955-07-11
-#> 3 Kate  "12 Nov 1962" 1962-11-12
-#> 4 Mark  " 8 Jun 1959" 1959-06-08
+#>    case onset_text      onset     
+#>   <dbl> <chr>           <date>    
+#> 1     1 " 19 Feb 2013"  2013-02-19
+#> 2     2 "27 Feb 2013"   2013-02-27
+#> 3     3 " 9 Mar 2013"   2013-03-09
+#> 4     4 "19 March 2013" 2013-03-19
 ```
 
 Mixed separators are fine in one column:
@@ -73,76 +95,91 @@ combines them, as Stata’s
 
 ``` r
 
-births <- tibble::tribble(
+parts <- tibble::tribble(
   ~month, ~day, ~year,
-       7,   11,  1948,
-       1,    1,  1960,
-      10,   15,  1970,
-      12,   10,  1971
+       2,   19,  2013,
+       2,   27,  2013,
+       3,    9,  2013,
+       3,   19,  2013
 )
 
-births <- births |>
-  mutate(birthday = make_date(year, month, day))
-births
+parts <- parts |>
+  mutate(onset = make_date(year, month, day))
+parts
 #> # A tibble: 4 × 4
-#>   month   day  year birthday  
+#>   month   day  year onset     
 #>   <dbl> <dbl> <dbl> <date>    
-#> 1     7    11  1948 1948-07-11
-#> 2     1     1  1960 1960-01-01
-#> 3    10    15  1970 1970-10-15
-#> 4    12    10  1971 1971-12-10
+#> 1     2    19  2013 2013-02-19
+#> 2     2    27  2013 2013-02-27
+#> 3     3     9  2013 2013-03-09
+#> 4     3    19  2013 2013-03-19
 ```
 
 With two-digit years, add the century yourself before combining. Adding
-1900 is only right if every date is in the 1900s:
+2000 is only right if every date is in the 2000s:
 
 ``` r
 
-tibble::tibble(month = 7, day = 11, year = 48) |>
-  mutate(birthday = make_date(year + 1900, month, day))
+tibble::tibble(month = 2, day = 19, year = 13) |>
+  mutate(onset = make_date(year + 2000, month, day))
 #> # A tibble: 1 × 4
-#>   month   day  year birthday  
+#>   month   day  year onset     
 #>   <dbl> <dbl> <dbl> <date>    
-#> 1     7    11    48 1948-07-11
+#> 1     2    19    13 2013-02-19
 ```
 
 ## Calculating with dates
 
-Subtracting dates gives the days between them. For ages, lubridate’s
-[`interval()`](https://lubridate.tidyverse.org/reference/interval.html)
-and `%/%` count whole years correctly, birthdays included. That avoids
-the error that dividing days by 365.25 makes near a birthday:
+Subtracting dates gives the days between them. The delay from onset to
+hospital admission is a standard outbreak measure:
 
 ``` r
 
-births |>
-  mutate(
-    days_to_2000 = as.numeric(ymd("2000-01-01") - birthday),
-    age_2000 = interval(birthday, ymd("2000-01-01")) %/% years(1)
-  )
-#> # A tibble: 4 × 6
-#>   month   day  year birthday   days_to_2000 age_2000
-#>   <dbl> <dbl> <dbl> <date>            <dbl>    <dbl>
-#> 1     7    11  1948 1948-07-11        18801       51
-#> 2     1     1  1960 1960-01-01        14610       40
-#> 3    10    15  1970 1970-10-15        10670       29
-#> 4    12    10  1971 1971-12-10        10249       28
+flu |>
+  mutate(delay = as.numeric(date_of_hospitalisation - date_of_onset)) |>
+  select(case_id, date_of_onset, date_of_hospitalisation, delay) |>
+  head(6)
+#> # A tibble: 6 × 4
+#>   case_id date_of_onset date_of_hospitalisation delay
+#>   <fct>   <date>        <date>                  <dbl>
+#> 1 1       2013-02-19    NA                         NA
+#> 2 2       2013-02-27    2013-03-03                  4
+#> 3 3       2013-03-09    2013-03-19                 10
+#> 4 4       2013-03-19    2013-03-27                  8
+#> 5 5       2013-03-19    2013-03-30                 11
+#> 6 6       2013-03-21    2013-03-28                  7
+```
+
+Cases with a missing date have a missing delay. For ages, lubridate’s
+[`interval()`](https://lubridate.tidyverse.org/reference/interval.html)
+and `%/%` count whole years correctly, birthdays included. That avoids
+the error that dividing days by 365.25 makes near a birthday. A patient
+born on 11 July 1948 who fell ill on 19 February 2013 was 64:
+
+``` r
+
+interval(ymd("1948-07-11"), ymd("2013-02-19")) %/% years(1)
+#> [1] 64
 ```
 
 ## Parts of a date
 
 ``` r
 
-births |>
-  mutate(m = month(birthday), d = day(birthday), y = year(birthday),
-         weekday = wday(birthday, label = TRUE))
-#> # A tibble: 4 × 8
-#>   month   day  year birthday       m     d     y weekday
-#>   <dbl> <dbl> <dbl> <date>     <dbl> <int> <dbl> <ord>  
-#> 1     7    11  1948 1948-07-11     7    11  1948 Sun    
-#> 2     1     1  1960 1960-01-01     1     1  1960 Fri    
-#> 3    10    15  1970 1970-10-15    10    15  1970 Thu    
-#> 4    12    10  1971 1971-12-10    12    10  1971 Fri
+flu |>
+  filter(!is.na(date_of_onset)) |>
+  mutate(m = month(date_of_onset), d = day(date_of_onset),
+         y = year(date_of_onset),
+         weekday = wday(date_of_onset, label = TRUE)) |>
+  select(case_id, date_of_onset, m, d, y, weekday) |>
+  head(4)
+#> # A tibble: 4 × 6
+#>   case_id date_of_onset     m     d     y weekday
+#>   <fct>   <date>        <dbl> <int> <dbl> <ord>  
+#> 1 1       2013-02-19        2    19  2013 Tue    
+#> 2 2       2013-02-27        2    27  2013 Wed    
+#> 3 3       2013-03-09        3     9  2013 Sat    
+#> 4 4       2013-03-19        3    19  2013 Tue
 ```
 
 [`wday()`](https://lubridate.tidyverse.org/reference/day.html) counts
@@ -157,21 +194,23 @@ the earliest and latest:
 
 ``` r
 
-summ(births, birthday)
-#> -----------------------------------------
-#> Variable | Obs  Mean  Std. dev.  Min  Max
-#> -----------------------------------------
-#> birthday |   0                           
-#> -----------------------------------------
-list_obs(births, birthday)
-#> +--------------
-#> |   |   birthday
-#> +--------------
-#> | 1 | 1948-07-11
-#> | 2 | 1960-01-01
-#> | 3 | 1970-10-15
-#> | 4 | 1971-12-10
-#> +--------------
+summ(flu, date_of_onset, date_of_hospitalisation)
+#> ---------------------------------------------
+#>     Variable | Obs  Mean  Std. dev.  Min  Max
+#> ---------------------------------------------
+#> date_of_on~t |   0                           
+#> date_of_ho~n |   0                           
+#> ---------------------------------------------
+list_obs(flu, case_id, date_of_onset, rows = 1:5)
+#> +-----------------------
+#> |   | case_id    date_o~t
+#> +-----------------------
+#> | 1 |       1  2013-02-19
+#> | 2 |       2  2013-02-27
+#> | 3 |       3  2013-03-09
+#> | 4 |       4  2013-03-19
+#> | 5 |       5  2013-03-19
+#> +-----------------------
 ```
 
 ## Quick reference
@@ -184,4 +223,5 @@ list_obs(births, birthday)
 | `format d %d` | not needed |
 | `month(d)`, `day(d)`, `year(d)` | `month(d)`, `day(d)`, `year(d)` |
 | `dow(d)` | `wday(d) - 1`, or `wday(d, label = TRUE)` |
-| `(mdy(1,1,2000) - d) / 365.25` | `interval(d, ymd("2000-01-01")) %/% years(1)` |
+| `hosp - onset` | `date_of_hospitalisation - date_of_onset` |
+| `(mdy(2,19,2013) - d) / 365.25` | `interval(d, ymd("2013-02-19")) %/% years(1)` |

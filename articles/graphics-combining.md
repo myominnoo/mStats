@@ -2,7 +2,8 @@
 
 Panels by group, several layers in one plot, and several plots side by
 side. This follows UCLA OARC’s module [Combining twoway
-scatterplots](https://stats.oarc.ucla.edu/stata/modules/graph8/twoway-scatter-combine/).
+scatterplots](https://stats.oarc.ucla.edu/stata/modules/graph8/twoway-scatter-combine/),
+using the `births` data of the Epi package.
 
 ``` r
 
@@ -10,13 +11,18 @@ library(mStats)
 library(dplyr)
 library(ggplot2)
 
-hsb2 <- haven::read_dta("https://stats.oarc.ucla.edu/stat/stata/notes/hsb2.dta") |>
-  mutate(gender = haven::as_factor(female), ses = haven::as_factor(ses))
+data(births, package = "Epi")
+births <- births |>
+  filter(!is.na(gestwks)) |>
+  mutate(
+    sex = factor(sex, levels = 1:2, labels = c("Male", "Female")),
+    hyp = factor(hyp, levels = 0:1, labels = c("Normotensive", "Hypertensive"))
+  )
 ```
 
 ## A panel for each group
 
-Stata’s `by(female)` becomes
+Stata’s `by(sex)` becomes
 [`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html).
 Two grouping variables in a grid use
 [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html),
@@ -24,16 +30,16 @@ rows first:
 
 ``` r
 
-scores <- ggplot(hsb2, aes(write, read)) + geom_point()
+base <- ggplot(births, aes(gestwks, bweight)) + geom_point()
 
-scores + facet_wrap(vars(gender))
+base + facet_wrap(vars(sex))
 ```
 
 ![](graphics-combining_files/figure-html/facets-1.png)
 
 ``` r
 
-scores + facet_grid(rows = vars(gender), cols = vars(ses))
+base + facet_grid(rows = vars(sex), cols = vars(hyp))
 ```
 
 ![](graphics-combining_files/figure-html/facets-2.png)
@@ -44,27 +50,30 @@ Each layer is added with `+`. Facets apply to every layer:
 
 ``` r
 
-scores +
+base +
   geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
-  facet_grid(rows = vars(ses), cols = vars(gender)) +
-  labs(y = "Reading score")
+  facet_grid(rows = vars(hyp), cols = vars(sex)) +
+  labs(y = "Birth weight (g)")
 ```
 
 ![](graphics-combining_files/figure-html/fit-1.png)
 
-To see how much one student moves the line, fit it with and without
-them. Each layer can take its own data:
+To see how much one baby moves the line, fit it with and without them.
+Here the baby with the shortest gestation among girls of hypertensive
+mothers is set aside. Each layer can take its own data:
 
 ``` r
 
-group <- filter(hsb2, gender == "female", ses == "high")
+group <- filter(births, sex == "Female", hyp == "Hypertensive")
+short <- group$id[which.min(group$gestwks)]
 
-ggplot(group, aes(write, read)) +
+ggplot(group, aes(gestwks, bweight)) +
   geom_point() +
   geom_text(aes(label = id), vjust = -0.7, size = 3) +
-  geom_smooth(aes(colour = "All students"), method = "lm",
+  geom_smooth(aes(colour = "All babies"), method = "lm",
               formula = y ~ x, se = FALSE) +
-  geom_smooth(aes(colour = "Without student 51"), data = filter(group, id != 51),
+  geom_smooth(aes(colour = paste("Without baby", short)),
+              data = filter(group, id != short),
               method = "lm", formula = y ~ x, se = FALSE) +
   labs(colour = NULL)
 ```
@@ -74,16 +83,17 @@ ggplot(group, aes(write, read)) +
 ## Two outcomes in one plot
 
 In Stata you add a `scatter` for each variable. The tidy way is to
-reshape the two scores into one column, with a second column naming the
-subject. Then a single `colour` mapping colours the points, the lines
-and the legend together:
+reshape the two variables into one column, with a second column naming
+which is which. Then a single `colour` mapping colours the points, the
+lines and the legend together. Here, gestation and maternal age are both
+plotted against birth weight:
 
 ``` r
 
-hsb2 |>
-  tidyr::pivot_longer(c(read, math), names_to = "subject",
-                      values_to = "score") |>
-  ggplot(aes(write, score, colour = subject)) +
+births |>
+  tidyr::pivot_longer(c(gestwks, matage), names_to = "measure",
+                      values_to = "value") |>
+  ggplot(aes(bweight, value, colour = measure)) +
   geom_point(alpha = 0.5) +
   geom_smooth(method = "lm", formula = y ~ x, se = FALSE)
 ```
@@ -92,16 +102,16 @@ hsb2 |>
 
 ## One variable, two groups
 
-Stata’s `separate write, by(female)` splits a variable in two so each
-can be plotted. In ggplot2, mapping `colour` to the group does the same
-with no new variables:
+Stata’s `separate bweight, by(sex)` splits a variable in two so each can
+be plotted. In ggplot2, mapping `colour` to the group does the same with
+no new variables:
 
 ``` r
 
-ggplot(hsb2, aes(read, write, colour = gender)) +
+ggplot(births, aes(gestwks, bweight, colour = sex)) +
   geom_point() +
   geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
-  labs(y = "Writing score", colour = NULL)
+  labs(y = "Birth weight (g)", colour = NULL)
 ```
 
 ![](graphics-combining_files/figure-html/groups-1.png)
@@ -109,12 +119,12 @@ ggplot(hsb2, aes(read, write, colour = gender)) +
 ## Several plots on one page
 
 `graph combine` puts finished graphs side by side. Here is a regression
-of reading on writing, then two diagnostic plots built from it:
+of birth weight on gestation, then two diagnostic plots built from it:
 
 ``` r
 
-fit <- regress(hsb2, read, write)
-model <- lm(read ~ write, data = hsb2)
+fit <- regress(births, bweight, gestwks)
+model <- lm(bweight ~ gestwks, data = births)
 
 diagnostics <- tibble::tibble(fitted = fitted(model),
                               residual = resid(model),
@@ -130,7 +140,7 @@ graphics:
 ``` r
 
 plots <- list(
-  ggplot(hsb2, aes(write, read)) + geom_point() +
+  ggplot(births, aes(gestwks, bweight)) + geom_point() +
     geom_smooth(method = "lm", formula = y ~ x),
   ggplot(diagnostics, aes(fitted, residual)) + geom_point() +
     geom_hline(yintercept = 0),
@@ -151,10 +161,10 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 
 | Stata | ggplot2 |
 |----|----|
-| `..., by(female)` | `+ facet_wrap(vars(female))` |
-| `..., by(ses female)` | `+ facet_grid(rows = vars(ses), cols = vars(female))` |
+| `..., by(sex)` | `+ facet_wrap(vars(sex))` |
+| `..., by(hyp sex)` | `+ facet_grid(rows = vars(hyp), cols = vars(sex))` |
 | `(scatter y x) (lfit y x)` | `geom_point() + geom_smooth(method = "lm")` |
-| `(scatter read write) (scatter math write)` | reshape long, then `aes(colour = subject)` |
-| `separate write, by(female)` | `aes(colour = female)` |
+| `(scatter gestwks bweight) (scatter matage bweight)` | reshape long, then `aes(colour = subject)` |
+| `separate bweight, by(sex)` | `aes(colour = sex)` |
 | `legend(order(...) label(...))` | `labs(colour = ...)`, `scale_colour_*()` |
 | `graph combine a b c` | `patchwork::wrap_plots(a, b, c)` |

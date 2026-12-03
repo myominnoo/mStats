@@ -103,104 +103,132 @@
 <code>foreach</code> loops. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/working-across-variables-using-foreach/" class="external-link">Working
 across variables using foreach</a>. In R you rarely need a loop for
 this.</p>
+<p>The data are the <code>Indometh</code> study in base R: six
+volunteers were given an injection of indomethacin, and the drug’s
+concentration in their blood (mcg/ml) was measured at eleven times after
+the dose, from 15 minutes to eight hours. One row per volunteer and one
+column per sample is the wide layout the UCLA module starts from.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">income</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">famid</span>, <span class="op">~</span><span class="va">inc1</span>, <span class="op">~</span><span class="va">inc2</span>, <span class="op">~</span><span class="va">inc3</span>, <span class="op">~</span><span class="va">inc4</span>, <span class="op">~</span><span class="va">inc5</span>, <span class="op">~</span><span class="va">inc6</span>, <span class="op">~</span><span class="va">inc7</span>, <span class="op">~</span><span class="va">inc8</span>, <span class="op">~</span><span class="va">inc9</span>, <span class="op">~</span><span class="va">inc10</span>, <span class="op">~</span><span class="va">inc11</span>, <span class="op">~</span><span class="va">inc12</span>,</span>
-<span>       <span class="fl">1</span>,  <span class="fl">3281</span>,  <span class="fl">3413</span>,  <span class="fl">3114</span>,  <span class="fl">2500</span>,  <span class="fl">2700</span>,  <span class="fl">3500</span>,  <span class="fl">3114</span>,  <span class="fl">3319</span>,  <span class="fl">3514</span>,   <span class="fl">1282</span>,   <span class="fl">2434</span>,   <span class="fl">2818</span>,</span>
-<span>       <span class="fl">2</span>,  <span class="fl">4042</span>,  <span class="fl">3084</span>,  <span class="fl">3108</span>,  <span class="fl">3150</span>,  <span class="fl">3800</span>,  <span class="fl">3100</span>,  <span class="fl">1531</span>,  <span class="fl">2914</span>,  <span class="fl">3819</span>,   <span class="fl">4124</span>,   <span class="fl">4274</span>,   <span class="fl">4471</span>,</span>
-<span>       <span class="fl">3</span>,  <span class="fl">6015</span>,  <span class="fl">6123</span>,  <span class="fl">6113</span>,  <span class="fl">6100</span>,  <span class="fl">6100</span>,  <span class="fl">6200</span>,  <span class="fl">6186</span>,  <span class="fl">6132</span>,  <span class="fl">3123</span>,   <span class="fl">4231</span>,   <span class="fl">6039</span>,   <span class="fl">6215</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">times</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1</span>, <span class="fl">1.25</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">8</span><span class="op">)</span>  <span class="co"># hours after the dose</span></span>
+<span></span>
+<span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">Indometh</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Subject <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">Subject</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>         sample <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">times</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">sample</span>, names_prefix <span class="op">=</span> <span class="st">"conc"</span>, values_from <span class="op">=</span> <span class="va">conc</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">drug</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 12</span></span></span>
+<span><span class="co">#&gt;   Subject conc1 conc2 conc3 conc4 conc5 conc6 conc7 conc8 conc9 conc10 conc11</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>       1  1.5   0.94  0.78  0.48  0.37  0.19  0.12  0.11  0.08   0.07   0.05</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>       2  2.03  1.63  0.71  0.7   0.64  0.36  0.32  0.2   0.25   0.12   0.08</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>       3  2.72  1.49  1.16  0.8   0.8   0.39  0.22  0.12  0.11   0.08   0.08</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4  1.85  1.39  1.02  0.89  0.59  0.4   0.16  0.11  0.1    0.07   0.07</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5  2.05  1.04  0.81  0.39  0.3   0.23  0.13  0.11  0.08   0.1    0.06</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6  2.31  1.44  1.03  0.84  0.64  0.42  0.24  0.17  0.13   0.1    0.09</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="the-same-calculation-on-every-column-across">The same calculation on every column: <code>across()</code><a class="anchor" aria-label="anchor" href="#the-same-calculation-on-every-column-across"></a>
 </h2>
 <p><code><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across()</a></code> applies a function to every column you pick,
 inside <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code> or <code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise()</a></code>.
 <code>.names</code> sets the new names; <code>{.col}</code> is the old
-name:</p>
+name. Drug concentrations are usually analysed on the log scale:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">income</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="va">inc1</span><span class="op">:</span><span class="va">inc12</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span> <span class="op">*</span> <span class="fl">0.10</span>, .names <span class="op">=</span> <span class="st">"tax{.col}"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">famid</span>, <span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"taxinc"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 13</span></span></span>
-<span><span class="co">#&gt;   famid taxinc1 taxinc2 taxinc3 taxinc4 taxinc5 taxinc6 taxinc7 taxinc8 taxinc9</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    328.    341.    311.     250     270     350    311.    332.    351.</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2    404.    308.    311.     315     380     310    153.    291.    382.</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3    602.    612.    611.     610     610     620    619.    613.    312.</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 3 more variables: taxinc10 &lt;dbl&gt;, taxinc11 &lt;dbl&gt;, taxinc12 &lt;dbl&gt;</span></span></span></code></pre></div>
-<p>The twelve <code>generate</code> lines, or the <code>foreach</code>
-loop, become one line, and the column range works as Stata’s
-<code>inc1-inc12</code> does.</p>
+<code class="sourceCode R"><span><span class="va">drug</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="va">conc1</span><span class="op">:</span><span class="va">conc11</span>, <span class="va">log</span>, .names <span class="op">=</span> <span class="st">"log_{.col}"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Subject</span>, <span class="va">log_conc1</span><span class="op">:</span><span class="va">log_conc4</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
+<span><span class="co">#&gt;   Subject log_conc1 log_conc2 log_conc3 log_conc4</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>       1     0.405   -<span style="color: #BB0000;">0.061</span><span style="color: #BB0000; text-decoration: underline;">9</span>   -<span style="color: #BB0000;">0.248</span>     -<span style="color: #BB0000;">0.734</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>       2     0.708    0.489    -<span style="color: #BB0000;">0.342</span>     -<span style="color: #BB0000;">0.357</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>       3     1.00     0.399     0.148     -<span style="color: #BB0000;">0.223</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4     0.615    0.329     0.019<span style="text-decoration: underline;">8</span>    -<span style="color: #BB0000;">0.117</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5     0.718    0.039<span style="text-decoration: underline;">2</span>   -<span style="color: #BB0000;">0.211</span>     -<span style="color: #BB0000;">0.942</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6     0.837    0.365     0.029<span style="text-decoration: underline;">6</span>    -<span style="color: #BB0000;">0.174</span></span></span></code></pre></div>
+<p>Eleven <code>generate</code> lines, or the <code>foreach</code> loop,
+become one line, and the column range works as Stata’s
+<code>conc1-conc11</code> does.</p>
 </div>
 <div class="section level2">
 <h2 id="calculations-that-combine-columns-go-long-first">Calculations that combine columns: go long first<a class="anchor" aria-label="anchor" href="#calculations-that-combine-columns-go-long-first"></a>
 </h2>
-<p>Quarterly totals mean adding months 1 to 3, 4 to 6, and so on.
-Working out the month numbers by hand, as the <code>foreach</code>
-version does, is error-prone. Instead, reshape so each month is a row;
-then the quarter is a simple calculation and the sum is a grouped
-summary:</p>
+<p>Averaging the early, middle and late samples means adding columns 1
+to 4, 5 to 8 and 9 to 11. Working out the sample numbers by hand, as the
+<code>foreach</code> version does, is error-prone. Instead, reshape so
+each sample is a row; then the phase is a simple calculation and the
+mean is a grouped summary:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">monthly</span> <span class="op">&lt;-</span> <span class="va">income</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">inc1</span><span class="op">:</span><span class="va">inc12</span>, names_to <span class="op">=</span> <span class="st">"month"</span>, names_prefix <span class="op">=</span> <span class="st">"inc"</span>,</span>
-<span>               names_transform <span class="op">=</span> <span class="va">as.integer</span>, values_to <span class="op">=</span> <span class="st">"inc"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">long</span> <span class="op">&lt;-</span> <span class="va">drug</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">conc1</span><span class="op">:</span><span class="va">conc11</span>, names_to <span class="op">=</span> <span class="st">"sample"</span>, names_prefix <span class="op">=</span> <span class="st">"conc"</span>,</span>
+<span>               names_transform <span class="op">=</span> <span class="va">as.integer</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">monthly</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>quarter <span class="op">=</span> <span class="op">(</span><span class="va">month</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">3</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">famid</span>, <span class="va">quarter</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>inc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">inc</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">quarter</span>, names_prefix <span class="op">=</span> <span class="st">"incqtr"</span>,</span>
-<span>              values_from <span class="op">=</span> <span class="va">inc</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
-<span><span class="co">#&gt;   famid incqtr1 incqtr2 incqtr3 incqtr4</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    <span style="text-decoration: underline;">9</span>808    <span style="text-decoration: underline;">8</span>700    <span style="text-decoration: underline;">9</span>947    <span style="text-decoration: underline;">6</span>534</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2   <span style="text-decoration: underline;">10</span>234   <span style="text-decoration: underline;">10</span>050    <span style="text-decoration: underline;">8</span>264   <span style="text-decoration: underline;">12</span>869</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3   <span style="text-decoration: underline;">18</span>251   <span style="text-decoration: underline;">18</span>400   <span style="text-decoration: underline;">15</span>441   <span style="text-decoration: underline;">16</span>485</span></span></code></pre></div>
+<span><span class="va">long</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>phase <span class="op">=</span> <span class="op">(</span><span class="va">sample</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">4</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">Subject</span>, <span class="va">phase</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>conc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">phase</span>, names_prefix <span class="op">=</span> <span class="st">"phase"</span>,</span>
+<span>              values_from <span class="op">=</span> <span class="va">conc</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 4</span></span></span>
+<span><span class="co">#&gt;   Subject phase1 phase2 phase3</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>       1  0.925  0.198 0.066<span style="text-decoration: underline;">7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>       2  1.27   0.38  0.15  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>       3  1.54   0.382 0.09  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4  1.29   0.315 0.08  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5  1.07   0.192 0.08  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6  1.40   0.368 0.107</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="comparing-each-column-with-the-one-before">Comparing each column with the one before<a class="anchor" aria-label="anchor" href="#comparing-each-column-with-the-one-before"></a>
 </h2>
-<p>Flagging months when income fell needs each month’s previous value.
-In long form, <code><a href="https://dplyr.tidyverse.org/reference/lead-lag.html" class="external-link">lag()</a></code> gives it within each family:</p>
+<p>Flagging samples where the concentration fell needs each sample’s
+previous value. In long form, <code><a href="https://dplyr.tidyverse.org/reference/lead-lag.html" class="external-link">lag()</a></code> gives it within each
+volunteer:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">monthly</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">famid</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>lowinc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">inc</span> <span class="op">&lt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/lead-lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">inc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">long</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">Subject</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>fell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">conc</span> <span class="op">&lt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/lead-lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>id_cols <span class="op">=</span> <span class="va">famid</span>, names_from <span class="op">=</span> <span class="va">month</span>, names_prefix <span class="op">=</span> <span class="st">"lowinc"</span>,</span>
-<span>              values_from <span class="op">=</span> <span class="va">lowinc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="op">-</span><span class="va">lowinc1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 12</span></span></span>
-<span><span class="co">#&gt;   famid lowinc2 lowinc3 lowinc4 lowinc5 lowinc6 lowinc7 lowinc8 lowinc9 lowinc10</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1       0       1       1       0       0       1       0       0        1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2       1       0       0       0       1       1       0       0        0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3       0       1       1       0       0       1       1       1        0</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: lowinc11 &lt;int&gt;, lowinc12 &lt;int&gt;</span></span></span></code></pre></div>
-<p>Month 1 has no previous month, so its flag is <code>NA</code> and is
-dropped. Stata’s loop needed an extra <code>replace</code> line to set 0
-rather than missing; here the comparison already gives 0 or 1.</p>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>id_cols <span class="op">=</span> <span class="va">Subject</span>, names_from <span class="op">=</span> <span class="va">sample</span>, names_prefix <span class="op">=</span> <span class="st">"fell"</span>,</span>
+<span>              values_from <span class="op">=</span> <span class="va">fell</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="op">-</span><span class="va">fell1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 11</span></span></span>
+<span><span class="co">#&gt;   Subject fell2 fell3 fell4 fell5 fell6 fell7 fell8 fell9 fell10 fell11</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>       1     1     1     1     1     1     1     1     1      1      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>       2     1     1     1     1     1     1     1     0      1      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>       3     1     1     1     0     1     1     1     1      1      0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4     1     1     1     1     1     1     1     1      1      0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5     1     1     1     1     1     1     1     1      0      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6     1     1     1     1     1     1     1     1      1      1</span></span></code></pre></div>
+<p>Sample 1 has no previous sample, so its flag is <code>NA</code> and
+is dropped. Stata’s loop needed an extra <code>replace</code> line to
+set 0 rather than missing; here the comparison already gives 0 or 1.</p>
 </div>
 <div class="section level2">
 <h2 id="summaries-across-columns-with-mstats">Summaries across columns with mStats<a class="anchor" aria-label="anchor" href="#summaries-across-columns-with-mstats"></a>
 </h2>
 <p><code><a href="../reference/egen.html">egen()</a></code>’s row functions take several columns at once:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">income</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/egen.html">egen</a></span><span class="op">(</span>year_total <span class="op">=</span> <span class="fu">rowtotal</span><span class="op">(</span><span class="va">inc1</span>, <span class="va">inc2</span>, <span class="va">inc3</span>, <span class="va">inc4</span>, <span class="va">inc5</span>, <span class="va">inc6</span>, <span class="va">inc7</span>, <span class="va">inc8</span>,</span>
-<span>                             <span class="va">inc9</span>, <span class="va">inc10</span>, <span class="va">inc11</span>, <span class="va">inc12</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">famid</span>, <span class="va">year_total</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 2</span></span></span>
-<span><span class="co">#&gt;   famid year_total</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1      <span style="text-decoration: underline;">34</span>989</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2      <span style="text-decoration: underline;">41</span>417</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3      <span style="text-decoration: underline;">68</span>577</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">drug</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/egen.html">egen</a></span><span class="op">(</span>mean_conc <span class="op">=</span> <span class="fu">rowmean</span><span class="op">(</span><span class="va">conc1</span>, <span class="va">conc2</span>, <span class="va">conc3</span>, <span class="va">conc4</span>, <span class="va">conc5</span>, <span class="va">conc6</span>, <span class="va">conc7</span>,</span>
+<span>                           <span class="va">conc8</span>, <span class="va">conc9</span>, <span class="va">conc10</span>, <span class="va">conc11</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Subject</span>, <span class="va">mean_conc</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 2</span></span></span>
+<span><span class="co">#&gt;   Subject mean_conc</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>       1     0.426</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>       2     0.64 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>       3     0.725</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>       4     0.605</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>       5     0.482</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>       6     0.674</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="when-you-do-need-a-loop">When you do need a loop<a class="anchor" aria-label="anchor" href="#when-you-do-need-a-loop"></a>
@@ -209,12 +237,12 @@ rather than missing; here the comparison already gives 0 or 1.</p>
 per outcome, loop over names with <code><a href="https://purrr.tidyverse.org/reference/map.html" class="external-link">purrr::map()</a></code> or a plain
 <code>for</code> loop:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">v</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"inc1"</span>, <span class="st">"inc6"</span>, <span class="st">"inc12"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">v</span>, <span class="st">"mean:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">income</span><span class="op">[[</span><span class="va">v</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">v</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"conc1"</span>, <span class="st">"conc6"</span>, <span class="st">"conc11"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">v</span>, <span class="st">"mean:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">drug</span><span class="op">[[</span><span class="va">v</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="co">#&gt; inc1 mean: 4446 </span></span>
-<span><span class="co">#&gt; inc6 mean: 4266.667 </span></span>
-<span><span class="co">#&gt; inc12 mean: 4501.333</span></span></code></pre></div>
+<span><span class="co">#&gt; conc1 mean: 2.076667 </span></span>
+<span><span class="co">#&gt; conc6 mean: 0.3316667 </span></span>
+<span><span class="co">#&gt; conc11 mean: 0.07166667</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>
@@ -231,27 +259,27 @@ per outcome, loop over names with <code><a href="https://purrr.tidyverse.org/ref
 <tbody>
 <tr class="odd">
 <td>
-<code>foreach v of varlist inc1-inc12 { gen tax</code>v’ =
-<code>v' * .1 }</code>
+<code>foreach v of varlist conc1-conc11 { gen log</code>v’ =
+ln(<code>v') }</code>
 </td>
-<td><code>mutate(across(inc1:inc12, \(x) x * .1, .names = "tax{.col}"))</code></td>
+<td><code>mutate(across(conc1:conc11, log, .names = "log_{.col}"))</code></td>
 </tr>
 <tr class="even">
-<td><code>foreach q of numlist 1/4 { ... }</code></td>
+<td><code>foreach q of numlist 1/3 { ... }</code></td>
 <td>reshape long, compute, <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by()</a></code> +
 <code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise()</a></code>
 </td>
 </tr>
 <tr class="odd">
 <td>
-<code>inc</code>curmon’ &lt; inc<code>lastmon'</code>
+<code>conc</code>cur’ &lt; conc<code>last'</code>
 </td>
 <td>
-<code>inc &lt; lag(inc)</code> in long form</td>
+<code>conc &lt; lag(conc)</code> in long form</td>
 </tr>
 <tr class="even">
-<td><code>forvalues i = 1/12 { ... }</code></td>
-<td><code>for (i in 1:12) { ... }</code></td>
+<td><code>forvalues i = 1/11 { ... }</code></td>
+<td><code>for (i in 1:11) { ... }</code></td>
 </tr>
 </tbody>
 </table>

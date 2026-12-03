@@ -7,37 +7,42 @@ and pipe the result into the command. This vignette covers the ideas in
 UCLA OARC’s module [Using if with Stata
 commands](https://stats.oarc.ucla.edu/stata/modules/using-if-with-stata-commands/).
 
+The examples use the `births` data of the Epi package: 500 singleton
+births, ten of them with no recorded gestation.
+
 ``` r
 
 library(mStats)
 library(dplyr)
 
-auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta") |>
-  select(make, price, mpg, rep78, foreign)
+data(births, package = "Epi")
+births <- births |>
+  select(id, bweight, gestwks, matage, hyp, sex) |>
+  mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
 
 ## Filter, then run the command
 
-`tabulate rep78 foreign if rep78 >= 4` becomes a filter, then
+`tabulate hyp sex if gestwks >= 37` becomes a filter, then
 [`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html) for
 the column variable, then
 [`tab()`](https://myominnoo.github.io/mStats/reference/tab.md):
 
 ``` r
 
-auto |>
-  filter(rep78 >= 4) |>
-  group_by(foreign) |>
-  tab(rep78)
-#> Columns: foreign
-#> --------------------------------
-#> rep78 | Domestic  Foreign  Total
-#> --------------------------------
-#>     4 |        9        9     18
-#>     5 |        2        9     11
-#> --------------------------------
-#> Total |       11       18     29
-#> --------------------------------
+births |>
+  filter(gestwks >= 37) |>
+  group_by(sex) |>
+  tab(hyp)
+#> Columns: sex
+#> ---------------------------
+#>   hyp | Male  Female  Total
+#> ---------------------------
+#>     0 |  193     182    375
+#>     1 |   32      20     52
+#> ---------------------------
+#> Total |  225     202    427
+#> ---------------------------
 ```
 
 Options work as usual. This adds column percentages and drops the
@@ -45,19 +50,19 @@ counts:
 
 ``` r
 
-auto |>
-  filter(rep78 >= 4) |>
-  group_by(foreign) |>
-  tab(rep78, col = TRUE, nofreq = TRUE)
-#> Columns: foreign
-#> ---------------------------------
-#> rep78 | Domestic  Foreign   Total
-#> ---------------------------------
-#>     4 |    81.82    50.00   62.07
-#>     5 |    18.18    50.00   37.93
-#> ---------------------------------
-#> Total |   100.00   100.00  100.00
-#> ---------------------------------
+births |>
+  filter(gestwks >= 37) |>
+  group_by(sex) |>
+  tab(hyp, col = TRUE, nofreq = TRUE)
+#> Columns: sex
+#> ------------------------------
+#>   hyp |   Male  Female   Total
+#> ------------------------------
+#>     0 |  85.78   90.10   87.82
+#>     1 |  14.22    9.90   12.18
+#> ------------------------------
+#> Total | 100.00  100.00  100.00
+#> ------------------------------
 ```
 
 Because the filter is its own step, you can name a subset once and reuse
@@ -65,24 +70,24 @@ it:
 
 ``` r
 
-reliable <- auto |> filter(rep78 >= 4)
+term <- births |> filter(gestwks >= 37)
 
-reliable |> summ(price, mpg)
-#> ------------------------------------------------
-#> Variable | Obs      Mean  Std. dev.   Min    Max
-#> ------------------------------------------------
-#>    price |  29  6011.379   2055.312  3748  11995
-#>      mpg |  29  23.82759   7.066364    14     41
-#> ------------------------------------------------
-reliable |> count_obs()
-#>   29
+term |> summ(bweight, matage)
+#> -----------------------------------------------
+#> Variable | Obs      Mean  Std. dev.   Min   Max
+#> -----------------------------------------------
+#>  bweight | 427      3281   482.0946  1546  4553
+#>   matage | 427  34.07963    3.88185    23    43
+#> -----------------------------------------------
+term |> count_obs()
+#>   427
 ```
 
 ## Missing values: the main difference from Stata
 
 Stata treats a missing value as larger than any number. So in Stata,
-`list if rep78 >= 4` also lists the five cars with no repair record, and
-you have to add `& !missing(rep78)` to leave them out.
+`list if gestwks >= 37` also lists the ten babies with no recorded
+gestation, and you have to add `& !missing(gestwks)` to leave them out.
 
 R works the other way. A comparison with `NA` gives `NA`, and
 [`filter()`](https://dplyr.tidyverse.org/reference/filter.html) keeps
@@ -91,27 +96,27 @@ their own:
 
 ``` r
 
-auto |>
-  filter(rep78 >= 4) |>
+births |>
+  filter(gestwks >= 37) |>
   count_obs()
-#>   29
+#>   427
 ```
 
-That gives 29 cars, the answer Stata only gets with `!missing(rep78)`.
+That is the answer Stata only gets with `!missing(gestwks)`.
 
 When you do want the missing rows, ask for them explicitly:
 
 ``` r
 
-auto |>
-  filter(rep78 >= 4 | is.na(rep78)) |>
+births |>
+  filter(gestwks >= 37 | is.na(gestwks)) |>
   count_obs()
-#>   34
+#>   437
 ```
 
 One case still needs care. `!=` also returns `NA` for missing values, so
-`filter(rep78 != 3)` leaves out cars with no record. Add
-`| is.na(rep78)` if they belong in the result.
+`filter(gestwks != 40)` leaves out babies with no recorded gestation.
+Add `| is.na(gestwks)` if they belong in the result.
 
 ## Combining conditions
 
@@ -122,71 +127,79 @@ accepts several conditions separated by commas, which are combined with
 
 ``` r
 
-auto |>
-  filter(rep78 == 1 | rep78 == 2) |>
-  summ(price)
-#> --------------------------------------------
-#> Variable | Obs  Mean  Std. dev.   Min    Max
-#> --------------------------------------------
-#>    price |  10  5687   3216.375  3667  14500
-#> --------------------------------------------
+births |>
+  filter(matage < 20 | matage > 40) |>
+  summ(bweight)
+#> ----------------------------------------------
+#> Variable | Obs     Mean  Std. dev.   Min   Max
+#> ----------------------------------------------
+#>  bweight |  12  3097.75   640.5431  1741  4057
+#> ----------------------------------------------
 ```
 
 For a list of values, `%in%` is shorter and clearer than a chain of `|`:
 
 ``` r
 
-auto |>
-  filter(rep78 %in% 3:5) |>
-  summ(price)
-#> ------------------------------------------------
-#> Variable | Obs      Mean  Std. dev.   Min    Max
-#> ------------------------------------------------
-#>    price |  59  6223.847   2880.454  3291  15906
-#> ------------------------------------------------
+births |>
+  filter(round(gestwks) %in% 38:40) |>
+  summ(bweight)
+#> -----------------------------------------------
+#> Variable | Obs      Mean  Std. dev.   Min   Max
+#> -----------------------------------------------
+#>  bweight | 321  3256.174     479.17  1546  4553
+#> -----------------------------------------------
 ```
 
-Stata’s `inrange(rep78, 3, 5)` is
+Stata’s `inrange(matage, 25, 35)` is
 [`dplyr::between()`](https://dplyr.tidyverse.org/reference/between.html):
 
 ``` r
 
-auto |>
-  filter(between(rep78, 3, 5)) |>
-  summ(price)
-#> ------------------------------------------------
-#> Variable | Obs      Mean  Std. dev.   Min    Max
-#> ------------------------------------------------
-#>    price |  59  6223.847   2880.454  3291  15906
-#> ------------------------------------------------
+births |>
+  filter(between(matage, 25, 35)) |>
+  summ(bweight)
+#> ----------------------------------------------
+#> Variable | Obs      Mean  Std. dev.  Min   Max
+#> ----------------------------------------------
+#>  bweight | 312  3121.125   657.5355  628  4553
+#> ----------------------------------------------
 ```
 
-All three give the same 59 cars. Commas combine conditions with “and”:
+Commas combine conditions with “and”:
 
 ``` r
 
-auto |>
-  filter(foreign == 1, price < 6000) |>
-  list_obs(make, price, mpg)
-#> +-------------------------------
-#> |    |           make  price  mpg
-#> +-------------------------------
-#> |  1 |     Datsun 210   4589   35
-#> |  2 |     Datsun 510   5079   24
-#> |  3 |    Fiat Strada   4296   21
-#> |  4 |   Honda Accord   5799   25
-#> |  5 |    Honda Civic   4499   28
-#> +-------------------------------
-#> |  6 |      Mazda GLC   3995   30
-#> |  7 | Renault Le Car   3895   26
-#> |  8 |         Subaru   3798   35
-#> |  9 |  Toyota Celica   5899   18
-#> | 10 | Toyota Corolla   3748   31
-#> +-------------------------------
-#> | 11 |  Toyota Corona   5719   18
-#> | 12 |      VW Diesel   5397   41
-#> | 13 |      VW Rabbit   4697   25
-#> +-------------------------------
+births |>
+  filter(hyp == 1, bweight < 2500) |>
+  list_obs(id, bweight, gestwks, matage)
+#> +----------------------------------
+#> |    |  id  bweight  gestwks  matage
+#> +----------------------------------
+#> |  1 |  61     2002    36.48      37
+#> |  2 |  62     2213    37.68      39
+#> |  3 |  69     1946    37.89      33
+#> |  4 |  93     2418    36.37      35
+#> |  5 | 118     2092    37.96      31
+#> +----------------------------------
+#> |  6 | 123     1663    35.14      37
+#> |  7 | 162     2428    37.22      37
+#> |  8 | 165     1999    36.85      39
+#> |  9 | 181     1019    28.04      31
+#> | 10 | 214      708    27.33      27
+#> +----------------------------------
+#> | 11 | 221     2404    36.94      40
+#> | 12 | 226      981    27.99      29
+#> | 13 | 253      693    30.71      34
+#> | 14 | 262     1570    34.02      28
+#> | 15 | 272     2090    37.22      31
+#> +----------------------------------
+#> | 16 | 313     1595    30.52      33
+#> | 17 | 370     1541    32.53      31
+#> | 18 | 381     1824        .      33
+#> | 19 | 429     1874    34.19      30
+#> | 20 | 439     1324    31.29      25
+#> +----------------------------------
 ```
 
 ## Summaries for each subset
@@ -196,45 +209,24 @@ rather than writing one filter per level:
 
 ``` r
 
-auto |>
-  filter(!is.na(rep78)) |>
-  group_by(rep78) |>
-  summ(price)
+births |>
+  filter(!is.na(gestwks)) |>
+  group_by(sex) |>
+  summ(bweight)
 #> 
-#> -> rep78 = 1
-#> ---------------------------------------------
-#> Variable | Obs    Mean  Std. dev.   Min   Max
-#> ---------------------------------------------
-#>    price |   2  4564.5   522.5519  4195  4934
-#> ---------------------------------------------
+#> -> sex = Male
+#> ----------------------------------------------
+#> Variable | Obs      Mean  Std. dev.  Min   Max
+#> ----------------------------------------------
+#>  bweight | 256  3235.352   635.4645  693  4553
+#> ----------------------------------------------
 #> 
-#> -> rep78 = 2
-#> ------------------------------------------------
-#> Variable | Obs      Mean  Std. dev.   Min    Max
-#> ------------------------------------------------
-#>    price |   8  5967.625   3579.357  3667  14500
-#> ------------------------------------------------
-#> 
-#> -> rep78 = 3
-#> ------------------------------------------------
-#> Variable | Obs      Mean  Std. dev.   Min    Max
-#> ------------------------------------------------
-#>    price |  30  6429.233    3525.14  3291  15906
-#> ------------------------------------------------
-#> 
-#> -> rep78 = 4
-#> ---------------------------------------------
-#> Variable | Obs    Mean  Std. dev.   Min   Max
-#> ---------------------------------------------
-#>    price |  18  6071.5   1709.608  3829  9735
-#> ---------------------------------------------
-#> 
-#> -> rep78 = 5
-#> --------------------------------------------
-#> Variable | Obs  Mean  Std. dev.   Min    Max
-#> --------------------------------------------
-#>    price |  11  5913   2615.763  3748  11995
-#> --------------------------------------------
+#> -> sex = Female
+#> ----------------------------------------------
+#> Variable | Obs      Mean  Std. dev.  Min   Max
+#> ----------------------------------------------
+#>  bweight | 234  3031.509   629.2233  628  4300
+#> ----------------------------------------------
 ```
 
 ## Taking a random sample
@@ -247,26 +239,26 @@ and set the seed first so the result can be reproduced:
 
 set.seed(2026)
 
-auto |>
+births |>
   slice_sample(prop = 0.25) |>
-  summ(price, mpg)
-#> ------------------------------------------------
-#> Variable | Obs      Mean  Std. dev.   Min    Max
-#> ------------------------------------------------
-#>    price |  18  5561.944   2520.005  3291  14500
-#>      mpg |  18  20.61111   3.987316    14     28
-#> ------------------------------------------------
+  summ(bweight, matage)
+#> ----------------------------------------------
+#> Variable | Obs     Mean  Std. dev.   Min   Max
+#> ----------------------------------------------
+#>  bweight | 125  3169.52   606.4461  1324  4516
+#>   matage | 125   33.616   4.157744    23    41
+#> ----------------------------------------------
 ```
 
 ## Quick reference
 
-| Stata                       | R with mStats                              |
-|-----------------------------|--------------------------------------------|
-| `cmd if x >= 4`             | `data \|> filter(x >= 4) \|> cmd()`        |
-| `if x >= 4 & !missing(x)`   | `filter(x >= 4)` (missing values drop out) |
-| `if x >= 4` keeping missing | `filter(x >= 4 \| is.na(x))`               |
-| `if x == 1 \| x == 2`       | `filter(x %in% c(1, 2))`                   |
-| `if inrange(x, 3, 5)`       | `filter(between(x, 3, 5))`                 |
-| `if a == 1 & b < 6000`      | `filter(a == 1, b < 6000)`                 |
-| `by x: cmd`                 | `data \|> group_by(x) \|> cmd()`           |
-| `sample 25`                 | `slice_sample(prop = 0.25)`                |
+| Stata                        | R with mStats                               |
+|------------------------------|---------------------------------------------|
+| `cmd if x >= 37`             | `data \|> filter(x >= 37) \|> cmd()`        |
+| `if x >= 37 & !missing(x)`   | `filter(x >= 37)` (missing values drop out) |
+| `if x >= 37` keeping missing | `filter(x >= 37 \| is.na(x))`               |
+| `if x == 1 \| x == 2`        | `filter(x %in% c(1, 2))`                    |
+| `if inrange(x, 25, 35)`      | `filter(between(x, 25, 35))`                |
+| `if a == 1 & b < 2500`       | `filter(a == 1, b < 2500)`                  |
+| `by x: cmd`                  | `data \|> group_by(x) \|> cmd()`            |
+| `sample 25`                  | `slice_sample(prop = 0.25)`                 |

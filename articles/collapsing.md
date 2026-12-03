@@ -4,23 +4,19 @@ Turning one row per person into one row per group, as Stata’s `collapse`
 does. This follows UCLA OARC’s module [Collapsing data across
 observations](https://stats.oarc.ucla.edu/stata/modules/collapsing-data-across-observations/).
 
+The data are `births` from the Epi package: 500 singleton births in a
+London hospital, with birth weight, weeks of gestation, maternal age and
+maternal hypertension. Ten babies have no gestation recorded, which
+matters when averaging.
+
 ``` r
 
 library(mStats)
 library(dplyr)
 
-kids <- tibble::tribble(
-  ~famid, ~kidname, ~birth, ~age, ~wt, ~sex,
-       1,   "Beth",      1,    9,  60,  "f",
-       1,    "Bob",      2,    6,  40,  "m",
-       1,   "Barb",      3,    3,  20,  "f",
-       2,   "Andy",      1,    8,  80,  "m",
-       2,     "Al",      2,    6,  50,  "m",
-       2,    "Ann",      3,    2,  20,  "f",
-       3,   "Pete",      1,    6,  60,  "m",
-       3,    "Pam",      2,    4,  40,  "f",
-       3,   "Phil",      3,    2,  20,  "m"
-)
+data(births, package = "Epi")
+births <- births |>
+  mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
 
 ## With dplyr: `group_by()` and `summarise()`
@@ -30,60 +26,76 @@ a column, and you get one row per group:
 
 ``` r
 
-kids |>
-  summarise(avgage = mean(age))
-#> # A tibble: 1 × 1
-#>   avgage
-#>    <dbl>
-#> 1   5.11
+births |>
+  summarise(avgwt = mean(bweight))
+#>      avgwt
+#> 1 3136.884
 
-kids |>
-  group_by(famid) |>
+births |>
+  group_by(sex) |>
   summarise(
-    avgage = mean(age),
-    avgwt = mean(wt),
-    numkids = n(),
-    girls = sum(sex == "f"),
-    boys = sum(sex == "m")
+    avgwt = mean(bweight),
+    avgage = mean(matage),
+    babies = n(),
+    hypertensive = sum(hyp),
+    preterm = sum(preterm, na.rm = TRUE)
   )
-#> # A tibble: 3 × 6
-#>   famid avgage avgwt numkids girls  boys
-#>   <dbl>  <dbl> <dbl>   <int> <int> <int>
-#> 1     1   6       40       3     2     1
-#> 2     2   5.33    50       3     1     2
-#> 3     3   4       40       3     1     2
+#> # A tibble: 2 × 6
+#>   sex    avgwt avgage babies hypertensive preterm
+#>   <fct>  <dbl>  <dbl>  <int>        <dbl>   <dbl>
+#> 1 Male   3230.   34.2    264           43      31
+#> 2 Female 3033.   33.9    236           29      32
 ```
 
-Counting girls and boys needs no dummy variables: `sex == "f"` is `TRUE`
-or `FALSE`, and [`sum()`](https://rdrr.io/r/base/sum.html) counts the
-`TRUE`s. This replaces Stata’s `tabulate sex, generate()` followed by
+Counting babies of mothers with hypertension needs no dummy variables:
+`hyp` is 0 or 1, so [`sum()`](https://rdrr.io/r/base/sum.html) counts
+the ones. This replaces Stata’s `tabulate hyp, generate()` followed by
 `collapse (sum)`.
 
 Unlike Stata’s `collapse`,
 [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html)
-does not replace `kids`. The result is a new object, so there is no need
-to reload the data between examples.
+does not replace `births`. The result is a new object, so there is no
+need to reload the data between examples.
+
+R and Stata differ on missing values. `collapse` skips them, but
+[`mean()`](https://rdrr.io/r/base/mean.html) in R returns `NA` if any
+value is missing unless you say `na.rm = TRUE`:
+
+``` r
+
+births |>
+  group_by(sex) |>
+  summarise(avggest = mean(gestwks),
+            avggest_complete = mean(gestwks, na.rm = TRUE))
+#> # A tibble: 2 × 3
+#>   sex    avggest avggest_complete
+#>   <fct>    <dbl>            <dbl>
+#> 1 Male        NA             38.8
+#> 2 Female      NA             38.7
+```
 
 ## With mStats: `collapse_data()`
 
 [`collapse_data()`](https://myominnoo.github.io/mStats/reference/collapse_data.md)
-gives the same result and knows Stata’s statistic names, such as
+gives the same kind of result and knows Stata’s statistic names, such as
 [`count()`](https://dplyr.tidyverse.org/reference/count.html) for
-non-missing values, `p75()` and `semean()`. A bare variable means its
-mean, as in Stata:
+non-missing values, `p75()` and `semean()`. Like Stata, it leaves out
+missing values, and a bare variable means its mean:
 
 ``` r
 
-kids |>
-  group_by(famid) |>
-  collapse_data(age, avgwt = mean(wt), numkids = count(birth))
-#> # A tibble: 3 × 4
-#>   famid   age avgwt numkids
-#>   <dbl> <dbl> <dbl>   <int>
-#> 1     1  6       40       3
-#> 2     2  5.33    50       3
-#> 3     3  4       40       3
+births |>
+  group_by(sex) |>
+  collapse_data(gestwks, avgwt = mean(bweight), n = count(gestwks))
+#> # A tibble: 2 × 4
+#>   sex    gestwks avgwt     n
+#>   <fct>    <dbl> <dbl> <int>
+#> 1 Male      38.8 3230.   256
+#> 2 Female    38.7 3033.   234
 ```
+
+Here `n` counts the babies with a recorded gestation, so it is smaller
+than the number of babies in each sex.
 
 ## Keeping the summary next to each row
 
@@ -94,30 +106,29 @@ grouped data:
 
 ``` r
 
-kids |>
-  group_by(famid) |>
-  mutate(family_mean_age = mean(age)) |>
-  ungroup()
-#> # A tibble: 9 × 7
-#>   famid kidname birth   age    wt sex   family_mean_age
-#>   <dbl> <chr>   <dbl> <dbl> <dbl> <chr>           <dbl>
-#> 1     1 Beth        1     9    60 f                6   
-#> 2     1 Bob         2     6    40 m                6   
-#> 3     1 Barb        3     3    20 f                6   
-#> 4     2 Andy        1     8    80 m                5.33
-#> 5     2 Al          2     6    50 m                5.33
-#> 6     2 Ann         3     2    20 f                5.33
-#> 7     3 Pete        1     6    60 m                4   
-#> 8     3 Pam         2     4    40 f                4   
-#> 9     3 Phil        3     2    20 m                4
+births |>
+  group_by(sex) |>
+  mutate(sex_mean_weight = mean(bweight)) |>
+  ungroup() |>
+  select(id, sex, bweight, sex_mean_weight) |>
+  head()
+#> # A tibble: 6 × 4
+#>      id sex    bweight sex_mean_weight
+#>   <dbl> <fct>    <dbl>           <dbl>
+#> 1     1 Female    2974           3033.
+#> 2     2 Male      3270           3230.
+#> 3     3 Female    2620           3033.
+#> 4     4 Male      3751           3230.
+#> 5     5 Male      3200           3230.
+#> 6     6 Female    3673           3033.
 ```
 
 ## Quick reference
 
 | Stata | R |
 |----|----|
-| `collapse age` | `summarise(avgage = mean(age))` |
-| `collapse age, by(famid)` | `group_by(famid) \|> summarise(age = mean(age))` |
-| `collapse (count) n=birth, by(famid)` | `group_by(famid) \|> summarise(n = sum(!is.na(birth)))` |
-| `tab sex, gen(d)` + `collapse (sum)` | `summarise(girls = sum(sex == "f"))` |
-| `egen m = mean(age), by(famid)` | `group_by(famid) \|> mutate(m = mean(age))` |
+| `collapse bweight` | `summarise(avgwt = mean(bweight))` |
+| `collapse bweight, by(sex)` | `group_by(sex) \|> summarise(bweight = mean(bweight))` |
+| `collapse (count) n=gestwks, by(sex)` | `group_by(sex) \|> summarise(n = sum(!is.na(gestwks)))` |
+| `tab hyp, gen(d)` + `collapse (sum)` | `summarise(hypertensive = sum(hyp))` |
+| `egen m = mean(bweight), by(sex)` | `group_by(sex) \|> mutate(m = mean(bweight))` |

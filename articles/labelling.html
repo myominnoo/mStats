@@ -106,20 +106,18 @@ data, variables and values</a>.</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># start from a copy with no labels, as the UCLA module does</span></span>
-<span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">read_dta</a></span><span class="op">(</span><span class="st">"https://www.stata-press.com/data/r19/auto.dta"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/zap_labels.html" class="external-link">zap_labels</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/zap_label.html" class="external-link">zap_label</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># birthwt arrives with no labels, as the UCLA module's starting file does</span></span>
+<span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">birthwt</a></span></span></code></pre></div>
 <div class="section level2">
 <h2 id="the-dataset-label">The dataset label<a class="anchor" aria-label="anchor" href="#the-dataset-label"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/labels.html">label_data</a></span><span class="op">(</span><span class="va">auto</span>, <span class="st">"Auto data for the year 1978"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">auto</span>, short <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/labels.html">label_data</a></span><span class="op">(</span><span class="va">births</span>, <span class="st">"Risk factors for low birth weight, 189 births"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">births</span>, short <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Contains data</span></span>
-<span><span class="co">#&gt;  Observations: 74</span></span>
-<span><span class="co">#&gt;     Variables: 12</span></span>
-<span><span class="co">#&gt; Label: Auto data for the year 1978</span></span></code></pre></div>
+<span><span class="co">#&gt;  Observations: 189</span></span>
+<span><span class="co">#&gt;     Variables:  10</span></span>
+<span><span class="co">#&gt; Label: Risk factors for low birth weight, 189 births</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="variable-labels">Variable labels<a class="anchor" aria-label="anchor" href="#variable-labels"></a>
@@ -127,23 +125,25 @@ data, variables and values</a>.</p>
 <p><code><a href="../reference/labels.html">label_variable()</a></code> takes <code>variable = "text"</code>
 pairs, so several can be set in one call:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="va">auto</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/labels.html">label_variable</a></span><span class="op">(</span></span>
-<span>    rep78 <span class="op">=</span> <span class="st">"Repair record in 1978"</span>,</span>
-<span>    price <span class="op">=</span> <span class="st">"Price of the car in 1978"</span>,</span>
-<span>    mpg <span class="op">=</span> <span class="st">"Miles per gallon"</span>,</span>
-<span>    foreign <span class="op">=</span> <span class="st">"Origin of the car, foreign or domestic"</span></span>
+<span>    low <span class="op">=</span> <span class="st">"Birth weight under 2500 g"</span>,</span>
+<span>    age <span class="op">=</span> <span class="st">"Mother's age in years"</span>,</span>
+<span>    lwt <span class="op">=</span> <span class="st">"Mother's weight at last period, pounds"</span>,</span>
+<span>    smoke <span class="op">=</span> <span class="st">"Mother smoked during pregnancy"</span>,</span>
+<span>    bwt <span class="op">=</span> <span class="st">"Birth weight in grams"</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">rep78</span>, <span class="va">price</span>, <span class="va">mpg</span>, <span class="va">foreign</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">low</span>, <span class="va">age</span>, <span class="va">lwt</span>, <span class="va">smoke</span>, <span class="va">bwt</span><span class="op">)</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt; Variable  Storage  Value</span></span>
 <span><span class="co">#&gt; name      type     labels  Variable label</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; rep78     double           Repair record in 1978</span></span>
-<span><span class="co">#&gt; price     double           Price of the car in 1978</span></span>
-<span><span class="co">#&gt; mpg       double           Miles per gallon</span></span>
-<span><span class="co">#&gt; foreign   double           Origin of the car, foreign or domestic</span></span>
+<span><span class="co">#&gt; low       int              Birth weight under 2500 g</span></span>
+<span><span class="co">#&gt; age       int              Mother's age in years</span></span>
+<span><span class="co">#&gt; lwt       int              Mother's weight at last period, pounds</span></span>
+<span><span class="co">#&gt; smoke     int              Mother smoked during pregnancy</span></span>
+<span><span class="co">#&gt; bwt       int              Birth weight in grams</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -152,44 +152,44 @@ pairs, so several can be set in one call:</p>
 <p>As in Stata, value labels take two steps: define a set, then attach
 it to one or more variables:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">origin</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/labels.html">label_define</a></span><span class="op">(</span>`Domestic car` <span class="op">=</span> <span class="fl">0</span>, `Foreign car` <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/labels.html">label_values</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">foreign</span>, labels <span class="op">=</span> <span class="va">origin</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">smoking</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/labels.html">label_define</a></span><span class="op">(</span>`Non-smoker` <span class="op">=</span> <span class="fl">0</span>, Smoker <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/labels.html">label_values</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">smoke</span>, labels <span class="op">=</span> <span class="va">smoking</span><span class="op">)</span></span></code></pre></div>
 <p>From then on, mStats commands show the labels:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">foreign</span><span class="op">)</span></span>
-<span><span class="co">#&gt; -------------------------------------</span></span>
-<span><span class="co">#&gt;      foreign | Freq.  Percent    Cum.</span></span>
-<span><span class="co">#&gt; -------------------------------------</span></span>
-<span><span class="co">#&gt; Domestic car |    52    70.27   70.27</span></span>
-<span><span class="co">#&gt;  Foreign car |    22    29.73  100.00</span></span>
-<span><span class="co">#&gt; -------------------------------------</span></span>
-<span><span class="co">#&gt;        Total |    74   100.00        </span></span>
-<span><span class="co">#&gt; -------------------------------------</span></span>
-<span><span class="fu"><a href="../reference/ttest.html">ttest</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">mpg</span>, by <span class="op">=</span> <span class="va">foreign</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;     Variable | Obs      Mean  Std. err.  Std. dev.    [95% CI          ]</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Domestic car |  52  19.82692   0.657777   4.743297   18.50638   21.14747</span></span>
-<span><span class="co">#&gt;  Foreign car |  22  24.77273    1.40951   6.611187   21.84149   27.70396</span></span>
-<span><span class="co">#&gt;     Combined |  74   21.2973  0.6725511   5.785503    19.9569   22.63769</span></span>
-<span><span class="co">#&gt;         diff |                                      -7.661225  -2.230384</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">smoke</span><span class="op">)</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;      smoke | Freq.  Percent    Cum.</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt; Non-smoker |   115    60.85   60.85</span></span>
+<span><span class="co">#&gt;     Smoker |    74    39.15  100.00</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;      Total |   189   100.00        </span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="fu"><a href="../reference/ttest.html">ttest</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">bwt</span>, by <span class="op">=</span> <span class="va">smoke</span><span class="op">)</span></span>
+<span><span class="co">#&gt; --------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt;   Variable | Obs      Mean  Std. err.  Std. dev.   [95% CI         ]</span></span>
+<span><span class="co">#&gt; --------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; Non-smoker | 115  3055.696   70.18559   752.6566  2916.659  3194.733</span></span>
+<span><span class="co">#&gt;     Smoker |  74  2771.919     76.681   659.6349  2619.094  2924.744</span></span>
+<span><span class="co">#&gt;   Combined | 189  2944.587   53.04254   729.2143  2839.952  3049.222</span></span>
+<span><span class="co">#&gt;       diff |                                      72.75612  494.7973</span></span>
+<span><span class="co">#&gt; --------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt; H0: diff = 0</span></span>
-<span><span class="co">#&gt; t = -3.6308   Degrees of freedom = 72</span></span>
-<span><span class="co">#&gt; Pr(T &lt; t) = 0.0003</span></span>
-<span><span class="co">#&gt; Pr(|T| &gt; |t|) = 0.0005</span></span>
-<span><span class="co">#&gt; Pr(T &gt; t) = 0.9997</span></span></code></pre></div>
+<span><span class="co">#&gt; t = 2.6529   Degrees of freedom = 187</span></span>
+<span><span class="co">#&gt; Pr(T &lt; t) = 0.9957</span></span>
+<span><span class="co">#&gt; Pr(|T| &gt; |t|) = 0.0087</span></span>
+<span><span class="co">#&gt; Pr(T &gt; t) = 0.0043</span></span></code></pre></div>
 <p><code>nolabel = TRUE</code> shows the codes instead:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">foreign</span>, nolabel <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span>
-<span><span class="co">#&gt; foreign | Freq.  Percent    Cum.</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span>
-<span><span class="co">#&gt;       0 |    52    70.27   70.27</span></span>
-<span><span class="co">#&gt;       1 |    22    29.73  100.00</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span>
-<span><span class="co">#&gt;   Total |    74   100.00        </span></span>
-<span><span class="co">#&gt; --------------------------------</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">smoke</span>, nolabel <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ------------------------------</span></span>
+<span><span class="co">#&gt; smoke | Freq.  Percent    Cum.</span></span>
+<span><span class="co">#&gt; ------------------------------</span></span>
+<span><span class="co">#&gt;     0 |   115    60.85   60.85</span></span>
+<span><span class="co">#&gt;     1 |    74    39.15  100.00</span></span>
+<span><span class="co">#&gt; ------------------------------</span></span>
+<span><span class="co">#&gt; Total |   189   100.00        </span></span>
+<span><span class="co">#&gt; ------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="labels-and-other-r-packages">Labels and other R packages<a class="anchor" aria-label="anchor" href="#labels-and-other-r-packages"></a>
@@ -200,14 +200,12 @@ it to one or more variables:</p>
 For plots and models outside mStats, turn a labelled variable into a
 factor:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>foreign <span class="op">=</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://forcats.tidyverse.org/reference/as_factor.html" class="external-link">as_factor</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
-<span><span class="co">#&gt;   foreign     n</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 0          52</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 1          22</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>smoke <span class="op">=</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://forcats.tidyverse.org/reference/as_factor.html" class="external-link">as_factor</a></span><span class="op">(</span><span class="va">smoke</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">smoke</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   smoke   n</span></span>
+<span><span class="co">#&gt; 1     0 115</span></span>
+<span><span class="co">#&gt; 2     1  74</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>
@@ -227,20 +225,20 @@ factor:</p>
 <td><code>label_data(data, "text")</code></td>
 </tr>
 <tr class="even">
-<td><code>label variable mpg "text"</code></td>
-<td><code>label_variable(data, mpg = "text")</code></td>
+<td><code>label variable bwt "text"</code></td>
+<td><code>label_variable(data, bwt = "text")</code></td>
 </tr>
 <tr class="odd">
 <td><code>label define yn 0 "no" 1 "yes"</code></td>
 <td><code>yn &lt;- label_define(no = 0, yes = 1)</code></td>
 </tr>
 <tr class="even">
-<td><code>label values foreign yn</code></td>
-<td><code>label_values(data, foreign, labels = yn)</code></td>
+<td><code>label values smoke yn</code></td>
+<td><code>label_values(data, smoke, labels = yn)</code></td>
 </tr>
 <tr class="odd">
-<td><code>tabulate foreign, nolabel</code></td>
-<td><code>tab(data, foreign, nolabel = TRUE)</code></td>
+<td><code>tabulate smoke, nolabel</code></td>
+<td><code>tab(data, smoke, nolabel = TRUE)</code></td>
 </tr>
 </tbody>
 </table>

@@ -14,32 +14,40 @@ library(dplyr)
 
 [`haven::read_dta()`](https://haven.tidyverse.org/reference/read_dta.html)
 reads a `.dta` file from disk or from a web address. It keeps variable
-labels and value labels, which mStats shows:
+labels and value labels, which mStats shows. To have a file to read,
+this vignette first writes the `birthwt` data (a study of low birth
+weight in 189 babies) to a temporary `.dta`, as a stand-in for a file
+you already have:
 
 ``` r
 
-auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
-describe(auto)
+file <- file.path(tempdir(), "birthwt.dta")
+haven::write_dta(MASS::birthwt, file)
+```
+
+Now read it back:
+
+``` r
+
+births <- haven::read_dta(file)
+describe(births)
 #> Contains data
-#>  Observations: 74
-#>     Variables: 12
-#> Label: 1978 automobile data
+#>  Observations: 189
+#>     Variables:  10
 #> --------------------------------------------------------------------------------
-#> Variable      Storage  Value
-#> name          type     labels  Variable label
+#> Variable  Storage  Value
+#> name      type     labels  Variable label
 #> --------------------------------------------------------------------------------
-#> make          str17            Make and model
-#> price         double           Price
-#> mpg           double           Mileage (mpg)
-#> rep78         double           Repair record 1978
-#> headroom      double           Headroom (in.)
-#> trunk         double           Trunk space (cu. ft.)
-#> weight        double           Weight (lbs.)
-#> length        double           Length (in.)
-#> turn          double           Turn circle (ft.)
-#> displacement  double           Displacement (cu. in.)
-#> gear_ratio    double           Gear ratio
-#> foreign       double   2       Car origin
+#> low       double
+#> age       double
+#> lwt       double
+#> race      double
+#> smoke     double
+#> ptl       double
+#> ht        double
+#> ui        double
+#> ftv       double
+#> bwt       double
 #> --------------------------------------------------------------------------------
 ```
 
@@ -52,17 +60,16 @@ file on disk alone:
 
 ``` r
 
-auto2 <- auto |>
-  mutate(price2 = 2 * price)
+births2 <- births |>
+  mutate(bwt_kg = bwt / 1000)
 
-describe(auto2, short = TRUE)
+describe(births2, short = TRUE)
 #> Contains data
-#>  Observations: 74
-#>     Variables: 13
-#> Label: 1978 automobile data
+#>  Observations: 189
+#>     Variables:  11
 ```
 
-`auto` is still as it was read, so there is no need for `clear` to get
+`births` is still as it was read, so there is no need for `clear` to get
 the original back.
 
 ## Saving
@@ -74,15 +81,14 @@ This vignette writes to a temporary folder:
 
 ``` r
 
-path <- file.path(tempdir(), "auto2.dta")
-haven::write_dta(auto2, path)
+path <- file.path(tempdir(), "births2.dta")
+haven::write_dta(births2, path)
 
 haven::read_dta(path) |>
   describe(short = TRUE)
 #> Contains data
-#>  Observations: 74
-#>     Variables: 13
-#> Label: 1978 automobile data
+#>  Observations: 189
+#>     Variables:  11
 ```
 
 For files only R will read,
@@ -93,9 +99,9 @@ choice:
 
 ``` r
 
-saveRDS(auto2, file.path(tempdir(), "auto2.rds"))
+saveRDS(births2, file.path(tempdir(), "births2.rds"))
 readr_ok <- requireNamespace("readr", quietly = TRUE)
-if (readr_ok) readr::write_csv(auto2, file.path(tempdir(), "auto2.csv"))
+if (readr_ok) readr::write_csv(births2, file.path(tempdir(), "births2.csv"))
 ```
 
 ## Memory
@@ -106,16 +112,16 @@ much an object takes:
 
 ``` r
 
-format(object.size(auto), units = "Kb")
-#> [1] "38.9 Kb"
+format(object.size(births), units = "Kb")
+#> [1] "34.8 Kb"
 ```
 
 ## Quick reference
 
-| Stata                 | R                                      |
-|-----------------------|----------------------------------------|
-| `use auto`            | `auto <- haven::read_dta("auto.dta")`  |
-| `save auto2, replace` | `haven::write_dta(auto2, "auto2.dta")` |
-| `use auto, clear`     | read it again into the same name       |
-| `clear`               | `rm(auto)`                             |
-| `describe`            | `describe(auto)`                       |
+| Stata                   | R                                          |
+|-------------------------|--------------------------------------------|
+| `use births`            | `births <- haven::read_dta("births.dta")`  |
+| `save births2, replace` | `haven::write_dta(births2, "births2.dta")` |
+| `use births, clear`     | read it again into the same name           |
+| `clear`                 | `rm(births)`                               |
+| `describe`              | `describe(births)`                         |

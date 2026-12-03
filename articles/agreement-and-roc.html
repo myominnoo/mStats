@@ -102,110 +102,129 @@
 <p>Agreement and diagnostic accuracy answer different questions.
 Agreement asks whether two raters give comparable classifications.
 Accuracy asks whether a measurement separates people with and without a
-condition. This vignette uses small reproducible datasets so that the
-calculations remain visible.</p>
+condition. This vignette uses two small public datasets: anxiety ratings
+from the irr package and a biomarker study from the pROC package.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="agreement-beyond-chance">Agreement beyond chance<a class="anchor" aria-label="anchor" href="#agreement-beyond-chance"></a>
 </h2>
-<p>Two clinicians classify eight images on an ordered three-level scale.
-The ratings agree often, but some agreement would occur simply because
-both clinicians use the middle category often.</p>
+<p>In the <code>anxiety</code> data of the irr package, three raters
+scored the anxiety of 20 people on a six-point scale. Some agreement
+would occur by chance alone, so look at two of the raters:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ratings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>  clinician_a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  clinician_b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">anxiety</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/environment.html" class="external-link">new.env</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">anxiety</span>, package <span class="op">=</span> <span class="st">"irr"</span>, envir <span class="op">=</span> <span class="va">anxiety</span><span class="op">)</span></span>
+<span><span class="va">ratings</span> <span class="op">&lt;-</span> <span class="va">anxiety</span><span class="op">$</span><span class="va">anxiety</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/kap.html">kap</a></span><span class="op">(</span><span class="va">ratings</span>, <span class="va">clinician_a</span>, <span class="va">clinician_b</span>, tab <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ----------------------------</span></span>
-<span><span class="co">#&gt; clinician_a | 1  2  3  Total</span></span>
-<span><span class="co">#&gt; ----------------------------</span></span>
-<span><span class="co">#&gt; 1           | 2  0  0      2</span></span>
-<span><span class="co">#&gt; 2           | 1  1  1      3</span></span>
-<span><span class="co">#&gt; 3           | 0  1  2      3</span></span>
-<span><span class="co">#&gt; Total       | 3  2  3      8</span></span>
-<span><span class="co">#&gt; ----------------------------</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="fu"><a href="../reference/kap.html">kap</a></span><span class="op">(</span><span class="va">ratings</span>, <span class="va">rater1</span>, <span class="va">rater2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Agreement  Expected agreement   Kappa  Std. err.     Z  Prob&gt;Z</span></span>
-<span><span class="co">#&gt;    62.50%              32.81%  0.4419     0.2429  1.82  0.0345</span></span></code></pre></div>
+<span><span class="co">#&gt;    30.00%              20.50%  0.1195     0.1027  1.16  0.1223</span></span></code></pre></div>
 <p><code><a href="../reference/kap.html">kap()</a></code> reports observed agreement, the agreement expected
-from each rater’s category frequencies, and Cohen’s kappa. For an
-ordered scale, nearby disagreements can count less heavily than distant
-ones:</p>
+from each rater’s category frequencies, and Cohen’s kappa. Here the
+raters agree on 30% of the people, where chance alone would give 20.5%,
+so kappa is small (0.12).</p>
+<p>For an ordered scale, nearby disagreements can count less heavily
+than distant ones:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/kap.html">kap</a></span><span class="op">(</span><span class="va">ratings</span>, <span class="va">clinician_a</span>, <span class="va">clinician_b</span>, wgt <span class="op">=</span> <span class="st">"w"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/kap.html">kap</a></span><span class="op">(</span><span class="va">ratings</span>, <span class="va">rater1</span>, <span class="va">rater2</span>, wgt <span class="op">=</span> <span class="st">"w"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Ratings weighted by:</span></span>
-<span><span class="co">#&gt; 1.0000 0.5000 0.0000</span></span>
-<span><span class="co">#&gt; 0.5000 1.0000 0.5000</span></span>
-<span><span class="co">#&gt; 0.0000 0.5000 1.0000</span></span>
+<span><span class="co">#&gt; 1.0000 0.8000 0.6000 0.4000 0.2000 0.0000</span></span>
+<span><span class="co">#&gt; 0.8000 1.0000 0.8000 0.6000 0.4000 0.2000</span></span>
+<span><span class="co">#&gt; 0.6000 0.8000 1.0000 0.8000 0.6000 0.4000</span></span>
+<span><span class="co">#&gt; 0.4000 0.6000 0.8000 1.0000 0.8000 0.6000</span></span>
+<span><span class="co">#&gt; 0.2000 0.4000 0.6000 0.8000 1.0000 0.8000</span></span>
+<span><span class="co">#&gt; 0.0000 0.2000 0.4000 0.6000 0.8000 1.0000</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Agreement  Expected agreement   Kappa  Std. err.     Z  Prob&gt;Z</span></span>
-<span><span class="co">#&gt;    81.25%              54.69%  0.5862     0.2761  2.12  0.0169</span></span></code></pre></div>
-<p>The weighted result is not automatically preferable. Choose weights
-before looking at the data, and only when the scale’s spacing makes that
-meaningful.</p>
+<span><span class="co">#&gt;    76.00%              70.40%  0.1892     0.1336  1.42  0.0784</span></span></code></pre></div>
+<p>The weighted kappa is higher (0.19) because most disagreements are by
+only one or two points. The weighted result is not automatically
+preferable. Choose weights before looking at the data, and only when the
+scale’s spacing makes that meaningful.</p>
 </div>
 <div class="section level2">
 <h2 id="accuracy-of-a-continuous-score">Accuracy of a continuous score<a class="anchor" aria-label="anchor" href="#accuracy-of-a-continuous-score"></a>
 </h2>
-<p>Here <code>am</code> is the known binary outcome and a lower vehicle
-weight is used as a toy diagnostic score. <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code> makes
-the direction explicit: a higher score should mean more evidence for the
-event.</p>
+<p>The <code>aSAH</code> data of the pROC package follow 113 patients
+after a subarachnoid haemorrhage. The outcome after six months is good
+or poor, and two blood biomarkers, S100B and NDKA, were measured on
+admission. <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code> makes the event explicit as 0 and 1: a
+higher score should mean more evidence for it.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="va">mtcars</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span>disease <span class="op">=</span> <span class="va">am</span>, score <span class="op">=</span> <span class="op">-</span><span class="va">wt</span>, quarter_mile <span class="op">=</span> <span class="va">qsec</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu">pROC</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/pROC/man/aSAH.html" class="external-link">aSAH</a></span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span>poor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">outcome</span> <span class="op">==</span> <span class="st">"Poor"</span><span class="op">)</span>, <span class="va">s100b</span>, <span class="va">ndka</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/roc.html">roctab</a></span><span class="op">(</span><span class="va">scores</span>, <span class="va">disease</span>, <span class="va">score</span>, detail <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/roc.html">roctab</a></span><span class="op">(</span><span class="va">scores</span>, <span class="va">poor</span>, <span class="va">s100b</span>, detail <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Detailed report of sensitivity and specificity</span></span>
-<span><span class="co">#&gt; -------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Cutpoint      | Sensitivity  Specificity  Correctly classified      LR+     LR-</span></span>
-<span><span class="co">#&gt; -------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; ( &gt;= -5.424 ) |     100.00%        0.00%                40.62%   1.0000        </span></span>
-<span><span class="co">#&gt; ( &gt;= -5.345 ) |     100.00%        5.26%                43.75%   1.0556  0.0000</span></span>
-<span><span class="co">#&gt; ( &gt;= -5.25 )  |     100.00%       10.53%                46.88%   1.1176  0.0000</span></span>
-<span><span class="co">#&gt; ( &gt;= -4.07 )  |     100.00%       15.79%                50.00%   1.1875  0.0000</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.845 ) |     100.00%       21.05%                53.12%   1.2667  0.0000</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.84 )  |     100.00%       26.32%                56.25%   1.3571  0.0000</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.78 )  |     100.00%       31.58%                59.38%   1.4615  0.0000</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.73 )  |     100.00%       36.84%                62.50%   1.5833  0.0000</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.57 )  |     100.00%       42.11%                65.62%   1.7273  0.0000</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.52 )  |      92.31%       47.37%                65.62%   1.7538  0.1624</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.46 )  |      92.31%       52.63%                68.75%   1.9487  0.1462</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.44 )  |      92.31%       57.89%                71.88%   2.1923  0.1329</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.435 ) |      92.31%       73.68%                81.25%   3.5077  0.1044</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.215 ) |      92.31%       78.95%                84.38%   4.3846  0.0974</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.19 )  |      92.31%       84.21%                87.50%   5.8462  0.0913</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.17 )  |      92.31%       89.47%                90.62%   8.7692  0.0860</span></span>
-<span><span class="co">#&gt; ( &gt;= -3.15 )  |      84.62%       89.47%                87.50%   8.0385  0.1719</span></span>
-<span><span class="co">#&gt; ( &gt;= -2.875 ) |      84.62%       94.74%                90.62%  16.0769  0.1624</span></span>
-<span><span class="co">#&gt; ( &gt;= -2.78 )  |      76.92%       94.74%                87.50%  14.6154  0.2436</span></span>
-<span><span class="co">#&gt; ( &gt;= -2.77 )  |      69.23%       94.74%                84.38%  13.1538  0.3248</span></span>
-<span><span class="co">#&gt; ( &gt;= -2.62 )  |      61.54%       94.74%                81.25%  11.6923  0.4060</span></span>
-<span><span class="co">#&gt; ( &gt;= -2.465 ) |      53.85%       94.74%                78.12%  10.2308  0.4872</span></span>
-<span><span class="co">#&gt; ( &gt;= -2.32 )  |      53.85%      100.00%                81.25%           0.4615</span></span>
-<span><span class="co">#&gt; ( &gt;= -2.2 )   |      46.15%      100.00%                78.12%           0.5385</span></span>
-<span><span class="co">#&gt; ( &gt;= -2.14 )  |      38.46%      100.00%                75.00%           0.6154</span></span>
-<span><span class="co">#&gt; ( &gt;= -1.935 ) |      30.77%      100.00%                71.88%           0.6923</span></span>
-<span><span class="co">#&gt; ( &gt;= -1.835 ) |      23.08%      100.00%                68.75%           0.7692</span></span>
-<span><span class="co">#&gt; ( &gt;= -1.615 ) |      15.38%      100.00%                65.62%           0.8462</span></span>
-<span><span class="co">#&gt; ( &gt;= -1.513 ) |       7.69%      100.00%                62.50%           0.9231</span></span>
-<span><span class="co">#&gt; ( &gt; -1.513 )  |       0.00%      100.00%                59.38%           1.0000</span></span>
-<span><span class="co">#&gt; -------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; -----------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; Cutpoint    | Sensitivity  Specificity  Correctly classified      LR+     LR-</span></span>
+<span><span class="co">#&gt; -----------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.03 ) |     100.00%        0.00%                36.28%   1.0000        </span></span>
+<span><span class="co">#&gt; ( &gt;= 0.04 ) |      97.56%        0.00%                35.40%   0.9756        </span></span>
+<span><span class="co">#&gt; ( &gt;= 0.05 ) |      97.56%        6.94%                39.82%   1.0484  0.3512</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.06 ) |      97.56%       11.11%                42.48%   1.0976  0.2195</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.07 ) |      97.56%       13.89%                44.25%   1.1330  0.1756</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.08 ) |      90.24%       22.22%                46.90%   1.1603  0.4390</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.09 ) |      87.80%       30.56%                51.33%   1.2644  0.3991</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.1 )  |      82.93%       38.89%                54.87%   1.3570  0.4390</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.11 ) |      78.05%       48.61%                59.29%   1.5188  0.4516</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.12 ) |      75.61%       54.17%                61.95%   1.6497  0.4503</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.13 ) |      73.17%       54.17%                61.06%   1.5965  0.4953</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.14 ) |      68.29%       58.33%                61.95%   1.6390  0.5436</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.15 ) |      65.85%       63.89%                64.60%   1.8236  0.5345</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.16 ) |      65.85%       69.44%                68.14%   2.1552  0.4917</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.17 ) |      63.41%       73.61%                69.91%   2.4031  0.4970</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.18 ) |      63.41%       76.39%                71.68%   2.6858  0.4789</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.19 ) |      63.41%       77.78%                72.57%   2.8537  0.4704</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.22 ) |      63.41%       80.56%                74.34%   3.2613  0.4542</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.23 ) |      60.98%       80.56%                73.45%   3.1359  0.4844</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.24 ) |      58.54%       80.56%                72.57%   3.0105  0.5147</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.25 ) |      58.54%       81.94%                73.45%   3.2420  0.5060</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.26 ) |      56.10%       81.94%                72.57%   3.1069  0.5358</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.27 ) |      53.66%       81.94%                71.68%   2.9719  0.5655</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.28 ) |      51.22%       81.94%                70.80%   2.8368  0.5953</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.3 )  |      51.22%       83.33%                71.68%   3.0732  0.5854</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.32 ) |      48.78%       83.33%                70.80%   2.9268  0.6146</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.33 ) |      46.34%       84.72%                70.80%   3.0333  0.6333</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.34 ) |      43.90%       86.11%                70.80%   3.1610  0.6515</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.35 ) |      43.90%       87.50%                71.68%   3.5122  0.6411</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.38 ) |      41.46%       87.50%                70.80%   3.3171  0.6690</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.41 ) |      41.46%       88.89%                71.68%   3.7317  0.6585</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.43 ) |      39.02%       88.89%                70.80%   3.5122  0.6860</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.44 ) |      39.02%       90.28%                71.68%   4.0139  0.6754</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.45 ) |      34.15%       90.28%                69.91%   3.5122  0.7295</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.46 ) |      34.15%       91.67%                70.80%   4.0976  0.7184</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.47 ) |      34.15%       93.06%                71.68%   4.9171  0.7077</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.48 ) |      34.15%       95.83%                73.45%   8.1951  0.6872</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.49 ) |      31.71%       97.22%                73.45%  11.4146  0.7024</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.5 )  |      29.27%       97.22%                72.57%  10.5366  0.7275</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.52 ) |      29.27%      100.00%                74.34%           0.7073</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.56 ) |      26.83%      100.00%                73.45%           0.7317</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.58 ) |      24.39%      100.00%                72.57%           0.7561</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.7 )  |      21.95%      100.00%                71.68%           0.7805</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.71 ) |      19.51%      100.00%                70.80%           0.8049</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.74 ) |      14.63%      100.00%                69.03%           0.8537</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.77 ) |      12.20%      100.00%                68.14%           0.8780</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.82 ) |       9.76%      100.00%                67.26%           0.9024</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.86 ) |       7.32%      100.00%                66.37%           0.9268</span></span>
+<span><span class="co">#&gt; ( &gt;= 0.96 ) |       4.88%      100.00%                65.49%           0.9512</span></span>
+<span><span class="co">#&gt; ( &gt;= 2.07 ) |       2.44%      100.00%                64.60%           0.9756</span></span>
+<span><span class="co">#&gt; ( &gt; 2.07 )  |       0.00%      100.00%                63.72%           1.0000</span></span>
+<span><span class="co">#&gt; -----------------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; --------------------------------------------------</span></span>
 <span><span class="co">#&gt;  | Obs  ROC area  Std. err.  [95% conf.  interval]</span></span>
 <span><span class="co">#&gt; --------------------------------------------------</span></span>
-<span><span class="co">#&gt;  |  32    0.9332     0.0481     0.83890    1.02750</span></span>
+<span><span class="co">#&gt;  | 113    0.7314     0.0517     0.63012    0.83262</span></span>
 <span><span class="co">#&gt; --------------------------------------------------</span></span></code></pre></div>
-<p>The ROC area is the probability that a randomly chosen case has a
-higher score than a randomly chosen noncase, with ties split evenly. The
-detailed table is useful for selecting a threshold, but it does not
-select one for you: false positive and false negative consequences
-belong to the scientific context.</p>
+<p>The ROC area is the probability that a randomly chosen patient with a
+poor outcome has a higher score than a randomly chosen patient with a
+good one, with ties split evenly. For S100B it is 0.73. The detailed
+table is useful for selecting a threshold, but it does not select one
+for you: false positive and false negative consequences belong to the
+clinical context.</p>
 </div>
 <div class="section level2">
 <h2 id="comparing-scores-on-the-same-people">Comparing scores on the same people<a class="anchor" aria-label="anchor" href="#comparing-scores-on-the-same-people"></a>
@@ -214,15 +233,18 @@ belong to the scientific context.</p>
 comparing two ROC areas; analysing each score separately would discard
 that information.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/roc.html">roccomp</a></span><span class="op">(</span><span class="va">scores</span>, <span class="va">disease</span>, <span class="va">score</span>, <span class="va">quarter_mile</span><span class="op">)</span></span>
-<span><span class="co">#&gt; --------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;              | Obs  ROC area  Std. err.  [95% conf.  interval]</span></span>
-<span><span class="co">#&gt; --------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; score        |  32    0.9332     0.0481     0.83890    1.02750</span></span>
-<span><span class="co">#&gt; quarter_mile |  32    0.3806     0.1100     0.16500    0.59613</span></span>
-<span><span class="co">#&gt; --------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; H0: area(score) = area(quarter_mile)</span></span>
-<span><span class="co">#&gt; chi2(1) = 32.88   Prob&gt;chi2 = 0.0000</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/roc.html">roccomp</a></span><span class="op">(</span><span class="va">scores</span>, <span class="va">poor</span>, <span class="va">s100b</span>, <span class="va">ndka</span><span class="op">)</span></span>
+<span><span class="co">#&gt; -------------------------------------------------------</span></span>
+<span><span class="co">#&gt;       | Obs  ROC area  Std. err.  [95% conf.  interval]</span></span>
+<span><span class="co">#&gt; -------------------------------------------------------</span></span>
+<span><span class="co">#&gt; s100b | 113    0.7314     0.0517     0.63012    0.83262</span></span>
+<span><span class="co">#&gt; ndka  | 113    0.6120     0.0565     0.50124    0.72267</span></span>
+<span><span class="co">#&gt; -------------------------------------------------------</span></span>
+<span><span class="co">#&gt; H0: area(s100b) = area(ndka)</span></span>
+<span><span class="co">#&gt; chi2(1) = 1.93   Prob&gt;chi2 = 0.1643</span></span></code></pre></div>
+<p>S100B (0.73) has the larger area, but with 113 patients the
+difference from NDKA (0.61) is not statistically convincing (p =
+0.16).</p>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>
@@ -238,16 +260,16 @@ that information.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>kap rater_a rater_b, wgt(w)</code></td>
-<td><code>kap(d, rater_a, rater_b, wgt = "w")</code></td>
+<td><code>kap rater1 rater2, wgt(w)</code></td>
+<td><code>kap(d, rater1, rater2, wgt = "w")</code></td>
 </tr>
 <tr class="even">
-<td><code>roctab disease score, detail</code></td>
-<td><code>roctab(d, disease, score, detail = TRUE)</code></td>
+<td><code>roctab poor s100b, detail</code></td>
+<td><code>roctab(d, poor, s100b, detail = TRUE)</code></td>
 </tr>
 <tr class="odd">
-<td><code>roccomp disease score_a score_b</code></td>
-<td><code>roccomp(d, disease, score_a, score_b)</code></td>
+<td><code>roccomp poor s100b ndka</code></td>
+<td><code>roccomp(d, poor, s100b, ndka)</code></td>
 </tr>
 </tbody>
 </table>

@@ -102,23 +102,28 @@
 <p>This vignette works through the commands in UCLA OARC’s Stata
 learning module <a href="https://stats.oarc.ucla.edu/stata/modules/descriptive-information-and-statistics/" class="external-link">Descriptive
 information and statistics</a>. Each section gives the Stata command,
-then the mStats code that does the same job.</p>
+then the mStats code that does the same job. The module uses a file of
+cars; here the examples use a small epidemiology dataset instead, so the
+numbers differ from the module’s.</p>
 <div class="section level2">
 <h2 id="loading-the-data">Loading the data<a class="anchor" aria-label="anchor" href="#loading-the-data"></a>
 </h2>
-<p>The module uses Stata’s <code>auto</code> data, which has 74 cars and
-12 variables. Stata loads it with <code>sysuse auto</code>. In R, read
-the file from Stata Press with haven:</p>
+<p>The <code>births</code> data in the Epi package record 500 singleton
+births in a London hospital: birth weight, weeks of gestation, whether
+the birth was preterm, maternal age, maternal hypertension and the
+baby’s sex. Stata would load example data with <code>sysuse</code>. In
+R, <code><a href="https://rdrr.io/r/utils/data.html" class="external-link">data()</a></code> loads a dataset from a package:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
-<span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">read_dta</a></span><span class="op">(</span><span class="st">"https://www.stata-press.com/data/r19/auto.dta"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">births</span>, package <span class="op">=</span> <span class="st">"Epi"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">births</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sex</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Male"</span>, <span class="st">"Female"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>R keeps data in a named object, so every mStats command takes the
-data as its first argument. The UCLA page uses an older copy of the
-file: there, <code>headroom</code>, <code>displacement</code> and
-<code>gear_ratio</code> are called <code>hdroom</code>,
-<code>displ</code> and <code>gratio</code>, and the rows come in a
-different order.</p>
+data as its first argument. The <code>sex</code> variable is stored as 1
+and 2; the <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code> step gives it labels, so tables show
+Male and Female.</p>
 </div>
 <div class="section level2">
 <h2 id="getting-an-overview-of-the-file">Getting an overview of the file<a class="anchor" aria-label="anchor" href="#getting-an-overview-of-the-file"></a>
@@ -130,27 +135,22 @@ different order.</p>
 <p><code>describe</code> reports how many observations and variables
 there are, then lists each variable with its type and label.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">auto</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">births</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Contains data</span></span>
-<span><span class="co">#&gt;  Observations: 74</span></span>
-<span><span class="co">#&gt;     Variables: 12</span></span>
-<span><span class="co">#&gt; Label: 1978 automobile data</span></span>
+<span><span class="co">#&gt;  Observations: 500</span></span>
+<span><span class="co">#&gt;     Variables:   8</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable      Storage  Value</span></span>
-<span><span class="co">#&gt; name          type     labels  Variable label</span></span>
+<span><span class="co">#&gt; Variable  Storage  Value</span></span>
+<span><span class="co">#&gt; name      type     labels  Variable label</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; make          str17            Make and model</span></span>
-<span><span class="co">#&gt; price         double           Price</span></span>
-<span><span class="co">#&gt; mpg           double           Mileage (mpg)</span></span>
-<span><span class="co">#&gt; rep78         double           Repair record 1978</span></span>
-<span><span class="co">#&gt; headroom      double           Headroom (in.)</span></span>
-<span><span class="co">#&gt; trunk         double           Trunk space (cu. ft.)</span></span>
-<span><span class="co">#&gt; weight        double           Weight (lbs.)</span></span>
-<span><span class="co">#&gt; length        double           Length (in.)</span></span>
-<span><span class="co">#&gt; turn          double           Turn circle (ft.)</span></span>
-<span><span class="co">#&gt; displacement  double           Displacement (cu. in.)</span></span>
-<span><span class="co">#&gt; gear_ratio    double           Gear ratio</span></span>
-<span><span class="co">#&gt; foreign       double   2       Car origin</span></span>
+<span><span class="co">#&gt; id        double</span></span>
+<span><span class="co">#&gt; bweight   double</span></span>
+<span><span class="co">#&gt; lowbw     double</span></span>
+<span><span class="co">#&gt; gestwks   double</span></span>
+<span><span class="co">#&gt; preterm   double</span></span>
+<span><span class="co">#&gt; matage    double</span></span>
+<span><span class="co">#&gt; hyp       double</span></span>
+<span><span class="co">#&gt; sex       factor   2</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -160,84 +160,78 @@ there are, then lists each variable with its type and label.</p>
 <p><code>codebook</code> gives a summary of each variable: its range,
 number of unique and missing values, and either a frequency table or the
 mean, standard deviation and percentiles. Here it is shown for five
-variables. Use <code>codebook(auto)</code> to cover every variable.</p>
+variables. Use <code>codebook(births)</code> to cover every
+variable.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/codebook.html">codebook</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">price</span>, <span class="va">mpg</span>, <span class="va">rep78</span>, <span class="va">headroom</span>, <span class="va">foreign</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/codebook.html">codebook</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">bweight</span>, <span class="va">gestwks</span>, <span class="va">preterm</span>, <span class="va">matage</span>, <span class="va">sex</span><span class="op">)</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; price                                                                      Price</span></span>
+<span><span class="co">#&gt; bweight</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt;           Type: Numeric (double)</span></span>
-<span><span class="co">#&gt;          Range: [3291,15906]</span></span>
+<span><span class="co">#&gt;          Range: [628,4553]</span></span>
 <span><span class="co">#&gt;          Units: 1</span></span>
-<span><span class="co">#&gt;  Unique values: 74</span></span>
-<span><span class="co">#&gt;        Missing: 0/74</span></span>
-<span><span class="co">#&gt;           Mean: 6165.257</span></span>
-<span><span class="co">#&gt;      Std. dev.: 2949.496</span></span>
+<span><span class="co">#&gt;  Unique values: 438</span></span>
+<span><span class="co">#&gt;        Missing: 0/500</span></span>
+<span><span class="co">#&gt;           Mean: 3136.884</span></span>
+<span><span class="co">#&gt;      Std. dev.: 637.4515</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     Percentiles:</span></span>
 <span><span class="co">#&gt;        10%     25%     50%     75%     90%</span></span>
-<span><span class="co">#&gt;       3895    4195  5006.5    6342   11385</span></span>
+<span><span class="co">#&gt;     2401.5    2861  3188.5  3551.5  3805.5</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; mpg                                                                Mileage (mpg)</span></span>
+<span><span class="co">#&gt; gestwks</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt;           Type: Numeric (double)</span></span>
-<span><span class="co">#&gt;          Range: [12,41]</span></span>
-<span><span class="co">#&gt;          Units: 1</span></span>
-<span><span class="co">#&gt;  Unique values: 21</span></span>
-<span><span class="co">#&gt;        Missing: 0/74</span></span>
-<span><span class="co">#&gt;           Mean: 21.2973</span></span>
-<span><span class="co">#&gt;      Std. dev.: 5.785503</span></span>
+<span><span class="co">#&gt;          Range: [24.69,43.16]</span></span>
+<span><span class="co">#&gt;  Unique values: 335</span></span>
+<span><span class="co">#&gt;        Missing: 10/500</span></span>
+<span><span class="co">#&gt;           Mean: 38.72186</span></span>
+<span><span class="co">#&gt;      Std. dev.: 2.314167</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     Percentiles:</span></span>
-<span><span class="co">#&gt;     10%  25%  50%  75%  90%</span></span>
-<span><span class="co">#&gt;      14   18   20   25   29</span></span>
+<span><span class="co">#&gt;        10%     25%     50%     75%     90%</span></span>
+<span><span class="co">#&gt;      36.37   37.94  39.125   40.09  40.895</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; rep78                                                         Repair record 1978</span></span>
-<span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;           Type: Numeric (double)</span></span>
-<span><span class="co">#&gt;  Unique values: 5</span></span>
-<span><span class="co">#&gt;        Missing: 5/74</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     Tabulation:</span></span>
-<span><span class="co">#&gt;     Freq.  Value</span></span>
-<span><span class="co">#&gt;         2  1</span></span>
-<span><span class="co">#&gt;         8  2</span></span>
-<span><span class="co">#&gt;        30  3</span></span>
-<span><span class="co">#&gt;        18  4</span></span>
-<span><span class="co">#&gt;        11  5</span></span>
-<span><span class="co">#&gt;         5  .</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; headroom                                                          Headroom (in.)</span></span>
-<span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;           Type: Numeric (double)</span></span>
-<span><span class="co">#&gt;  Unique values: 8</span></span>
-<span><span class="co">#&gt;        Missing: 0/74</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     Tabulation:</span></span>
-<span><span class="co">#&gt;     Freq.  Value</span></span>
-<span><span class="co">#&gt;         4  1.5</span></span>
-<span><span class="co">#&gt;        13  2</span></span>
-<span><span class="co">#&gt;        14  2.5</span></span>
-<span><span class="co">#&gt;        13  3</span></span>
-<span><span class="co">#&gt;        15  3.5</span></span>
-<span><span class="co">#&gt;        10  4</span></span>
-<span><span class="co">#&gt;         4  4.5</span></span>
-<span><span class="co">#&gt;         1  5</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; foreign                                                               Car origin</span></span>
+<span><span class="co">#&gt; preterm</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt;           Type: Numeric (double)</span></span>
 <span><span class="co">#&gt;  Unique values: 2</span></span>
-<span><span class="co">#&gt;        Missing: 0/74</span></span>
+<span><span class="co">#&gt;        Missing: 10/500</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     Tabulation:</span></span>
 <span><span class="co">#&gt;     Freq.  Value</span></span>
-<span><span class="co">#&gt;        52  0  Domestic</span></span>
-<span><span class="co">#&gt;        22  1  Foreign</span></span></code></pre></div>
+<span><span class="co">#&gt;       427  0</span></span>
+<span><span class="co">#&gt;        63  1</span></span>
+<span><span class="co">#&gt;        10  .</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; matage</span></span>
+<span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt;           Type: Numeric (double)</span></span>
+<span><span class="co">#&gt;          Range: [23,43]</span></span>
+<span><span class="co">#&gt;          Units: 1</span></span>
+<span><span class="co">#&gt;  Unique values: 21</span></span>
+<span><span class="co">#&gt;        Missing: 0/500</span></span>
+<span><span class="co">#&gt;           Mean: 34.028</span></span>
+<span><span class="co">#&gt;      Std. dev.: 3.897897</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     Percentiles:</span></span>
+<span><span class="co">#&gt;     10%  25%  50%  75%  90%</span></span>
+<span><span class="co">#&gt;      29   31   34   37   39</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; sex</span></span>
+<span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt;           Type: Factor</span></span>
+<span><span class="co">#&gt;  Unique values: 2</span></span>
+<span><span class="co">#&gt;        Missing: 0/500</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     Tabulation:</span></span>
+<span><span class="co">#&gt;     Freq.  Value</span></span>
+<span><span class="co">#&gt;       264  1  Male</span></span>
+<span><span class="co">#&gt;       236  2  Female</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="inspect">
@@ -247,122 +241,117 @@ variables. Use <code>codebook(auto)</code> to cover every variable.</p>
 negative, zero, positive, whole numbers or missing. It is a fast way to
 spot odd values.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/inspect.html">inspect</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">price</span>, <span class="va">mpg</span>, <span class="va">rep78</span>, <span class="va">headroom</span>, <span class="va">foreign</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/inspect.html">inspect</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">bweight</span>, <span class="va">gestwks</span>, <span class="va">preterm</span>, <span class="va">matage</span>, <span class="va">sex</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; price: Price</span></span>
+<span><span class="co">#&gt; bweight</span></span>
 <span><span class="co">#&gt; ---------------------------------------</span></span>
 <span><span class="co">#&gt;          | Total  Integers  Nonintegers</span></span>
 <span><span class="co">#&gt; ---------------------------------------</span></span>
 <span><span class="co">#&gt; Negative |     0         0            0</span></span>
 <span><span class="co">#&gt; Zero     |     0         0            0</span></span>
-<span><span class="co">#&gt; Positive |    74        74            0</span></span>
-<span><span class="co">#&gt; Total    |    74        74            0</span></span>
+<span><span class="co">#&gt; Positive |   500       500            0</span></span>
+<span><span class="co">#&gt; Total    |   500       500            0</span></span>
 <span><span class="co">#&gt; Missing  |     0                       </span></span>
-<span><span class="co">#&gt; All      |    74                       </span></span>
+<span><span class="co">#&gt; All      |   500                       </span></span>
 <span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt;  3291 ####################</span></span>
-<span><span class="co">#&gt;  5814 #####</span></span>
-<span><span class="co">#&gt;  8337 ###</span></span>
-<span><span class="co">#&gt; 10860 ##</span></span>
-<span><span class="co">#&gt; 13380 ##</span></span>
-<span><span class="co">#&gt; (74 unique values)</span></span>
+<span><span class="co">#&gt;  628 #</span></span>
+<span><span class="co">#&gt; 1413 ##</span></span>
+<span><span class="co">#&gt; 2198 ##########</span></span>
+<span><span class="co">#&gt; 2983 ####################</span></span>
+<span><span class="co">#&gt; 3768 #####</span></span>
+<span><span class="co">#&gt; (More than 99 unique values)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; mpg: Mileage (mpg)</span></span>
+<span><span class="co">#&gt; gestwks</span></span>
 <span><span class="co">#&gt; ---------------------------------------</span></span>
 <span><span class="co">#&gt;          | Total  Integers  Nonintegers</span></span>
 <span><span class="co">#&gt; ---------------------------------------</span></span>
 <span><span class="co">#&gt; Negative |     0         0            0</span></span>
 <span><span class="co">#&gt; Zero     |     0         0            0</span></span>
-<span><span class="co">#&gt; Positive |    74        74            0</span></span>
-<span><span class="co">#&gt; Total    |    74        74            0</span></span>
-<span><span class="co">#&gt; Missing  |     0                       </span></span>
-<span><span class="co">#&gt; All      |    74                       </span></span>
+<span><span class="co">#&gt; Positive |   490         2          488</span></span>
+<span><span class="co">#&gt; Total    |   490         2          488</span></span>
+<span><span class="co">#&gt; Missing  |    10                       </span></span>
+<span><span class="co">#&gt; All      |   500                       </span></span>
 <span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt;   12 ###########</span></span>
-<span><span class="co">#&gt; 17.8 ####################</span></span>
-<span><span class="co">#&gt; 23.6 ##########</span></span>
-<span><span class="co">#&gt; 29.4 ####</span></span>
-<span><span class="co">#&gt; 35.2 #</span></span>
-<span><span class="co">#&gt; (21 unique values)</span></span>
+<span><span class="co">#&gt; 24.69 #</span></span>
+<span><span class="co">#&gt; 28.38 #</span></span>
+<span><span class="co">#&gt; 32.08 ###</span></span>
+<span><span class="co">#&gt; 35.77 ####################</span></span>
+<span><span class="co">#&gt; 39.47 ###################</span></span>
+<span><span class="co">#&gt; (More than 99 unique values)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; rep78: Repair record 1978</span></span>
+<span><span class="co">#&gt; preterm</span></span>
 <span><span class="co">#&gt; ---------------------------------------</span></span>
 <span><span class="co">#&gt;          | Total  Integers  Nonintegers</span></span>
 <span><span class="co">#&gt; ---------------------------------------</span></span>
 <span><span class="co">#&gt; Negative |     0         0            0</span></span>
-<span><span class="co">#&gt; Zero     |     0         0            0</span></span>
-<span><span class="co">#&gt; Positive |    69        69            0</span></span>
-<span><span class="co">#&gt; Total    |    69        69            0</span></span>
-<span><span class="co">#&gt; Missing  |     5                       </span></span>
-<span><span class="co">#&gt; All      |    74                       </span></span>
-<span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt;   1 ##</span></span>
-<span><span class="co">#&gt; 1.8 ######</span></span>
-<span><span class="co">#&gt; 2.6 ####################</span></span>
-<span><span class="co">#&gt; 3.4 ############</span></span>
-<span><span class="co">#&gt; 4.2 ########</span></span>
-<span><span class="co">#&gt; (5 unique values)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; headroom: Headroom (in.)</span></span>
-<span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt;          | Total  Integers  Nonintegers</span></span>
-<span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt; Negative |     0         0            0</span></span>
-<span><span class="co">#&gt; Zero     |     0         0            0</span></span>
-<span><span class="co">#&gt; Positive |    74        37           37</span></span>
-<span><span class="co">#&gt; Total    |    74        37           37</span></span>
-<span><span class="co">#&gt; Missing  |     0                       </span></span>
-<span><span class="co">#&gt; All      |    74                       </span></span>
-<span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt; 1.5 #############</span></span>
-<span><span class="co">#&gt; 2.2 ##########</span></span>
-<span><span class="co">#&gt; 2.9 ####################</span></span>
-<span><span class="co">#&gt; 3.6 ########</span></span>
-<span><span class="co">#&gt; 4.3 ####</span></span>
-<span><span class="co">#&gt; (8 unique values)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; foreign: Car origin</span></span>
-<span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt;          | Total  Integers  Nonintegers</span></span>
-<span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt; Negative |     0         0            0</span></span>
-<span><span class="co">#&gt; Zero     |    52        52            0</span></span>
-<span><span class="co">#&gt; Positive |    22        22            0</span></span>
-<span><span class="co">#&gt; Total    |    74        74            0</span></span>
-<span><span class="co">#&gt; Missing  |     0                       </span></span>
-<span><span class="co">#&gt; All      |    74                       </span></span>
+<span><span class="co">#&gt; Zero     |   427       427            0</span></span>
+<span><span class="co">#&gt; Positive |    63        63            0</span></span>
+<span><span class="co">#&gt; Total    |   490       490            0</span></span>
+<span><span class="co">#&gt; Missing  |    10                       </span></span>
+<span><span class="co">#&gt; All      |   500                       </span></span>
 <span><span class="co">#&gt; ---------------------------------------</span></span>
 <span><span class="co">#&gt;   0 ####################</span></span>
 <span><span class="co">#&gt; 0.2 </span></span>
 <span><span class="co">#&gt; 0.4 </span></span>
 <span><span class="co">#&gt; 0.6 </span></span>
-<span><span class="co">#&gt; 0.8 #########</span></span>
-<span><span class="co">#&gt; (2 unique values)</span></span></code></pre></div>
+<span><span class="co">#&gt; 0.8 ###</span></span>
+<span><span class="co">#&gt; (2 unique values)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; matage</span></span>
+<span><span class="co">#&gt; ---------------------------------------</span></span>
+<span><span class="co">#&gt;          | Total  Integers  Nonintegers</span></span>
+<span><span class="co">#&gt; ---------------------------------------</span></span>
+<span><span class="co">#&gt; Negative |     0         0            0</span></span>
+<span><span class="co">#&gt; Zero     |     0         0            0</span></span>
+<span><span class="co">#&gt; Positive |   500       500            0</span></span>
+<span><span class="co">#&gt; Total    |   500       500            0</span></span>
+<span><span class="co">#&gt; Missing  |     0                       </span></span>
+<span><span class="co">#&gt; All      |   500                       </span></span>
+<span><span class="co">#&gt; ---------------------------------------</span></span>
+<span><span class="co">#&gt; 23 ##</span></span>
+<span><span class="co">#&gt; 27 ##########</span></span>
+<span><span class="co">#&gt; 31 ####################</span></span>
+<span><span class="co">#&gt; 35 ####################</span></span>
+<span><span class="co">#&gt; 39 ########</span></span>
+<span><span class="co">#&gt; (21 unique values)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; sex</span></span>
+<span><span class="co">#&gt; ---------------------------------------</span></span>
+<span><span class="co">#&gt;          | Total  Integers  Nonintegers</span></span>
+<span><span class="co">#&gt; ---------------------------------------</span></span>
+<span><span class="co">#&gt; Negative |     0         0            0</span></span>
+<span><span class="co">#&gt; Zero     |     0         0            0</span></span>
+<span><span class="co">#&gt; Positive |     0         0            0</span></span>
+<span><span class="co">#&gt; Total    |     0         0            0</span></span>
+<span><span class="co">#&gt; Missing  |   500                       </span></span>
+<span><span class="co">#&gt; All      |   500                       </span></span>
+<span><span class="co">#&gt; ---------------------------------------</span></span>
+<span><span class="co">#&gt; (0 unique values)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="list">
 <code>list</code><a class="anchor" aria-label="anchor" href="#list"></a>
 </h3>
-<p>Stata’s <code>list make price mpg rep78 foreign in 1/10</code>
+<p>Stata’s <code>list id bweight gestwks preterm sex in 1/10</code>
 becomes <code><a href="../reference/list_obs.html">list_obs()</a></code>. <code>in 1/10</code> becomes
 <code>rows = 1:10</code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/list_obs.html">list_obs</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">make</span>, <span class="va">price</span>, <span class="va">mpg</span>, <span class="va">rep78</span>, <span class="va">foreign</span>, rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span></span>
-<span><span class="co">#&gt; +-----------------------------------------------</span></span>
-<span><span class="co">#&gt; |    |          make  price  mpg  rep78   foreign</span></span>
-<span><span class="co">#&gt; +-----------------------------------------------</span></span>
-<span><span class="co">#&gt; |  1 |   AMC Concord   4099   22      3  Domestic</span></span>
-<span><span class="co">#&gt; |  2 |     AMC Pacer   4749   17      3  Domestic</span></span>
-<span><span class="co">#&gt; |  3 |    AMC Spirit   3799   22      .  Domestic</span></span>
-<span><span class="co">#&gt; |  4 | Buick Century   4816   20      3  Domestic</span></span>
-<span><span class="co">#&gt; |  5 | Buick Electra   7827   15      4  Domestic</span></span>
-<span><span class="co">#&gt; +-----------------------------------------------</span></span>
-<span><span class="co">#&gt; |  6 | Buick LeSabre   5788   18      3  Domestic</span></span>
-<span><span class="co">#&gt; |  7 |    Buick Opel   4453   26      .  Domestic</span></span>
-<span><span class="co">#&gt; |  8 |   Buick Regal   5189   20      3  Domestic</span></span>
-<span><span class="co">#&gt; |  9 | Buick Riviera  10372   16      3  Domestic</span></span>
-<span><span class="co">#&gt; | 10 | Buick Skylark   4082   19      3  Domestic</span></span>
-<span><span class="co">#&gt; +-----------------------------------------------</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/list_obs.html">list_obs</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">id</span>, <span class="va">bweight</span>, <span class="va">gestwks</span>, <span class="va">preterm</span>, <span class="va">sex</span>, rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span></span>
+<span><span class="co">#&gt; +------------------------------------------</span></span>
+<span><span class="co">#&gt; |    | id  bweight  gestwks  preterm     sex</span></span>
+<span><span class="co">#&gt; +------------------------------------------</span></span>
+<span><span class="co">#&gt; |  1 |  1     2974    38.52        0  Female</span></span>
+<span><span class="co">#&gt; |  2 |  2     3270        .        .    Male</span></span>
+<span><span class="co">#&gt; |  3 |  3     2620    38.15        0  Female</span></span>
+<span><span class="co">#&gt; |  4 |  4     3751     39.8        0    Male</span></span>
+<span><span class="co">#&gt; |  5 |  5     3200    38.89        0    Male</span></span>
+<span><span class="co">#&gt; +------------------------------------------</span></span>
+<span><span class="co">#&gt; |  6 |  6     3673    40.97        0  Female</span></span>
+<span><span class="co">#&gt; |  7 |  7     3628    42.14        0  Female</span></span>
+<span><span class="co">#&gt; |  8 |  8     3773    40.21        0    Male</span></span>
+<span><span class="co">#&gt; |  9 |  9     3960    42.03        0  Female</span></span>
+<span><span class="co">#&gt; | 10 | 10     3405    39.33        0    Male</span></span>
+<span><span class="co">#&gt; +------------------------------------------</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -373,98 +362,87 @@ becomes <code><a href="../reference/list_obs.html">list_obs()</a></code>. <code>
 </h3>
 <p><code>tabulate</code> is <code><a href="../reference/tab.html">tab()</a></code> in mStats. It shows the
 count, percentage and cumulative percentage for each value. Missing
-values of <code>rep78</code> are left out, as in Stata.</p>
+values of <code>preterm</code> (ten babies have no gestation recorded)
+are left out, as in Stata.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">rep78</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="co">#&gt; rep78 | Freq.  Percent    Cum.</span></span>
-<span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="co">#&gt;     1 |     2     2.90    2.90</span></span>
-<span><span class="co">#&gt;     2 |     8    11.59   14.49</span></span>
-<span><span class="co">#&gt;     3 |    30    43.48   57.97</span></span>
-<span><span class="co">#&gt;     4 |    18    26.09   84.06</span></span>
-<span><span class="co">#&gt;     5 |    11    15.94  100.00</span></span>
-<span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="co">#&gt; Total |    69   100.00        </span></span>
-<span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">foreign</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;  foreign | Freq.  Percent    Cum.</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; Domestic |    52    70.27   70.27</span></span>
-<span><span class="co">#&gt;  Foreign |    22    29.73  100.00</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;    Total |    74   100.00        </span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span></code></pre></div>
-<p><code>foreign</code> has value labels, so the table shows Domestic
-and Foreign. Add <code>nolabel = TRUE</code> to see the codes 0 and 1
-instead.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">preterm</span><span class="op">)</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt; preterm | Freq.  Percent    Cum.</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt;       0 |   427    87.14   87.14</span></span>
+<span><span class="co">#&gt;       1 |    63    12.86  100.00</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt;   Total |   490   100.00        </span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">sex</span><span class="op">)</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
+<span><span class="co">#&gt;    sex | Freq.  Percent    Cum.</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
+<span><span class="co">#&gt;   Male |   264    52.80   52.80</span></span>
+<span><span class="co">#&gt; Female |   236    47.20  100.00</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
+<span><span class="co">#&gt;  Total |   500   100.00        </span></span>
+<span><span class="co">#&gt; -------------------------------</span></span></code></pre></div>
+<p><code>sex</code> has labels, so the table shows Male and Female. A
+variable with value labels also accepts <code>nolabel = TRUE</code>,
+which shows the codes instead.</p>
 </div>
 <div class="section level3">
 <h3 id="several-one-way-tables">Several one-way tables<a class="anchor" aria-label="anchor" href="#several-one-way-tables"></a>
 </h3>
-<p>Stata’s <code>tab1 rep78 foreign</code> makes one table per variable.
+<p>Stata’s <code>tab1 preterm sex</code> makes one table per variable.
 <code><a href="../reference/tab.html">tab()</a></code> does this whenever you give it more than one
 variable:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">rep78</span>, <span class="va">foreign</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="co">#&gt; rep78 | Freq.  Percent    Cum.</span></span>
-<span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="co">#&gt;     1 |     2     2.90    2.90</span></span>
-<span><span class="co">#&gt;     2 |     8    11.59   14.49</span></span>
-<span><span class="co">#&gt;     3 |    30    43.48   57.97</span></span>
-<span><span class="co">#&gt;     4 |    18    26.09   84.06</span></span>
-<span><span class="co">#&gt;     5 |    11    15.94  100.00</span></span>
-<span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="co">#&gt; Total |    69   100.00        </span></span>
-<span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;  foreign | Freq.  Percent    Cum.</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; Domestic |    52    70.27   70.27</span></span>
-<span><span class="co">#&gt;  Foreign |    22    29.73  100.00</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;    Total |    74   100.00        </span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">preterm</span>, <span class="va">sex</span><span class="op">)</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt; preterm | Freq.  Percent    Cum.</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt;       0 |   427    87.14   87.14</span></span>
+<span><span class="co">#&gt;       1 |    63    12.86  100.00</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt;   Total |   490   100.00        </span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
+<span><span class="co">#&gt;    sex | Freq.  Percent    Cum.</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
+<span><span class="co">#&gt;   Male |   264    52.80   52.80</span></span>
+<span><span class="co">#&gt; Female |   236    47.20  100.00</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
+<span><span class="co">#&gt;  Total |   500   100.00        </span></span>
+<span><span class="co">#&gt; -------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="table-with-a-bar-plot">Table with a bar plot<a class="anchor" aria-label="anchor" href="#table-with-a-bar-plot"></a>
 </h3>
-<p><code>tabulate rep78, plot</code> draws a bar of stars next to each
+<p><code>tabulate preterm, plot</code> draws a bar of stars next to each
 value. <code><a href="../reference/tab.html">tab()</a></code> has no plot option, but the counts are kept in
 <code>$table</code>, so one line draws the bars:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">rep78</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">preterm</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">table</span><span class="op">$</span><span class="va">value</span>, <span class="st">" | "</span>, <span class="fu"><a href="https://rdrr.io/r/base/strrep.html" class="external-link">strrep</a></span><span class="op">(</span><span class="st">"*"</span>, <span class="va">x</span><span class="op">$</span><span class="va">table</span><span class="op">$</span><span class="va">freq</span><span class="op">)</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 1 | **</span></span>
-<span><span class="co">#&gt; 2 | ********</span></span>
-<span><span class="co">#&gt; 3 | ******************************</span></span>
-<span><span class="co">#&gt; 4 | ******************</span></span>
-<span><span class="co">#&gt; 5 | ***********</span></span></code></pre></div>
+<span><span class="co">#&gt; 0 | *******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************</span></span>
+<span><span class="co">#&gt; 1 | ***************************************************************</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="two-way-tables">Two-way tables<a class="anchor" aria-label="anchor" href="#two-way-tables"></a>
 </h3>
 <p>For a cross-tabulation, group the data by the variable you want
 across the columns, then tabulate the one you want down the rows. This
-is Stata’s <code>tabulate rep78 foreign</code>:</p>
+is Stata’s <code>tabulate preterm sex</code>:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">rep78</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Columns: foreign</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span>
-<span><span class="co">#&gt; rep78 | Domestic  Foreign  Total</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span>
-<span><span class="co">#&gt;     1 |        2        0      2</span></span>
-<span><span class="co">#&gt;     2 |        8        0      8</span></span>
-<span><span class="co">#&gt;     3 |       27        3     30</span></span>
-<span><span class="co">#&gt;     4 |        9        9     18</span></span>
-<span><span class="co">#&gt;     5 |        2        9     11</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span>
-<span><span class="co">#&gt; Total |       48       21     69</span></span>
-<span><span class="co">#&gt; --------------------------------</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">preterm</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Columns: sex</span></span>
+<span><span class="co">#&gt; -----------------------------</span></span>
+<span><span class="co">#&gt; preterm | Male  Female  Total</span></span>
+<span><span class="co">#&gt; -----------------------------</span></span>
+<span><span class="co">#&gt;       0 |  225     202    427</span></span>
+<span><span class="co">#&gt;       1 |   31      32     63</span></span>
+<span><span class="co">#&gt; -----------------------------</span></span>
+<span><span class="co">#&gt;   Total |  256     234    490</span></span>
+<span><span class="co">#&gt; -----------------------------</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="column-percentages">Column percentages<a class="anchor" aria-label="anchor" href="#column-percentages"></a>
@@ -473,48 +451,36 @@ is Stata’s <code>tabulate rep78 foreign</code>:</p>
 <code>nofreq = TRUE</code> to show only the percentages. As in Stata,
 the order of the options makes no difference.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">rep78</span>, col <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">preterm</span>, col <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Key: frequency, column percentage</span></span>
-<span><span class="co">#&gt; Columns: foreign</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; rep78 | Domestic  Foreign   Total</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;     1 |        2        0       2</span></span>
-<span><span class="co">#&gt;       |     4.17     0.00    2.90</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;     2 |        8        0       8</span></span>
-<span><span class="co">#&gt;       |    16.67     0.00   11.59</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;     3 |       27        3      30</span></span>
-<span><span class="co">#&gt;       |    56.25    14.29   43.48</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;     4 |        9        9      18</span></span>
-<span><span class="co">#&gt;       |    18.75    42.86   26.09</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;     5 |        2        9      11</span></span>
-<span><span class="co">#&gt;       |     4.17    42.86   15.94</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; Total |       48       21      69</span></span>
-<span><span class="co">#&gt;       |   100.00   100.00  100.00</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
+<span><span class="co">#&gt; Columns: sex</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt; preterm |   Male  Female   Total</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt;       0 |    225     202     427</span></span>
+<span><span class="co">#&gt;         |  87.89   86.32   87.14</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt;       1 |     31      32      63</span></span>
+<span><span class="co">#&gt;         |  12.11   13.68   12.86</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt;   Total |    256     234     490</span></span>
+<span><span class="co">#&gt;         | 100.00  100.00  100.00</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
 <span></span>
-<span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">rep78</span>, col <span class="op">=</span> <span class="cn">TRUE</span>, nofreq <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Columns: foreign</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; rep78 | Domestic  Foreign   Total</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt;     1 |     4.17     0.00    2.90</span></span>
-<span><span class="co">#&gt;     2 |    16.67     0.00   11.59</span></span>
-<span><span class="co">#&gt;     3 |    56.25    14.29   43.48</span></span>
-<span><span class="co">#&gt;     4 |    18.75    42.86   26.09</span></span>
-<span><span class="co">#&gt;     5 |     4.17    42.86   15.94</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
-<span><span class="co">#&gt; Total |   100.00   100.00  100.00</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span></code></pre></div>
+<span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">preterm</span>, col <span class="op">=</span> <span class="cn">TRUE</span>, nofreq <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Columns: sex</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt; preterm |   Male  Female   Total</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt;       0 |  87.89   86.32   87.14</span></span>
+<span><span class="co">#&gt;       1 |  12.11   13.68   12.86</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span>
+<span><span class="co">#&gt;   Total | 100.00  100.00  100.00</span></span>
+<span><span class="co">#&gt; --------------------------------</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -528,135 +494,120 @@ the order of the options makes no difference.</p>
 <code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise()</a></code> already belongs to dplyr. It gives the number
 of observations, mean, standard deviation, minimum and maximum.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">mpg</span><span class="op">)</span></span>
-<span><span class="co">#&gt; --------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs     Mean  Std. dev.  Min  Max</span></span>
-<span><span class="co">#&gt; --------------------------------------------</span></span>
-<span><span class="co">#&gt;      mpg |  74  21.2973   5.785503   12   41</span></span>
-<span><span class="co">#&gt; --------------------------------------------</span></span>
-<span><span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">mpg</span>, <span class="va">price</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.   Min    Max</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span>
-<span><span class="co">#&gt;      mpg |  74   21.2973   5.785503    12     41</span></span>
-<span><span class="co">#&gt;    price |  74  6165.257   2949.496  3291  15906</span></span>
-<span><span class="co">#&gt; ------------------------------------------------</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">gestwks</span><span class="op">)</span></span>
+<span><span class="co">#&gt; -------------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.    Min    Max</span></span>
+<span><span class="co">#&gt; -------------------------------------------------</span></span>
+<span><span class="co">#&gt;  gestwks | 490  38.72186   2.314167  24.69  43.16</span></span>
+<span><span class="co">#&gt; -------------------------------------------------</span></span>
+<span><span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">gestwks</span>, <span class="va">bweight</span><span class="op">)</span></span>
+<span><span class="co">#&gt; -------------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.    Min    Max</span></span>
+<span><span class="co">#&gt; -------------------------------------------------</span></span>
+<span><span class="co">#&gt;  gestwks | 490  38.72186   2.314167  24.69  43.16</span></span>
+<span><span class="co">#&gt;  bweight | 500  3136.884   637.4515    628   4553</span></span>
+<span><span class="co">#&gt; -------------------------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="detailed-summary">Detailed summary<a class="anchor" aria-label="anchor" href="#detailed-summary"></a>
 </h3>
-<p><code>summarize mpg, detail</code> becomes
+<p><code>summarize gestwks, detail</code> becomes
 <code>detail = TRUE</code>. It adds percentiles, the four smallest and
 largest values, variance, skewness and kurtosis.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">mpg</span>, detail <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">gestwks</span>, detail <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Mileage (mpg)</span></span>
-<span><span class="co">#&gt; ----------------------------------------------------</span></span>
+<span><span class="co">#&gt; gestwks</span></span>
+<span><span class="co">#&gt; ---------------------------------------------------</span></span>
 <span><span class="co">#&gt;      Percentiles  Smallest</span></span>
-<span><span class="co">#&gt;  1%           12        12</span></span>
-<span><span class="co">#&gt;  5%           14        12</span></span>
-<span><span class="co">#&gt; 10%           14        14      Obs               74</span></span>
-<span><span class="co">#&gt; 25%           18        14      Sum             1576</span></span>
-<span><span class="co">#&gt; 50%           20                Mean         21.2973</span></span>
-<span><span class="co">#&gt;                    Largest      Std. dev.   5.785503</span></span>
-<span><span class="co">#&gt; 75%           25        34</span></span>
-<span><span class="co">#&gt; 90%           29        35      Variance    33.47205</span></span>
-<span><span class="co">#&gt; 95%           34        35      Skewness   0.9487176</span></span>
-<span><span class="co">#&gt; 99%           41        41      Kurtosis    3.975005</span></span>
-<span><span class="co">#&gt; ----------------------------------------------------</span></span></code></pre></div>
+<span><span class="co">#&gt;  1%        28.04     24.69</span></span>
+<span><span class="co">#&gt;  5%        34.34     26.95</span></span>
+<span><span class="co">#&gt; 10%        36.37     27.33      Obs             490</span></span>
+<span><span class="co">#&gt; 25%        37.94     27.99      Sum        18973.71</span></span>
+<span><span class="co">#&gt; 50%       39.125                Mean       38.72186</span></span>
+<span><span class="co">#&gt;                    Largest      Std. dev.  2.314167</span></span>
+<span><span class="co">#&gt; 75%        40.09      42.2</span></span>
+<span><span class="co">#&gt; 90%       40.895      42.3      Variance   5.355371</span></span>
+<span><span class="co">#&gt; 95%        41.13     42.86      Skewness   -2.17692</span></span>
+<span><span class="co">#&gt; 99%        42.14     43.16      Kurtosis   10.42072</span></span>
+<span><span class="co">#&gt; ---------------------------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="summaries-by-group">Summaries by group<a class="anchor" aria-label="anchor" href="#summaries-by-group"></a>
 </h3>
-<p>In Stata you <code>sort foreign</code> and then run
-<code>by foreign: summarize mpg</code>. In R, group the data with
+<p>In Stata you <code>sort sex</code> and then run
+<code>by sex: summarize gestwks</code>. In R, group the data with
 <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by()</a></code> first. No sorting is needed.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">mpg</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">gestwks</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; -&gt; foreign = 0</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.  Min  Max</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
-<span><span class="co">#&gt;      mpg |  52  19.82692   4.743297   12   34</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
+<span><span class="co">#&gt; -&gt; sex = Male</span></span>
+<span><span class="co">#&gt; ------------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.    Min   Max</span></span>
+<span><span class="co">#&gt; ------------------------------------------------</span></span>
+<span><span class="co">#&gt;  gestwks | 256  38.75574   2.078102  27.99  42.3</span></span>
+<span><span class="co">#&gt; ------------------------------------------------</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; -&gt; foreign = 1</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.  Min  Max</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span>
-<span><span class="co">#&gt;      mpg |  22  24.77273   6.611187   14   41</span></span>
-<span><span class="co">#&gt; ---------------------------------------------</span></span></code></pre></div>
+<span><span class="co">#&gt; -&gt; sex = Female</span></span>
+<span><span class="co">#&gt; -------------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs      Mean  Std. dev.    Min    Max</span></span>
+<span><span class="co">#&gt; -------------------------------------------------</span></span>
+<span><span class="co">#&gt;  gestwks | 234  38.68479   2.551564  24.69  43.16</span></span>
+<span><span class="co">#&gt; -------------------------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="table-of-summaries">Table of summaries<a class="anchor" aria-label="anchor" href="#table-of-summaries"></a>
 </h3>
-<p><code>tabulate foreign, summarize(mpg)</code> gives the mean,
+<p><code>tabulate sex, summarize(gestwks)</code> gives the mean,
 standard deviation and count of one variable for each group.
 <code><a href="../reference/tab.html">tab()</a></code> has no <code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize()</a></code> option, but
 <code><a href="../reference/tabstat.html">tabstat()</a></code> on grouped data gives the same numbers:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/tabstat.html">tabstat</a></span><span class="op">(</span><span class="va">mpg</span>, statistics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; -------------------</span></span>
-<span><span class="co">#&gt; foreign  |      mpg</span></span>
-<span><span class="co">#&gt; -------------------</span></span>
-<span><span class="co">#&gt; Domestic |         </span></span>
-<span><span class="co">#&gt;   mean   | 19.82692</span></span>
-<span><span class="co">#&gt;   sd     | 4.743297</span></span>
-<span><span class="co">#&gt;   n      |       52</span></span>
-<span><span class="co">#&gt; -------------------</span></span>
-<span><span class="co">#&gt; Foreign  |         </span></span>
-<span><span class="co">#&gt;   mean   | 24.77273</span></span>
-<span><span class="co">#&gt;   sd     | 6.611187</span></span>
-<span><span class="co">#&gt;   n      |       22</span></span>
-<span><span class="co">#&gt; -------------------</span></span>
-<span><span class="co">#&gt; Total    |         </span></span>
-<span><span class="co">#&gt;   mean   |  21.2973</span></span>
-<span><span class="co">#&gt;   sd     | 5.785503</span></span>
-<span><span class="co">#&gt;   n      |       74</span></span>
-<span><span class="co">#&gt; -------------------</span></span>
-<span></span>
-<span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">rep78</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/tabstat.html">tabstat</a></span><span class="op">(</span><span class="va">price</span>, statistics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tabstat.html">tabstat</a></span><span class="op">(</span><span class="va">gestwks</span>, statistics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; -----------------</span></span>
-<span><span class="co">#&gt; rep78  |    price</span></span>
+<span><span class="co">#&gt; sex    |  gestwks</span></span>
 <span><span class="co">#&gt; -----------------</span></span>
-<span><span class="co">#&gt; 1      |         </span></span>
-<span><span class="co">#&gt;   mean |   4564.5</span></span>
-<span><span class="co">#&gt;   sd   | 522.5519</span></span>
-<span><span class="co">#&gt;   n    |        2</span></span>
+<span><span class="co">#&gt; Male   |         </span></span>
+<span><span class="co">#&gt;   mean | 38.75574</span></span>
+<span><span class="co">#&gt;   sd   | 2.078102</span></span>
+<span><span class="co">#&gt;   n    |      256</span></span>
 <span><span class="co">#&gt; -----------------</span></span>
-<span><span class="co">#&gt; 2      |         </span></span>
-<span><span class="co">#&gt;   mean | 5967.625</span></span>
-<span><span class="co">#&gt;   sd   | 3579.357</span></span>
-<span><span class="co">#&gt;   n    |        8</span></span>
-<span><span class="co">#&gt; -----------------</span></span>
-<span><span class="co">#&gt; 3      |         </span></span>
-<span><span class="co">#&gt;   mean | 6429.233</span></span>
-<span><span class="co">#&gt;   sd   |  3525.14</span></span>
-<span><span class="co">#&gt;   n    |       30</span></span>
-<span><span class="co">#&gt; -----------------</span></span>
-<span><span class="co">#&gt; 4      |         </span></span>
-<span><span class="co">#&gt;   mean |   6071.5</span></span>
-<span><span class="co">#&gt;   sd   | 1709.608</span></span>
-<span><span class="co">#&gt;   n    |       18</span></span>
-<span><span class="co">#&gt; -----------------</span></span>
-<span><span class="co">#&gt; 5      |         </span></span>
-<span><span class="co">#&gt;   mean |     5913</span></span>
-<span><span class="co">#&gt;   sd   | 2615.763</span></span>
-<span><span class="co">#&gt;   n    |       11</span></span>
+<span><span class="co">#&gt; Female |         </span></span>
+<span><span class="co">#&gt;   mean | 38.68479</span></span>
+<span><span class="co">#&gt;   sd   | 2.551564</span></span>
+<span><span class="co">#&gt;   n    |      234</span></span>
 <span><span class="co">#&gt; -----------------</span></span>
 <span><span class="co">#&gt; Total  |         </span></span>
-<span><span class="co">#&gt;   mean | 6146.043</span></span>
-<span><span class="co">#&gt;   sd   |  2912.44</span></span>
-<span><span class="co">#&gt;   n    |       69</span></span>
-<span><span class="co">#&gt; -----------------</span></span></code></pre></div>
+<span><span class="co">#&gt;   mean | 38.72186</span></span>
+<span><span class="co">#&gt;   sd   | 2.314167</span></span>
+<span><span class="co">#&gt;   n    |      490</span></span>
+<span><span class="co">#&gt; -----------------</span></span>
+<span></span>
+<span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">preterm</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tabstat.html">tabstat</a></span><span class="op">(</span><span class="va">bweight</span>, statistics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ------------------</span></span>
+<span><span class="co">#&gt; preterm |  bweight</span></span>
+<span><span class="co">#&gt; ------------------</span></span>
+<span><span class="co">#&gt; 0       |         </span></span>
+<span><span class="co">#&gt;   mean  |     3281</span></span>
+<span><span class="co">#&gt;   sd    | 482.0946</span></span>
+<span><span class="co">#&gt;   n     |      427</span></span>
+<span><span class="co">#&gt; ------------------</span></span>
+<span><span class="co">#&gt; 1       |         </span></span>
+<span><span class="co">#&gt;   mean  | 2168.825</span></span>
+<span><span class="co">#&gt;   sd    | 733.8153</span></span>
+<span><span class="co">#&gt;   n     |       63</span></span>
+<span><span class="co">#&gt; ------------------</span></span>
+<span><span class="co">#&gt; Total   |         </span></span>
+<span><span class="co">#&gt;   mean  | 3138.006</span></span>
+<span><span class="co">#&gt;   sd    |  640.013</span></span>
+<span><span class="co">#&gt;   n     |      490</span></span>
+<span><span class="co">#&gt; ------------------</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -674,43 +625,43 @@ standard deviation and count of one variable for each group.
 <tbody>
 <tr class="odd">
 <td><code>describe</code></td>
-<td><code>describe(auto)</code></td>
+<td><code>describe(births)</code></td>
 </tr>
 <tr class="even">
 <td><code>codebook</code></td>
-<td><code>codebook(auto)</code></td>
+<td><code>codebook(births)</code></td>
 </tr>
 <tr class="odd">
 <td><code>inspect</code></td>
-<td><code>inspect(auto)</code></td>
+<td><code>inspect(births)</code></td>
 </tr>
 <tr class="even">
-<td><code>list make mpg in 1/10</code></td>
-<td><code>list_obs(auto, make, mpg, rows = 1:10)</code></td>
+<td><code>list id bweight in 1/10</code></td>
+<td><code>list_obs(births, id, bweight, rows = 1:10)</code></td>
 </tr>
 <tr class="odd">
-<td><code>tabulate rep78</code></td>
-<td><code>tab(auto, rep78)</code></td>
+<td><code>tabulate preterm</code></td>
+<td><code>tab(births, preterm)</code></td>
 </tr>
 <tr class="even">
-<td><code>tab1 rep78 foreign</code></td>
-<td><code>tab(auto, rep78, foreign)</code></td>
+<td><code>tab1 preterm sex</code></td>
+<td><code>tab(births, preterm, sex)</code></td>
 </tr>
 <tr class="odd">
-<td><code>tabulate rep78 foreign, column</code></td>
-<td><code>auto \|&gt; group_by(foreign) \|&gt; tab(rep78, col = TRUE)</code></td>
+<td><code>tabulate preterm sex, column</code></td>
+<td><code>births \|&gt; group_by(sex) \|&gt; tab(preterm, col = TRUE)</code></td>
 </tr>
 <tr class="even">
-<td><code>summarize mpg, detail</code></td>
-<td><code>summ(auto, mpg, detail = TRUE)</code></td>
+<td><code>summarize gestwks, detail</code></td>
+<td><code>summ(births, gestwks, detail = TRUE)</code></td>
 </tr>
 <tr class="odd">
-<td><code>by foreign: summarize mpg</code></td>
-<td><code>auto \|&gt; group_by(foreign) \|&gt; summ(mpg)</code></td>
+<td><code>by sex: summarize gestwks</code></td>
+<td><code>births \|&gt; group_by(sex) \|&gt; summ(gestwks)</code></td>
 </tr>
 <tr class="even">
-<td><code>tabulate foreign, summarize(mpg)</code></td>
-<td><code>auto \|&gt; group_by(foreign) \|&gt; tabstat(mpg, statistics = c("mean", "sd", "n"))</code></td>
+<td><code>tabulate sex, summarize(gestwks)</code></td>
+<td><code>births \|&gt; group_by(sex) \|&gt; tabstat(gestwks, statistics = c("mean", "sd", "n"))</code></td>
 </tr>
 </tbody>
 </table>

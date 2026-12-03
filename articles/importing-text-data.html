@@ -114,54 +114,55 @@ instead.</p>
 </h2>
 <p>Stata’s data editor has a counterpart in
 <code><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tibble::tribble()</a></code>, which lays the values out row by row in
-code. That keeps small datasets reproducible:</p>
+code. That keeps small datasets reproducible. The four babies below are
+the first four with a recorded gestation in the <code>births</code> data
+of the Epi package, with gestation rounded to one decimal; the ward
+names are invented for this example, to give a text column that contains
+spaces:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cars</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">make</span>,           <span class="op">~</span><span class="va">mpg</span>, <span class="op">~</span><span class="va">weight</span>, <span class="op">~</span><span class="va">price</span>,</span>
-<span>  <span class="st">"AMC Concord"</span>,     <span class="fl">22</span>,    <span class="fl">2930</span>,   <span class="fl">4099</span>,</span>
-<span>  <span class="st">"AMC Pacer"</span>,       <span class="fl">17</span>,    <span class="fl">3350</span>,   <span class="fl">4749</span>,</span>
-<span>  <span class="st">"AMC Spirit"</span>,      <span class="fl">22</span>,    <span class="fl">2640</span>,   <span class="fl">3799</span>,</span>
-<span>  <span class="st">"Buick Century"</span>,   <span class="fl">20</span>,    <span class="fl">3250</span>,   <span class="fl">4816</span>,</span>
-<span>  <span class="st">"Buick Electra"</span>,   <span class="fl">15</span>,    <span class="fl">4080</span>,   <span class="fl">7827</span></span>
+<code class="sourceCode R"><span><span class="va">babies</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
+<span>  <span class="op">~</span><span class="va">ward</span>,         <span class="op">~</span><span class="va">gestwks</span>, <span class="op">~</span><span class="va">bweight</span>, <span class="op">~</span><span class="va">matage</span>,</span>
+<span>  <span class="st">"Labour ward"</span>,     <span class="fl">38.5</span>,     <span class="fl">2974</span>,      <span class="fl">34</span>,</span>
+<span>  <span class="st">"Labour ward"</span>,     <span class="fl">38.2</span>,     <span class="fl">2620</span>,      <span class="fl">35</span>,</span>
+<span>  <span class="st">"Postnatal"</span>,       <span class="fl">39.8</span>,     <span class="fl">3751</span>,      <span class="fl">31</span>,</span>
+<span>  <span class="st">"Postnatal"</span>,       <span class="fl">38.9</span>,     <span class="fl">3200</span>,      <span class="fl">33</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="comma-separated-files-with-names-on-the-first-line">Comma-separated files with names on the first line<a class="anchor" aria-label="anchor" href="#comma-separated-files-with-names-on-the-first-line"></a>
 </h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"auto2.csv"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_lines.html" class="external-link">write_lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"make, mpg, weight, price"</span>,</span>
-<span>              <span class="st">"AMC Concord, 22, 2930, 4099"</span>,</span>
-<span>              <span class="st">"AMC Pacer, 17, 3350, 4749"</span>,</span>
-<span>              <span class="st">"AMC Spirit, 22, 2640, 3799"</span>,</span>
-<span>              <span class="st">"Buick Century, 20, 3250, 4816"</span>,</span>
-<span>              <span class="st">"Buick Electra, 15, 4080, 7827"</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"babies2.csv"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_lines.html" class="external-link">write_lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ward, gestwks, bweight, matage"</span>,</span>
+<span>              <span class="st">"Labour ward, 38.5, 2974, 34"</span>,</span>
+<span>              <span class="st">"Labour ward, 38.2, 2620, 35"</span>,</span>
+<span>              <span class="st">"Postnatal, 39.8, 3751, 31"</span>,</span>
+<span>              <span class="st">"Postnatal, 38.9, 3200, 33"</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">auto2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="va">path</span>, show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">auto2</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 4</span></span></span>
-<span><span class="co">#&gt;   make            mpg weight price</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> AMC Concord      22   <span style="text-decoration: underline;">2</span>930  <span style="text-decoration: underline;">4</span>099</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> AMC Pacer        17   <span style="text-decoration: underline;">3</span>350  <span style="text-decoration: underline;">4</span>749</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> AMC Spirit       22   <span style="text-decoration: underline;">2</span>640  <span style="text-decoration: underline;">3</span>799</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Buick Century    20   <span style="text-decoration: underline;">3</span>250  <span style="text-decoration: underline;">4</span>816</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> Buick Electra    15   <span style="text-decoration: underline;">4</span>080  <span style="text-decoration: underline;">7</span>827</span></span></code></pre></div>
+<span><span class="va">babies2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="va">path</span>, show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">babies2</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 4</span></span></span>
+<span><span class="co">#&gt;   ward        gestwks bweight matage</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Labour ward    38.5    <span style="text-decoration: underline;">2</span>974     34</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Labour ward    38.2    <span style="text-decoration: underline;">2</span>620     35</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Postnatal      39.8    <span style="text-decoration: underline;">3</span>751     31</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Postnatal      38.9    <span style="text-decoration: underline;">3</span>200     33</span></span></code></pre></div>
 <p><code><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv()</a></code> works out the type of each column and reports
 it. Check the result with <code><a href="../reference/describe.html">describe()</a></code>:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">auto2</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">babies2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Contains data</span></span>
-<span><span class="co">#&gt;  Observations: 5</span></span>
+<span><span class="co">#&gt;  Observations: 4</span></span>
 <span><span class="co">#&gt;     Variables: 4</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt; Variable  Storage  Value</span></span>
 <span><span class="co">#&gt; name      type     labels  Variable label</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; make      str13</span></span>
-<span><span class="co">#&gt; mpg       double</span></span>
-<span><span class="co">#&gt; weight    double</span></span>
-<span><span class="co">#&gt; price     double</span></span>
+<span><span class="co">#&gt; ward      str11</span></span>
+<span><span class="co">#&gt; gestwks   double</span></span>
+<span><span class="co">#&gt; bweight   double</span></span>
+<span><span class="co">#&gt; matage    double</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span></code></pre></div>
 <p>For tab-separated files use <code><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_tsv()</a></code>, and for other
 separators <code><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_delim()</a></code>.</p>
@@ -173,19 +174,19 @@ separators <code><a href="https://readr.tidyverse.org/reference/read_delim.html"
 the columns <code>X1</code>, <code>X2</code> and so on, as Stata uses
 <code>v1</code>, <code>v2</code>. Better to name them as you read:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"auto3.csv"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_lines.html" class="external-link">write_lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AMC Concord, 22, 2930, 4099"</span>,</span>
-<span>              <span class="st">"AMC Pacer, 17, 3350, 4749"</span>,</span>
-<span>              <span class="st">"AMC Spirit, 22, 2640, 3799"</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"babies3.csv"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_lines.html" class="external-link">write_lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Labour ward, 38.5, 2974, 34"</span>,</span>
+<span>              <span class="st">"Labour ward, 38.2, 2620, 35"</span>,</span>
+<span>              <span class="st">"Postnatal, 39.8, 3751, 31"</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="va">path</span>, col_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"make"</span>, <span class="st">"mpg"</span>, <span class="st">"weight"</span>, <span class="st">"price"</span><span class="op">)</span>,</span>
+<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="va">path</span>, col_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ward"</span>, <span class="st">"gestwks"</span>, <span class="st">"bweight"</span>, <span class="st">"matage"</span><span class="op">)</span>,</span>
 <span>         show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
-<span><span class="co">#&gt;   make          mpg weight price</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> AMC Concord    22   <span style="text-decoration: underline;">2</span>930  <span style="text-decoration: underline;">4</span>099</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> AMC Pacer      17   <span style="text-decoration: underline;">3</span>350  <span style="text-decoration: underline;">4</span>749</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> AMC Spirit     22   <span style="text-decoration: underline;">2</span>640  <span style="text-decoration: underline;">3</span>799</span></span></code></pre></div>
+<span><span class="co">#&gt;   ward        gestwks bweight matage</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Labour ward    38.5    <span style="text-decoration: underline;">2</span>974     34</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Labour ward    38.2    <span style="text-decoration: underline;">2</span>620     35</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Postnatal      39.8    <span style="text-decoration: underline;">3</span>751     31</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="space-separated-files">Space-separated files<a class="anchor" aria-label="anchor" href="#space-separated-files"></a>
@@ -195,19 +196,20 @@ are read by <code><a href="https://readr.tidyverse.org/reference/read_table.html
 <code>infile</code>, there is no need to say how long the text column
 is:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"auto4.txt"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_lines.html" class="external-link">write_lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'"AMC Concord" 22 2930 4099'</span>,</span>
-<span>              <span class="st">'"AMC Pacer" 17 3350 4749'</span>,</span>
-<span>              <span class="st">'"AMC Spirit" 22 2640 3799'</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"babies4.txt"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_lines.html" class="external-link">write_lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'"Labour ward" 38.5 2974 34'</span>,</span>
+<span>              <span class="st">'"Labour ward" 38.2 2620 35'</span>,</span>
+<span>              <span class="st">'"Postnatal" 39.8 3751 31'</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_delim</a></span><span class="op">(</span><span class="va">path</span>, delim <span class="op">=</span> <span class="st">" "</span>, col_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"make"</span>, <span class="st">"mpg"</span>, <span class="st">"weight"</span>, <span class="st">"price"</span><span class="op">)</span>,</span>
+<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_delim</a></span><span class="op">(</span><span class="va">path</span>, delim <span class="op">=</span> <span class="st">" "</span>,</span>
+<span>           col_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ward"</span>, <span class="st">"gestwks"</span>, <span class="st">"bweight"</span>, <span class="st">"matage"</span><span class="op">)</span>,</span>
 <span>           show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
-<span><span class="co">#&gt;   make          mpg weight price</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> AMC Concord    22   <span style="text-decoration: underline;">2</span>930  <span style="text-decoration: underline;">4</span>099</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> AMC Pacer      17   <span style="text-decoration: underline;">3</span>350  <span style="text-decoration: underline;">4</span>749</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> AMC Spirit     22   <span style="text-decoration: underline;">2</span>640  <span style="text-decoration: underline;">3</span>799</span></span></code></pre></div>
+<span><span class="co">#&gt;   ward        gestwks bweight matage</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Labour ward    38.5    <span style="text-decoration: underline;">2</span>974     34</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Labour ward    38.2    <span style="text-decoration: underline;">2</span>620     35</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Postnatal      39.8    <span style="text-decoration: underline;">3</span>751     31</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="fixed-column-files">Fixed-column files<a class="anchor" aria-label="anchor" href="#fixed-column-files"></a>
@@ -216,20 +218,20 @@ is:</p>
 every line. <code><a href="https://readr.tidyverse.org/reference/read_fwf.html" class="external-link">read_fwf()</a></code> takes the start and end column of
 each, as Stata’s <code>infix</code> does:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"auto5.txt"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_lines.html" class="external-link">write_lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AMC Concord   22 2930 4099"</span>,</span>
-<span>              <span class="st">"AMC Pacer     17 3350 4749"</span>,</span>
-<span>              <span class="st">"AMC Spirit    22 2640 3799"</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"babies5.txt"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_lines.html" class="external-link">write_lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Labour ward   38.5 2974 34"</span>,</span>
+<span>              <span class="st">"Labour ward   38.2 2620 35"</span>,</span>
+<span>              <span class="st">"Postnatal     39.8 3751 31"</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_fwf.html" class="external-link">read_fwf</a></span><span class="op">(</span><span class="va">path</span>, <span class="fu"><a href="https://readr.tidyverse.org/reference/read_fwf.html" class="external-link">fwf_cols</a></span><span class="op">(</span>make <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">13</span><span class="op">)</span>, mpg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">16</span><span class="op">)</span>,</span>
-<span>                        weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18</span>, <span class="fl">21</span><span class="op">)</span>, price <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">23</span>, <span class="fl">26</span><span class="op">)</span><span class="op">)</span>,</span>
+<span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_fwf.html" class="external-link">read_fwf</a></span><span class="op">(</span><span class="va">path</span>, <span class="fu"><a href="https://readr.tidyverse.org/reference/read_fwf.html" class="external-link">fwf_cols</a></span><span class="op">(</span>ward <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">13</span><span class="op">)</span>, gestwks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">18</span><span class="op">)</span>,</span>
+<span>                        bweight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">23</span><span class="op">)</span>, matage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">26</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>         show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
-<span><span class="co">#&gt;   make          mpg weight price</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> AMC Concord    22   <span style="text-decoration: underline;">2</span>930  <span style="text-decoration: underline;">4</span>099</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> AMC Pacer      17   <span style="text-decoration: underline;">3</span>350  <span style="text-decoration: underline;">4</span>749</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> AMC Spirit     22   <span style="text-decoration: underline;">2</span>640  <span style="text-decoration: underline;">3</span>799</span></span></code></pre></div>
+<span><span class="co">#&gt;   ward        gestwks bweight matage</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Labour ward    38.5    <span style="text-decoration: underline;">2</span>974     34</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Labour ward    38.2    <span style="text-decoration: underline;">2</span>620     35</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Postnatal      39.8    <span style="text-decoration: underline;">3</span>751     31</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="other-formats">Other formats<a class="anchor" aria-label="anchor" href="#other-formats"></a>
@@ -238,7 +240,7 @@ each, as Stata’s <code>infix</code> does:</p>
 <li>Stata, SPSS and SAS files: <code><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">haven::read_dta()</a></code>,
 <code>read_sav()</code>, <code>read_sas()</code>.</li>
 <li>Excel: <code>readxl::read_excel()</code>.</li>
-<li>Very large text files: <code>data.table::fread()</code> or the arrow
+<li>Very large text files: <code><a href="https://rdrr.io/pkg/data.table/man/fread.html" class="external-link">data.table::fread()</a></code> or the arrow
 package.</li>
 </ul>
 </div>
@@ -269,15 +271,15 @@ package.</li>
 <td><code>read_csv("f.csv", col_names = c("a", "b", "c"))</code></td>
 </tr>
 <tr class="even">
-<td><code>infile str13 make mpg using f.raw</code></td>
+<td><code>infile str13 ward gestwks using f.raw</code></td>
 <td>
 <code>read_delim("f.raw", delim = " ")</code> or
 <code><a href="https://readr.tidyverse.org/reference/read_table.html" class="external-link">read_table()</a></code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>infix str make 1-13 mpg 15-16 using f.raw</code></td>
-<td><code>read_fwf("f.raw", fwf_cols(make = c(1, 13), mpg = c(15, 16)))</code></td>
+<td><code>infix str ward 1-13 gestwks 15-18 using f.raw</code></td>
+<td><code>read_fwf("f.raw", fwf_cols(ward = c(1, 13), gestwks = c(15, 18)))</code></td>
 </tr>
 </tbody>
 </table>

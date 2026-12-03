@@ -110,30 +110,34 @@ and saving files in Stata</a>.</p>
 </h2>
 <p><code><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">haven::read_dta()</a></code> reads a <code>.dta</code> file from
 disk or from a web address. It keeps variable labels and value labels,
-which mStats shows:</p>
+which mStats shows. To have a file to read, this vignette first writes
+the <code>birthwt</code> data (a study of low birth weight in 189
+babies) to a temporary <code>.dta</code>, as a stand-in for a file you
+already have:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">read_dta</a></span><span class="op">(</span><span class="st">"https://www.stata-press.com/data/r19/auto.dta"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">auto</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"birthwt.dta"</span><span class="op">)</span></span>
+<span><span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">write_dta</a></span><span class="op">(</span><span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">birthwt</a></span>, <span class="va">file</span><span class="op">)</span></span></code></pre></div>
+<p>Now read it back:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">read_dta</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">births</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Contains data</span></span>
-<span><span class="co">#&gt;  Observations: 74</span></span>
-<span><span class="co">#&gt;     Variables: 12</span></span>
-<span><span class="co">#&gt; Label: 1978 automobile data</span></span>
+<span><span class="co">#&gt;  Observations: 189</span></span>
+<span><span class="co">#&gt;     Variables:  10</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable      Storage  Value</span></span>
-<span><span class="co">#&gt; name          type     labels  Variable label</span></span>
+<span><span class="co">#&gt; Variable  Storage  Value</span></span>
+<span><span class="co">#&gt; name      type     labels  Variable label</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; make          str17            Make and model</span></span>
-<span><span class="co">#&gt; price         double           Price</span></span>
-<span><span class="co">#&gt; mpg           double           Mileage (mpg)</span></span>
-<span><span class="co">#&gt; rep78         double           Repair record 1978</span></span>
-<span><span class="co">#&gt; headroom      double           Headroom (in.)</span></span>
-<span><span class="co">#&gt; trunk         double           Trunk space (cu. ft.)</span></span>
-<span><span class="co">#&gt; weight        double           Weight (lbs.)</span></span>
-<span><span class="co">#&gt; length        double           Length (in.)</span></span>
-<span><span class="co">#&gt; turn          double           Turn circle (ft.)</span></span>
-<span><span class="co">#&gt; displacement  double           Displacement (cu. in.)</span></span>
-<span><span class="co">#&gt; gear_ratio    double           Gear ratio</span></span>
-<span><span class="co">#&gt; foreign       double   2       Car origin</span></span>
+<span><span class="co">#&gt; low       double</span></span>
+<span><span class="co">#&gt; age       double</span></span>
+<span><span class="co">#&gt; lwt       double</span></span>
+<span><span class="co">#&gt; race      double</span></span>
+<span><span class="co">#&gt; smoke     double</span></span>
+<span><span class="co">#&gt; ptl       double</span></span>
+<span><span class="co">#&gt; ht        double</span></span>
+<span><span class="co">#&gt; ui        double</span></span>
+<span><span class="co">#&gt; ftv       double</span></span>
+<span><span class="co">#&gt; bwt       double</span></span>
 <span><span class="co">#&gt; --------------------------------------------------------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -143,16 +147,15 @@ which mStats shows:</p>
 until you save or <code>clear</code>. R has no such limit: each dataset
 is an object with a name, and you can keep as many as you like. Changing
 one leaves the file on disk alone:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto2</span> <span class="op">&lt;-</span> <span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>price2 <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">price</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">births2</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>bwt_kg <span class="op">=</span> <span class="va">bwt</span> <span class="op">/</span> <span class="fl">1000</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">auto2</span>, short <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span><span class="va">births2</span>, short <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Contains data</span></span>
-<span><span class="co">#&gt;  Observations: 74</span></span>
-<span><span class="co">#&gt;     Variables: 13</span></span>
-<span><span class="co">#&gt; Label: 1978 automobile data</span></span></code></pre></div>
-<p><code>auto</code> is still as it was read, so there is no need for
+<span><span class="co">#&gt;  Observations: 189</span></span>
+<span><span class="co">#&gt;     Variables:  11</span></span></code></pre></div>
+<p><code>births</code> is still as it was read, so there is no need for
 <code>clear</code> to get the original back.</p>
 </div>
 <div class="section level2">
@@ -162,23 +165,22 @@ one leaves the file on disk alone:</p>
 labels. Unlike Stata’s <code>save</code>, it overwrites an existing file
 without asking, so pick the name with care. This vignette writes to a
 temporary folder:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"auto2.dta"</span><span class="op">)</span></span>
-<span><span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">write_dta</a></span><span class="op">(</span><span class="va">auto2</span>, <span class="va">path</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"births2.dta"</span><span class="op">)</span></span>
+<span><span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">write_dta</a></span><span class="op">(</span><span class="va">births2</span>, <span class="va">path</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">read_dta</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/describe.html">describe</a></span><span class="op">(</span>short <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Contains data</span></span>
-<span><span class="co">#&gt;  Observations: 74</span></span>
-<span><span class="co">#&gt;     Variables: 13</span></span>
-<span><span class="co">#&gt; Label: 1978 automobile data</span></span></code></pre></div>
+<span><span class="co">#&gt;  Observations: 189</span></span>
+<span><span class="co">#&gt;     Variables:  11</span></span></code></pre></div>
 <p>For files only R will read, <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS()</a></code> and
 <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS()</a></code> keep every R attribute exactly. For sharing with
 other software, CSV is the plain choice:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">auto2</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"auto2.rds"</span><span class="op">)</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">births2</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"births2.rds"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">readr_ok</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"readr"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="va">readr_ok</span><span class="op">)</span> <span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/write_delim.html" class="external-link">write_csv</a></span><span class="op">(</span><span class="va">auto2</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"auto2.csv"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw">if</span> <span class="op">(</span><span class="va">readr_ok</span><span class="op">)</span> <span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/write_delim.html" class="external-link">write_csv</a></span><span class="op">(</span><span class="va">births2</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"births2.csv"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="memory">Memory<a class="anchor" aria-label="anchor" href="#memory"></a>
@@ -186,9 +188,9 @@ other software, CSV is the plain choice:</p>
 <p>Old versions of Stata needed <code>set memory</code> before loading
 big files. R grows as needed, limited only by the computer’s memory. To
 check how much an object takes:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html" class="external-link">object.size</a></span><span class="op">(</span><span class="va">auto</span><span class="op">)</span>, units <span class="op">=</span> <span class="st">"Kb"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "38.9 Kb"</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html" class="external-link">object.size</a></span><span class="op">(</span><span class="va">births</span><span class="op">)</span>, units <span class="op">=</span> <span class="st">"Kb"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "34.8 Kb"</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>
@@ -200,24 +202,24 @@ check how much an object takes:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>use auto</code></td>
-<td><code>auto &lt;- haven::read_dta("auto.dta")</code></td>
+<td><code>use births</code></td>
+<td><code>births &lt;- haven::read_dta("births.dta")</code></td>
 </tr>
 <tr class="even">
-<td><code>save auto2, replace</code></td>
-<td><code>haven::write_dta(auto2, "auto2.dta")</code></td>
+<td><code>save births2, replace</code></td>
+<td><code>haven::write_dta(births2, "births2.dta")</code></td>
 </tr>
 <tr class="odd">
-<td><code>use auto, clear</code></td>
+<td><code>use births, clear</code></td>
 <td>read it again into the same name</td>
 </tr>
 <tr class="even">
 <td><code>clear</code></td>
-<td><code>rm(auto)</code></td>
+<td><code>rm(births)</code></td>
 </tr>
 <tr class="odd">
 <td><code>describe</code></td>
-<td><code>describe(auto)</code></td>
+<td><code>describe(births)</code></td>
 </tr>
 </tbody>
 </table>

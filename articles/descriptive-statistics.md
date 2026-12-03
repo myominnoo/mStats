@@ -4,25 +4,32 @@ This vignette works through the commands in UCLA OARC’s Stata learning
 module [Descriptive information and
 statistics](https://stats.oarc.ucla.edu/stata/modules/descriptive-information-and-statistics/).
 Each section gives the Stata command, then the mStats code that does the
-same job.
+same job. The module uses a file of cars; here the examples use a small
+epidemiology dataset instead, so the numbers differ from the module’s.
 
 ## Loading the data
 
-The module uses Stata’s `auto` data, which has 74 cars and 12 variables.
-Stata loads it with `sysuse auto`. In R, read the file from Stata Press
-with haven:
+The `births` data in the Epi package record 500 singleton births in a
+London hospital: birth weight, weeks of gestation, whether the birth was
+preterm, maternal age, maternal hypertension and the baby’s sex. Stata
+would load example data with `sysuse`. In R,
+[`data()`](https://rdrr.io/r/utils/data.html) loads a dataset from a
+package:
 
 ``` r
 
 library(mStats)
 library(dplyr)
-auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")
+data(births, package = "Epi")
+
+births <- births |>
+  mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
 
 R keeps data in a named object, so every mStats command takes the data
-as its first argument. The UCLA page uses an older copy of the file:
-there, `headroom`, `displacement` and `gear_ratio` are called `hdroom`,
-`displ` and `gratio`, and the rows come in a different order.
+as its first argument. The `sex` variable is stored as 1 and 2; the
+[`mutate()`](https://dplyr.tidyverse.org/reference/mutate.html) step
+gives it labels, so tables show Male and Female.
 
 ## Getting an overview of the file
 
@@ -33,27 +40,22 @@ lists each variable with its type and label.
 
 ``` r
 
-describe(auto)
+describe(births)
 #> Contains data
-#>  Observations: 74
-#>     Variables: 12
-#> Label: 1978 automobile data
+#>  Observations: 500
+#>     Variables:   8
 #> --------------------------------------------------------------------------------
-#> Variable      Storage  Value
-#> name          type     labels  Variable label
+#> Variable  Storage  Value
+#> name      type     labels  Variable label
 #> --------------------------------------------------------------------------------
-#> make          str17            Make and model
-#> price         double           Price
-#> mpg           double           Mileage (mpg)
-#> rep78         double           Repair record 1978
-#> headroom      double           Headroom (in.)
-#> trunk         double           Trunk space (cu. ft.)
-#> weight        double           Weight (lbs.)
-#> length        double           Length (in.)
-#> turn          double           Turn circle (ft.)
-#> displacement  double           Displacement (cu. in.)
-#> gear_ratio    double           Gear ratio
-#> foreign       double   2       Car origin
+#> id        double
+#> bweight   double
+#> lowbw     double
+#> gestwks   double
+#> preterm   double
+#> matage    double
+#> hyp       double
+#> sex       factor   2
 #> --------------------------------------------------------------------------------
 ```
 
@@ -62,86 +64,79 @@ describe(auto)
 `codebook` gives a summary of each variable: its range, number of unique
 and missing values, and either a frequency table or the mean, standard
 deviation and percentiles. Here it is shown for five variables. Use
-`codebook(auto)` to cover every variable.
+`codebook(births)` to cover every variable.
 
 ``` r
 
-codebook(auto, price, mpg, rep78, headroom, foreign)
+codebook(births, bweight, gestwks, preterm, matage, sex)
 #> --------------------------------------------------------------------------------
-#> price                                                                      Price
+#> bweight
 #> --------------------------------------------------------------------------------
 #>           Type: Numeric (double)
-#>          Range: [3291,15906]
+#>          Range: [628,4553]
 #>          Units: 1
-#>  Unique values: 74
-#>        Missing: 0/74
-#>           Mean: 6165.257
-#>      Std. dev.: 2949.496
+#>  Unique values: 438
+#>        Missing: 0/500
+#>           Mean: 3136.884
+#>      Std. dev.: 637.4515
 #> 
 #>     Percentiles:
 #>        10%     25%     50%     75%     90%
-#>       3895    4195  5006.5    6342   11385
+#>     2401.5    2861  3188.5  3551.5  3805.5
 #> 
 #> --------------------------------------------------------------------------------
-#> mpg                                                                Mileage (mpg)
+#> gestwks
 #> --------------------------------------------------------------------------------
 #>           Type: Numeric (double)
-#>          Range: [12,41]
-#>          Units: 1
-#>  Unique values: 21
-#>        Missing: 0/74
-#>           Mean: 21.2973
-#>      Std. dev.: 5.785503
+#>          Range: [24.69,43.16]
+#>  Unique values: 335
+#>        Missing: 10/500
+#>           Mean: 38.72186
+#>      Std. dev.: 2.314167
 #> 
 #>     Percentiles:
-#>     10%  25%  50%  75%  90%
-#>      14   18   20   25   29
+#>        10%     25%     50%     75%     90%
+#>      36.37   37.94  39.125   40.09  40.895
 #> 
 #> --------------------------------------------------------------------------------
-#> rep78                                                         Repair record 1978
-#> --------------------------------------------------------------------------------
-#>           Type: Numeric (double)
-#>  Unique values: 5
-#>        Missing: 5/74
-#> 
-#>     Tabulation:
-#>     Freq.  Value
-#>         2  1
-#>         8  2
-#>        30  3
-#>        18  4
-#>        11  5
-#>         5  .
-#> 
-#> --------------------------------------------------------------------------------
-#> headroom                                                          Headroom (in.)
-#> --------------------------------------------------------------------------------
-#>           Type: Numeric (double)
-#>  Unique values: 8
-#>        Missing: 0/74
-#> 
-#>     Tabulation:
-#>     Freq.  Value
-#>         4  1.5
-#>        13  2
-#>        14  2.5
-#>        13  3
-#>        15  3.5
-#>        10  4
-#>         4  4.5
-#>         1  5
-#> 
-#> --------------------------------------------------------------------------------
-#> foreign                                                               Car origin
+#> preterm
 #> --------------------------------------------------------------------------------
 #>           Type: Numeric (double)
 #>  Unique values: 2
-#>        Missing: 0/74
+#>        Missing: 10/500
 #> 
 #>     Tabulation:
 #>     Freq.  Value
-#>        52  0  Domestic
-#>        22  1  Foreign
+#>       427  0
+#>        63  1
+#>        10  .
+#> 
+#> --------------------------------------------------------------------------------
+#> matage
+#> --------------------------------------------------------------------------------
+#>           Type: Numeric (double)
+#>          Range: [23,43]
+#>          Units: 1
+#>  Unique values: 21
+#>        Missing: 0/500
+#>           Mean: 34.028
+#>      Std. dev.: 3.897897
+#> 
+#>     Percentiles:
+#>     10%  25%  50%  75%  90%
+#>      29   31   34   37   39
+#> 
+#> --------------------------------------------------------------------------------
+#> sex
+#> --------------------------------------------------------------------------------
+#>           Type: Factor
+#>  Unique values: 2
+#>        Missing: 0/500
+#> 
+#>     Tabulation:
+#>     Freq.  Value
+#>       264  1  Male
+#>       236  2  Female
 ```
 
 ### `inspect`
@@ -151,123 +146,118 @@ positive, whole numbers or missing. It is a fast way to spot odd values.
 
 ``` r
 
-inspect(auto, price, mpg, rep78, headroom, foreign)
+inspect(births, bweight, gestwks, preterm, matage, sex)
 #> 
-#> price: Price
+#> bweight
 #> ---------------------------------------
 #>          | Total  Integers  Nonintegers
 #> ---------------------------------------
 #> Negative |     0         0            0
 #> Zero     |     0         0            0
-#> Positive |    74        74            0
-#> Total    |    74        74            0
+#> Positive |   500       500            0
+#> Total    |   500       500            0
 #> Missing  |     0                       
-#> All      |    74                       
+#> All      |   500                       
 #> ---------------------------------------
-#>  3291 ####################
-#>  5814 #####
-#>  8337 ###
-#> 10860 ##
-#> 13380 ##
-#> (74 unique values)
+#>  628 #
+#> 1413 ##
+#> 2198 ##########
+#> 2983 ####################
+#> 3768 #####
+#> (More than 99 unique values)
 #> 
-#> mpg: Mileage (mpg)
+#> gestwks
 #> ---------------------------------------
 #>          | Total  Integers  Nonintegers
 #> ---------------------------------------
 #> Negative |     0         0            0
 #> Zero     |     0         0            0
-#> Positive |    74        74            0
-#> Total    |    74        74            0
-#> Missing  |     0                       
-#> All      |    74                       
+#> Positive |   490         2          488
+#> Total    |   490         2          488
+#> Missing  |    10                       
+#> All      |   500                       
 #> ---------------------------------------
-#>   12 ###########
-#> 17.8 ####################
-#> 23.6 ##########
-#> 29.4 ####
-#> 35.2 #
-#> (21 unique values)
+#> 24.69 #
+#> 28.38 #
+#> 32.08 ###
+#> 35.77 ####################
+#> 39.47 ###################
+#> (More than 99 unique values)
 #> 
-#> rep78: Repair record 1978
+#> preterm
 #> ---------------------------------------
 #>          | Total  Integers  Nonintegers
 #> ---------------------------------------
 #> Negative |     0         0            0
-#> Zero     |     0         0            0
-#> Positive |    69        69            0
-#> Total    |    69        69            0
-#> Missing  |     5                       
-#> All      |    74                       
-#> ---------------------------------------
-#>   1 ##
-#> 1.8 ######
-#> 2.6 ####################
-#> 3.4 ############
-#> 4.2 ########
-#> (5 unique values)
-#> 
-#> headroom: Headroom (in.)
-#> ---------------------------------------
-#>          | Total  Integers  Nonintegers
-#> ---------------------------------------
-#> Negative |     0         0            0
-#> Zero     |     0         0            0
-#> Positive |    74        37           37
-#> Total    |    74        37           37
-#> Missing  |     0                       
-#> All      |    74                       
-#> ---------------------------------------
-#> 1.5 #############
-#> 2.2 ##########
-#> 2.9 ####################
-#> 3.6 ########
-#> 4.3 ####
-#> (8 unique values)
-#> 
-#> foreign: Car origin
-#> ---------------------------------------
-#>          | Total  Integers  Nonintegers
-#> ---------------------------------------
-#> Negative |     0         0            0
-#> Zero     |    52        52            0
-#> Positive |    22        22            0
-#> Total    |    74        74            0
-#> Missing  |     0                       
-#> All      |    74                       
+#> Zero     |   427       427            0
+#> Positive |    63        63            0
+#> Total    |   490       490            0
+#> Missing  |    10                       
+#> All      |   500                       
 #> ---------------------------------------
 #>   0 ####################
 #> 0.2 
 #> 0.4 
 #> 0.6 
-#> 0.8 #########
+#> 0.8 ###
 #> (2 unique values)
+#> 
+#> matage
+#> ---------------------------------------
+#>          | Total  Integers  Nonintegers
+#> ---------------------------------------
+#> Negative |     0         0            0
+#> Zero     |     0         0            0
+#> Positive |   500       500            0
+#> Total    |   500       500            0
+#> Missing  |     0                       
+#> All      |   500                       
+#> ---------------------------------------
+#> 23 ##
+#> 27 ##########
+#> 31 ####################
+#> 35 ####################
+#> 39 ########
+#> (21 unique values)
+#> 
+#> sex
+#> ---------------------------------------
+#>          | Total  Integers  Nonintegers
+#> ---------------------------------------
+#> Negative |     0         0            0
+#> Zero     |     0         0            0
+#> Positive |     0         0            0
+#> Total    |     0         0            0
+#> Missing  |   500                       
+#> All      |   500                       
+#> ---------------------------------------
+#> (0 unique values)
 ```
 
 ### `list`
 
-Stata’s `list make price mpg rep78 foreign in 1/10` becomes
+Stata’s `list id bweight gestwks preterm sex in 1/10` becomes
 [`list_obs()`](https://myominnoo.github.io/mStats/reference/list_obs.md).
 `in 1/10` becomes `rows = 1:10`.
 
 ``` r
 
-list_obs(auto, make, price, mpg, rep78, foreign, rows = 1:10)
-#> +-----------------------------------------------
-#> |    |          make  price  mpg  rep78   foreign
-#> +-----------------------------------------------
-#> |  1 |   AMC Concord   4099   22      3  Domestic
-#> |  2 |     AMC Pacer   4749   17      3  Domestic
-#> |  3 |    AMC Spirit   3799   22      .  Domestic
-#> |  4 | Buick Century   4816   20      3  Domestic
-#> |  5 | Buick Electra   7827   15      4  Domestic
-#> +-----------------------------------------------
-#> |  6 | Buick LeSabre   5788   18      3  Domestic
-#> |  7 |    Buick Opel   4453   26      .  Domestic
-#> |  8 |   Buick Regal   5189   20      3  Domestic
-#> |  9 | Buick Riviera  10372   16      3  Domestic
-#> | 10 | Buick Skylark   4082   19      3  Domestic
-#> +-----------------------------------------------
+list_obs(births, id, bweight, gestwks, preterm, sex, rows = 1:10)
+#> +------------------------------------------
+#> |    | id  bweight  gestwks  preterm     sex
+#> +------------------------------------------
+#> |  1 |  1     2974    38.52        0  Female
+#> |  2 |  2     3270        .        .    Male
+#> |  3 |  3     2620    38.15        0  Female
+#> |  4 |  4     3751     39.8        0    Male
+#> |  5 |  5     3200    38.89        0    Male
+#> +------------------------------------------
+#> |  6 |  6     3673    40.97        0  Female
+#> |  7 |  7     3628    42.14        0  Female
+#> |  8 |  8     3773    40.21        0    Male
+#> |  9 |  9     3960    42.03        0  Female
+#> | 10 | 10     3405    39.33        0    Male
+#> +------------------------------------------
 ```
 
 ## Creating tables
@@ -277,107 +267,97 @@ list_obs(auto, make, price, mpg, rep78, foreign, rows = 1:10)
 `tabulate` is
 [`tab()`](https://myominnoo.github.io/mStats/reference/tab.md) in
 mStats. It shows the count, percentage and cumulative percentage for
-each value. Missing values of `rep78` are left out, as in Stata.
+each value. Missing values of `preterm` (ten babies have no gestation
+recorded) are left out, as in Stata.
 
 ``` r
 
-tab(auto, rep78)
-#> ------------------------------
-#> rep78 | Freq.  Percent    Cum.
-#> ------------------------------
-#>     1 |     2     2.90    2.90
-#>     2 |     8    11.59   14.49
-#>     3 |    30    43.48   57.97
-#>     4 |    18    26.09   84.06
-#>     5 |    11    15.94  100.00
-#> ------------------------------
-#> Total |    69   100.00        
-#> ------------------------------
-tab(auto, foreign)
-#> ---------------------------------
-#>  foreign | Freq.  Percent    Cum.
-#> ---------------------------------
-#> Domestic |    52    70.27   70.27
-#>  Foreign |    22    29.73  100.00
-#> ---------------------------------
-#>    Total |    74   100.00        
-#> ---------------------------------
+tab(births, preterm)
+#> --------------------------------
+#> preterm | Freq.  Percent    Cum.
+#> --------------------------------
+#>       0 |   427    87.14   87.14
+#>       1 |    63    12.86  100.00
+#> --------------------------------
+#>   Total |   490   100.00        
+#> --------------------------------
+tab(births, sex)
+#> -------------------------------
+#>    sex | Freq.  Percent    Cum.
+#> -------------------------------
+#>   Male |   264    52.80   52.80
+#> Female |   236    47.20  100.00
+#> -------------------------------
+#>  Total |   500   100.00        
+#> -------------------------------
 ```
 
-`foreign` has value labels, so the table shows Domestic and Foreign. Add
-`nolabel = TRUE` to see the codes 0 and 1 instead.
+`sex` has labels, so the table shows Male and Female. A variable with
+value labels also accepts `nolabel = TRUE`, which shows the codes
+instead.
 
 ### Several one-way tables
 
-Stata’s `tab1 rep78 foreign` makes one table per variable.
+Stata’s `tab1 preterm sex` makes one table per variable.
 [`tab()`](https://myominnoo.github.io/mStats/reference/tab.md) does this
 whenever you give it more than one variable:
 
 ``` r
 
-tab(auto, rep78, foreign)
-#> ------------------------------
-#> rep78 | Freq.  Percent    Cum.
-#> ------------------------------
-#>     1 |     2     2.90    2.90
-#>     2 |     8    11.59   14.49
-#>     3 |    30    43.48   57.97
-#>     4 |    18    26.09   84.06
-#>     5 |    11    15.94  100.00
-#> ------------------------------
-#> Total |    69   100.00        
-#> ------------------------------
-#> ---------------------------------
-#>  foreign | Freq.  Percent    Cum.
-#> ---------------------------------
-#> Domestic |    52    70.27   70.27
-#>  Foreign |    22    29.73  100.00
-#> ---------------------------------
-#>    Total |    74   100.00        
-#> ---------------------------------
+tab(births, preterm, sex)
+#> --------------------------------
+#> preterm | Freq.  Percent    Cum.
+#> --------------------------------
+#>       0 |   427    87.14   87.14
+#>       1 |    63    12.86  100.00
+#> --------------------------------
+#>   Total |   490   100.00        
+#> --------------------------------
+#> -------------------------------
+#>    sex | Freq.  Percent    Cum.
+#> -------------------------------
+#>   Male |   264    52.80   52.80
+#> Female |   236    47.20  100.00
+#> -------------------------------
+#>  Total |   500   100.00        
+#> -------------------------------
 ```
 
 ### Table with a bar plot
 
-`tabulate rep78, plot` draws a bar of stars next to each value.
+`tabulate preterm, plot` draws a bar of stars next to each value.
 [`tab()`](https://myominnoo.github.io/mStats/reference/tab.md) has no
 plot option, but the counts are kept in `$table`, so one line draws the
 bars:
 
 ``` r
 
-x <- tab(auto, rep78)
+x <- tab(births, preterm)
 cat(paste0(x$table$value, " | ", strrep("*", x$table$freq)), sep = "\n")
-#> 1 | **
-#> 2 | ********
-#> 3 | ******************************
-#> 4 | ******************
-#> 5 | ***********
+#> 0 | *******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************
+#> 1 | ***************************************************************
 ```
 
 ### Two-way tables
 
 For a cross-tabulation, group the data by the variable you want across
 the columns, then tabulate the one you want down the rows. This is
-Stata’s `tabulate rep78 foreign`:
+Stata’s `tabulate preterm sex`:
 
 ``` r
 
-auto |>
-  group_by(foreign) |>
-  tab(rep78)
-#> Columns: foreign
-#> --------------------------------
-#> rep78 | Domestic  Foreign  Total
-#> --------------------------------
-#>     1 |        2        0      2
-#>     2 |        8        0      8
-#>     3 |       27        3     30
-#>     4 |        9        9     18
-#>     5 |        2        9     11
-#> --------------------------------
-#> Total |       48       21     69
-#> --------------------------------
+births |>
+  group_by(sex) |>
+  tab(preterm)
+#> Columns: sex
+#> -----------------------------
+#> preterm | Male  Female  Total
+#> -----------------------------
+#>       0 |  225     202    427
+#>       1 |   31      32     63
+#> -----------------------------
+#>   Total |  256     234    490
+#> -----------------------------
 ```
 
 ### Column percentages
@@ -388,48 +368,36 @@ difference.
 
 ``` r
 
-auto |>
-  group_by(foreign) |>
-  tab(rep78, col = TRUE)
+births |>
+  group_by(sex) |>
+  tab(preterm, col = TRUE)
 #> Key: frequency, column percentage
-#> Columns: foreign
-#> ---------------------------------
-#> rep78 | Domestic  Foreign   Total
-#> ---------------------------------
-#>     1 |        2        0       2
-#>       |     4.17     0.00    2.90
-#> ---------------------------------
-#>     2 |        8        0       8
-#>       |    16.67     0.00   11.59
-#> ---------------------------------
-#>     3 |       27        3      30
-#>       |    56.25    14.29   43.48
-#> ---------------------------------
-#>     4 |        9        9      18
-#>       |    18.75    42.86   26.09
-#> ---------------------------------
-#>     5 |        2        9      11
-#>       |     4.17    42.86   15.94
-#> ---------------------------------
-#> Total |       48       21      69
-#>       |   100.00   100.00  100.00
-#> ---------------------------------
+#> Columns: sex
+#> --------------------------------
+#> preterm |   Male  Female   Total
+#> --------------------------------
+#>       0 |    225     202     427
+#>         |  87.89   86.32   87.14
+#> --------------------------------
+#>       1 |     31      32      63
+#>         |  12.11   13.68   12.86
+#> --------------------------------
+#>   Total |    256     234     490
+#>         | 100.00  100.00  100.00
+#> --------------------------------
 
-auto |>
-  group_by(foreign) |>
-  tab(rep78, col = TRUE, nofreq = TRUE)
-#> Columns: foreign
-#> ---------------------------------
-#> rep78 | Domestic  Foreign   Total
-#> ---------------------------------
-#>     1 |     4.17     0.00    2.90
-#>     2 |    16.67     0.00   11.59
-#>     3 |    56.25    14.29   43.48
-#>     4 |    18.75    42.86   26.09
-#>     5 |     4.17    42.86   15.94
-#> ---------------------------------
-#> Total |   100.00   100.00  100.00
-#> ---------------------------------
+births |>
+  group_by(sex) |>
+  tab(preterm, col = TRUE, nofreq = TRUE)
+#> Columns: sex
+#> --------------------------------
+#> preterm |   Male  Female   Total
+#> --------------------------------
+#>       0 |  87.89   86.32   87.14
+#>       1 |  12.11   13.68   12.86
+#> --------------------------------
+#>   Total | 100.00  100.00  100.00
+#> --------------------------------
 ```
 
 ## Summary statistics
@@ -444,77 +412,78 @@ standard deviation, minimum and maximum.
 
 ``` r
 
-summ(auto, mpg)
-#> --------------------------------------------
-#> Variable | Obs     Mean  Std. dev.  Min  Max
-#> --------------------------------------------
-#>      mpg |  74  21.2973   5.785503   12   41
-#> --------------------------------------------
-summ(auto, mpg, price)
-#> ------------------------------------------------
-#> Variable | Obs      Mean  Std. dev.   Min    Max
-#> ------------------------------------------------
-#>      mpg |  74   21.2973   5.785503    12     41
-#>    price |  74  6165.257   2949.496  3291  15906
-#> ------------------------------------------------
+summ(births, gestwks)
+#> -------------------------------------------------
+#> Variable | Obs      Mean  Std. dev.    Min    Max
+#> -------------------------------------------------
+#>  gestwks | 490  38.72186   2.314167  24.69  43.16
+#> -------------------------------------------------
+summ(births, gestwks, bweight)
+#> -------------------------------------------------
+#> Variable | Obs      Mean  Std. dev.    Min    Max
+#> -------------------------------------------------
+#>  gestwks | 490  38.72186   2.314167  24.69  43.16
+#>  bweight | 500  3136.884   637.4515    628   4553
+#> -------------------------------------------------
 ```
 
 ### Detailed summary
 
-`summarize mpg, detail` becomes `detail = TRUE`. It adds percentiles,
-the four smallest and largest values, variance, skewness and kurtosis.
+`summarize gestwks, detail` becomes `detail = TRUE`. It adds
+percentiles, the four smallest and largest values, variance, skewness
+and kurtosis.
 
 ``` r
 
-summ(auto, mpg, detail = TRUE)
+summ(births, gestwks, detail = TRUE)
 #> 
-#> Mileage (mpg)
-#> ----------------------------------------------------
+#> gestwks
+#> ---------------------------------------------------
 #>      Percentiles  Smallest
-#>  1%           12        12
-#>  5%           14        12
-#> 10%           14        14      Obs               74
-#> 25%           18        14      Sum             1576
-#> 50%           20                Mean         21.2973
-#>                    Largest      Std. dev.   5.785503
-#> 75%           25        34
-#> 90%           29        35      Variance    33.47205
-#> 95%           34        35      Skewness   0.9487176
-#> 99%           41        41      Kurtosis    3.975005
-#> ----------------------------------------------------
+#>  1%        28.04     24.69
+#>  5%        34.34     26.95
+#> 10%        36.37     27.33      Obs             490
+#> 25%        37.94     27.99      Sum        18973.71
+#> 50%       39.125                Mean       38.72186
+#>                    Largest      Std. dev.  2.314167
+#> 75%        40.09      42.2
+#> 90%       40.895      42.3      Variance   5.355371
+#> 95%        41.13     42.86      Skewness   -2.17692
+#> 99%        42.14     43.16      Kurtosis   10.42072
+#> ---------------------------------------------------
 ```
 
 ### Summaries by group
 
-In Stata you `sort foreign` and then run `by foreign: summarize mpg`. In
-R, group the data with
+In Stata you `sort sex` and then run `by sex: summarize gestwks`. In R,
+group the data with
 [`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html)
 first. No sorting is needed.
 
 ``` r
 
-auto |>
-  group_by(foreign) |>
-  summ(mpg)
+births |>
+  group_by(sex) |>
+  summ(gestwks)
 #> 
-#> -> foreign = 0
-#> ---------------------------------------------
-#> Variable | Obs      Mean  Std. dev.  Min  Max
-#> ---------------------------------------------
-#>      mpg |  52  19.82692   4.743297   12   34
-#> ---------------------------------------------
+#> -> sex = Male
+#> ------------------------------------------------
+#> Variable | Obs      Mean  Std. dev.    Min   Max
+#> ------------------------------------------------
+#>  gestwks | 256  38.75574   2.078102  27.99  42.3
+#> ------------------------------------------------
 #> 
-#> -> foreign = 1
-#> ---------------------------------------------
-#> Variable | Obs      Mean  Std. dev.  Min  Max
-#> ---------------------------------------------
-#>      mpg |  22  24.77273   6.611187   14   41
-#> ---------------------------------------------
+#> -> sex = Female
+#> -------------------------------------------------
+#> Variable | Obs      Mean  Std. dev.    Min    Max
+#> -------------------------------------------------
+#>  gestwks | 234  38.68479   2.551564  24.69  43.16
+#> -------------------------------------------------
 ```
 
 ### Table of summaries
 
-`tabulate foreign, summarize(mpg)` gives the mean, standard deviation
+`tabulate sex, summarize(gestwks)` gives the mean, standard deviation
 and count of one variable for each group.
 [`tab()`](https://myominnoo.github.io/mStats/reference/tab.md) has no
 [`summarize()`](https://dplyr.tidyverse.org/reference/summarise.html)
@@ -524,77 +493,62 @@ on grouped data gives the same numbers:
 
 ``` r
 
-auto |>
-  group_by(foreign) |>
-  tabstat(mpg, statistics = c("mean", "sd", "n"))
-#> -------------------
-#> foreign  |      mpg
-#> -------------------
-#> Domestic |         
-#>   mean   | 19.82692
-#>   sd     | 4.743297
-#>   n      |       52
-#> -------------------
-#> Foreign  |         
-#>   mean   | 24.77273
-#>   sd     | 6.611187
-#>   n      |       22
-#> -------------------
-#> Total    |         
-#>   mean   |  21.2973
-#>   sd     | 5.785503
-#>   n      |       74
-#> -------------------
-
-auto |>
-  group_by(rep78) |>
-  tabstat(price, statistics = c("mean", "sd", "n"))
+births |>
+  group_by(sex) |>
+  tabstat(gestwks, statistics = c("mean", "sd", "n"))
 #> -----------------
-#> rep78  |    price
+#> sex    |  gestwks
 #> -----------------
-#> 1      |         
-#>   mean |   4564.5
-#>   sd   | 522.5519
-#>   n    |        2
+#> Male   |         
+#>   mean | 38.75574
+#>   sd   | 2.078102
+#>   n    |      256
 #> -----------------
-#> 2      |         
-#>   mean | 5967.625
-#>   sd   | 3579.357
-#>   n    |        8
-#> -----------------
-#> 3      |         
-#>   mean | 6429.233
-#>   sd   |  3525.14
-#>   n    |       30
-#> -----------------
-#> 4      |         
-#>   mean |   6071.5
-#>   sd   | 1709.608
-#>   n    |       18
-#> -----------------
-#> 5      |         
-#>   mean |     5913
-#>   sd   | 2615.763
-#>   n    |       11
+#> Female |         
+#>   mean | 38.68479
+#>   sd   | 2.551564
+#>   n    |      234
 #> -----------------
 #> Total  |         
-#>   mean | 6146.043
-#>   sd   |  2912.44
-#>   n    |       69
+#>   mean | 38.72186
+#>   sd   | 2.314167
+#>   n    |      490
 #> -----------------
+
+births |>
+  group_by(preterm) |>
+  tabstat(bweight, statistics = c("mean", "sd", "n"))
+#> ------------------
+#> preterm |  bweight
+#> ------------------
+#> 0       |         
+#>   mean  |     3281
+#>   sd    | 482.0946
+#>   n     |      427
+#> ------------------
+#> 1       |         
+#>   mean  | 2168.825
+#>   sd    | 733.8153
+#>   n     |       63
+#> ------------------
+#> Total   |         
+#>   mean  | 3138.006
+#>   sd    |  640.013
+#>   n     |      490
+#> ------------------
 ```
 
 ## Quick reference
 
 | Stata | mStats |
 |----|----|
-| `describe` | `describe(auto)` |
-| `codebook` | `codebook(auto)` |
-| `inspect` | `inspect(auto)` |
-| `list make mpg in 1/10` | `list_obs(auto, make, mpg, rows = 1:10)` |
-| `tabulate rep78` | `tab(auto, rep78)` |
-| `tab1 rep78 foreign` | `tab(auto, rep78, foreign)` |
-| `tabulate rep78 foreign, column` | `auto \|> group_by(foreign) \|> tab(rep78, col = TRUE)` |
-| `summarize mpg, detail` | `summ(auto, mpg, detail = TRUE)` |
-| `by foreign: summarize mpg` | `auto \|> group_by(foreign) \|> summ(mpg)` |
-| `tabulate foreign, summarize(mpg)` | `auto \|> group_by(foreign) \|> tabstat(mpg, statistics = c("mean", "sd", "n"))` |
+| `describe` | `describe(births)` |
+| `codebook` | `codebook(births)` |
+| `inspect` | `inspect(births)` |
+| `list id bweight in 1/10` | `list_obs(births, id, bweight, rows = 1:10)` |
+| `tabulate preterm` | `tab(births, preterm)` |
+| `tab1 preterm sex` | `tab(births, preterm, sex)` |
+| `tabulate preterm sex, column` | `births \|> group_by(sex) \|> tab(preterm, col = TRUE)` |
+| `summarize gestwks, detail` | `summ(births, gestwks, detail = TRUE)` |
+| `by sex: summarize gestwks` | `births \|> group_by(sex) \|> summ(gestwks)` |
+| `tabulate sex, summarize(gestwks)` | `births \|> group_by(sex) \|> tabstat(gestwks, statistics = c("mean", "sd", "n"))` |

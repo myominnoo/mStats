@@ -20,17 +20,19 @@ instead.
 Stata’s data editor has a counterpart in
 [`tibble::tribble()`](https://tibble.tidyverse.org/reference/tribble.html),
 which lays the values out row by row in code. That keeps small datasets
-reproducible:
+reproducible. The four babies below are the first four with a recorded
+gestation in the `births` data of the Epi package, with gestation
+rounded to one decimal; the ward names are invented for this example, to
+give a text column that contains spaces:
 
 ``` r
 
-cars <- tibble::tribble(
-  ~make,           ~mpg, ~weight, ~price,
-  "AMC Concord",     22,    2930,   4099,
-  "AMC Pacer",       17,    3350,   4749,
-  "AMC Spirit",      22,    2640,   3799,
-  "Buick Century",   20,    3250,   4816,
-  "Buick Electra",   15,    4080,   7827
+babies <- tibble::tribble(
+  ~ward,         ~gestwks, ~bweight, ~matage,
+  "Labour ward",     38.5,     2974,      34,
+  "Labour ward",     38.2,     2620,      35,
+  "Postnatal",       39.8,     3751,      31,
+  "Postnatal",       38.9,     3200,      33
 )
 ```
 
@@ -38,24 +40,22 @@ cars <- tibble::tribble(
 
 ``` r
 
-path <- file.path(tempdir(), "auto2.csv")
-write_lines(c("make, mpg, weight, price",
-              "AMC Concord, 22, 2930, 4099",
-              "AMC Pacer, 17, 3350, 4749",
-              "AMC Spirit, 22, 2640, 3799",
-              "Buick Century, 20, 3250, 4816",
-              "Buick Electra, 15, 4080, 7827"), path)
+path <- file.path(tempdir(), "babies2.csv")
+write_lines(c("ward, gestwks, bweight, matage",
+              "Labour ward, 38.5, 2974, 34",
+              "Labour ward, 38.2, 2620, 35",
+              "Postnatal, 39.8, 3751, 31",
+              "Postnatal, 38.9, 3200, 33"), path)
 
-auto2 <- read_csv(path, show_col_types = FALSE)
-auto2
-#> # A tibble: 5 × 4
-#>   make            mpg weight price
-#>   <chr>         <dbl>  <dbl> <dbl>
-#> 1 AMC Concord      22   2930  4099
-#> 2 AMC Pacer        17   3350  4749
-#> 3 AMC Spirit       22   2640  3799
-#> 4 Buick Century    20   3250  4816
-#> 5 Buick Electra    15   4080  7827
+babies2 <- read_csv(path, show_col_types = FALSE)
+babies2
+#> # A tibble: 4 × 4
+#>   ward        gestwks bweight matage
+#>   <chr>         <dbl>   <dbl>  <dbl>
+#> 1 Labour ward    38.5    2974     34
+#> 2 Labour ward    38.2    2620     35
+#> 3 Postnatal      39.8    3751     31
+#> 4 Postnatal      38.9    3200     33
 ```
 
 [`read_csv()`](https://readr.tidyverse.org/reference/read_delim.html)
@@ -64,18 +64,18 @@ works out the type of each column and reports it. Check the result with
 
 ``` r
 
-describe(auto2)
+describe(babies2)
 #> Contains data
-#>  Observations: 5
+#>  Observations: 4
 #>     Variables: 4
 #> --------------------------------------------------------------------------------
 #> Variable  Storage  Value
 #> name      type     labels  Variable label
 #> --------------------------------------------------------------------------------
-#> make      str13
-#> mpg       double
-#> weight    double
-#> price     double
+#> ward      str11
+#> gestwks   double
+#> bweight   double
+#> matage    double
 #> --------------------------------------------------------------------------------
 ```
 
@@ -92,19 +92,19 @@ you read:
 
 ``` r
 
-path <- file.path(tempdir(), "auto3.csv")
-write_lines(c("AMC Concord, 22, 2930, 4099",
-              "AMC Pacer, 17, 3350, 4749",
-              "AMC Spirit, 22, 2640, 3799"), path)
+path <- file.path(tempdir(), "babies3.csv")
+write_lines(c("Labour ward, 38.5, 2974, 34",
+              "Labour ward, 38.2, 2620, 35",
+              "Postnatal, 39.8, 3751, 31"), path)
 
-read_csv(path, col_names = c("make", "mpg", "weight", "price"),
+read_csv(path, col_names = c("ward", "gestwks", "bweight", "matage"),
          show_col_types = FALSE)
 #> # A tibble: 3 × 4
-#>   make          mpg weight price
-#>   <chr>       <dbl>  <dbl> <dbl>
-#> 1 AMC Concord    22   2930  4099
-#> 2 AMC Pacer      17   3350  4749
-#> 3 AMC Spirit     22   2640  3799
+#>   ward        gestwks bweight matage
+#>   <chr>         <dbl>   <dbl>  <dbl>
+#> 1 Labour ward    38.5    2974     34
+#> 2 Labour ward    38.2    2620     35
+#> 3 Postnatal      39.8    3751     31
 ```
 
 ## Space-separated files
@@ -117,19 +117,20 @@ column is:
 
 ``` r
 
-path <- file.path(tempdir(), "auto4.txt")
-write_lines(c('"AMC Concord" 22 2930 4099',
-              '"AMC Pacer" 17 3350 4749',
-              '"AMC Spirit" 22 2640 3799'), path)
+path <- file.path(tempdir(), "babies4.txt")
+write_lines(c('"Labour ward" 38.5 2974 34',
+              '"Labour ward" 38.2 2620 35',
+              '"Postnatal" 39.8 3751 31'), path)
 
-read_delim(path, delim = " ", col_names = c("make", "mpg", "weight", "price"),
+read_delim(path, delim = " ",
+           col_names = c("ward", "gestwks", "bweight", "matage"),
            show_col_types = FALSE)
 #> # A tibble: 3 × 4
-#>   make          mpg weight price
-#>   <chr>       <dbl>  <dbl> <dbl>
-#> 1 AMC Concord    22   2930  4099
-#> 2 AMC Pacer      17   3350  4749
-#> 3 AMC Spirit     22   2640  3799
+#>   ward        gestwks bweight matage
+#>   <chr>         <dbl>   <dbl>  <dbl>
+#> 1 Labour ward    38.5    2974     34
+#> 2 Labour ward    38.2    2620     35
+#> 3 Postnatal      39.8    3751     31
 ```
 
 ## Fixed-column files
@@ -141,20 +142,20 @@ takes the start and end column of each, as Stata’s `infix` does:
 
 ``` r
 
-path <- file.path(tempdir(), "auto5.txt")
-write_lines(c("AMC Concord   22 2930 4099",
-              "AMC Pacer     17 3350 4749",
-              "AMC Spirit    22 2640 3799"), path)
+path <- file.path(tempdir(), "babies5.txt")
+write_lines(c("Labour ward   38.5 2974 34",
+              "Labour ward   38.2 2620 35",
+              "Postnatal     39.8 3751 31"), path)
 
-read_fwf(path, fwf_cols(make = c(1, 13), mpg = c(15, 16),
-                        weight = c(18, 21), price = c(23, 26)),
+read_fwf(path, fwf_cols(ward = c(1, 13), gestwks = c(15, 18),
+                        bweight = c(20, 23), matage = c(25, 26)),
          show_col_types = FALSE)
 #> # A tibble: 3 × 4
-#>   make          mpg weight price
-#>   <chr>       <dbl>  <dbl> <dbl>
-#> 1 AMC Concord    22   2930  4099
-#> 2 AMC Pacer      17   3350  4749
-#> 3 AMC Spirit     22   2640  3799
+#>   ward        gestwks bweight matage
+#>   <chr>         <dbl>   <dbl>  <dbl>
+#> 1 Labour ward    38.5    2974     34
+#> 2 Labour ward    38.2    2620     35
+#> 3 Postnatal      39.8    3751     31
 ```
 
 ## Other formats
@@ -163,7 +164,9 @@ read_fwf(path, fwf_cols(make = c(1, 13), mpg = c(15, 16),
   [`haven::read_dta()`](https://haven.tidyverse.org/reference/read_dta.html),
   `read_sav()`, `read_sas()`.
 - Excel: `readxl::read_excel()`.
-- Very large text files: `data.table::fread()` or the arrow package.
+- Very large text files:
+  [`data.table::fread()`](https://rdrr.io/pkg/data.table/man/fread.html)
+  or the arrow package.
 
 ## Quick reference
 
@@ -172,5 +175,5 @@ read_fwf(path, fwf_cols(make = c(1, 13), mpg = c(15, 16),
 | `edit` (typing data) | [`tibble::tribble()`](https://tibble.tidyverse.org/reference/tribble.html) |
 | `insheet using f.csv` | `read_csv("f.csv")` |
 | `insheet a b c using f.csv` | `read_csv("f.csv", col_names = c("a", "b", "c"))` |
-| `infile str13 make mpg using f.raw` | `read_delim("f.raw", delim = " ")` or [`read_table()`](https://readr.tidyverse.org/reference/read_table.html) |
-| `infix str make 1-13 mpg 15-16 using f.raw` | `read_fwf("f.raw", fwf_cols(make = c(1, 13), mpg = c(15, 16)))` |
+| `infile str13 ward gestwks using f.raw` | `read_delim("f.raw", delim = " ")` or [`read_table()`](https://readr.tidyverse.org/reference/read_table.html) |
+| `infix str ward 1-13 gestwks 15-18 using f.raw` | `read_fwf("f.raw", fwf_cols(ward = c(1, 13), gestwks = c(15, 18)))` |

@@ -6,18 +6,36 @@ variables using
 foreach](https://stats.oarc.ucla.edu/stata/modules/working-across-variables-using-foreach/).
 In R you rarely need a loop for this.
 
+The data are the `Indometh` study in base R: six volunteers were given
+an injection of indomethacin, and the drug’s concentration in their
+blood (mcg/ml) was measured at eleven times after the dose, from 15
+minutes to eight hours. One row per volunteer and one column per sample
+is the wide layout the UCLA module starts from.
+
 ``` r
 
 library(mStats)
 library(dplyr)
 library(tidyr)
 
-income <- tibble::tribble(
-  ~famid, ~inc1, ~inc2, ~inc3, ~inc4, ~inc5, ~inc6, ~inc7, ~inc8, ~inc9, ~inc10, ~inc11, ~inc12,
-       1,  3281,  3413,  3114,  2500,  2700,  3500,  3114,  3319,  3514,   1282,   2434,   2818,
-       2,  4042,  3084,  3108,  3150,  3800,  3100,  1531,  2914,  3819,   4124,   4274,   4471,
-       3,  6015,  6123,  6113,  6100,  6100,  6200,  6186,  6132,  3123,   4231,   6039,   6215
-)
+times <- c(0.25, 0.5, 0.75, 1, 1.25, 2, 3, 4, 5, 6, 8)  # hours after the dose
+
+drug <- as_tibble(Indometh) |>
+  mutate(Subject = as.integer(as.character(Subject)),
+         sample = match(time, times)) |>
+  select(-time) |>
+  pivot_wider(names_from = sample, names_prefix = "conc", values_from = conc)
+
+drug
+#> # A tibble: 6 × 12
+#>   Subject conc1 conc2 conc3 conc4 conc5 conc6 conc7 conc8 conc9 conc10 conc11
+#>     <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>  <dbl>  <dbl>
+#> 1       1  1.5   0.94  0.78  0.48  0.37  0.19  0.12  0.11  0.08   0.07   0.05
+#> 2       2  2.03  1.63  0.71  0.7   0.64  0.36  0.32  0.2   0.25   0.12   0.08
+#> 3       3  2.72  1.49  1.16  0.8   0.8   0.39  0.22  0.12  0.11   0.08   0.08
+#> 4       4  1.85  1.39  1.02  0.89  0.59  0.4   0.16  0.11  0.1    0.07   0.07
+#> 5       5  2.05  1.04  0.81  0.39  0.3   0.23  0.13  0.11  0.08   0.1    0.06
+#> 6       6  2.31  1.44  1.03  0.84  0.64  0.42  0.24  0.17  0.13   0.1    0.09
 ```
 
 ## The same calculation on every column: `across()`
@@ -26,78 +44,87 @@ income <- tibble::tribble(
 a function to every column you pick, inside
 [`mutate()`](https://dplyr.tidyverse.org/reference/mutate.html) or
 [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html).
-`.names` sets the new names; `{.col}` is the old name:
+`.names` sets the new names; `{.col}` is the old name. Drug
+concentrations are usually analysed on the log scale:
 
 ``` r
 
-income |>
-  mutate(across(inc1:inc12, \(x) x * 0.10, .names = "tax{.col}")) |>
-  select(famid, starts_with("taxinc"))
-#> # A tibble: 3 × 13
-#>   famid taxinc1 taxinc2 taxinc3 taxinc4 taxinc5 taxinc6 taxinc7 taxinc8 taxinc9
-#>   <dbl>   <dbl>   <dbl>   <dbl>   <dbl>   <dbl>   <dbl>   <dbl>   <dbl>   <dbl>
-#> 1     1    328.    341.    311.     250     270     350    311.    332.    351.
-#> 2     2    404.    308.    311.     315     380     310    153.    291.    382.
-#> 3     3    602.    612.    611.     610     610     620    619.    613.    312.
-#> # ℹ 3 more variables: taxinc10 <dbl>, taxinc11 <dbl>, taxinc12 <dbl>
+drug |>
+  mutate(across(conc1:conc11, log, .names = "log_{.col}")) |>
+  select(Subject, log_conc1:log_conc4)
+#> # A tibble: 6 × 5
+#>   Subject log_conc1 log_conc2 log_conc3 log_conc4
+#>     <int>     <dbl>     <dbl>     <dbl>     <dbl>
+#> 1       1     0.405   -0.0619   -0.248     -0.734
+#> 2       2     0.708    0.489    -0.342     -0.357
+#> 3       3     1.00     0.399     0.148     -0.223
+#> 4       4     0.615    0.329     0.0198    -0.117
+#> 5       5     0.718    0.0392   -0.211     -0.942
+#> 6       6     0.837    0.365     0.0296    -0.174
 ```
 
-The twelve `generate` lines, or the `foreach` loop, become one line, and
-the column range works as Stata’s `inc1-inc12` does.
+Eleven `generate` lines, or the `foreach` loop, become one line, and the
+column range works as Stata’s `conc1-conc11` does.
 
 ## Calculations that combine columns: go long first
 
-Quarterly totals mean adding months 1 to 3, 4 to 6, and so on. Working
-out the month numbers by hand, as the `foreach` version does, is
-error-prone. Instead, reshape so each month is a row; then the quarter
-is a simple calculation and the sum is a grouped summary:
+Averaging the early, middle and late samples means adding columns 1 to
+4, 5 to 8 and 9 to 11. Working out the sample numbers by hand, as the
+`foreach` version does, is error-prone. Instead, reshape so each sample
+is a row; then the phase is a simple calculation and the mean is a
+grouped summary:
 
 ``` r
 
-monthly <- income |>
-  pivot_longer(inc1:inc12, names_to = "month", names_prefix = "inc",
-               names_transform = as.integer, values_to = "inc")
+long <- drug |>
+  pivot_longer(conc1:conc11, names_to = "sample", names_prefix = "conc",
+               names_transform = as.integer, values_to = "conc")
 
-monthly |>
-  mutate(quarter = (month - 1) %/% 3 + 1) |>
-  group_by(famid, quarter) |>
-  summarise(inc = sum(inc), .groups = "drop") |>
-  pivot_wider(names_from = quarter, names_prefix = "incqtr",
-              values_from = inc)
-#> # A tibble: 3 × 5
-#>   famid incqtr1 incqtr2 incqtr3 incqtr4
-#>   <dbl>   <dbl>   <dbl>   <dbl>   <dbl>
-#> 1     1    9808    8700    9947    6534
-#> 2     2   10234   10050    8264   12869
-#> 3     3   18251   18400   15441   16485
+long |>
+  mutate(phase = (sample - 1) %/% 4 + 1) |>
+  group_by(Subject, phase) |>
+  summarise(conc = mean(conc), .groups = "drop") |>
+  pivot_wider(names_from = phase, names_prefix = "phase",
+              values_from = conc)
+#> # A tibble: 6 × 4
+#>   Subject phase1 phase2 phase3
+#>     <int>  <dbl>  <dbl>  <dbl>
+#> 1       1  0.925  0.198 0.0667
+#> 2       2  1.27   0.38  0.15  
+#> 3       3  1.54   0.382 0.09  
+#> 4       4  1.29   0.315 0.08  
+#> 5       5  1.07   0.192 0.08  
+#> 6       6  1.40   0.368 0.107
 ```
 
 ## Comparing each column with the one before
 
-Flagging months when income fell needs each month’s previous value. In
-long form,
+Flagging samples where the concentration fell needs each sample’s
+previous value. In long form,
 [`lag()`](https://dplyr.tidyverse.org/reference/lead-lag.html) gives it
-within each family:
+within each volunteer:
 
 ``` r
 
-monthly |>
-  group_by(famid) |>
-  mutate(lowinc = as.integer(inc < lag(inc))) |>
+long |>
+  group_by(Subject) |>
+  mutate(fell = as.integer(conc < lag(conc))) |>
   ungroup() |>
-  pivot_wider(id_cols = famid, names_from = month, names_prefix = "lowinc",
-              values_from = lowinc) |>
-  select(-lowinc1)
-#> # A tibble: 3 × 12
-#>   famid lowinc2 lowinc3 lowinc4 lowinc5 lowinc6 lowinc7 lowinc8 lowinc9 lowinc10
-#>   <dbl>   <int>   <int>   <int>   <int>   <int>   <int>   <int>   <int>    <int>
-#> 1     1       0       1       1       0       0       1       0       0        1
-#> 2     2       1       0       0       0       1       1       0       0        0
-#> 3     3       0       1       1       0       0       1       1       1        0
-#> # ℹ 2 more variables: lowinc11 <int>, lowinc12 <int>
+  pivot_wider(id_cols = Subject, names_from = sample, names_prefix = "fell",
+              values_from = fell) |>
+  select(-fell1)
+#> # A tibble: 6 × 11
+#>   Subject fell2 fell3 fell4 fell5 fell6 fell7 fell8 fell9 fell10 fell11
+#>     <int> <int> <int> <int> <int> <int> <int> <int> <int>  <int>  <int>
+#> 1       1     1     1     1     1     1     1     1     1      1      1
+#> 2       2     1     1     1     1     1     1     1     0      1      1
+#> 3       3     1     1     1     0     1     1     1     1      1      0
+#> 4       4     1     1     1     1     1     1     1     1      1      0
+#> 5       5     1     1     1     1     1     1     1     1      0      1
+#> 6       6     1     1     1     1     1     1     1     1      1      1
 ```
 
-Month 1 has no previous month, so its flag is `NA` and is dropped.
+Sample 1 has no previous sample, so its flag is `NA` and is dropped.
 Stata’s loop needed an extra `replace` line to set 0 rather than
 missing; here the comparison already gives 0 or 1.
 
@@ -108,16 +135,19 @@ functions take several columns at once:
 
 ``` r
 
-income |>
-  egen(year_total = rowtotal(inc1, inc2, inc3, inc4, inc5, inc6, inc7, inc8,
-                             inc9, inc10, inc11, inc12)) |>
-  select(famid, year_total)
-#> # A tibble: 3 × 2
-#>   famid year_total
-#>   <dbl>      <dbl>
-#> 1     1      34989
-#> 2     2      41417
-#> 3     3      68577
+drug |>
+  egen(mean_conc = rowmean(conc1, conc2, conc3, conc4, conc5, conc6, conc7,
+                           conc8, conc9, conc10, conc11)) |>
+  select(Subject, mean_conc)
+#> # A tibble: 6 × 2
+#>   Subject mean_conc
+#>     <int>     <dbl>
+#> 1       1     0.426
+#> 2       2     0.64 
+#> 3       3     0.725
+#> 4       4     0.605
+#> 5       5     0.482
+#> 6       6     0.674
 ```
 
 ## When you do need a loop
@@ -129,19 +159,19 @@ plain `for` loop:
 
 ``` r
 
-for (v in c("inc1", "inc6", "inc12")) {
-  cat(v, "mean:", mean(income[[v]]), "\n")
+for (v in c("conc1", "conc6", "conc11")) {
+  cat(v, "mean:", mean(drug[[v]]), "\n")
 }
-#> inc1 mean: 4446 
-#> inc6 mean: 4266.667 
-#> inc12 mean: 4501.333
+#> conc1 mean: 2.076667 
+#> conc6 mean: 0.3316667 
+#> conc11 mean: 0.07166667
 ```
 
 ## Quick reference
 
 | Stata | R |
 |----|----|
-| `foreach v of varlist inc1-inc12 { gen tax`v’ = `v' * .1 }` | `mutate(across(inc1:inc12, \(x) x * .1, .names = "tax{.col}"))` |
-| `foreach q of numlist 1/4 { ... }` | reshape long, compute, [`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html) + [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html) |
-| `inc`curmon’ \< inc`lastmon'` | `inc < lag(inc)` in long form |
-| `forvalues i = 1/12 { ... }` | `for (i in 1:12) { ... }` |
+| `foreach v of varlist conc1-conc11 { gen log`v’ = ln(`v') }` | `mutate(across(conc1:conc11, log, .names = "log_{.col}"))` |
+| `foreach q of numlist 1/3 { ... }` | reshape long, compute, [`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html) + [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html) |
+| `conc`cur’ \< conc`last'` | `conc < lag(conc)` in long form |
+| `forvalues i = 1/11 { ... }` | `for (i in 1:11) { ... }` |

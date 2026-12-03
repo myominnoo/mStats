@@ -102,39 +102,30 @@
 <p>Stacking datasets on top of each other, and joining them side by side
 on a key. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/combining-data/" class="external-link">Combining
 data</a>.</p>
+<p>The examples use six babies from the <code>births</code> data in the
+Epi package (births in a London hospital). To practise combining, the
+records are split into pieces, as if they had arrived in separate
+files:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">dads</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">famid</span>, <span class="op">~</span><span class="va">name</span>,  <span class="op">~</span><span class="va">inc</span>,</span>
-<span>       <span class="fl">2</span>, <span class="st">"Art"</span>,  <span class="fl">22000</span>,</span>
-<span>       <span class="fl">1</span>, <span class="st">"Bill"</span>, <span class="fl">30000</span>,</span>
-<span>       <span class="fl">3</span>, <span class="st">"Paul"</span>, <span class="fl">25000</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">moms</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">famid</span>, <span class="op">~</span><span class="va">name</span>,  <span class="op">~</span><span class="va">inc</span>,</span>
-<span>       <span class="fl">1</span>, <span class="st">"Bess"</span>, <span class="fl">15000</span>,</span>
-<span>       <span class="fl">3</span>, <span class="st">"Pat"</span>,  <span class="fl">50000</span>,</span>
-<span>       <span class="fl">2</span>, <span class="st">"Amy"</span>,  <span class="fl">18000</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">faminc</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">famid</span>, <span class="op">~</span><span class="va">faminc96</span>, <span class="op">~</span><span class="va">faminc97</span>, <span class="op">~</span><span class="va">faminc98</span>,</span>
-<span>       <span class="fl">3</span>,     <span class="fl">75000</span>,     <span class="fl">76000</span>,     <span class="fl">77000</span>,</span>
-<span>       <span class="fl">1</span>,     <span class="fl">40000</span>,     <span class="fl">40500</span>,     <span class="fl">41000</span>,</span>
-<span>       <span class="fl">2</span>,     <span class="fl">45000</span>,     <span class="fl">45400</span>,     <span class="fl">45800</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">kids</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">famid</span>, <span class="op">~</span><span class="va">kidname</span>, <span class="op">~</span><span class="va">birth</span>, <span class="op">~</span><span class="va">age</span>,</span>
-<span>       <span class="fl">1</span>,   <span class="st">"Beth"</span>,      <span class="fl">1</span>,    <span class="fl">9</span>,</span>
-<span>       <span class="fl">1</span>,    <span class="st">"Bob"</span>,      <span class="fl">2</span>,    <span class="fl">6</span>,</span>
-<span>       <span class="fl">1</span>,   <span class="st">"Barb"</span>,      <span class="fl">3</span>,    <span class="fl">3</span>,</span>
-<span>       <span class="fl">2</span>,   <span class="st">"Andy"</span>,      <span class="fl">1</span>,    <span class="fl">8</span>,</span>
-<span>       <span class="fl">2</span>,     <span class="st">"Al"</span>,      <span class="fl">2</span>,    <span class="fl">6</span>,</span>
-<span>       <span class="fl">2</span>,    <span class="st">"Ann"</span>,      <span class="fl">3</span>,    <span class="fl">2</span>,</span>
-<span>       <span class="fl">3</span>,   <span class="st">"Pete"</span>,      <span class="fl">1</span>,    <span class="fl">6</span>,</span>
-<span>       <span class="fl">3</span>,    <span class="st">"Pam"</span>,      <span class="fl">2</span>,    <span class="fl">4</span>,</span>
-<span>       <span class="fl">3</span>,   <span class="st">"Phil"</span>,      <span class="fl">3</span>,    <span class="fl">2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">births</span>, package <span class="op">=</span> <span class="st">"Epi"</span><span class="op">)</span></span>
+<span><span class="va">six</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">batch_a</span> <span class="op">&lt;-</span> <span class="va">six</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">bweight</span>, <span class="va">gestwks</span><span class="op">)</span></span>
+<span><span class="va">batch_b</span> <span class="op">&lt;-</span> <span class="va">six</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice</a></span><span class="op">(</span><span class="fl">4</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">bweight</span>, <span class="va">gestwks</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># the same six births, with the mother's details in a file of their own,</span></span>
+<span><span class="co"># listed in a different order</span></span>
+<span><span class="va">mothers</span> <span class="op">&lt;-</span> <span class="va">six</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">matage</span>, <span class="va">hyp</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">babies</span> <span class="op">&lt;-</span> <span class="va">six</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">bweight</span>, <span class="va">gestwks</span>, <span class="va">sex</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># one row per code, to turn hyp into words</span></span>
+<span><span class="va">hyp_labels</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
+<span>  <span class="op">~</span><span class="va">hyp</span>, <span class="op">~</span><span class="va">hyp_label</span>,</span>
+<span>     <span class="fl">0</span>, <span class="st">"normal blood pressure"</span>,</span>
+<span>     <span class="fl">1</span>, <span class="st">"hypertension"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="appending-one-dataset-under-another">Appending: one dataset under another<a class="anchor" aria-label="anchor" href="#appending-one-dataset-under-another"></a>
@@ -144,98 +135,99 @@ data</a>.</p>
 there is no need to add a marker to each file first, as the UCLA module
 does:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">parents</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span>dad <span class="op">=</span> <span class="va">dads</span>, mom <span class="op">=</span> <span class="va">moms</span>, .id <span class="op">=</span> <span class="st">"momdad"</span><span class="op">)</span></span>
-<span><span class="va">parents</span></span>
+<code class="sourceCode R"><span><span class="va">all_babies</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">batch_a</span>, b <span class="op">=</span> <span class="va">batch_b</span>, .id <span class="op">=</span> <span class="st">"batch"</span><span class="op">)</span></span>
+<span><span class="va">all_babies</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 4</span></span></span>
-<span><span class="co">#&gt;   momdad famid name    inc</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> dad        2 Art   <span style="text-decoration: underline;">22</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> dad        1 Bill  <span style="text-decoration: underline;">30</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> dad        3 Paul  <span style="text-decoration: underline;">25</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> mom        1 Bess  <span style="text-decoration: underline;">15</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> mom        3 Pat   <span style="text-decoration: underline;">50</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> mom        2 Amy   <span style="text-decoration: underline;">18</span>000</span></span></code></pre></div>
+<span><span class="co">#&gt;   batch    id bweight gestwks</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> a         1    <span style="text-decoration: underline;">2</span>974    38.5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> a         2    <span style="text-decoration: underline;">3</span>270    <span style="color: #BB0000;">NA</span>  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> a         3    <span style="text-decoration: underline;">2</span>620    38.2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> b         4    <span style="text-decoration: underline;">3</span>751    39.8</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> b         5    <span style="text-decoration: underline;">3</span>200    38.9</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> b         6    <span style="text-decoration: underline;">3</span>673    41.0</span></span></code></pre></div>
 <p>mStats’s <code><a href="../reference/append_data.html">append_data()</a></code> behaves like Stata’s
 <code>append</code>, numbering the sources from 0:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/append_data.html">append_data</a></span><span class="op">(</span><span class="va">dads</span>, <span class="va">moms</span>, generate <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/append_data.html">append_data</a></span><span class="op">(</span><span class="va">batch_a</span>, <span class="va">batch_b</span>, generate <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 4</span></span></span>
-<span><span class="co">#&gt;   famid name    inc source</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     2 Art   <span style="text-decoration: underline;">22</span>000      0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1 Bill  <span style="text-decoration: underline;">30</span>000      0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Paul  <span style="text-decoration: underline;">25</span>000      0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1 Bess  <span style="text-decoration: underline;">15</span>000      1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     3 Pat   <span style="text-decoration: underline;">50</span>000      1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     2 Amy   <span style="text-decoration: underline;">18</span>000      1</span></span></code></pre></div>
+<span><span class="co">#&gt;      id bweight gestwks source</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    <span style="text-decoration: underline;">2</span>974    38.5      0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2    <span style="text-decoration: underline;">3</span>270    <span style="color: #BB0000;">NA</span>        0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3    <span style="text-decoration: underline;">2</span>620    38.2      0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4    <span style="text-decoration: underline;">3</span>751    39.8      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5    <span style="text-decoration: underline;">3</span>200    38.9      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     6    <span style="text-decoration: underline;">3</span>673    41.0      1</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="one-to-one-merge">One-to-one merge<a class="anchor" aria-label="anchor" href="#one-to-one-merge"></a>
 </h2>
-<p>Each family has one dad and one row of income. Stata needs both files
-sorted on the key first; R does not. <code><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join()</a></code> keeps
-every dad and adds the matching income:</p>
+<p>Each baby has one mother’s record. Stata needs both files sorted on
+the key first; R does not. <code><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join()</a></code> keeps every baby and
+adds the matching mother’s details:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">dads</span>, <span class="va">faminc</span>, by <span class="op">=</span> <span class="st">"famid"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
-<span><span class="co">#&gt;   famid name    inc faminc96 faminc97 faminc98</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     2 Art   <span style="text-decoration: underline;">22</span>000    <span style="text-decoration: underline;">45</span>000    <span style="text-decoration: underline;">45</span>400    <span style="text-decoration: underline;">45</span>800</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1 Bill  <span style="text-decoration: underline;">30</span>000    <span style="text-decoration: underline;">40</span>000    <span style="text-decoration: underline;">40</span>500    <span style="text-decoration: underline;">41</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Paul  <span style="text-decoration: underline;">25</span>000    <span style="text-decoration: underline;">75</span>000    <span style="text-decoration: underline;">76</span>000    <span style="text-decoration: underline;">77</span>000</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">babies</span>, <span class="va">mothers</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 6</span></span></span>
+<span><span class="co">#&gt;      id bweight gestwks   sex matage   hyp</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    <span style="text-decoration: underline;">2</span>974    38.5     2     34     0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2    <span style="text-decoration: underline;">3</span>270    <span style="color: #BB0000;">NA</span>       1     30     0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3    <span style="text-decoration: underline;">2</span>620    38.2     2     35     0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4    <span style="text-decoration: underline;">3</span>751    39.8     1     31     0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5    <span style="text-decoration: underline;">3</span>200    38.9     1     33     1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     6    <span style="text-decoration: underline;">3</span>673    41.0     2     33     0</span></span></code></pre></div>
 <p><code><a href="../reference/merge_data.html">merge_data()</a></code> is mStats’s version of Stata’s
 <code>merge</code>. It adds a <code>_merge</code> column and prints how
 many rows matched, so mismatches are hard to miss. The <code>type</code>
 argument says which side must be unique, and it stops with an error if
 that is not true:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/merge_data.html">merge_data</a></span><span class="op">(</span><span class="va">dads</span>, <span class="va">faminc</span>, by <span class="op">=</span> <span class="va">famid</span>, type <span class="op">=</span> <span class="st">"1:1"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/merge_data.html">merge_data</a></span><span class="op">(</span><span class="va">babies</span>, <span class="va">mothers</span>, by <span class="op">=</span> <span class="va">id</span>, type <span class="op">=</span> <span class="st">"1:1"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; not matched, from data           0</span></span>
 <span><span class="co">#&gt; not matched, from using          0</span></span>
-<span><span class="co">#&gt; matched                          3</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
-<span><span class="co">#&gt;   famid name    inc faminc96 faminc97 faminc98 `_merge`</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     2 Art   <span style="text-decoration: underline;">22</span>000    <span style="text-decoration: underline;">45</span>000    <span style="text-decoration: underline;">45</span>400    <span style="text-decoration: underline;">45</span>800        3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1 Bill  <span style="text-decoration: underline;">30</span>000    <span style="text-decoration: underline;">40</span>000    <span style="text-decoration: underline;">40</span>500    <span style="text-decoration: underline;">41</span>000        3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Paul  <span style="text-decoration: underline;">25</span>000    <span style="text-decoration: underline;">75</span>000    <span style="text-decoration: underline;">76</span>000    <span style="text-decoration: underline;">77</span>000        3</span></span></code></pre></div>
+<span><span class="co">#&gt; matched                          6</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
+<span><span class="co">#&gt;      id bweight gestwks   sex matage   hyp `_merge`</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    <span style="text-decoration: underline;">2</span>974    38.5     2     34     0        3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2    <span style="text-decoration: underline;">3</span>270    <span style="color: #BB0000;">NA</span>       1     30     0        3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3    <span style="text-decoration: underline;">2</span>620    38.2     2     35     0        3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4    <span style="text-decoration: underline;">3</span>751    39.8     1     31     0        3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5    <span style="text-decoration: underline;">3</span>200    38.9     1     33     1        3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     6    <span style="text-decoration: underline;">3</span>673    41.0     2     33     0        3</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="one-to-many-merge">One-to-many merge<a class="anchor" aria-label="anchor" href="#one-to-many-merge"></a>
 </h2>
-<p>Each dad has several children. Joining the dads onto the kids repeats
-each dad’s row for each child:</p>
+<p>A lookup table has one row per code, while the births have many rows
+with the same code. Joining the lookup onto the births repeats each
+lookup row for every baby that has it:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">kids</span>, <span class="va">dads</span>, by <span class="op">=</span> <span class="st">"famid"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
-<span><span class="co">#&gt;   famid kidname birth   age name    inc</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 Beth        1     9 Bill  <span style="text-decoration: underline;">30</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1 Bob         2     6 Bill  <span style="text-decoration: underline;">30</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1 Barb        3     3 Bill  <span style="text-decoration: underline;">30</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     2 Andy        1     8 Art   <span style="text-decoration: underline;">22</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     2 Al          2     6 Art   <span style="text-decoration: underline;">22</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     2 Ann         3     2 Art   <span style="text-decoration: underline;">22</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>     3 Pete        1     6 Paul  <span style="text-decoration: underline;">25</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>     3 Pam         2     4 Paul  <span style="text-decoration: underline;">25</span>000</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>     3 Phil        3     2 Paul  <span style="text-decoration: underline;">25</span>000</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">mothers</span>, <span class="va">hyp_labels</span>, by <span class="op">=</span> <span class="st">"hyp"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 4</span></span></span>
+<span><span class="co">#&gt;      id matage   hyp hyp_label            </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     6     33     0 normal blood pressure</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     5     33     1 hypertension         </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     4     31     0 normal blood pressure</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     3     35     0 normal blood pressure</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     2     30     0 normal blood pressure</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     1     34     0 normal blood pressure</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/merge_data.html">merge_data</a></span><span class="op">(</span><span class="va">dads</span>, <span class="va">kids</span>, by <span class="op">=</span> <span class="va">famid</span>, type <span class="op">=</span> <span class="st">"1:m"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/merge_data.html">merge_data</a></span><span class="op">(</span><span class="va">hyp_labels</span>, <span class="va">mothers</span>, by <span class="op">=</span> <span class="va">hyp</span>, type <span class="op">=</span> <span class="st">"1:m"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; not matched, from data           0</span></span>
 <span><span class="co">#&gt; not matched, from using          0</span></span>
-<span><span class="co">#&gt; matched                          9</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 7</span></span></span>
-<span><span class="co">#&gt;   famid name    inc kidname birth   age `_merge`</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     2 Art   <span style="text-decoration: underline;">22</span>000 Andy        1     8        3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 Art   <span style="text-decoration: underline;">22</span>000 Al          2     6        3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     2 Art   <span style="text-decoration: underline;">22</span>000 Ann         3     2        3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1 Bill  <span style="text-decoration: underline;">30</span>000 Beth        1     9        3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     1 Bill  <span style="text-decoration: underline;">30</span>000 Bob         2     6        3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     1 Bill  <span style="text-decoration: underline;">30</span>000 Barb        3     3        3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>     3 Paul  <span style="text-decoration: underline;">25</span>000 Pete        1     6        3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>     3 Paul  <span style="text-decoration: underline;">25</span>000 Pam         2     4        3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>     3 Paul  <span style="text-decoration: underline;">25</span>000 Phil        3     2        3</span></span></code></pre></div>
+<span><span class="co">#&gt; matched                          6</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
+<span><span class="co">#&gt;     hyp hyp_label                id matage `_merge`</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     0 normal blood pressure     6     33        3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     0 normal blood pressure     4     31        3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     0 normal blood pressure     3     35        3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     0 normal blood pressure     2     30        3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     0 normal blood pressure     1     34        3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     1 hypertension              5     33        3</span></span></code></pre></div>
 <p>dplyr checks this too: <code>relationship = "one-to-many"</code>
 makes <code><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join()</a></code> stop if a key repeats on the wrong
 side.</p>
@@ -245,15 +237,14 @@ side.</p>
 </h2>
 <p>Stata reports unmatched rows in <code>_merge</code>. In dplyr,
 <code><a href="https://dplyr.tidyverse.org/reference/filter-joins.html" class="external-link">anti_join()</a></code> lists the rows of the first data frame with no
-partner in the second:</p>
+partner in the second. Here the record for baby 3 is left out of the
+mothers’ file, so that baby has no match:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter-joins.html" class="external-link">anti_join</a></span><span class="op">(</span><span class="va">kids</span>, <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">dads</span>, <span class="va">famid</span> <span class="op">!=</span> <span class="fl">3</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"famid"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
-<span><span class="co">#&gt;   famid kidname birth   age</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     3 Pete        1     6</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     3 Pam         2     4</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Phil        3     2</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter-joins.html" class="external-link">anti_join</a></span><span class="op">(</span><span class="va">babies</span>, <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">mothers</span>, <span class="va">id</span> <span class="op">!=</span> <span class="fl">3</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
+<span><span class="co">#&gt;      id bweight gestwks   sex</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     3    <span style="text-decoration: underline;">2</span>620    38.2     2</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>
@@ -269,24 +260,24 @@ partner in the second:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>append using moms</code></td>
-<td><code>bind_rows(dads, moms)</code></td>
+<td><code>append using batch_b</code></td>
+<td><code>bind_rows(batch_a, batch_b)</code></td>
 </tr>
 <tr class="even">
 <td>
-<code>gen momdad = "dad"</code> before appending</td>
-<td><code>bind_rows(dad = dads, mom = moms, .id = "momdad")</code></td>
+<code>gen batch = "a"</code> before appending</td>
+<td><code>bind_rows(a = batch_a, b = batch_b, .id = "batch")</code></td>
 </tr>
 <tr class="odd">
-<td><code>merge 1:1 famid using faminc</code></td>
+<td><code>merge 1:1 id using mothers</code></td>
 <td>
-<code>left_join(dads, faminc, by = "famid")</code> or
-<code>merge_data(dads, faminc, by = famid)</code>
+<code>left_join(babies, mothers, by = "id")</code> or
+<code>merge_data(babies, mothers, by = id)</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>merge 1:m famid using kids</code></td>
-<td><code>merge_data(dads, kids, by = famid, type = "1:m")</code></td>
+<td><code>merge 1:m hyp using mothers</code></td>
+<td><code>merge_data(hyp_labels, mothers, by = hyp, type = "1:m")</code></td>
 </tr>
 <tr class="odd">
 <td><code>tab _merge</code></td>
@@ -296,7 +287,7 @@ the misses</td>
 </tr>
 <tr class="even">
 <td>
-<code>sort famid</code> before merging</td>
+<code>sort id</code> before merging</td>
 <td>not needed</td>
 </tr>
 </tbody>

@@ -5,18 +5,26 @@ mStats does not draw general graphs. In R, the standard tool is
 vignette makes the graphs in UCLA OARC’s module [Introduction to graphs
 in
 Stata](https://stats.oarc.ucla.edu/stata/modules/graph8/intro/introduction-to-graphs-in-stata/).
+The data are the `births` data of the Epi package: 500 singleton births
+in a London hospital, with birth weight, weeks of gestation, whether the
+birth was preterm, maternal age and the baby’s sex.
 
 ``` r
 
 library(dplyr)
 library(ggplot2)
 
-auto <- haven::read_dta("https://www.stata-press.com/data/r19/auto.dta") |>
-  mutate(origin = haven::as_factor(foreign))
+data(births, package = "Epi")
+births <- births |>
+  mutate(
+    sex = factor(sex, levels = 1:2, labels = c("Male", "Female")),
+    preterm = factor(preterm, levels = 0:1, labels = c("Term", "Preterm"))
+  )
 ```
 
-Value-labelled variables such as `foreign` arrive as numbers.
-`as_factor()` turns them into factors so the graphs show the labels.
+Coded variables such as `sex` and `preterm` arrive as numbers.
+[`factor()`](https://rdrr.io/r/base/factor.html) gives them labels so
+the graphs show words.
 
 ## How a ggplot is built
 
@@ -29,22 +37,22 @@ more layers (`geom_*()`) that draw them. Layers are added with `+`.
 
 ``` r
 
-ggplot(auto, aes(mpg)) +
-  geom_histogram(binwidth = 2)
+ggplot(births, aes(bweight)) +
+  geom_histogram(binwidth = 250)
 ```
 
 ![](graphics-introduction_files/figure-html/hist-1.png)
 
 For a variable with a few values, a bar chart of percentages matches
-Stata’s `hist rep78, percent discrete`:
+Stata’s `hist preterm, percent discrete`:
 
 ``` r
 
-auto |>
-  filter(!is.na(rep78)) |>
-  ggplot(aes(factor(rep78))) +
+births |>
+  filter(!is.na(preterm)) |>
+  ggplot(aes(preterm)) +
   geom_bar(aes(y = after_stat(100 * count / sum(count)))) +
-  labs(x = "Repair record", y = "Percent")
+  labs(x = "Gestation", y = "Percent")
 ```
 
 ![](graphics-introduction_files/figure-html/discrete-1.png)
@@ -53,17 +61,17 @@ auto |>
 
 ``` r
 
-ggplot(auto, aes(y = mpg)) +
+ggplot(births, aes(y = bweight)) +
   geom_boxplot()
 ```
 
 ![](graphics-introduction_files/figure-html/box-1.png)
 
-Side by side by origin, as with `over(foreign)`:
+Side by side by sex, as with `over(sex)`:
 
 ``` r
 
-ggplot(auto, aes(origin, mpg)) +
+ggplot(births, aes(sex, bweight)) +
   geom_boxplot()
 ```
 
@@ -73,19 +81,19 @@ ggplot(auto, aes(origin, mpg)) +
 
 ``` r
 
-ggplot(auto, aes(origin, mpg)) +
+ggplot(births, aes(sex, bweight)) +
   geom_boxplot(outliers = FALSE)
 ```
 
 ![](graphics-introduction_files/figure-html/box-noout-1.png)
 
-In separate panels, as with `by(foreign)`, use facets:
+In separate panels, as with `by(sex)`, use facets:
 
 ``` r
 
-ggplot(auto, aes(y = mpg)) +
+ggplot(births, aes(y = bweight)) +
   geom_boxplot() +
-  facet_wrap(vars(origin))
+  facet_wrap(vars(sex))
 ```
 
 ![](graphics-introduction_files/figure-html/box-by-1.png)
@@ -97,11 +105,11 @@ shows the same shares more clearly:
 
 ``` r
 
-auto |>
-  count(rep78) |>
-  ggplot(aes(factor(rep78), n)) +
+births |>
+  count(preterm) |>
+  ggplot(aes(preterm, n)) +
   geom_col() +
-  labs(x = "Repair record", y = "Cars", title = "Repair Record 1978")
+  labs(x = "Gestation", y = "Babies", title = "Term and preterm births")
 ```
 
 ![](graphics-introduction_files/figure-html/bar-1.png)
@@ -110,8 +118,10 @@ auto |>
 
 ``` r
 
-ggplot(auto, aes(weight, mpg)) +
+ggplot(births, aes(gestwks, bweight)) +
   geom_point()
+#> Warning: Removed 10 rows containing missing values or values outside the scale range
+#> (`geom_point()`).
 ```
 
 ![](graphics-introduction_files/figure-html/scatter-1.png)
@@ -122,34 +132,49 @@ band is the 95% confidence interval, as in Stata’s `lfitci`;
 
 ``` r
 
-ggplot(auto, aes(weight, mpg)) +
+ggplot(births, aes(gestwks, bweight)) +
   geom_point() +
   geom_smooth(method = "lm", formula = y ~ x, se = FALSE)
+#> Warning: Removed 10 rows containing non-finite outside the scale range
+#> (`stat_smooth()`).
+#> Warning: Removed 10 rows containing missing values or values outside the scale range
+#> (`geom_point()`).
 ```
 
 ![](graphics-introduction_files/figure-html/fit-1.png)
 
-Label each point with the car’s name. `check_overlap = TRUE` skips
-labels that would collide:
+Label each point with the baby’s identity number. `check_overlap = TRUE`
+skips labels that would collide. Only the first 60 babies are shown, to
+keep the labels readable:
 
 ``` r
 
-ggplot(auto, aes(weight, mpg)) +
+births |>
+  filter(id <= 60) |>
+  ggplot(aes(gestwks, bweight)) +
   geom_point() +
-  geom_text(aes(label = make), size = 2.5, angle = 45, hjust = 0,
+  geom_text(aes(label = id), size = 2.5, angle = 45, hjust = 0,
             check_overlap = TRUE)
+#> Warning: Removed 1 row containing missing values or values outside the scale range
+#> (`geom_point()`).
+#> Warning: Removed 1 row containing missing values or values outside the scale range
+#> (`geom_text()`).
 ```
 
 ![](graphics-introduction_files/figure-html/labels-1.png)
 
-By origin, with confidence bands:
+By sex, with confidence bands:
 
 ``` r
 
-ggplot(auto, aes(weight, mpg)) +
+ggplot(births, aes(gestwks, bweight)) +
   geom_point() +
   geom_smooth(method = "lm", formula = y ~ x) +
-  facet_wrap(vars(origin))
+  facet_wrap(vars(sex))
+#> Warning: Removed 10 rows containing non-finite outside the scale range
+#> (`stat_smooth()`).
+#> Warning: Removed 10 rows containing missing values or values outside the scale range
+#> (`geom_point()`).
 ```
 
 ![](graphics-introduction_files/figure-html/fit-by-1.png)
@@ -161,7 +186,7 @@ ggplot2 has no matrix layer. Base R’s
 
 ``` r
 
-pairs(auto[c("mpg", "weight", "price")])
+pairs(births[c("bweight", "gestwks", "matage")])
 ```
 
 ![](graphics-introduction_files/figure-html/matrix-1.png)
@@ -170,11 +195,11 @@ pairs(auto[c("mpg", "weight", "price")])
 
 | Stata | ggplot2 |
 |----|----|
-| `histogram mpg` | `ggplot(auto, aes(mpg)) + geom_histogram()` |
-| `graph box mpg, over(foreign)` | `ggplot(auto, aes(origin, mpg)) + geom_boxplot()` |
-| `..., by(foreign)` | `+ facet_wrap(vars(origin))` |
-| `scatter mpg weight` | `ggplot(auto, aes(weight, mpg)) + geom_point()` |
-| `lfit mpg weight` | `+ geom_smooth(method = "lm", se = FALSE)` |
-| `lfitci mpg weight` | `+ geom_smooth(method = "lm")` |
-| `mlabel(make)` | `+ geom_text(aes(label = make))` |
-| `graph matrix mpg weight price` | `pairs(auto[c("mpg", "weight", "price")])` |
+| `histogram bweight` | `ggplot(births, aes(bweight)) + geom_histogram()` |
+| `graph box bweight, over(sex)` | `ggplot(births, aes(sex, bweight)) + geom_boxplot()` |
+| `..., by(sex)` | `+ facet_wrap(vars(sex))` |
+| `scatter bweight gestwks` | `ggplot(births, aes(gestwks, bweight)) + geom_point()` |
+| `lfit bweight gestwks` | `+ geom_smooth(method = "lm", se = FALSE)` |
+| `lfitci bweight gestwks` | `+ geom_smooth(method = "lm")` |
+| `mlabel(id)` | `+ geom_text(aes(label = id))` |
+| `graph matrix bweight gestwks matage` | `pairs(births[c("bweight", "gestwks", "matage")])` |

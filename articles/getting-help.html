@@ -142,23 +142,25 @@ mStats, or open one by name:</p>
 </h2>
 <p>Stata ships sample data that <code>sysuse auto</code> loads, and
 <code>sysuse dir</code> lists. R does the same with <code><a href="https://rdrr.io/r/utils/data.html" class="external-link">data()</a></code>.
-Base R’s datasets are always available:</p>
+Base R’s datasets are always available, and the MASS package that comes
+with R holds many more. The mStats vignettes use small epidemiology
+datasets such as <code>birthwt</code>, a study of low birth weight:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                    mpg cyl disp  hp drat    wt  qsec vs am gear carb</span></span>
-<span><span class="co">#&gt; Mazda RX4         21.0   6  160 110 3.90 2.620 16.46  0  1    4    4</span></span>
-<span><span class="co">#&gt; Mazda RX4 Wag     21.0   6  160 110 3.90 2.875 17.02  0  1    4    4</span></span>
-<span><span class="co">#&gt; Datsun 710        22.8   4  108  93 3.85 2.320 18.61  1  1    4    1</span></span>
-<span><span class="co">#&gt; Hornet 4 Drive    21.4   6  258 110 3.08 3.215 19.44  1  0    3    1</span></span>
-<span><span class="co">#&gt; Hornet Sportabout 18.7   8  360 175 3.15 3.440 17.02  0  0    3    2</span></span>
-<span><span class="co">#&gt; Valiant           18.1   6  225 105 2.76 3.460 20.22  1  0    3    1</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">birthwt</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt;    low age lwt race smoke ptl ht ui ftv  bwt</span></span>
+<span><span class="co">#&gt; 85   0  19 182    2     0   0  0  1   0 2523</span></span>
+<span><span class="co">#&gt; 86   0  33 155    3     0   0  0  0   3 2551</span></span>
+<span><span class="co">#&gt; 87   0  20 105    1     1   0  0  0   1 2557</span></span>
+<span><span class="co">#&gt; 88   0  21 108    1     1   0  0  1   2 2594</span></span>
+<span><span class="co">#&gt; 89   0  18 107    1     1   0  0  1   0 2600</span></span>
+<span><span class="co">#&gt; 91   0  21 124    3     0   0  0  0   0 2622</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="op">)</span>                         <span class="co"># every dataset in the loaded packages</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span>package <span class="op">=</span> <span class="st">"datasets"</span><span class="op">)</span>     <span class="co"># just base R's</span></span></code></pre></div>
-<p>The mStats vignettes use Stata’s own example files, read straight
-from Stata Press with haven:</p>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span>package <span class="op">=</span> <span class="st">"datasets"</span><span class="op">)</span>     <span class="co"># just base R's</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span>package <span class="op">=</span> <span class="st">"MASS"</span><span class="op">)</span>         <span class="co"># the MASS package's</span></span></code></pre></div>
+<p>Each dataset has a help page of its own that names its source:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">read_dta</a></span><span class="op">(</span><span class="st">"https://www.stata-press.com/data/r19/auto.dta"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="op">?</span><span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/birthwt.html" class="external-link">birthwt</a></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="help-on-the-web">Help on the web<a class="anchor" aria-label="anchor" href="#help-on-the-web"></a>
@@ -199,7 +201,9 @@ finds the answer on Stack Overflow or Posit Community.</li>
 </tr>
 <tr class="even">
 <td><code>sysuse auto</code></td>
-<td><code>haven::read_dta("https://www.stata-press.com/data/r19/auto.dta")</code></td>
+<td>
+<code>data(birthwt, package = "MASS")</code> (any packaged
+dataset)</td>
 </tr>
 </tbody>
 </table>

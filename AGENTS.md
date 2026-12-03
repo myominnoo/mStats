@@ -5,25 +5,33 @@
 Read [STATUS.md](https://myominnoo.github.io/mStats/STATUS.md) before
 starting work. It records what has been done, the decisions to keep, how
 the code is organised, how to verify a change, and what comes next.
-After every completed task, update STATUS.md in the same commit. This
-applies even when no roadmap item changed: record the completion,
-verification result, or explicitly state that the task made no
-handoff-relevant change.
+Update STATUS.md in the same commit as each major change (see below),
+and in any case before a session ends. Record the completion and
+verification result, or state that nothing handoff-relevant changed.
 
-## Commit and push after every task
+## Commit and push after a major change
 
-After completing a task that changes files in this repository, always
-commit and push without waiting to be asked.
+Do not commit after every small task. Keep working, and commit and push
+once a **major change** is complete and verified. A major change is a
+coherent piece of work such as a new exported command, a release, a
+batch of related vignettes, a refactor or a fix to a shared component.
+Typo fixes, single help page edits and other minor edits ride along with
+the next major change.
 
-1.  Stage only the files changed for that task. Do not use `git add -A`
-    or `git add .`, so unrelated pending changes stay out of the commit.
-2.  Write a short commit message that describes the change.
-3.  Push the current branch to `origin`, setting the upstream if it has
+When a major change is complete:
+
+1.  Verify it (see STATUS.md), and update STATUS.md and NEWS.md.
+2.  Stage only the files changed for that change. Do not use
+    `git add -A` or `git add .`, so unrelated pending changes stay out
+    of the commit.
+3.  Write a short commit message that describes the change.
+4.  Push the current branch to `origin`, setting the upstream if it has
     none.
-4.  Report the commit hash and branch. If the commit or push fails, say
+5.  Report the commit hash and branch. If the commit or push fails, say
     so.
 
-Do not force-push.
+If the session is about to end with uncommitted work, follow the
+usage-limit rule below instead. Do not force-push.
 
 ## If you are about to hit the usage limit
 

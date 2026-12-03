@@ -9,20 +9,29 @@ values](https://stats.oarc.ucla.edu/stata/modules/missing-values/).
 library(mStats)
 library(dplyr)
 
-# reaction times in three trials; NA marks a missing value
-trials <- tibble::tribble(
-  ~id, ~trial1, ~trial2, ~trial3,
-    1,     1.5,     1.4,     1.6,
-    2,     1.5,      NA,     1.9,
-    3,      NA,     2.0,     1.6,
-    4,      NA,      NA,     2.2,
-    5,     1.9,     2.1,     2.0,
-    6,     1.8,     2.0,     1.9,
-    7,      NA,      NA,      NA
-)
+# 25 adults from a US health survey; NA marks a missing value.
+# age: 1 = 20-39, 2 = 40-59, 3 = 60 or over; bmi in kg/m2; hyp: 1 = no, 2 = yes;
+# chl: total serum cholesterol in mg/dL
+health <- mice::nhanes |> as_tibble()
+health
+#> # A tibble: 25 × 4
+#>      age   bmi   hyp   chl
+#>    <dbl> <dbl> <dbl> <dbl>
+#>  1     1  NA      NA    NA
+#>  2     2  22.7     1   187
+#>  3     1  NA       1   187
+#>  4     3  NA      NA    NA
+#>  5     1  20.4     1   113
+#>  6     3  NA      NA   184
+#>  7     1  22.5     1   118
+#>  8     1  30.1     1   187
+#>  9     2  22       1   238
+#> 10     2  NA      NA    NA
+#> # ℹ 15 more rows
 ```
 
-R writes a missing value as `NA`, where Stata uses a dot.
+R writes a missing value as `NA`, where Stata uses a dot. Of the 25
+people, only 13 have every measurement.
 
 ## Summaries use what is there
 
@@ -31,14 +40,14 @@ counts differ:
 
 ``` r
 
-summ(trials, trial1:trial3)
-#> ---------------------------------------------
-#> Variable | Obs      Mean  Std. dev.  Min  Max
-#> ---------------------------------------------
-#>   trial1 |   4     1.675  0.2061553  1.5  1.9
-#>   trial2 |   4     1.875  0.3201562  1.4  2.1
-#>   trial3 |   6  1.866667   0.233809  1.6  2.2
-#> ---------------------------------------------
+summ(health, bmi, hyp, chl)
+#> -----------------------------------------------
+#> Variable | Obs      Mean  Std. dev.   Min   Max
+#> -----------------------------------------------
+#>      bmi |  16   26.5625   4.215191  20.4  35.3
+#>      hyp |  17  1.235294  0.4372373     1     2
+#>      chl |  15     191.4   45.21504   113   284
+#> -----------------------------------------------
 ```
 
 [`tab()`](https://myominnoo.github.io/mStats/reference/tab.md) leaves
@@ -47,193 +56,170 @@ get their own row and count towards the percentages:
 
 ``` r
 
-tab(trials, trial1:trial3)
-#> -------------------------------
-#> trial1 | Freq.  Percent    Cum.
-#> -------------------------------
-#>    1.5 |     2    50.00   50.00
-#>    1.8 |     1    25.00   75.00
-#>    1.9 |     1    25.00  100.00
-#> -------------------------------
-#>  Total |     4   100.00        
-#> -------------------------------
-#> -------------------------------
-#> trial2 | Freq.  Percent    Cum.
-#> -------------------------------
-#>    1.4 |     1    25.00   25.00
-#>      2 |     2    50.00   75.00
-#>    2.1 |     1    25.00  100.00
-#> -------------------------------
-#>  Total |     4   100.00        
-#> -------------------------------
-#> -------------------------------
-#> trial3 | Freq.  Percent    Cum.
-#> -------------------------------
-#>    1.6 |     2    33.33   33.33
-#>    1.9 |     2    33.33   66.67
-#>      2 |     1    16.67   83.33
-#>    2.2 |     1    16.67  100.00
-#> -------------------------------
-#>  Total |     6   100.00        
-#> -------------------------------
-tab(trials, trial2, missing = TRUE)
-#> -------------------------------
-#> trial2 | Freq.  Percent    Cum.
-#> -------------------------------
-#>    1.4 |     1    14.29   14.29
-#>      2 |     2    28.57   42.86
-#>    2.1 |     1    14.29   57.14
-#>      . |     3    42.86  100.00
-#> -------------------------------
-#>  Total |     7   100.00        
-#> -------------------------------
+tab(health, hyp)
+#> ------------------------------
+#>   hyp | Freq.  Percent    Cum.
+#> ------------------------------
+#>     1 |    13    76.47   76.47
+#>     2 |     4    23.53  100.00
+#> ------------------------------
+#> Total |    17   100.00        
+#> ------------------------------
+tab(health, hyp, missing = TRUE)
+#> ------------------------------
+#>   hyp | Freq.  Percent    Cum.
+#> ------------------------------
+#>     1 |    13    52.00   52.00
+#>     2 |     4    16.00   68.00
+#>     . |     8    32.00  100.00
+#> ------------------------------
+#> Total |    25   100.00        
+#> ------------------------------
 ```
 
 ## Correlations: listwise or pairwise
 
 [`correlate()`](https://myominnoo.github.io/mStats/reference/correlate.md)
-keeps only rows with every variable present, here three of seven.
+keeps only rows with every variable present, here 13 of 25.
 [`pwcorr()`](https://myominnoo.github.io/mStats/reference/correlate.md)
 uses each pair’s complete rows, so each correlation can rest on a
 different number:
 
 ``` r
 
-correlate(trials, trial1:trial3)
-#> (obs=3)
-#> -------------------------------
-#>        | trial1  trial2  trial3
-#> -------------------------------
-#> trial1 | 1.0000                
-#> trial2 | 0.9939  1.0000        
-#> trial3 | 1.0000  0.9939  1.0000
-#> -------------------------------
-pwcorr(trials, trial1:trial3, obs = TRUE)
-#> -------------------------------
-#>        | trial1  trial2  trial3
-#> -------------------------------
-#> trial1 | 1.0000                
-#>        |      4                
-#> -------------------------------
-#> trial2 | 0.9939  1.0000        
-#>        |      3       4        
-#> -------------------------------
-#> trial3 | 0.7001  0.6439  1.0000
-#>        |      4       4       6
-#> -------------------------------
+correlate(health, bmi, chl)
+#> (obs=13)
+#> --------------------
+#>     |    bmi     chl
+#> --------------------
+#> bmi | 1.0000        
+#> chl | 0.3735  1.0000
+#> --------------------
+pwcorr(health, bmi, chl, obs = TRUE)
+#> --------------------
+#>     |    bmi     chl
+#> --------------------
+#> bmi | 1.0000        
+#>     |     16        
+#> --------------------
+#> chl | 0.3735  1.0000
+#>     |     13      15
+#> --------------------
 ```
 
 ## Arithmetic with missing values
 
-Any sum that touches an `NA` is `NA`, in R as in Stata:
+Any calculation that touches an `NA` is `NA`, in R as in Stata:
 
 ``` r
 
-trials |>
-  mutate(sum1 = trial1 + trial2 + trial3,
-         avg1 = (trial1 + trial2 + trial3) / 3)
-#> # A tibble: 7 × 6
-#>      id trial1 trial2 trial3  sum1  avg1
-#>   <dbl>  <dbl>  <dbl>  <dbl> <dbl> <dbl>
-#> 1     1    1.5    1.4    1.6   4.5   1.5
-#> 2     2    1.5   NA      1.9  NA    NA  
-#> 3     3   NA      2      1.6  NA    NA  
-#> 4     4   NA     NA      2.2  NA    NA  
-#> 5     5    1.9    2.1    2     6     2  
-#> 6     6    1.8    2      1.9   5.7   1.9
-#> 7     7   NA     NA     NA    NA    NA
+health |>
+  mutate(chl_per_bmi = chl / bmi) |>
+  select(bmi, chl, chl_per_bmi)
+#> # A tibble: 25 × 3
+#>      bmi   chl chl_per_bmi
+#>    <dbl> <dbl>       <dbl>
+#>  1  NA      NA       NA   
+#>  2  22.7   187        8.24
+#>  3  NA     187       NA   
+#>  4  NA      NA       NA   
+#>  5  20.4   113        5.54
+#>  6  NA     184       NA   
+#>  7  22.5   118        5.24
+#>  8  30.1   187        6.21
+#>  9  22     238       10.8 
+#> 10  NA      NA       NA   
+#> # ℹ 15 more rows
 ```
 
 The row functions in
-[`egen()`](https://myominnoo.github.io/mStats/reference/egen.md) skip
-missing values instead. `rowtotal()` treats a row with nothing at all as
-0, unless you set `missing = TRUE`:
+[`egen()`](https://myominnoo.github.io/mStats/reference/egen.md) count
+what is missing instead of failing:
 
 ``` r
 
-trials |>
-  egen(sum2 = rowtotal(trial1, trial2, trial3),
-       sum3 = rowtotal(trial1, trial2, trial3, missing = TRUE),
-       avg2 = rowmean(trial1, trial2, trial3),
-       miss = rowmiss(trial1, trial2, trial3),
-       nomiss = rownonmiss(trial1, trial2, trial3))
-#> # A tibble: 7 × 9
-#>      id trial1 trial2 trial3  sum2  sum3  avg2  miss nomiss
-#>   <dbl>  <dbl>  <dbl>  <dbl> <dbl> <dbl> <dbl> <int>  <int>
-#> 1     1    1.5    1.4    1.6   4.5   4.5   1.5     0      3
-#> 2     2    1.5   NA      1.9   3.4   3.4   1.7     1      2
-#> 3     3   NA      2      1.6   3.6   3.6   1.8     1      2
-#> 4     4   NA     NA      2.2   2.2   2.2   2.2     2      1
-#> 5     5    1.9    2.1    2     6     6     2       0      3
-#> 6     6    1.8    2      1.9   5.7   5.7   1.9     0      3
-#> 7     7   NA     NA     NA     0    NA    NA       3      0
+health |>
+  egen(miss = rowmiss(bmi, hyp, chl),
+       nomiss = rownonmiss(bmi, hyp, chl)) |>
+  select(bmi, hyp, chl, miss, nomiss)
+#> # A tibble: 25 × 5
+#>      bmi   hyp   chl  miss nomiss
+#>    <dbl> <dbl> <dbl> <int>  <int>
+#>  1  NA      NA    NA     3      0
+#>  2  22.7     1   187     0      3
+#>  3  NA       1   187     1      2
+#>  4  NA      NA    NA     3      0
+#>  5  20.4     1   113     0      3
+#>  6  NA      NA   184     2      1
+#>  7  22.5     1   118     0      3
+#>  8  30.1     1   187     0      3
+#>  9  22       1   238     0      3
+#> 10  NA      NA    NA     3      0
+#> # ℹ 15 more rows
 ```
 
-The same in plain dplyr uses
-[`rowSums()`](https://rdrr.io/r/base/colSums.html) and
-[`rowMeans()`](https://rdrr.io/r/base/colSums.html) with `na.rm = TRUE`:
+`rowtotal()` and `rowmean()` skip missing values in the same way, which
+is useful for scores built from several items. The same count in plain
+dplyr uses [`rowSums()`](https://rdrr.io/r/base/colSums.html) on
+[`is.na()`](https://rdrr.io/r/base/NA.html):
 
 ``` r
 
-trials |>
-  mutate(avg2 = rowMeans(pick(trial1:trial3), na.rm = TRUE),
-         miss = rowSums(is.na(pick(trial1:trial3))))
-#> # A tibble: 7 × 6
-#>      id trial1 trial2 trial3  avg2  miss
-#>   <dbl>  <dbl>  <dbl>  <dbl> <dbl> <dbl>
-#> 1     1    1.5    1.4    1.6   1.5     0
-#> 2     2    1.5   NA      1.9   1.7     1
-#> 3     3   NA      2      1.6   1.8     1
-#> 4     4   NA     NA      2.2   2.2     2
-#> 5     5    1.9    2.1    2     2       0
-#> 6     6    1.8    2      1.9   1.9     0
-#> 7     7   NA     NA     NA   NaN       3
+health |>
+  mutate(miss = rowSums(is.na(pick(bmi:chl)))) |>
+  count(miss)
+#> # A tibble: 4 × 2
+#>    miss     n
+#>   <dbl> <int>
+#> 1     0    13
+#> 2     1     4
+#> 3     2     1
+#> 4     3     7
 ```
-
-[`rowMeans()`](https://rdrr.io/r/base/colSums.html) gives `NaN`, not
-`NA`, for a row with no values at all.
 
 ## Comparisons: the biggest difference from Stata
 
-Stata treats a missing value as larger than any number, so
-`trial2 < 1.5` is false for missing trials and they are silently coded
-0. In R, comparing with `NA` gives `NA`, so the result stays missing:
+Stata treats a missing value as larger than any number, so `bmi >= 30`
+is true for people with no BMI, and they would silently be counted as
+obese. In R, comparing with `NA` gives `NA`, so the result stays
+missing:
 
 ``` r
 
-trials |>
-  mutate(fast = trial2 < 1.5) |>
-  select(id, trial2, fast)
-#> # A tibble: 7 × 3
-#>      id trial2 fast 
-#>   <dbl>  <dbl> <lgl>
-#> 1     1    1.4 TRUE 
-#> 2     2   NA   NA   
-#> 3     3    2   FALSE
-#> 4     4   NA   NA   
-#> 5     5    2.1 FALSE
-#> 6     6    2   FALSE
-#> 7     7   NA   NA
+health |>
+  mutate(obese = bmi >= 30) |>
+  select(bmi, obese) |>
+  head(8)
+#> # A tibble: 8 × 2
+#>     bmi obese
+#>   <dbl> <lgl>
+#> 1  NA   NA   
+#> 2  22.7 FALSE
+#> 3  NA   NA   
+#> 4  NA   NA   
+#> 5  20.4 FALSE
+#> 6  NA   NA   
+#> 7  22.5 FALSE
+#> 8  30.1 TRUE
 ```
 
-That is usually what you want. To code missing as 0 on purpose, say so:
+That is usually what you want: the nine people without a BMI are not
+obese, they are unknown. To code missing as 0 on purpose, say so:
 
 ``` r
 
-trials |>
-  mutate(fast = if_else(trial2 < 1.5, 1, 0, missing = 0)) |>
-  select(id, trial2, fast)
-#> # A tibble: 7 × 3
-#>      id trial2  fast
-#>   <dbl>  <dbl> <dbl>
-#> 1     1    1.4     1
-#> 2     2   NA       0
-#> 3     3    2       0
-#> 4     4   NA       0
-#> 5     5    2.1     0
-#> 6     6    2       0
-#> 7     7   NA       0
+health |>
+  mutate(obese = if_else(bmi >= 30, 1, 0, missing = 0)) |>
+  count(obese)
+#> # A tibble: 2 × 2
+#>   obese     n
+#>   <dbl> <int>
+#> 1     0    22
+#> 2     1     3
 ```
+
+Only three people have a BMI of 30 or more. Counting the missing as
+obese, as Stata would, would have given twelve.
 
 ## Quick reference
 
@@ -244,5 +230,5 @@ trials |>
 | `egen s = rowtotal(a b c)` | `egen(data, s = rowtotal(a, b, c))` |
 | `egen s = rowtotal(a b c), missing` | `egen(data, s = rowtotal(a, b, c, missing = TRUE))` |
 | `egen m = rowmiss(a b c)` | `egen(data, m = rowmiss(a, b, c))` |
-| `gen y = (x < 1.5) if x != .` | `mutate(y = x < 1.5)` |
+| `gen y = (x >= 30) if x != .` | `mutate(y = x >= 30)` |
 | `!missing(x)` | `!is.na(x)` |

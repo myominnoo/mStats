@@ -2,13 +2,22 @@
 
 Fitting a model is half the job; the other half is asking whether it
 fits. This vignette follows one analysis from start to finish: the low
-birth weight data that Stata’s manual uses for `logistic`, with each
-check done in mStats.
+birth weight data of Hosmer and Lemeshow, distributed as `birthwt` in
+the MASS package, with each check done in mStats.
 
 ``` r
 
 library(mStats)
 library(dplyr)
+
+lbw <- MASS::birthwt |>
+  mutate(
+    id = row_number(),
+    smoke = factor(smoke, levels = 0:1, labels = c("non-smoker", "smoker")),
+    race = factor(race, levels = 1:3, labels = c("white", "black", "other")),
+    ht = factor(ht, levels = 0:1, labels = c("no", "yes")),
+    ui = factor(ui, levels = 0:1, labels = c("no", "yes"))
+  )
 ```
 
 The data hold 189 births; `low` marks a birth weight under 2500 g.
@@ -27,19 +36,19 @@ lbw |>
   dtable(age, lwt, race, ht, factor = ht, test = TRUE)
 #> by smoke
 #> ---------------------------------------------------------------------
-#>         |        Nonsmoker            Smoker             Total   Test
+#>         |       non-smoker            smoker             Total   Test
 #> ---------------------------------------------------------------------
 #> N       |      115 (60.8%)        74 (39.2%)      189 (100.0%)       
 #> ---------------------------------------------------------------------
 #> age     |   23.426 (5.468)    22.946 (5.047)    23.238 (5.299)  0.545
-#> lwt     | 130.904 (28.419)  128.135 (33.787)  129.820 (30.575)  0.545
+#> lwt     | 130.896 (28.427)  128.135 (33.787)  129.815 (30.579)  0.546
 #> race    |                                                       0.000
-#>   White |       44 (38.3%)        52 (70.3%)        96 (50.8%)       
-#>   Black |       16 (13.9%)        10 (13.5%)        26 (13.8%)       
-#>   Other |       55 (47.8%)        12 (16.2%)        67 (35.4%)       
+#>   white |       44 (38.3%)        52 (70.3%)        96 (50.8%)       
+#>   black |       16 (13.9%)        10 (13.5%)        26 (13.8%)       
+#>   other |       55 (47.8%)        12 (16.2%)        67 (35.4%)       
 #> ht      |                                                       0.854
-#>   0     |      108 (93.9%)        69 (93.2%)       177 (93.7%)       
-#>   1     |         7 (6.1%)          5 (6.8%)         12 (6.3%)       
+#>   no    |      108 (93.9%)        69 (93.2%)       177 (93.7%)       
+#>   yes   |         7 (6.1%)          5 (6.8%)         12 (6.3%)       
 #> ---------------------------------------------------------------------
 ```
 
@@ -54,23 +63,23 @@ fit <- logistic(lbw, low ~ age + lwt + factor(race) + smoke + ptl + ht + ui)
 fit
 #> Logistic regression
 #> Number of obs = 189
-#> LR chi2(8) = 33.22
+#> LR chi2(8) = 33.25
 #> Prob > chi2 = 0.0001
-#> Log likelihood = -100.724
-#> Pseudo R2 = 0.1416
-#> ---------------------------------------------------------------------------
-#>          Term | Odds ratio    Std. err.      z  P>|.|    [95% CI          ]
-#> ---------------------------------------------------------------------------
-#>   (Intercept) |   1.586014     1.910496   0.38  0.702  0.1496092    16.8134
-#>           age |  0.9732636   0.03547587  -0.74  0.457  0.9061578   1.045339
-#>           lwt |  0.9849634  0.006821737  -2.19  0.029  0.9716834  0.9984249
-#> factor(race)2 |   3.534767     1.860737   2.40  0.016   1.259736   9.918406
-#> factor(race)3 |   2.368079     1.039949   1.96  0.050   1.001356   5.600207
-#>         smoke |   2.517698      1.00916   2.30  0.021   1.147676   5.523162
-#>           ptl |   1.719161    0.5952579   1.56  0.118  0.8721455   3.388787
-#>            ht |   6.249602     4.322408   2.65  0.008   1.611152   24.24199
-#>            ui |     2.1351    0.9808153   1.65  0.099  0.8677528     5.2534
-#> ---------------------------------------------------------------------------
+#> Log likelihood = -100.7135
+#> Pseudo R2 = 0.1417
+#> -------------------------------------------------------------------------------
+#>              Term | Odds ratio    Std. err.      z  P>|.|    [95% CI          ]
+#> -------------------------------------------------------------------------------
+#>       (Intercept) |   1.591064     1.916759   0.39  0.700  0.1500526   16.87066
+#>               age |  0.9732933   0.03547909  -0.74  0.458  0.9061816   1.045375
+#>               lwt |  0.9849321  0.006823514  -2.19  0.028  0.9716487  0.9983972
+#> factor(race)black |   3.536789     1.862006   2.40  0.016   1.260315   9.925202
+#> factor(race)other |   2.367028     1.039593   1.96  0.050   1.000824   5.598207
+#>       smokesmoker |   2.517708     1.009244   2.30  0.021    1.14761   5.523529
+#>               ptl |   1.719021    0.5952396   1.56  0.118  0.8720445   3.388628
+#>             htyes |   6.256967     4.328382   2.65  0.008   1.612606   24.27725
+#>             uiyes |   2.135277    0.9809289   1.65  0.099  0.8677992   5.253991
+#> -------------------------------------------------------------------------------
 #> Note: _cons (Intercept) estimates baseline odds.
 ```
 
@@ -87,8 +96,8 @@ estat_gof(fit)
 #> 
 #> Number of observations = 189
 #> Number of covariate patterns = 182
-#> Pearson chi2(173) = 179.24
-#> Prob > chi2 = 0.3567
+#> Pearson chi2(173) = 179.25
+#> Prob > chi2 = 0.3565
 ```
 
 With continuous covariates nearly every pattern is unique, so the Hosmer
@@ -105,20 +114,20 @@ fit |> estat_gof(group = 10, table = TRUE)
 #> -------------------------------------------------
 #>     1 | 0.0827      0    1.2     19   17.8     19
 #>     2 | 0.1276      2    2.0     17   17.0     19
-#>     3 | 0.2015      6    3.2     13   15.8     19
-#>     4 | 0.2432      1    4.3     18   14.7     19
+#>     3 | 0.2014      6    3.2     13   15.8     19
+#>     4 | 0.2433      1    4.3     18   14.7     19
 #>     5 | 0.2792      7    4.9     12   14.1     19
 #>     6 | 0.3138      7    5.6     12   13.4     19
-#>     7 | 0.3872      6    6.5     13   12.5     19
-#>     8 | 0.4828      7    8.2     12   10.8     19
-#>     9 | 0.5941     10   10.3      9    8.7     19
-#>    10 | 0.8391     13   12.8      5    5.2     18
+#>     7 | 0.3874      6    6.5     13   12.5     19
+#>     8 | 0.4829      7    8.2     12   10.8     19
+#>     9 | 0.5942     10   10.3      9    8.7     19
+#>    10 | 0.8392     13   12.8      5    5.2     18
 #> -------------------------------------------------
 #> 
 #> Number of observations = 189
 #> Number of groups = 10
 #> Hosmer-Lemeshow chi2(8) = 9.65
-#> Prob > chi2 = 0.2904
+#> Prob > chi2 = 0.2903
 ```
 
 A large p-value says the observed and expected counts agree within
@@ -184,14 +193,12 @@ lbw |>
          dx2 = predict(fit, type = "dx2")) |>
   slice_max(dbeta, n = 5) |>
   select(id, low, age, lwt, race, smoke, p, dbeta, dx2)
-#> # A tibble: 5 × 9
-#>      id   low   age   lwt race      smoke             p dbeta   dx2
-#>   <dbl> <dbl> <dbl> <dbl> <dbl+lbl> <dbl+lbl>     <dbl> <dbl> <dbl>
-#> 1   188     0    25    95 1 [White] 1 [Smoker]    0.839 0.891  5.99
-#> 2   132     0    18    90 1 [White] 1 [Smoker]    0.572 0.535  3.13
-#> 3   133     0    18    90 1 [White] 1 [Smoker]    0.572 0.535  3.13
-#> 4    98     0    22    95 3 [Other] 0 [Nonsmoker] 0.754 0.428  3.45
-#> 5    28     1    21   200 2 [Black] 0 [Nonsmoker] 0.247 0.386  3.40
+#>      id low age lwt  race      smoke         p     dbeta      dx2
+#> 188  94   0  25  95 white     smoker 0.8392322 0.8912323 5.996056
+#> 132  45   0  18  90 white     smoker 0.5726478 0.5360172 3.137791
+#> 133  46   0  18  90 white     smoker 0.5726478 0.5360172 3.137791
+#> 98   13   0  22  95 other non-smoker 0.7543327 0.4280703 3.451382
+#> 28  147   1  21 200 black non-smoker 0.2462416 0.3863414 3.408057
 ```
 
 Unlike Stata, where these become new variables in the data in memory, R
@@ -212,8 +219,8 @@ estat_ic(fit, small)
 #> --------------------------------------------------------
 #> Model |   N  ll(null)  ll(model)  df       AIC       BIC
 #> --------------------------------------------------------
-#> fit   | 189  -117.336  -100.7240   9  219.4480  248.6237
-#> small | 189  -117.336  -104.1352   6  220.2705  239.7209
+#> fit   | 189  -117.336  -100.7135   9  219.4270  248.6027
+#> small | 189  -117.336  -104.1237   6  220.2474  239.6979
 #> --------------------------------------------------------
 #> Note: BIC uses N = number of observations.
 ```

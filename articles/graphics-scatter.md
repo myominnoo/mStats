@@ -3,19 +3,24 @@
 Controlling how the points, labels and connecting lines in a scatter
 plot look. This follows UCLA OARC’s module [Twoway
 scatterplots](https://stats.oarc.ucla.edu/stata/modules/graph8/twoway-scatter/),
-using the High School and Beyond test scores.
+using the `births` data of the Epi package (500 singleton births).
 
 ``` r
 
 library(dplyr)
 library(ggplot2)
 
-hsb2 <- haven::read_dta("https://stats.oarc.ucla.edu/stat/stata/notes/hsb2.dta")
+data(births, package = "Epi")
+births <- births |>
+  filter(!is.na(gestwks)) |>
+  mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
+
+Ten babies have no recorded gestation, so they are dropped first.
 
 ``` r
 
-ggplot(hsb2, aes(write, read)) +
+ggplot(births, aes(gestwks, bweight)) +
   geom_point()
 ```
 
@@ -27,7 +32,7 @@ Stata’s schemes set the overall look. ggplot2 calls them themes:
 
 ``` r
 
-p <- ggplot(hsb2, aes(write, read)) + geom_point()
+p <- ggplot(births, aes(gestwks, bweight)) + geom_point()
 
 p + theme_minimal()
 ```
@@ -43,7 +48,8 @@ p + theme_bw()
 
 ## Jitter
 
-Test scores are whole numbers, so many points sit on top of each other.
+Maternal age is a whole number of years, so many points sit on top of
+each other.
 [`geom_jitter()`](https://ggplot2.tidyverse.org/reference/geom_jitter.html)
 moves each a little at random. Set the seed so the picture can be
 reproduced:
@@ -51,8 +57,8 @@ reproduced:
 ``` r
 
 set.seed(1)
-ggplot(hsb2, aes(read, write)) +
-  geom_jitter(width = 1, height = 1)
+ggplot(births, aes(matage, gestwks)) +
+  geom_jitter(width = 0.3, height = 0.3)
 ```
 
 ![](graphics-scatter_files/figure-html/jitter-1.png)
@@ -65,7 +71,7 @@ a circle with a separate outline (`colour`) and fill:
 
 ``` r
 
-ggplot(hsb2, aes(read, write)) +
+ggplot(births, aes(matage, gestwks)) +
   geom_point(shape = 15, size = 1, colour = "black")
 ```
 
@@ -74,7 +80,7 @@ ggplot(hsb2, aes(read, write)) +
 ``` r
 
 
-ggplot(hsb2, aes(read, write)) +
+ggplot(births, aes(matage, gestwks)) +
   geom_point(shape = 21, fill = "red", colour = "black", stroke = 1)
 ```
 
@@ -84,13 +90,13 @@ ggplot(hsb2, aes(read, write)) +
 
 Inside [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html),
 `label` names the variable to show. The UCLA module labels the first ten
-students:
+babies:
 
 ``` r
 
-first10 <- filter(hsb2, id <= 10)
+first10 <- filter(births, id <= 10)
 
-ggplot(first10, aes(write, read, label = id)) +
+ggplot(first10, aes(gestwks, bweight, label = id)) +
   geom_point() +
   geom_text(vjust = -0.8, size = 5, colour = "red")
 ```
@@ -104,7 +110,7 @@ ggplot2, compute the nudges in a column and map them:
 
 first10 |>
   mutate(up = if_else(id == 5, -1, 1.6)) |>
-  ggplot(aes(write, read, label = haven::as_factor(ses))) +
+  ggplot(aes(gestwks, bweight, label = sex)) +
   geom_point() +
   geom_text(aes(vjust = up), size = 3)
 ```
@@ -113,7 +119,7 @@ first10 |>
 
 ## Connecting points
 
-First compute the mean reading score for each writing score;
+First compute the mean birth weight for each gestation in whole weeks;
 [`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html) and
 [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html) do
 what Stata’s `egen mean(), by()` does here.
@@ -123,11 +129,11 @@ counterpart:
 
 ``` r
 
-by_write <- hsb2 |>
-  group_by(write) |>
-  summarise(mean_read = mean(read), sd_read = sd(read))
+by_week <- births |>
+  group_by(week = round(gestwks)) |>
+  summarise(mean_bw = mean(bweight), sd_bw = sd(bweight))
 
-ggplot(by_write, aes(write, mean_read)) +
+ggplot(by_week, aes(week, mean_bw)) +
   geom_point() +
   geom_line(linewidth = 0.8, linetype = "dotted")
 ```
@@ -136,12 +142,12 @@ ggplot(by_write, aes(write, mean_read)) +
 
 Where a value is missing,
 [`geom_line()`](https://ggplot2.tidyverse.org/reference/geom_path.html)
-leaves a gap, as Stata’s `cmissing(n)` does. A writing score with only
-one student has no standard deviation:
+leaves a gap, as Stata’s `cmissing(n)` does. A week with only one baby
+has no standard deviation:
 
 ``` r
 
-ggplot(by_write, aes(write, sd_read)) +
+ggplot(by_week, aes(week, sd_bw)) +
   geom_point() +
   geom_line()
 ```

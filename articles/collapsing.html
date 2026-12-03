@@ -102,22 +102,17 @@
 <p>Turning one row per person into one row per group, as Stata’s
 <code>collapse</code> does. This follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/collapsing-data-across-observations/" class="external-link">Collapsing
 data across observations</a>.</p>
+<p>The data are <code>births</code> from the Epi package: 500 singleton
+births in a London hospital, with birth weight, weeks of gestation,
+maternal age and maternal hypertension. Ten babies have no gestation
+recorded, which matters when averaging.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">kids</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">famid</span>, <span class="op">~</span><span class="va">kidname</span>, <span class="op">~</span><span class="va">birth</span>, <span class="op">~</span><span class="va">age</span>, <span class="op">~</span><span class="va">wt</span>, <span class="op">~</span><span class="va">sex</span>,</span>
-<span>       <span class="fl">1</span>,   <span class="st">"Beth"</span>,      <span class="fl">1</span>,    <span class="fl">9</span>,  <span class="fl">60</span>,  <span class="st">"f"</span>,</span>
-<span>       <span class="fl">1</span>,    <span class="st">"Bob"</span>,      <span class="fl">2</span>,    <span class="fl">6</span>,  <span class="fl">40</span>,  <span class="st">"m"</span>,</span>
-<span>       <span class="fl">1</span>,   <span class="st">"Barb"</span>,      <span class="fl">3</span>,    <span class="fl">3</span>,  <span class="fl">20</span>,  <span class="st">"f"</span>,</span>
-<span>       <span class="fl">2</span>,   <span class="st">"Andy"</span>,      <span class="fl">1</span>,    <span class="fl">8</span>,  <span class="fl">80</span>,  <span class="st">"m"</span>,</span>
-<span>       <span class="fl">2</span>,     <span class="st">"Al"</span>,      <span class="fl">2</span>,    <span class="fl">6</span>,  <span class="fl">50</span>,  <span class="st">"m"</span>,</span>
-<span>       <span class="fl">2</span>,    <span class="st">"Ann"</span>,      <span class="fl">3</span>,    <span class="fl">2</span>,  <span class="fl">20</span>,  <span class="st">"f"</span>,</span>
-<span>       <span class="fl">3</span>,   <span class="st">"Pete"</span>,      <span class="fl">1</span>,    <span class="fl">6</span>,  <span class="fl">60</span>,  <span class="st">"m"</span>,</span>
-<span>       <span class="fl">3</span>,    <span class="st">"Pam"</span>,      <span class="fl">2</span>,    <span class="fl">4</span>,  <span class="fl">40</span>,  <span class="st">"f"</span>,</span>
-<span>       <span class="fl">3</span>,   <span class="st">"Phil"</span>,      <span class="fl">3</span>,    <span class="fl">2</span>,  <span class="fl">20</span>,  <span class="st">"m"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">births</span>, package <span class="op">=</span> <span class="st">"Epi"</span><span class="op">)</span></span>
+<span><span class="va">births</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sex</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Male"</span>, <span class="st">"Female"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="with-dplyr-group_by-and-summarise">With dplyr: <code>group_by()</code> and
 <code>summarise()</code><a class="anchor" aria-label="anchor" href="#with-dplyr-group_by-and-summarise"></a>
@@ -125,77 +120,86 @@ data across observations</a>.</p>
 <p>The tidyverse way is to group, then summarise. Each named result
 becomes a column, and you get one row per group:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kids</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>avgage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">age</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 1</span></span></span>
-<span><span class="co">#&gt;   avgage</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>   5.11</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>avgwt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      avgwt</span></span>
+<span><span class="co">#&gt; 1 3136.884</span></span>
 <span></span>
-<span><span class="va">kids</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">famid</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    avgage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">age</span><span class="op">)</span>,</span>
-<span>    avgwt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">wt</span><span class="op">)</span>,</span>
-<span>    numkids <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    girls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">sex</span> <span class="op">==</span> <span class="st">"f"</span><span class="op">)</span>,</span>
-<span>    boys <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">sex</span> <span class="op">==</span> <span class="st">"m"</span><span class="op">)</span></span>
+<span>    avgwt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span>,</span>
+<span>    avgage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">matage</span><span class="op">)</span>,</span>
+<span>    babies <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    hypertensive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">hyp</span><span class="op">)</span>,</span>
+<span>    preterm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">preterm</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
-<span><span class="co">#&gt;   famid avgage avgwt numkids girls  boys</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1   6       40       3     2     1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2   5.33    50       3     1     2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3   4       40       3     1     2</span></span></code></pre></div>
-<p>Counting girls and boys needs no dummy variables:
-<code>sex == "f"</code> is <code>TRUE</code> or <code>FALSE</code>, and
-<code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> counts the <code>TRUE</code>s. This replaces Stata’s
-<code>tabulate sex, generate()</code> followed by
-<code>collapse (sum)</code>.</p>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 6</span></span></span>
+<span><span class="co">#&gt;   sex    avgwt avgage babies hypertensive preterm</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Male   <span style="text-decoration: underline;">3</span>230.   34.2    264           43      31</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Female <span style="text-decoration: underline;">3</span>033.   33.9    236           29      32</span></span></code></pre></div>
+<p>Counting babies of mothers with hypertension needs no dummy
+variables: <code>hyp</code> is 0 or 1, so <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> counts the
+ones. This replaces Stata’s <code>tabulate hyp, generate()</code>
+followed by <code>collapse (sum)</code>.</p>
 <p>Unlike Stata’s <code>collapse</code>, <code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise()</a></code> does
-not replace <code>kids</code>. The result is a new object, so there is
+not replace <code>births</code>. The result is a new object, so there is
 no need to reload the data between examples.</p>
+<p>R and Stata differ on missing values. <code>collapse</code> skips
+them, but <code><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean()</a></code> in R returns <code>NA</code> if any value
+is missing unless you say <code>na.rm = TRUE</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>avggest <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">gestwks</span><span class="op">)</span>,</span>
+<span>            avggest_complete <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">gestwks</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 3</span></span></span>
+<span><span class="co">#&gt;   sex    avggest avggest_complete</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Male        <span style="color: #BB0000;">NA</span>             38.8</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Female      <span style="color: #BB0000;">NA</span>             38.7</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="with-mstats-collapse_data">With mStats: <code>collapse_data()</code><a class="anchor" aria-label="anchor" href="#with-mstats-collapse_data"></a>
 </h2>
-<p><code><a href="../reference/collapse_data.html">collapse_data()</a></code> gives the same result and knows Stata’s
-statistic names, such as <code><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count()</a></code> for non-missing values,
-<code>p75()</code> and <code>semean()</code>. A bare variable means its
-mean, as in Stata:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kids</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">famid</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/collapse_data.html">collapse_data</a></span><span class="op">(</span><span class="va">age</span>, avgwt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">wt</span><span class="op">)</span>, numkids <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">birth</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
-<span><span class="co">#&gt;   famid   age avgwt numkids</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1  6       40       3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2  5.33    50       3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3  4       40       3</span></span></code></pre></div>
+<p><code><a href="../reference/collapse_data.html">collapse_data()</a></code> gives the same kind of result and knows
+Stata’s statistic names, such as <code><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count()</a></code> for non-missing
+values, <code>p75()</code> and <code>semean()</code>. Like Stata, it
+leaves out missing values, and a bare variable means its mean:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/collapse_data.html">collapse_data</a></span><span class="op">(</span><span class="va">gestwks</span>, avgwt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">gestwks</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 4</span></span></span>
+<span><span class="co">#&gt;   sex    gestwks avgwt     n</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Male      38.8 <span style="text-decoration: underline;">3</span>230.   256</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Female    38.7 <span style="text-decoration: underline;">3</span>033.   234</span></span></code></pre></div>
+<p>Here <code>n</code> counts the babies with a recorded gestation, so
+it is smaller than the number of babies in each sex.</p>
 </div>
 <div class="section level2">
 <h2 id="keeping-the-summary-next-to-each-row">Keeping the summary next to each row<a class="anchor" aria-label="anchor" href="#keeping-the-summary-next-to-each-row"></a>
 </h2>
 <p>To add a group’s summary to every row in it, rather than reducing the
 data, use <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code> on grouped data:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kids</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">famid</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>family_mean_age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">age</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 7</span></span></span>
-<span><span class="co">#&gt;   famid kidname birth   age    wt sex   family_mean_age</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 Beth        1     9    60 f                6   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1 Bob         2     6    40 m                6   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1 Barb        3     3    20 f                6   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     2 Andy        1     8    80 m                5.33</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     2 Al          2     6    50 m                5.33</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     2 Ann         3     2    20 f                5.33</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>     3 Pete        1     6    60 m                4   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>     3 Pam         2     4    40 f                4   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>     3 Phil        3     2    20 m                4</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sex_mean_weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">sex</span>, <span class="va">bweight</span>, <span class="va">sex_mean_weight</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 4</span></span></span>
+<span><span class="co">#&gt;      id sex    bweight sex_mean_weight</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 Female    <span style="text-decoration: underline;">2</span>974           <span style="text-decoration: underline;">3</span>033.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 Male      <span style="text-decoration: underline;">3</span>270           <span style="text-decoration: underline;">3</span>230.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Female    <span style="text-decoration: underline;">2</span>620           <span style="text-decoration: underline;">3</span>033.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4 Male      <span style="text-decoration: underline;">3</span>751           <span style="text-decoration: underline;">3</span>230.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5 Male      <span style="text-decoration: underline;">3</span>200           <span style="text-decoration: underline;">3</span>230.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     6 Female    <span style="text-decoration: underline;">3</span>673           <span style="text-decoration: underline;">3</span>033.</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-reference">Quick reference<a class="anchor" aria-label="anchor" href="#quick-reference"></a>
@@ -211,26 +215,26 @@ data, use <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" clas
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>collapse age</code></td>
-<td><code>summarise(avgage = mean(age))</code></td>
+<td><code>collapse bweight</code></td>
+<td><code>summarise(avgwt = mean(bweight))</code></td>
 </tr>
 <tr class="even">
-<td><code>collapse age, by(famid)</code></td>
-<td><code>group_by(famid) \|&gt; summarise(age = mean(age))</code></td>
+<td><code>collapse bweight, by(sex)</code></td>
+<td><code>group_by(sex) \|&gt; summarise(bweight = mean(bweight))</code></td>
 </tr>
 <tr class="odd">
-<td><code>collapse (count) n=birth, by(famid)</code></td>
-<td><code>group_by(famid) \|&gt; summarise(n = sum(!is.na(birth)))</code></td>
+<td><code>collapse (count) n=gestwks, by(sex)</code></td>
+<td><code>group_by(sex) \|&gt; summarise(n = sum(!is.na(gestwks)))</code></td>
 </tr>
 <tr class="even">
 <td>
-<code>tab sex, gen(d)</code> + <code>collapse (sum)</code>
+<code>tab hyp, gen(d)</code> + <code>collapse (sum)</code>
 </td>
-<td><code>summarise(girls = sum(sex == "f"))</code></td>
+<td><code>summarise(hypertensive = sum(hyp))</code></td>
 </tr>
 <tr class="odd">
-<td><code>egen m = mean(age), by(famid)</code></td>
-<td><code>group_by(famid) \|&gt; mutate(m = mean(age))</code></td>
+<td><code>egen m = mean(bweight), by(sex)</code></td>
+<td><code>group_by(sex) \|&gt; mutate(m = mean(bweight))</code></td>
 </tr>
 </tbody>
 </table>

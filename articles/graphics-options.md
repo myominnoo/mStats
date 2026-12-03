@@ -2,14 +2,15 @@
 
 Titles, notes, axis labels, size and colours. This follows UCLA OARC’s
 module [Common graph
-options](https://stats.oarc.ucla.edu/stata/modules/graph8/gen-opts/).
+options](https://stats.oarc.ucla.edu/stata/modules/graph8/gen-opts/),
+using the `births` data of the Epi package.
 
 ``` r
 
 library(ggplot2)
 
-hsb2 <- haven::read_dta("https://stats.oarc.ucla.edu/stat/stata/notes/hsb2.dta")
-p <- ggplot(hsb2, aes(write, read)) + geom_point()
+data(births, package = "Epi")
+p <- ggplot(births, aes(gestwks, bweight)) + geom_point()
 ```
 
 ## Text: `labs()`
@@ -22,12 +23,14 @@ All the text around a plot is set with
 ``` r
 
 p + labs(
-  title = "Scatterplot of Reading and Writing",
-  subtitle = "Sample of 200 Students",
-  caption = "High School and Beyond data, from UCLA OARC",
-  x = "Score on Writing Test",
-  y = "Score on Reading Test"
+  title = "Birth Weight and Gestation",
+  subtitle = "500 Singleton Births",
+  caption = "births data, Epi package",
+  x = "Gestation (weeks)",
+  y = "Birth weight (g)"
 )
+#> Warning: Removed 10 rows containing missing values or values outside the scale range
+#> (`geom_point()`).
 ```
 
 ![](graphics-options_files/figure-html/labs-1.png)
@@ -36,7 +39,9 @@ A title on two lines uses `\n`:
 
 ``` r
 
-p + labs(title = "Scatterplot of Reading and Writing\nSample of 200 Students")
+p + labs(title = "Birth Weight and Gestation\n500 Singleton Births")
+#> Warning: Removed 10 rows containing missing values or values outside the scale range
+#> (`geom_point()`).
 ```
 
 ![](graphics-options_files/figure-html/two-lines-1.png)
@@ -51,8 +56,10 @@ Where the text goes and how it looks is set with
 ``` r
 
 p +
-  labs(title = "Scatterplot of Reading and Writing") +
+  labs(title = "Birth Weight and Gestation") +
   theme(plot.title = element_text(colour = "black", size = 14, hjust = 0))
+#> Warning: Removed 10 rows containing missing values or values outside the scale range
+#> (`geom_point()`).
 ```
 
 ![](graphics-options_files/figure-html/title-style-1.png)
@@ -63,8 +70,10 @@ plot:
 
 ``` r
 
-p + annotate("label", x = 35, y = 75, label = "Reading and Writing",
+p + annotate("label", x = 28, y = 4000, label = "Birth weight and gestation",
              fill = "cyan", colour = "magenta")
+#> Warning: Removed 10 rows containing missing values or values outside the scale range
+#> (`geom_point()`).
 ```
 
 ![](graphics-options_files/figure-html/boxed-1.png)
@@ -76,7 +85,7 @@ The size of a saved graph is set when you save it, not in the plot. The
 
 ``` r
 
-ggsave("scores.png", p, width = 4, height = 2)
+ggsave("births.png", p, width = 4, height = 2)
 ```
 
 Stata’s `scale(1.5)` enlarges every piece of text. In ggplot2, set the
@@ -85,6 +94,8 @@ base size of the theme:
 ``` r
 
 p + theme_grey(base_size = 16)
+#> Warning: Removed 10 rows containing missing values or values outside the scale range
+#> (`geom_point()`).
 ```
 
 ![](graphics-options_files/figure-html/scale-1.png)
@@ -98,13 +109,15 @@ p + theme_grey(base_size = 16)
 ``` r
 
 p +
-  labs(title = "Scatterplot of Reading and Writing") +
+  labs(title = "Birth Weight and Gestation") +
   theme(
     plot.background = element_rect(fill = "wheat", colour = "red",
                                    linewidth = 2),
     panel.background = element_rect(fill = "grey80", colour = "blue",
                                     linewidth = 1)
   )
+#> Warning: Removed 10 rows containing missing values or values outside the scale range
+#> (`geom_point()`).
 ```
 
 ![](graphics-options_files/figure-html/colours-1.png)

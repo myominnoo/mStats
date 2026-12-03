@@ -101,12 +101,16 @@
     
 <p>Computing new variables and grouping values into categories. This
 follows UCLA OARC’s module <a href="https://stats.oarc.ucla.edu/stata/modules/creating-and-recoding-variables/" class="external-link">Creating
-and recoding variables</a>.</p>
+and recoding variables</a>, using the <code>births</code> data of the
+Epi package: 500 singleton births, with birth weight in grams, weeks of
+gestation, maternal age and the baby’s sex.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://myominnoo.github.io/mStats/">mStats</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">read_dta</a></span><span class="op">(</span><span class="st">"https://www.stata-press.com/data/r19/auto.dta"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">births</span>, package <span class="op">=</span> <span class="st">"Epi"</span><span class="op">)</span></span>
+<span><span class="va">births</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sex</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Male"</span>, <span class="st">"Female"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="computing-new-variables">Computing new variables<a class="anchor" aria-label="anchor" href="#computing-new-variables"></a>
 </h2>
@@ -115,87 +119,88 @@ and recoding variables</a>.</p>
 name changes it. Several can be made in one step, and later ones can use
 earlier ones:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="va">auto</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    len_ft <span class="op">=</span> <span class="va">length</span> <span class="op">/</span> <span class="fl">12</span>,</span>
-<span>    length2 <span class="op">=</span> <span class="va">length</span><span class="op">^</span><span class="fl">2</span>,</span>
-<span>    loglen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">length</span><span class="op">)</span>,</span>
-<span>    zlength <span class="op">=</span> <span class="op">(</span><span class="va">length</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">length</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">length</span><span class="op">)</span></span>
+<span>    bw_kg <span class="op">=</span> <span class="va">bweight</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
+<span>    bw2 <span class="op">=</span> <span class="va">bweight</span><span class="op">^</span><span class="fl">2</span>,</span>
+<span>    logbw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span>,</span>
+<span>    zbw <span class="op">=</span> <span class="op">(</span><span class="va">bweight</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">length</span>, <span class="va">len_ft</span>, <span class="va">length2</span>, <span class="va">loglen</span>, <span class="va">zlength</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable | Obs          Mean  Std. dev.        Min       Max</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;   length |  74      187.9324   22.26634        142       233</span></span>
-<span><span class="co">#&gt;   len_ft |  74      15.66104   1.855528   11.83333  19.41667</span></span>
-<span><span class="co">#&gt;  length2 |  74      35807.69   8364.045      20164     54289</span></span>
-<span><span class="co">#&gt;   loglen |  74      5.229035  0.1201383   4.955827  5.451038</span></span>
-<span><span class="co">#&gt;  zlength |  74  5.163872e-16          1  -2.062864  2.024022</span></span>
-<span><span class="co">#&gt; ------------------------------------------------------------</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/summ.html">summ</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">bweight</span>, <span class="va">bw_kg</span>, <span class="va">bw2</span>, <span class="va">logbw</span>, <span class="va">zbw</span><span class="op">)</span></span>
+<span><span class="co">#&gt; -------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable | Obs           Mean  Std. dev.        Min       Max</span></span>
+<span><span class="co">#&gt; -------------------------------------------------------------</span></span>
+<span><span class="co">#&gt;  bweight | 500       3136.884   637.4515        628      4553</span></span>
+<span><span class="co">#&gt;    bw_kg | 500       3.136884  0.6374515      0.628     4.553</span></span>
+<span><span class="co">#&gt;      bw2 | 500       10245573    3667483     394384  20729809</span></span>
+<span><span class="co">#&gt;    logbw | 500       8.023261  0.2593682    6.44254  8.423542</span></span>
+<span><span class="co">#&gt;      zbw | 500  -2.522526e-17          1  -3.935804  2.221527</span></span>
+<span><span class="co">#&gt; -------------------------------------------------------------</span></span></code></pre></div>
 <p>Computing the mean and standard deviation in place, rather than
-typing rounded values as the UCLA module does, makes
-<code>zlength</code> exactly 0 on average with a standard deviation of
-1.</p>
+typing rounded values, makes <code>zbw</code> exactly 0 on average with
+a standard deviation of 1.</p>
 </div>
 <div class="section level2">
 <h2 id="grouping-values-into-categories">Grouping values into categories<a class="anchor" aria-label="anchor" href="#grouping-values-into-categories"></a>
 </h2>
 <p><code><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html" class="external-link">case_when()</a></code> takes conditions in order and uses the first
 that holds. It replaces Stata’s <code>generate</code> followed by
-several <code>replace ... if</code> lines:</p>
+several <code>replace ... if</code> lines. Here, gestation is grouped
+into preterm (under 37 weeks), early term and full term:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">&lt;-</span> <span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>mpg3 <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html" class="external-link">case_when</a></span><span class="op">(</span></span>
-<span>    <span class="va">mpg</span> <span class="op">&lt;=</span> <span class="fl">18</span> <span class="op">~</span> <span class="fl">1</span>,</span>
-<span>    <span class="va">mpg</span> <span class="op">&lt;=</span> <span class="fl">23</span> <span class="op">~</span> <span class="fl">2</span>,</span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>gest3 <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html" class="external-link">case_when</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">gestwks</span><span class="op">)</span> <span class="op">~</span> <span class="cn">NA</span>,</span>
+<span>    <span class="va">gestwks</span> <span class="op">&lt;</span> <span class="fl">37</span> <span class="op">~</span> <span class="fl">1</span>,</span>
+<span>    <span class="va">gestwks</span> <span class="op">&lt;</span> <span class="fl">40</span> <span class="op">~</span> <span class="fl">2</span>,</span>
 <span>    .default <span class="op">=</span> <span class="fl">3</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">auto</span>, <span class="va">mpg3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">births</span>, <span class="va">gest3</span>, missing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="co">#&gt;  mpg3 | Freq.  Percent    Cum.</span></span>
+<span><span class="co">#&gt; gest3 | Freq.  Percent    Cum.</span></span>
 <span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="co">#&gt;     1 |    27    36.49   36.49</span></span>
-<span><span class="co">#&gt;     2 |    24    32.43   68.92</span></span>
-<span><span class="co">#&gt;     3 |    23    31.08  100.00</span></span>
+<span><span class="co">#&gt;     1 |    63    12.60   12.60</span></span>
+<span><span class="co">#&gt;     2 |   290    58.00   70.60</span></span>
+<span><span class="co">#&gt;     3 |   137    27.40   98.00</span></span>
+<span><span class="co">#&gt;     . |    10     2.00  100.00</span></span>
 <span><span class="co">#&gt; ------------------------------</span></span>
-<span><span class="co">#&gt; Total |    74   100.00        </span></span>
+<span><span class="co">#&gt; Total |   500   100.00        </span></span>
 <span><span class="co">#&gt; ------------------------------</span></span></code></pre></div>
-<p>Because the conditions are checked in order, the second line only
-sees cars above 18, so there is no need to write
-<code>mpg &gt;= 19 &amp; mpg &lt;= 23</code>.</p>
-<p>One trap: <code><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html" class="external-link">case_when()</a></code> treats a condition that is
-<code>NA</code> as not met, so a car with no <code>mpg</code> would fall
-through to <code>.default</code> and get 3. <code>mpg</code> has no
-missing values, but when a variable does, give missing values their own
-line first, such as <code>is.na(mpg) ~ NA</code>, or write the last
-condition out in full instead of using <code>.default</code>.</p>
+<p>Because the conditions are checked in order, the third line only sees
+babies at 37 weeks or more, so there is no need to write
+<code>gestwks &gt;= 37 &amp; gestwks &lt; 40</code>.</p>
+<p>The first line matters. <code><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html" class="external-link">case_when()</a></code> treats a condition
+that is <code>NA</code> as not met, so the ten babies with no recorded
+gestation would otherwise fall through to <code>.default</code> and be
+counted as full term. When a variable has missing values, give them
+their own line first, as above.</p>
 <p><code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code> does the same with break points, and returns a
 labelled factor:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>mpg3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">mpg</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="fl">18</span>, <span class="fl">23</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
-<span>                    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"18 or less"</span>, <span class="st">"19 to 23"</span>, <span class="st">"24 or more"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">mpg3</span>, col <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>gest3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">gestwks</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="fl">36.99</span>, <span class="fl">39.99</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
+<span>                     labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Preterm"</span>, <span class="st">"Early term"</span>, <span class="st">"Full term"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">gest3</span>, col <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Key: frequency, column percentage</span></span>
-<span><span class="co">#&gt; Columns: foreign</span></span>
-<span><span class="co">#&gt; --------------------------------------</span></span>
-<span><span class="co">#&gt;       mpg3 | Domestic  Foreign   Total</span></span>
-<span><span class="co">#&gt; --------------------------------------</span></span>
-<span><span class="co">#&gt; 18 or less |       22        5      27</span></span>
-<span><span class="co">#&gt;            |    42.31    22.73   36.49</span></span>
-<span><span class="co">#&gt; --------------------------------------</span></span>
-<span><span class="co">#&gt;   19 to 23 |       19        5      24</span></span>
-<span><span class="co">#&gt;            |    36.54    22.73   32.43</span></span>
-<span><span class="co">#&gt; --------------------------------------</span></span>
-<span><span class="co">#&gt; 24 or more |       11       12      23</span></span>
-<span><span class="co">#&gt;            |    21.15    54.55   31.08</span></span>
-<span><span class="co">#&gt; --------------------------------------</span></span>
-<span><span class="co">#&gt;      Total |       52       22      74</span></span>
-<span><span class="co">#&gt;            |   100.00   100.00  100.00</span></span>
-<span><span class="co">#&gt; --------------------------------------</span></span></code></pre></div>
+<span><span class="co">#&gt; Columns: sex</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;      gest3 |   Male  Female   Total</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;    Preterm |     30      32      62</span></span>
+<span><span class="co">#&gt;            |  11.72   13.68   12.65</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt; Early term |    158     133     291</span></span>
+<span><span class="co">#&gt;            |  61.72   56.84   59.39</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;  Full term |     68      69     137</span></span>
+<span><span class="co">#&gt;            |  26.56   29.49   27.96</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span>
+<span><span class="co">#&gt;      Total |    256     234     490</span></span>
+<span><span class="co">#&gt;            | 100.00  100.00  100.00</span></span>
+<span><span class="co">#&gt; -----------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="statas-recode-rules">Stata’s recode rules<a class="anchor" aria-label="anchor" href="#statas-recode-rules"></a>
@@ -203,43 +208,43 @@ labelled factor:</p>
 <p>If you prefer Stata’s rule syntax, <code><a href="../reference/recode_vars.html">recode_vars()</a></code> takes
 the same rules, with optional value labels:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/recode_vars.html">recode_vars</a></span><span class="op">(</span><span class="va">mpg</span>, rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"min/18 = 1 'low'"</span>, <span class="st">"19/23 = 2 'middle'"</span>,</span>
-<span>                             <span class="st">"24/max = 3 'high'"</span><span class="op">)</span>,</span>
-<span>              generate <span class="op">=</span> <span class="st">"mpg3a"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">mpg3a</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/recode_vars.html">recode_vars</a></span><span class="op">(</span><span class="va">bweight</span>, rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"min/2499 = 1 'low'"</span>, <span class="st">"2500/3999 = 2 'normal'"</span>,</span>
+<span>                                 <span class="st">"4000/max = 3 'high'"</span><span class="op">)</span>,</span>
+<span>              generate <span class="op">=</span> <span class="st">"bw3"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">bw3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; -------------------------------</span></span>
-<span><span class="co">#&gt;  mpg3a | Freq.  Percent    Cum.</span></span>
+<span><span class="co">#&gt;    bw3 | Freq.  Percent    Cum.</span></span>
 <span><span class="co">#&gt; -------------------------------</span></span>
-<span><span class="co">#&gt;    low |    27    36.49   36.49</span></span>
-<span><span class="co">#&gt; middle |    24    32.43   68.92</span></span>
-<span><span class="co">#&gt;   high |    23    31.08  100.00</span></span>
+<span><span class="co">#&gt;    low |    60    12.00   12.00</span></span>
+<span><span class="co">#&gt; normal |   410    82.00   94.00</span></span>
+<span><span class="co">#&gt;   high |    30     6.00  100.00</span></span>
 <span><span class="co">#&gt; -------------------------------</span></span>
-<span><span class="co">#&gt;  Total |    74   100.00        </span></span>
+<span><span class="co">#&gt;  Total |   500   100.00        </span></span>
 <span><span class="co">#&gt; -------------------------------</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="different-cut-points-by-group">Different cut points by group<a class="anchor" aria-label="anchor" href="#different-cut-points-by-group"></a>
 </h2>
-<p>The UCLA module splits mileage at each group’s median. With
-<code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by()</a></code>, the median is worked out within each group, so
-one line does it for both:</p>
+<p>Boys are heavier than girls on average, so one might split birth
+weight at each sex’s median. With <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by()</a></code>, the median is
+worked out within each group, so one line does it for both:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">auto</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">foreign</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>above_median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">mpg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">births</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>above_median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">bweight</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">bweight</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/tab.html">tab</a></span><span class="op">(</span><span class="va">above_median</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Columns: foreign</span></span>
-<span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt; above_median | Domestic  Foreign  Total</span></span>
-<span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt;            0 |       30       11     41</span></span>
-<span><span class="co">#&gt;            1 |       22       11     33</span></span>
-<span><span class="co">#&gt; ---------------------------------------</span></span>
-<span><span class="co">#&gt;        Total |       52       22     74</span></span>
-<span><span class="co">#&gt; ---------------------------------------</span></span></code></pre></div>
+<span><span class="co">#&gt; Columns: sex</span></span>
+<span><span class="co">#&gt; ----------------------------------</span></span>
+<span><span class="co">#&gt; above_median | Male  Female  Total</span></span>
+<span><span class="co">#&gt; ----------------------------------</span></span>
+<span><span class="co">#&gt;            0 |  133     118    251</span></span>
+<span><span class="co">#&gt;            1 |  131     118    249</span></span>
+<span><span class="co">#&gt; ----------------------------------</span></span>
+<span><span class="co">#&gt;        Total |  264     236    500</span></span>
+<span><span class="co">#&gt; ----------------------------------</span></span></code></pre></div>
 <p>That gives the two-way table of <code>above_median</code> by
-<code>foreign</code>, because the data are still grouped. Call
+<code>sex</code>, because the data are still grouped. Call
 <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup()</a></code> when the grouping is no longer needed.</p>
 </div>
 <div class="section level2">
@@ -256,26 +261,26 @@ one line does it for both:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>generate y = x / 12</code></td>
-<td><code>mutate(y = x / 12)</code></td>
+<td><code>generate y = x / 1000</code></td>
+<td><code>mutate(y = x / 1000)</code></td>
 </tr>
 <tr class="even">
-<td><code>replace y = x / 12</code></td>
-<td><code>mutate(y = x / 12)</code></td>
+<td><code>replace y = x / 1000</code></td>
+<td><code>mutate(y = x / 1000)</code></td>
 </tr>
 <tr class="odd">
-<td><code>generate z = (x - 187.93) / 22.27</code></td>
+<td><code>generate z = (x - 3137) / 637</code></td>
 <td><code>mutate(z = (x - mean(x)) / sd(x))</code></td>
 </tr>
 <tr class="even">
 <td>
-<code>gen c = 1 if x &lt;= 18</code> + <code>replace</code>
+<code>gen c = 1 if x &lt; 37</code> + <code>replace</code>
 lines</td>
-<td><code>mutate(c = case_when(x &lt;= 18 ~ 1, ...))</code></td>
+<td><code>mutate(c = case_when(x &lt; 37 ~ 1, ...))</code></td>
 </tr>
 <tr class="odd">
-<td><code>recode x (min/18=1) (19/23=2), gen(c)</code></td>
-<td><code>recode_vars(data, x, rules = c("min/18 = 1", "19/23 = 2"), generate = "c")</code></td>
+<td><code>recode x (min/2499=1) (2500/3999=2), gen(c)</code></td>
+<td><code>recode_vars(data, x, rules = c("min/2499 = 1", "2500/3999 = 2"), generate = "c")</code></td>
 </tr>
 <tr class="even">
 <td><code>by g: ... median</code></td>
