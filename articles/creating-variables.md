@@ -1,7 +1,6 @@
 # Creating and recoding variables
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Computing new variables and grouping values into categories. This
 follows UCLA OARC’s module [Creating and recoding

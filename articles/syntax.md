@@ -1,7 +1,6 @@
 # How mStats commands are written
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Stata commands share one shape:
 `[by varlist:] command [varlist] [if exp] [in range] [, options]`.

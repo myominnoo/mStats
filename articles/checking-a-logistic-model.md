@@ -1,7 +1,6 @@
 # Checking a logistic model
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Fitting a model is half the job; the other half is asking whether it
 fits. This vignette follows one analysis from start to finish: the low

@@ -1,7 +1,6 @@
 # An overview of statistical tests
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 A tour of common tests, following UCLA OARC’s module [A statistical
 sampler in

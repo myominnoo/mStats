@@ -1,7 +1,6 @@
 # Comparing groups, with and without adjustment
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 A plain comparison of group means can mislead when the groups differ in
 something else that affects the outcome. This R-first lesson is inspired

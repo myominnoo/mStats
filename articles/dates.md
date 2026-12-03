@@ -1,7 +1,6 @@
 # Working with dates
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Turning text into dates, building dates from parts, and calculating with
 them, using [lubridate](https://lubridate.tidyverse.org/). This follows

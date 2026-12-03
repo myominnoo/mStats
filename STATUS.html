@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">mStats</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,8 +77,7 @@
 <div class="section level2">
 <h2 id="where-things-stand">Where things stand<a class="anchor" aria-label="anchor" href="#where-things-stand"></a></h2>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><tbody><tr><td>Version</td>
-<td>4.2.0, on <code>main</code>; tags <code>v4.1.0</code> and <code>v4.2.0</code>
-</td>
+<td>4.3.0, on <code>main</code>; tags <code>v4.1.0</code>, <code>v4.2.0</code> (and <code>v4.3.0</code> once released)</td>
 </tr><tr><td>Branches</td>
 <td>
 <code>main</code> only. <code>gh-pages</code> holds the built website; leave it to the pkgdown workflow</td>
@@ -182,7 +181,12 @@
 </ol></div>
 <div class="section level2">
 <h2 id="review-status-of-vignettes">Review status of vignettes<a class="anchor" aria-label="anchor" href="#review-status-of-vignettes"></a></h2>
-<p>Each vignette has a line <code>&gt; **Review status:** 🤖✔ AI check passed (date) · 👤⏳ human check pending</code>. 🤖✔ means the AI revision is done and each interpretation was checked against the rendered output; 🤖○ means the revision is pending. 👤✔ means the owner has read and approved it; 👤⏳ means pending. After editing a status line run <code>python3 guides/update-learn-status.py</code> from the repo root to refresh the Review column on <code>vignettes/articles/learn.Rmd</code>. A test in <code>tests/test-epi-tools.R</code> fails if a vignette lacks the line or the Learn page differs. As of 3 December 2026 all 44 vignettes are 🤖✔ and 👤⏳: the owner’s read of every interpretation is the next step.</p>
+<p>Each vignette has one line after its setup chunk with two pill badges, styled inline so they look the same in the package, on the website and in dark mode: “AI check · passed <date>” (green) or “AI check · pending” (grey), and “Human review · pending” (amber) or “Human review · approved” (blue). Passed means the revision is done and each interpretation was checked against the rendered output. Change them with the helper, then commit:</date></p>
+<pre><code>python3 guides/update-learn-status.py --human-ok SLUG ...   # owner approved
+python3 guides/update-learn-status.py --ai-ok SLUG ...      # AI check passed today
+python3 guides/update-learn-status.py                       # only refresh the Learn page</code></pre>
+<p>A test in <code>tests/test-epi-tools.R</code> fails if a vignette lacks the line or the Learn page differs. As of 3 December 2026 all 44 vignettes are AI-checked and awaiting human review.</p>
+<p><strong>Versioning:</strong> from now on bump only the patch number (4.3.0, then 4.3.1, 4.3.2 …), not the middle number, unless the owner says otherwise.</p>
 </div>
 <div class="section level2">
 <h2 id="acock-the-r-way-vignette-series">Acock, the R way vignette series<a class="anchor" aria-label="anchor" href="#acock-the-r-way-vignette-series"></a></h2>

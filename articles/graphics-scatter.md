@@ -1,7 +1,6 @@
 # Graphics: scatter plots
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Controlling how the points, labels and connecting lines in a scatter
 plot look. This follows UCLA OARC’s module [Twoway

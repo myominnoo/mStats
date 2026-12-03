@@ -1,7 +1,6 @@
 # Keeping and dropping variables and observations
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Choosing which columns and rows to work with. This follows UCLA OARC’s
 module [Subsetting

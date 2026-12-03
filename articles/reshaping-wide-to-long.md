@@ -1,7 +1,6 @@
 # Reshaping data from wide to long
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Turning one row per volunteer with a column per sample into one row per
 volunteer per sample. This follows UCLA OARC’s module [Reshaping data

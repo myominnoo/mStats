@@ -1,7 +1,6 @@
 # Getting help
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 This vignette covers the ideas in UCLA OARC’s module [Getting help using
 Stata](https://stats.oarc.ucla.edu/stata/modules/getting-help-using-stata/),

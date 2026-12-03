@@ -1,7 +1,6 @@
 # Graphics: titles, labels and appearance
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Titles, notes, axis labels, size and colours. This follows UCLA OARC’s
 module [Common graph

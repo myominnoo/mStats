@@ -1,7 +1,6 @@
 # From questionnaire to analysis-ready data
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Questionnaire data need a documented coding plan before modelling
 starts. This R-first workflow is inspired by the data-preparation and

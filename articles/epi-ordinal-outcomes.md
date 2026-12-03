@@ -1,7 +1,6 @@
 # Categorical and ordinal outcomes
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Some outcomes have several categories, with or without a natural order.
 This lesson models an ordered outcome (number of living children) with

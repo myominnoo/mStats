@@ -1,7 +1,6 @@
 # Sample size and power
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 How many people does a study need? Too few and a real effect is missed;
 too many waste time and expose people to the study needlessly. This

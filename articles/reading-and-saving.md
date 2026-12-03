@@ -1,7 +1,6 @@
 # Reading and saving data files
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Opening, changing and saving a Stata data file from R. This follows UCLA
 OARC’s module [Using and saving files in

@@ -1,7 +1,6 @@
 # Combining data: appending and merging
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Stacking datasets on top of each other, and joining them side by side on
 a key. This follows UCLA OARC’s module [Combining

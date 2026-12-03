@@ -1,7 +1,6 @@
 # Stratified and curvilinear linear regression
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Linear regression relates a continuous outcome to one or more
 predictors. This lesson models systolic blood pressure by age, then asks

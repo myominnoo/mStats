@@ -1,7 +1,6 @@
 # Missing values
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 How mStats and R treat missing values, and where that differs from
 Stata. The examples follow UCLA OARC’s module [Missing

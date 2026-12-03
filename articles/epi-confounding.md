@@ -1,7 +1,6 @@
 # Odds ratios, confounding and effect modification
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 When people are interviewed after they fall ill, the odds ratio is the
 natural measure of association, and a second exposure can distort it.

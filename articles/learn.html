@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mStats</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,12 +81,15 @@
 under <strong>Start here</strong>, then follow the “Next” link at the
 bottom of each page. Each lesson uses a small public epidemiology
 dataset, so you can run it as it is.</p>
-<p><strong>Review status.</strong> Each lesson opens with a status line.
-🤖✔ means an AI check passed: the lesson renders, its numbers were
+<p><strong>Review status.</strong> Each lesson opens with two badges.
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span> means the lesson renders, its numbers were
 compared with the printed output, and it has the standard structure
-(data, method, annotated output, caveats). 🤖○ means the AI revision is
-still to do. 👤⏳ means a human has not yet checked the lesson for
-accuracy and teaching quality; 👤✔ means a human has signed off.</p>
+(data, method, annotated output, caveats); <span class="review review-ai-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#6b7280;background:rgba(107,114,128,.12);border-color:rgba(107,114,128,.35);">AI
+check · pending</span> means that revision is still to do. <span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span> means a person has not yet checked the lesson
+for accuracy and teaching quality; <span class="review review-human-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1d4ed8;background:rgba(29,78,216,.12);border-color:rgba(29,78,216,.35);">Human
+review · approved</span> means a person has signed off.</p>
 <div class="section level2">
 <h2 id="start-here">Start here<a class="anchor" aria-label="anchor" href="#start-here"></a>
 </h2>
@@ -109,18 +112,30 @@ mStats</a></td>
 <code><a href="../reference/describe.html">describe()</a></code>, <code><a href="../reference/summ.html">summ()</a></code>, <code><a href="../reference/tab.html">tab()</a></code> and
 how the output reads. <strong>Begin here.</strong>
 </td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="getting-help.html">Getting help</a></td>
 <td>Help pages, examples and finding the R twin of a Stata command.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="syntax.html">How mStats commands are written</a></td>
 <td>Pipes, grouped data in place of <code>by:</code>, and tidyselect
 arguments.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 </tbody>
 </table>
@@ -144,34 +159,58 @@ arguments.</td>
 <td><a href="subsetting.html">Working with subsets of data</a></td>
 <td>Stata’s <code>if</code> as <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code>, and how
 <code>NA</code> differs from Stata’s missing.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="missing-values.html">Missing values</a></td>
 <td>Counting, recoding and excluding missing values.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="reading-and-saving.html">Reading and saving data
 files</a></td>
 <td>Stata, CSV and R data files.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="importing-text-data.html">Reading text data files</a></td>
 <td>Delimited and fixed-width text.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="dates.html">Working with dates</a></td>
 <td>Parsing, formatting and date arithmetic.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="labelling.html">Labelling data, variables and
 values</a></td>
 <td>Labels, factors and value labels.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="creating-variables.html">Creating and recoding
@@ -179,47 +218,75 @@ variables</a></td>
 <td>
 <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate()</a></code>, <code><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html" class="external-link">case_when()</a></code> and
 <code><a href="../reference/recode_vars.html">recode_vars()</a></code>.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="keeping-and-dropping.html">Keeping and dropping variables
 and observations</a></td>
 <td>
 <code><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select()</a></code> and <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter()</a></code>.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="across-variables.html">Working across many
 variables</a></td>
 <td>One step for many columns.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="collapsing.html">Summarising groups into one row
 each</a></td>
 <td>
 <code><a href="../reference/collapse_data.html">collapse_data()</a></code> and <code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise()</a></code>.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="combining-data.html">Combining data: appending and
 merging</a></td>
 <td>Stacking and joining datasets.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="reshaping-wide-to-long.html">Reshaping data from wide to
 long</a></td>
 <td>
 <code><a href="../reference/reshape.html">reshape_long()</a></code>.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="reshaping-long-to-wide.html">Reshaping data from long to
 wide</a></td>
 <td>
 <code><a href="../reference/reshape.html">reshape_wide()</a></code>.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 </tbody>
 </table>
@@ -243,25 +310,41 @@ wide</a></td>
 <td><a href="statistical-tests.html">An overview of statistical
 tests</a></td>
 <td>Choosing between t, rank-sum, ANOVA and proportion tests.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="paired-and-repeated-measurements.html">Paired and repeated
 measurements</a></td>
 <td>Paired tests and what mStats leaves out.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="categorical-outcome-tables.html">Tables for categorical
 outcomes</a></td>
 <td>Cross-tabulations, risk and odds ratios.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="adjusted-group-comparisons.html">Comparing groups, with and
 without adjustment</a></td>
 <td>One-way ANOVA, ANCOVA and adjusted means.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 </tbody>
 </table>
@@ -285,29 +368,49 @@ without adjustment</a></td>
 <td><a href="graphics-introduction.html">Graphics: an
 introduction</a></td>
 <td>Histograms, box plots, bars and scatter plots with ggplot2.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="graphics-twoway.html">Graphics: kinds of two-way
 plots</a></td>
 <td>One layer for each Stata <code>twoway</code> plot.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="graphics-scatter.html">Graphics: scatter plots</a></td>
 <td>Markers, labels, jitter and connecting lines.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="graphics-combining.html">Graphics: combining plots</a></td>
 <td>Facets, layers and several plots on a page.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="graphics-options.html">Graphics: titles, labels and
 appearance</a></td>
 <td>Text, size and colours.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 </tbody>
 </table>
@@ -334,82 +437,134 @@ data, explains the method, annotates the output and lists caveats.</p>
 describing time and person</a></td>
 <td>Case definition, attack rates, epidemic curve and incubation
 period.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="epi-outbreak-risk.html">Outbreak investigation: comparing
 risk</a></td>
 <td>Risk ratios, attributable fractions and dose-response.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="epi-confounding.html">Odds ratios, confounding and effect
 modification</a></td>
 <td>Crude and Mantel-Haenszel odds ratios in a small outbreak.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="epi-matched-case-control.html">Matched case-control
 studies</a></td>
 <td>Matched pairs, conditional logistic regression and why matching
 matters.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="epi-case-control-logistic.html">Case-control study with a
 risk factor</a></td>
 <td>Adjusting with logistic regression, interaction and the choice of
 controls.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="epi-counts-and-rates.html">Counts and rates: Poisson and
 negative binomial regression</a></td>
 <td>Rate ratios, overdispersion and model comparison.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="epi-ordinal-outcomes.html">Categorical and ordinal
 outcomes</a></td>
 <td>Ordinal and multinomial logistic regression, proportional-odds
 check.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="epi-survival.html">Survival: from Kaplan-Meier to Cox
 regression</a></td>
 <td>Survival curves, log-rank test, hazard ratios and proportional
 hazards.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="epi-linear-regression.html">Stratified and curvilinear
 linear regression</a></td>
 <td>Interaction, curvature and adjustment for blood pressure.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="epi-glm.html">Generalized linear models: choosing a
 link</a></td>
 <td>Family, link and scale for a binary outcome.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="epi-attitudes-scales.html">Attitudes and scales for
 surveys</a></td>
 <td>Reversing items, Cronbach’s alpha and scale scores.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="epi-manuscript-tables.html">Tables for a
 manuscript</a></td>
 <td>Table 1, statistics by group and exporting tables.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="epi-sample-size.html">Sample size and power</a></td>
 <td>Planning studies for means, proportions and survival.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 </tbody>
 </table>
@@ -433,30 +588,50 @@ manuscript</a></td>
 <td><a href="regression-diagnostics-and-interactions.html">Regression
 diagnostics, interactions and curves</a></td>
 <td>Checking a linear model, then relaxing it.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="introductory-logistic-regression.html">Introductory
 logistic regression</a></td>
 <td>Odds ratios, predicted probabilities and margins.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="checking-a-logistic-model.html">Checking a logistic
 model</a></td>
 <td>Goodness of fit, classification, ROC and influence.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="even">
 <td><a href="agreement-and-roc.html">Agreement and diagnostic
 accuracy</a></td>
 <td>Kappa, ROC curves and comparing them.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 <tr class="odd">
 <td><a href="competing-risks.html">Competing risks</a></td>
 <td>Cumulative incidence and Fine–Gray regression.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr>
 </tbody>
 </table>
@@ -479,7 +654,11 @@ accuracy</a></td>
 <td><a href="questionnaire-to-analysis-ready-data.html">From
 questionnaire to analysis-ready data</a></td>
 <td>Coding, reverse scoring and scale reliability.</td>
-<td>🤖✔ 👤⏳</td>
+<td>
+<span class="review review-ai-done" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#1b7f4b;background:rgba(27,127,75,.12);border-color:rgba(27,127,75,.35);">AI
+check · passed</span><br><span class="review review-human-todo" style="display:inline-block;padding:2px 10px;margin:0 6px 2px 0;border-radius:999px;font-size:.78em;font-weight:600;letter-spacing:.02em;white-space:nowrap;border:1px solid;color:#b45309;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.35);">Human
+review · pending</span>
+</td>
 </tr></tbody>
 </table>
 <p><a href="index.html">All articles, in one list</a></p>

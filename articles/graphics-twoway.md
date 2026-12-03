@@ -1,7 +1,6 @@
 # Graphics: kinds of two-way plots
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Stata’s `twoway` family has one plot type per command. In ggplot2, each
 is a layer (`geom_*()`) you add to a plot. This vignette shows the

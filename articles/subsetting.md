@@ -1,7 +1,6 @@
 # Working with subsets of data
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 In Stata, most commands take an `if` qualifier that limits them to some
 of the observations. mStats has no `if` argument. Filter the data with

@@ -1,7 +1,6 @@
 # Case-control study with a risk factor
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 A case-control study starts from people with the disease and compares
 them with people without it. This lesson asks whether a history of

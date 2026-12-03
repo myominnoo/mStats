@@ -1,7 +1,6 @@
 # Attitudes and scales for surveys
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Attitude surveys ask many questions that are meant to measure one
 underlying idea. Before adding the answers into a score you should check

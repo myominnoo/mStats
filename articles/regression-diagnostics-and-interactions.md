@@ -1,7 +1,6 @@
 # Regression diagnostics, interactions and curves
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 A regression is a claim about how the data behave. This lesson, inspired
 by the regression chapters of Alan C. Acock’s *A Gentle Introduction to

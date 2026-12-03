@@ -1,7 +1,6 @@
 # Labelling data, variables and values
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Labels for the dataset, its variables and their values, which mStats
 shows in its output. This follows UCLA OARC’s module [Labeling data,

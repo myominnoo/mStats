@@ -1,7 +1,6 @@
 # Reading text data files
 
-> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human
-> check pending
+> AI check · passed 3 Dec 2026 Human review · pending
 
 Reading comma-separated, space-separated and fixed-column text files
 with readr, the tidyverse package for text data. This follows UCLA
