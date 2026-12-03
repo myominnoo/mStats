@@ -60,14 +60,6 @@ esize(data, outcome, by, hedges = TRUE)
 
   Apply Hedges' small-sample correction; otherwise report Cohen's d.
 
-- x:
-
-  A report.
-
-- ...:
-
-  Ignored.
-
 ## Details
 
 `alpha()` uses complete records and reports raw and standardized
