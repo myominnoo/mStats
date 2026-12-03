@@ -1,0 +1,83 @@
+---
+title: "Agreement and diagnostic accuracy"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Agreement and diagnostic accuracy}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Agreement and diagnostic accuracy answer different questions. Agreement asks
+whether two raters give comparable classifications. Accuracy asks whether a
+measurement separates people with and without a condition. This vignette uses
+small reproducible datasets so that the calculations remain visible.
+
+```{r load, message = FALSE}
+library(mStats)
+library(dplyr)
+```
+
+## Agreement beyond chance
+
+Two clinicians classify eight images on an ordered three-level scale. The
+ratings agree often, but some agreement would occur simply because both
+clinicians use the middle category often.
+
+```{r ratings}
+ratings <- tibble(
+  clinician_a = c(1, 2, 2, 3, 3, 3, 1, 2),
+  clinician_b = c(1, 2, 3, 3, 2, 3, 1, 1)
+)
+
+kap(ratings, clinician_a, clinician_b, tab = TRUE)
+```
+
+`kap()` reports observed agreement, the agreement expected from each rater's
+category frequencies, and Cohen's kappa. For an ordered scale, nearby
+disagreements can count less heavily than distant ones:
+
+```{r weighted-kappa}
+kap(ratings, clinician_a, clinician_b, wgt = "w")
+```
+
+The weighted result is not automatically preferable. Choose weights before
+looking at the data, and only when the scale's spacing makes that meaningful.
+
+## Accuracy of a continuous score
+
+Here `am` is the known binary outcome and a lower vehicle weight is used as a
+toy diagnostic score. `mutate()` makes the direction explicit: a higher score
+should mean more evidence for the event.
+
+```{r scores}
+scores <- mtcars |>
+  transmute(disease = am, score = -wt, quarter_mile = qsec)
+
+roctab(scores, disease, score, detail = TRUE)
+```
+
+The ROC area is the probability that a randomly chosen case has a higher score
+than a randomly chosen noncase, with ties split evenly. The detailed table is
+useful for selecting a threshold, but it does not select one for you: false
+positive and false negative consequences belong to the scientific context.
+
+## Comparing scores on the same people
+
+`roccomp()` uses the paired nature of the data when comparing two ROC areas;
+analysing each score separately would discard that information.
+
+```{r compare}
+roccomp(scores, disease, score, quarter_mile)
+```
+
+## Quick reference
+
+| Stata | R with mStats |
+|---|---|
+| `kap rater_a rater_b, wgt(w)` | `kap(d, rater_a, rater_b, wgt = "w")` |
+| `roctab disease score, detail` | `roctab(d, disease, score, detail = TRUE)` |
+| `roccomp disease score_a score_b` | `roccomp(d, disease, score_a, score_b)` |

@@ -70,6 +70,8 @@ articles:
     navbar: Models
     contents:
       - checking-a-logistic-model
+      - agreement-and-roc
+      - competing-risks
   - title: Stata learning modules, the R way
     desc: Following UCLA OARC's Stata Learning Modules with tidyverse code.
     navbar: Stata learning modules

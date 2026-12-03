@@ -8,7 +8,8 @@ options and read familiar output. mStats is not affiliated with or endorsed by
 StataCorp.
 
 > **Version 4.** 4.0.0 rebuilt the package; code written for 3.x needs
-> changes (see [NEWS](NEWS.md)). The version on CRAN is an older 3.x release.
+> changes (see [NEWS](NEWS.md)). Install from GitHub for the documented
+> version: CRAN still carries an older, incompatible 3.x release.
 
 Documentation, help pages and worked examples: <https://myominnoo.github.io/mStats/>
 

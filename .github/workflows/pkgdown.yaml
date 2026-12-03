@@ -43,6 +43,8 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
-          clean: false
+          # Keep gh-pages an exact copy of this build: otherwise deleted 3.x
+          # pages remain live and can be found by search engines.
+          clean: true
           branch: gh-pages
           folder: docs

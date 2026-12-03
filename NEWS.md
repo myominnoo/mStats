@@ -5,6 +5,8 @@
 - `stdescribe()`, `stsum()`, `stir()` and `stptime()`: describe declared
   survival data, summarize follow-up and Kaplan--Meier quartiles, compare two
   unadjusted incidence rates, and tabulate person-time and incidence rates.
+- New vignettes cover agreement and diagnostic accuracy, and competing-risks
+  survival analysis.
 
 Each addition is benchmarked against examples printed in Stata's [R] and [ST]
 manuals.
