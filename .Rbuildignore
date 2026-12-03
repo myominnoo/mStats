@@ -10,3 +10,6 @@
 ^benchmarks$
 ^guides$
 ^README\.md$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

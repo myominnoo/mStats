@@ -1,0 +1,96 @@
+url: https://myominnoo.github.io/mStats/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+reference:
+  - title: Exploring data
+    desc: Stata's [D] and [R] commands for a first look at a dataset.
+    contents:
+      - describe
+      - codebook
+      - inspect
+      - summ
+      - tab
+      - tabstat
+      - dtable
+      - count_obs
+      - list_obs
+      - correlate
+  - title: Managing data
+    contents:
+      - egen
+      - recode_vars
+      - labels
+      - encode
+      - duplicates
+      - merge_data
+      - append_data
+      - collapse_data
+      - reshape
+  - title: Statistical tests and intervals
+    contents:
+      - ttest
+      - ranksum
+      - oneway
+      - ci
+  - title: Epidemiology
+    desc: Stata's [Epi] tables.
+    contents:
+      - epitab
+      - tabodds
+      - dstdize
+  - title: Regression models
+    contents:
+      - regress
+      - postestimation
+      - estat
+  - title: Survival analysis
+    desc: Stata's [ST] commands.
+    contents:
+      - stset
+      - sts
+      - stcox
+  - title: Helpers
+    contents:
+      - reexports
+
+articles:
+  - title: Models
+    navbar: Models
+    contents:
+      - checking-a-logistic-model
+  - title: Stata learning modules, the R way
+    desc: Following UCLA OARC's Stata Learning Modules with tidyverse code.
+    navbar: Stata learning modules
+    contents:
+      - descriptive-statistics
+      - subsetting
+      - missing-values
+      - syntax
+      - statistical-tests
+      - getting-help
+      - reading-and-saving
+      - importing-text-data
+      - dates
+      - labelling
+      - creating-variables
+      - keeping-and-dropping
+      - collapsing
+      - across-variables
+      - combining-data
+      - reshaping-wide-to-long
+      - reshaping-long-to-wide
+  - title: Graphics
+    navbar: Graphics
+    contents:
+      - graphics-introduction
+      - graphics-scatter
+      - graphics-twoway
+      - graphics-options
+      - graphics-combining
