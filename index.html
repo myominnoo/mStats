@@ -12,6 +12,8 @@
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Stata-Style Commands for Epidemiological and Statistical Analysis">
 <meta name="description" content="Functions modelled on commonly used Stata commands for exploring data and for epidemiological and statistical analysis, with familiar options and output. Not affiliated with or endorsed by StataCorp.">
 <meta property="og:description" content="Functions modelled on commonly used Stata commands for exploring data and for epidemiological and statistical analysis, with familiar options and output. Not affiliated with or endorsed by StataCorp.">
+<meta property="og:image" content="https://myominnoo.github.io/mStats/logo.png">
+<meta property="og:image:alt" content="mStats logo: a statistical hierarchy in a shield">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -88,7 +90,7 @@
 <p>Stata-style commands for exploring data and for epidemiological and statistical analysis in R.</p>
 <p>If you know a Stata command, you should be able to type its R twin, use familiar options and read familiar output. mStats is not affiliated with or endorsed by StataCorp.</p>
 <blockquote>
-<p><strong>Version 4.</strong> 4.0.0 rebuilt the package; code written for 3.x needs changes (see <a href="NEWS.html">NEWS</a>). Install from GitHub for the documented version: CRAN still carries an older, incompatible 3.x release.</p>
+<p><strong>Version 4.</strong> 4.0.0 rebuilt the package; code written for 3.x needs changes (see <a href="https://myominnoo.github.io/mStats/news/index.html">NEWS</a>). Install from GitHub for the documented version: CRAN still carries an older, incompatible 3.x release.</p>
 </blockquote>
 <p>Documentation, help pages and worked examples: <a href="https://myominnoo.github.io/mStats/" class="uri">https://myominnoo.github.io/mStats/</a></p>
 <div class="section level2">
@@ -482,7 +484,7 @@
 </tr>
 </tbody>
 </table>
-<p>Each command has a help page, for example <code><a href="reference/tab.html">?tab</a></code>. The <a href="guides/command-inventory.html">command inventory</a> lists every entry in Stata’s [D], [R] and [ST] manuals and where mStats stands on it.</p>
+<p>Each command has a help page, for example <code><a href="reference/tab.html">?tab</a></code>. The <a href="https://github.com/myominnoo/mStats/blob/main/guides/command-inventory.md" class="external-link">command inventory</a> lists every entry in Stata’s [D], [R] and [ST] manuals and where mStats stands on it.</p>
 </div>
 <div class="section level2">
 <h2 id="vignettes">Vignettes<a class="anchor" aria-label="anchor" href="#vignettes"></a>
@@ -515,7 +517,7 @@
 <div class="section level2">
 <h2 id="accuracy">Accuracy<a class="anchor" aria-label="anchor" href="#accuracy"></a>
 </h2>
-<p>Results are compared with values printed in Stata’s manuals, with NIST certified datasets and with other R packages. See the <a href="benchmarks/RESULTS.html">benchmark results</a> and <a href="benchmarks/README.html">how they were made</a>.</p>
+<p>Results are compared with values printed in Stata’s manuals, with NIST certified datasets and with other R packages. See the <a href="benchmarks/RESULTS.html">benchmark results</a> and <a href="https://github.com/myominnoo/mStats/blob/main/benchmarks/README.md" class="external-link">how they were made</a>.</p>
 <p>Stata itself has not been run, so agreement is shown only for the examples and options checked. Known mismatches are listed with their reasons in <a href="benchmarks/known-differences.csv">known-differences.csv</a>. Two to note: with an empty cell, <code><a href="reference/oneway.html">anova_model()</a></code> partial sums of squares for main effects can differ greatly from Stata’s, and it warns; <code><a href="reference/stcox.html">stcrreg()</a></code> standard errors agree with Stata’s to three or four significant digits. Check important results independently.</p>
 <p>There is also a pilot <a href="guides/html/descriptive.html">side-by-side walk-through</a> (download the file and open it in a browser).</p>
 </div>

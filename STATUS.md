@@ -24,6 +24,11 @@ Every completed repository task updates this file in the same commit,
 even if the update only records that the task made no roadmap or
 architecture change.
 
+The original mStats logo was restored from the historical `gh-pages`
+branch in the documentation-assets directory; pkgdown uses it for the
+site’s social preview image. Legacy `NEWS.html`, command-inventory and
+benchmark-method URLs redirect to their current locations.
+
 ## Where things stand
 
 |  |  |
