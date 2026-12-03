@@ -30,6 +30,8 @@ The measurement help page has one argument entry per documented interface, so
 R CMD check no longer reports an Rd usage warning.
 The Acock questionnaire vignette calls `mStats::alpha()` explicitly, avoiding
 a conflicting `alpha()` brought in by the vignette-rendering environment.
+GitHub Actions cancels superseded same-branch package-check and pkgdown runs,
+so the latest commit reaches the CI matrix without waiting behind older pushes.
 
 ## Where things stand
 
