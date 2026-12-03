@@ -32,6 +32,7 @@ Suggests:
     lubridate,
     MASS,
     patchwork,
+    pscl,
     readr,
     rmarkdown,
     tibble,

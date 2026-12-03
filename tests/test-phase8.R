@@ -69,6 +69,22 @@ test("stcrreg matches survival::finegray with coxph", {
   expect_error_like(stcrreg(s, age), "compete")
 })
 
+test("stcrreg variance stays close to the plain Lin-Wei sandwich", {
+  mgus <- survival::mgus2
+  mgus$etime <- with(mgus, ifelse(pstat == 1, ptime, futime))
+  mgus$event <- with(mgus, ifelse(pstat == 1, 1, 2 * death))
+  s <- stset(mgus, etime, failure = event, failure_values = 1)
+  x <- stcrreg(s, age, compete = event == 2)
+  mgus$status <- factor(mgus$event, 0:2, c("censor", "pcm", "death"))
+  mgus$id <- seq_len(nrow(mgus))
+  fg <- survival::finegray(survival::Surv(etime, status) ~ age + id, mgus,
+                           etype = "pcm", id = id, timefix = FALSE)
+  ref <- survival::coxph(survival::Surv(fgstart, fgstop, fgstatus) ~ age,
+                         fg, weights = fgwt, cluster = id, ties = "breslow")
+  ratio <- sqrt(x$vcov[1, 1]) / sqrt(ref$var[1, 1])
+  ok(is.finite(ratio), ratio > 0.8, ratio < 1.25)
+})
+
 test("margins contrasts are differences of margins", {
   d <- transform(mtcars, cyl = factor(cyl))
   fit <- logit(d, am ~ wt + cyl)

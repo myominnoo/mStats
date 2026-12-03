@@ -61,6 +61,10 @@ The DESCRIPTION `Author` field now equals the one derived from `Authors@R`, so
 the CRAN Author NOTE is gone; the only local `--as-cran` NOTE is the
 development version number.
 
+`stcrreg()` now computes Fine and Gray's variance with the censoring-weight
+correction (cumulative-sum implementation in `fine_gray_scores()`), written from
+the formulas in Stata's [ST] stcrreg methods; its known difference is removed.
+
 ## Where things stand
 
 | | |
@@ -69,7 +73,7 @@ development version number.
 | Branches | `main` only. `gh-pages` holds the built website; leave it to the pkgdown workflow |
 | Website | <https://myominnoo.github.io/mStats/>, rebuilt on every push to `main` |
 | CI | `R CMD check` on Windows, macOS and Ubuntu (release, devel, oldrel-1) |
-| Accuracy | 1827 benchmark checks: 1797 match, 30 known differences, 0 unexplained |
+| Accuracy | 1827 benchmark checks: 1801 match, 26 known differences, 0 unexplained |
 | CRAN | Not submitted. CRAN still has an old 3.x release |
 
 ## What has been done
@@ -182,8 +186,8 @@ without its speed section; run the full form before committing results.
 
 ## Known gaps and differences
 
-- `stcrreg()` robust standard errors agree with Stata's to 3–4 significant
-  digits; coefficients match exactly. No delayed entry.
+- `stcrreg()` has no delayed entry or weights. Its robust variance includes the
+  censoring-distribution correction and matches Stata's example to 6 digits.
 - `anova_model()` partial sums of squares can differ from Stata's with an
   empty cell (it warns).
 - `margins()` has no elasticities, contrasts only against the first level,
@@ -208,7 +212,8 @@ command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
    it publishes under their name. `cran-comments.md` is prepared; a win-builder
    R-devel check was submitted on 3 December 2026. Review its emailed result
    before deciding whether to submit.
-4. **Close known differences**: Stata's exact variance for `stcrreg`.
+4. **Close known differences**: 26 remain; most are Stata stopping its
+   iterations at a looser tolerance. `stcrreg`'s variance is now exact.
 
 ## Planned vignette series
 

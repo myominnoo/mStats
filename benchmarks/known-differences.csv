@@ -9,5 +9,4 @@
 "margins-1","at means \[4\]","The two agree to about 7 significant digits and differ only in the last digit printed: Stata stops its iterations at a looser tolerance. mStats agrees with the independent R implementation of this model."
 "stcox-1","coefficients \[3\]","The two agree to about 7 significant digits and differ only in the last digit printed (a rounding tie)."
 "hold-poisson","owned \[1\]|lnN \[4\]","Found by the held-out run. The two agree to about 7 significant digits and differ only in the last digit printed."
-"stcrreg-1","robust SE|Wald chi2","Robust standard errors agree to 3-4 significant digits. The coefficients and log pseudolikelihood match exactly; Stata's variance of the Fine-Gray estimator differs slightly from the weighted Lin-Wei sandwich (also used by cmprsk::crr) in how the estimated censoring weights enter."
 "linktest-1","coefficients|std. err.","_hat and _hatsq are nearly collinear (correlation above 0.99), so the regression is ill-conditioned: the _hat coefficient and its standard error agree to 6 significant digits, differing in the 7th."

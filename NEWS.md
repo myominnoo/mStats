@@ -1,5 +1,7 @@
 # mStats (development version)
 
+- `stcrreg()` robust standard errors now include the correction for the
+  estimated censoring distribution and match Stata's printed example.
 - `zip()` and `zinb()` take `inflate = ~ vars` for covariates in the
   inflation equation; results agree with `pscl::zeroinfl()`.
 - `table_stat()`: statistics for each category of a row variable, with an

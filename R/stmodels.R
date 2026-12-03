@@ -356,6 +356,69 @@ predict_survival <- function(fit, data, type, x, b) {
 
 # competing risks --------------------------------------------------------------
 
+# Per-subject pseudo-likelihood scores of the Fine-Gray model: the Cox score
+# (eta) plus the correction for estimating the censoring distribution (psi).
+# Breslow ties and the left-continuous Kaplan-Meier censoring distribution
+# follow Stata. Everything is cumulative sums over the distinct times.
+fine_gray_scores <- function(x, t, event, compete, censored, b) {
+  n <- length(t)
+  p <- ncol(x)
+  ez <- exp(drop(x %*% b))
+  times <- sort(unique(t))
+  m <- length(times)
+  at <- match(t, times)
+  sum_at <- function(v) {
+    out <- matrix(0, m, NCOL(v))
+    for (j in seq_len(NCOL(v))) out[, j] <- tabulate_sum(at, v[, j], m)
+    out
+  }
+  at_risk <- rev(cumsum(rev(tabulate(at, m))))
+  censor_n <- tabulate(at[censored], m)
+  sc <- c(1, cumprod(1 - censor_n / at_risk))[seq_len(m)]  # S_c(t-)
+  sc_i <- sc[at]
+  lag <- function(v) {            # sum over strictly earlier times
+    v <- as.matrix(v)
+    rbind(0, apply(v, 2, cumsum))[seq_len(m), , drop = FALSE]
+  }
+  rev_cum <- function(v) {        # sum over this time and later ones
+    v <- as.matrix(v)
+    apply(v, 2, function(col) rev(cumsum(rev(col))))
+  }
+  keep_comp <- as.numeric(compete)
+  e0 <- sum_at(cbind(ez))
+  e1 <- sum_at(ez * x)
+  c0 <- lag(sum_at(cbind(keep_comp * ez / sc_i)))
+  c1 <- lag(sum_at(keep_comp * ez * x / sc_i))
+  s0 <- rev_cum(e0) + sc * c0
+  a <- (rev_cum(e1) + sc * c1) / drop(s0)
+  d_k <- tabulate(at[event], m)
+  g0 <- d_k / drop(s0)
+  g1 <- d_k * a / drop(s0)
+  # eta
+  f0 <- cumsum(g0)[at]
+  f1 <- apply(g1, 2, cumsum)[at, , drop = FALSE]
+  tail0 <- rev(cumsum(rev(sc * g0)))
+  tail0 <- c(tail0[-1], 0)[at]
+  tail1 <- apply(sc * g1, 2, function(col) c(rev(cumsum(rev(col)))[-1], 0))[at, , drop = FALSE]
+  eta <- as.numeric(event) * (x - a[at, , drop = FALSE]) -
+    ez * ((x * f0 - f1) + keep_comp / sc_i * (x * tail0 - tail1))
+  # psi
+  a0 <- rev(cumsum(rev(sc * g0)))
+  a1 <- apply(sc * g1, 2, function(col) rev(cumsum(rev(col))))
+  q <- c1 * a0 - c0[, 1] * a1
+  step <- q / at_risk
+  psi <- as.numeric(censored) * step[at, , drop = FALSE] -
+    apply(step * (censor_n / at_risk), 2, cumsum)[at, , drop = FALSE]
+  eta + psi
+}
+
+tabulate_sum <- function(index, value, size) {
+  out <- numeric(size)
+  sums <- rowsum(value, index)
+  out[as.integer(rownames(sums))] <- sums[, 1]
+  out
+}
+
 stcrreg <- function(data, ..., compete, noshr = FALSE, level = 95) {
   check_flags(list(noshr = noshr))
   z_value(level)
@@ -402,9 +465,13 @@ stcrreg <- function(data, ..., compete, noshr = FALSE, level = 95) {
     control = survival::coxph.control(eps = 1e-12, toler.chol = 1e-14,
                                       iter.max = 100, timefix = FALSE))
   b <- stats::setNames(as.numeric(result$coefficients), colnames(x))
-  # robust variance, scaled by G / (G - 1) as Stata does for clustered data
+  # Fine and Gray's sandwich variance, which includes the contribution of the
+  # estimated censoring distribution, scaled by G / (G - 1) as Stata does
   groups <- length(t)
-  v <- as.matrix(result$var) * groups / (groups - 1)
+  u <- fine_gray_scores(x, t, d == 1, m$extra$compete & d == 0,
+                        d == 0 & !m$extra$compete, b)
+  bread <- as.matrix(result$naive.var)
+  v <- bread %*% crossprod(u) %*% bread * groups / (groups - 1)
   dimnames(v) <- list(colnames(x), colnames(x))
   ll <- result$loglik[2]
   chi2 <- wald_chi2(b, v, seq_along(b))$chi2

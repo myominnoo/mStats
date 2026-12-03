@@ -11,7 +11,7 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1631 | 1601 | 30 | 0 |
+| Stata manual | 1631 | 1605 | 26 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
 | R package or base R | 38 | 38 | 0 | 0 |
 
@@ -20,7 +20,7 @@ examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1670 | 1642 | 28 | 0 |
+| Development cases | 1670 | 1646 | 24 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -84,7 +84,7 @@ examples not used to build them.
 | `signrank` | Stata manual | 11 | 11 | 0 | 0 |
 | `stci` | Stata manual | 25 | 25 | 0 | 0 |
 | `stcox` | Stata manual | 35 | 34 | 1 | 0 |
-| `stcrreg` | Stata manual | 9 | 5 | 4 | 0 |
+| `stcrreg` | Stata manual | 9 | 9 | 0 | 0 |
 | `stdescribe/stsum/stir/stptime` | Stata manual | 28 | 28 | 0 | 0 |
 | `strate` | Stata manual | 16 | 16 | 0 | 0 |
 | `streg` | Stata manual; R package or base R | 65 | 65 | 0 | 0 |
@@ -135,10 +135,6 @@ none.
 | stcox-1 | coefficients [3] | .1419999 | 0.141999849995 |
 | linktest-1 | coefficients [1] | -.4127198 | -0.412720009448 |
 | linktest-1 | std. err. [1] | .6577736 | 0.657773548523 |
-| stcrreg-1 | robust SE [1] | .0178938 | 0.0178971030484 |
-| stcrreg-1 | robust SE [2] | .1271191 | 0.127098348752 |
-| stcrreg-1 | robust SE [3] | .1972067 | 0.197366381632 |
-| stcrreg-1 | Wald chi2 | 33.21 | 33.196564026 |
 
 - **hold-poisson**: Found by the held-out run. The two agree to about 7 significant digits and differ only in the last digit printed.
 - **cci-1**: Exact odds-ratio limits: mStats solves the defining equations to full precision (tail probability 0.05 at its limits, 0.0500004 and 0.050013 at Stata's), so printed digits differ from the 4th-6th.
@@ -151,7 +147,6 @@ none.
 - **margins-1**: The two agree to about 7 significant digits and differ only in the last digit printed: Stata stops its iterations at a looser tolerance. mStats agrees with the independent R implementation of this model.
 - **stcox-1**: The two agree to about 7 significant digits and differ only in the last digit printed (a rounding tie).
 - **linktest-1**: _hat and _hatsq are nearly collinear (correlation above 0.99), so the regression is ill-conditioned: the _hat coefficient and its standard error agree to 6 significant digits, differing in the 7th.
-- **stcrreg-1**: Robust standard errors agree to 3-4 significant digits. The coefficients and log pseudolikelihood match exactly; Stata's variance of the Fine-Gray estimator differs slightly from the weighted Lin-Wei sandwich (also used by cmprsk::crr) in how the estimated censoring weights enter.
 
 ## NIST certified datasets
 
@@ -199,10 +194,10 @@ which usually computes less than the mStats command.
 |---|---|---|---|
 | describe | 1000 | 0.000 |  |
 | codebook | 1000 | 0.010 |  |
-| summ, detail | 1000 | 0.002 | 0.000 |
-| tab | 1000 | 0.002 | 0.000 |
-| tabstat | 1000 | 0.003 |  |
-| collapse_data | 1000 | 0.002 | 0.000 |
+| summ, detail | 1000 | 0.002 | 0.001 |
+| tab | 1000 | 0.002 | 0.001 |
+| tabstat | 1000 | 0.004 |  |
+| collapse_data | 1000 | 0.003 | 0.001 |
 | merge_data | 1000 | 0.001 | 0.001 |
 | cc | 1000 | 0.004 | 0.000 |
 | ttest | 1000 | 0.001 | 0.001 |
@@ -212,39 +207,39 @@ which usually computes less than the mStats command.
 | regress | 1000 | 0.001 | 0.001 |
 | logit | 1000 | 0.002 | 0.001 |
 | poisson_reg | 1000 | 0.002 | 0.001 |
-| nbreg | 1000 | 0.004 | 0.009 |
-| ologit | 1000 | 0.008 | 0.006 |
+| nbreg | 1000 | 0.005 | 0.010 |
+| ologit | 1000 | 0.007 | 0.006 |
 | mlogit | 1000 | 0.002 | 0.002 |
 | clogit_reg | 1000 | 0.005 |  |
-| margins, dydx | 1000 | 0.002 |  |
-| stcox | 1000 | 0.003 | 0.002 |
+| margins, dydx | 1000 | 0.001 |  |
+| stcox | 1000 | 0.004 | 0.002 |
 | streg | 1000 | 0.006 | 0.002 |
 | sts_test | 1000 | 0.001 | 0.001 |
 | sts_list | 1000 | 0.001 | 0.001 |
 | describe | 100000 | 0.001 |  |
-| codebook | 100000 | 0.090 |  |
-| summ, detail | 100000 | 0.027 | 0.004 |
+| codebook | 100000 | 0.092 |  |
+| summ, detail | 100000 | 0.026 | 0.004 |
 | tab | 100000 | 0.012 | 0.004 |
 | tabstat | 100000 | 0.014 |  |
 | collapse_data | 100000 | 0.012 | 0.025 |
-| merge_data | 100000 | 0.036 | 0.091 |
-| cc | 100000 | 0.096 | 0.005 |
+| merge_data | 100000 | 0.036 | 0.090 |
+| cc | 100000 | 0.093 | 0.005 |
 | ttest | 100000 | 0.005 | 0.008 |
-| ranksum | 100000 | 0.016 | 0.071 |
-| anova_model | 100000 | 0.065 | 0.018 |
+| ranksum | 100000 | 0.015 | 0.071 |
+| anova_model | 100000 | 0.060 | 0.017 |
 | pwcorr | 100000 | 0.012 | 0.001 |
-| regress | 100000 | 0.031 | 0.020 |
-| logit | 100000 | 0.058 | 0.075 |
-| poisson_reg | 100000 | 0.071 | 0.092 |
-| nbreg | 100000 | 0.325 | 0.682 |
-| ologit | 100000 | 0.731 | 0.657 |
-| mlogit | 100000 | 0.174 | 0.269 |
-| clogit_reg | 100000 | 0.354 |  |
-| margins, dydx | 100000 | 0.035 |  |
-| stcox | 100000 | 0.225 | 0.135 |
-| streg | 100000 | 0.408 | 0.161 |
+| regress | 100000 | 0.032 | 0.020 |
+| logit | 100000 | 0.059 | 0.072 |
+| poisson_reg | 100000 | 0.075 | 0.089 |
+| nbreg | 100000 | 0.319 | 0.666 |
+| ologit | 100000 | 0.886 | 0.653 |
+| mlogit | 100000 | 0.174 | 0.270 |
+| clogit_reg | 100000 | 0.365 |  |
+| margins, dydx | 100000 | 0.034 |  |
+| stcox | 100000 | 0.233 | 0.140 |
+| streg | 100000 | 0.397 | 0.167 |
 | sts_test | 100000 | 0.027 | 0.071 |
-| sts_list | 100000 | 0.027 | 0.073 |
+| sts_list | 100000 | 0.027 | 0.074 |
 
 ## Cases and their sources
 
