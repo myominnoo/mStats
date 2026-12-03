@@ -54,7 +54,8 @@ changes; NEWS lists the renames.
 - Speed: analytic information matrices made `logit`, `mlogit`, `nbreg`
   and `streg` two to four and a half times faster.
 - 22 vignettes follow UCLA OARC’s Stata Learning Modules with tidyverse
-  code.
+  code; pkgdown presents them as one source-led series in UCLA’s
+  learning sequence.
 
 ### 4.1.0: model checking and Table 1
 

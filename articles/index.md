@@ -1,6 +1,8 @@
 # Articles
 
-### Models
+### Concept guides
+
+Package-authored guides to statistical modelling and analysis.
 
 - [Checking a logistic
   model](https://myominnoo.github.io/mStats/articles/checking-a-logistic-model.md):
@@ -9,22 +11,23 @@
 - [Competing risks: cumulative incidence and
   regression](https://myominnoo.github.io/mStats/articles/competing-risks.md):
 
-### Stata learning modules, the R way
+### UCLA OARC Stata Learning Modules, the R way
 
-Following UCLA OARC’s Stata Learning Modules with tidyverse code.
+R-first adaptations of UCLA OARC’s Stata Learning Modules, organised in
+their original learning sequence.
 
 - [Describing data with
   mStats](https://myominnoo.github.io/mStats/articles/descriptive-statistics.md):
-- [Working with subsets of
-  data](https://myominnoo.github.io/mStats/articles/subsetting.md):
-- [Missing
-  values](https://myominnoo.github.io/mStats/articles/missing-values.md):
-- [How mStats commands are
-  written](https://myominnoo.github.io/mStats/articles/syntax.md):
-- [An overview of statistical
-  tests](https://myominnoo.github.io/mStats/articles/statistical-tests.md):
 - [Getting
   help](https://myominnoo.github.io/mStats/articles/getting-help.md):
+- [Working with subsets of
+  data](https://myominnoo.github.io/mStats/articles/subsetting.md):
+- [An overview of statistical
+  tests](https://myominnoo.github.io/mStats/articles/statistical-tests.md):
+- [How mStats commands are
+  written](https://myominnoo.github.io/mStats/articles/syntax.md):
+- [Missing
+  values](https://myominnoo.github.io/mStats/articles/missing-values.md):
 - [Reading and saving data
   files](https://myominnoo.github.io/mStats/articles/reading-and-saving.md):
 - [Reading text data
@@ -47,16 +50,13 @@ Following UCLA OARC’s Stata Learning Modules with tidyverse code.
   long](https://myominnoo.github.io/mStats/articles/reshaping-wide-to-long.md):
 - [Reshaping data from long to
   wide](https://myominnoo.github.io/mStats/articles/reshaping-long-to-wide.md):
-
-### Graphics
-
 - [Graphics: an
   introduction](https://myominnoo.github.io/mStats/articles/graphics-introduction.md):
-- [Graphics: scatter
-  plots](https://myominnoo.github.io/mStats/articles/graphics-scatter.md):
 - [Graphics: kinds of two-way
   plots](https://myominnoo.github.io/mStats/articles/graphics-twoway.md):
-- [Graphics: titles, labels and
-  appearance](https://myominnoo.github.io/mStats/articles/graphics-options.md):
+- [Graphics: scatter
+  plots](https://myominnoo.github.io/mStats/articles/graphics-scatter.md):
 - [Graphics: combining
   plots](https://myominnoo.github.io/mStats/articles/graphics-combining.md):
+- [Graphics: titles, labels and
+  appearance](https://myominnoo.github.io/mStats/articles/graphics-options.md):
