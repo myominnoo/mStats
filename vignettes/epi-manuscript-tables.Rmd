@@ -14,6 +14,8 @@ ok <- all(vapply(c("epiDisplay", "dplyr", "knitr", "tidyr"), requireNamespace,
 knitr::opts_chunk$set(eval = ok)
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 The first table of most epidemiological papers describes the study groups side
 by side. This lesson builds that table with `dtable()`, adds statistics with
 `table_stat()`, reads it critically (a Table 1 often shows where a later

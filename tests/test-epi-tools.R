@@ -99,4 +99,22 @@ test("the Learn page lists every vignette", {
   }
 })
 
+test("every vignette has a review status that the Learn page repeats", {
+  rmd <- list.files("../vignettes", pattern = "[.]Rmd$", full.names = TRUE)
+  learn_file <- "../vignettes/articles/learn.Rmd"
+  if (length(rmd) && file.exists(learn_file)) {
+    learn <- readLines(learn_file, warn = FALSE)
+    for (f in rmd) {
+      body <- readLines(f, warn = FALSE)
+      line <- grep("Review status:", body, value = TRUE)
+      stopifnot(length(line) == 1L)
+      ai <- if (grepl("\U0001F916\u2714", line)) "\U0001F916\u2714" else "\U0001F916\u25CB"
+      human <- if (grepl("\U0001F464\u2714", line)) "\U0001F464\u2714" else "\U0001F464\u23F3"
+      slug <- sub("[.]Rmd$", "", basename(f))
+      row <- grep(paste0("(", slug, ".html)"), learn, fixed = TRUE, value = TRUE)
+      stopifnot(length(row) == 1L, grepl(paste(ai, human), row, fixed = TRUE))
+    }
+  }
+})
+
 finish()

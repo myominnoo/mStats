@@ -15,6 +15,8 @@ ok <- requireNamespace("haven", quietly = TRUE) &&
 knitr::opts_chunk$set(eval = ok)
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 Labels for the dataset, its variables and their values, which mStats shows in
 its output. This follows UCLA OARC's module
 [Labeling data, variables and values](https://stats.oarc.ucla.edu/stata/modules/labeling-data/).
@@ -26,6 +28,12 @@ library(dplyr)
 # birthwt arrives with no labels, as the UCLA module's starting file does
 births <- MASS::birthwt
 ```
+
+## About the data and the methods
+
+> **Data.** `MASS::birthwt`, 189 births. The data arrive with no labels, as the UCLA module's starting file does; the vignette adds a dataset label, variable labels and value labels.
+>
+> **Methods.** `label_data()`, `label_variable()` and `label_values()` store labels as attributes. mStats commands print them. A `ttest()` on the labelled data compares birth weight by smoking.
 
 ## The dataset label
 
@@ -86,6 +94,15 @@ births |>
   mutate(smoke = haven::as_factor(smoke)) |>
   count(smoke)
 ```
+
+## How to read these results, and caveats
+
+- **Labels are attributes, not data.** Many R functions drop them (for example `filter()` keeps them, but some reshaping and joins may not). Check with `describe()` after a long pipeline.
+- **A label changes the display, not the value.** `smoke` is still 0 and 1 underneath; use `nolabel = TRUE` to see the codes.
+- **Read the t-test with care.** The comparison of birth weight in smokers and non-smokers is crude: smoking is related to age, weight and race here, so the difference is not adjusted. Use the adjusted comparisons vignette for that.
+- **Fix:** keep a short data dictionary (a script that sets all labels) so labels can be rebuilt after any step that loses them.
+
+Before you report anything, run the [checklist](getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

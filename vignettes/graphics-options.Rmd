@@ -15,6 +15,8 @@ ok <- all(vapply(c("Epi", "ggplot2"), requireNamespace,
 knitr::opts_chunk$set(eval = ok)
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 Titles, notes, axis labels, size and colours. This follows UCLA OARC's module
 [Common graph options](https://stats.oarc.ucla.edu/stata/modules/graph8/gen-opts/),
 using the `births` data of the Epi package.
@@ -25,6 +27,12 @@ library(ggplot2)
 data(births, package = "Epi")
 p <- ggplot(births, aes(gestwks, bweight)) + geom_point()
 ```
+
+## About the data and the methods
+
+> **Data.** `Epi::births`: birth weight (grams) against gestation (weeks) for 500 births; the same scatter plot is restyled throughout.
+>
+> **Methods.** `labs()` sets titles and axis labels, `theme()` sets text and background, and scale functions set axis ranges. These change presentation, not the data.
 
 ## Text: `labs()`
 
@@ -98,6 +106,16 @@ p +
                                     linewidth = 1)
   )
 ```
+
+## How to read these results, and caveats
+
+- **Label what matters:** a title that states the finding, axis labels with units, a caption with the source.
+- **Fixed axis limits** with `xlim()`/`ylim()` remove the data outside them before any smoothing; use `coord_cartesian()` to zoom without dropping data.
+- **Defaults are good defaults.** Heavy borders, backgrounds and gridlines reduce clarity; change them for a reason.
+- **Size for the medium.** Test font sizes at the size the figure will be printed or shown.
+- **Save the code, not only the picture,** so the plot can be regenerated when the data change.
+
+Before you report anything, run the [checklist](getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

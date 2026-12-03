@@ -14,6 +14,8 @@ ok <- requireNamespace("Epi", quietly = TRUE) &&
 knitr::opts_chunk$set(eval = ok)
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 Computing new variables and grouping values into categories. This follows
 UCLA OARC's module
 [Creating and recoding variables](https://stats.oarc.ucla.edu/stata/modules/creating-and-recoding-variables/),
@@ -28,6 +30,12 @@ data(births, package = "Epi")
 births <- births |>
   mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
+
+## About the data and the methods
+
+> **Data.** `Epi::births`: 500 singleton births with birth weight (grams), gestation (weeks), maternal age and sex. Ten babies have no gestation.
+>
+> **Methods.** `mutate()` computes new columns; `case_when()` and `cut()` group values. Grouping is arithmetic on the numbers, so the cut points, not the data, decide the categories.
 
 ## Computing new variables
 
@@ -116,6 +124,16 @@ births |>
 
 That gives the two-way table of `above_median` by `sex`, because the data
 are still grouped. Call `ungroup()` when the grouping is no longer needed.
+
+## How to read these results, and caveats
+
+- **Missing stays missing.** The gestation groups give `NA` for the ten babies with no gestation (the `missing = TRUE` table shows them). Without the `is.na()` line they would fall into the last group.
+- **Order of conditions matters** in `case_when()`: the first true condition wins.
+- **Cut points are choices.** Under 37 weeks is the standard preterm definition; the other split at 40 weeks is for illustration. Pick cut points before you look at outcomes, and report them.
+- **Dichotomising loses information.** Keep the continuous variable for models where you can.
+- **Check every new variable** with a table of the old against the new one.
+
+Before you report anything, run the [checklist](getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

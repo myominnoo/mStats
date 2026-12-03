@@ -15,6 +15,8 @@ ok <- all(vapply(c("Epi", "dplyr", "ggplot2"), requireNamespace,
 knitr::opts_chunk$set(eval = ok)
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 Controlling how the points, labels and connecting lines in a scatter plot
 look. This follows UCLA OARC's module
 [Twoway scatterplots](https://stats.oarc.ucla.edu/stata/modules/graph8/twoway-scatter/),
@@ -36,6 +38,12 @@ Ten babies have no recorded gestation, so they are dropped first.
 ggplot(births, aes(gestwks, bweight)) +
   geom_point()
 ```
+
+## About the data and the methods
+
+> **Data.** `Epi::births`: the 490 of 500 births with a recorded gestation. Birth weight (grams) is plotted against gestation (weeks), by sex.
+>
+> **Methods.** Scatter plots with themes, jitter, marker shape and size, point labels and connecting lines. The plots show the relationship; they do not test it.
 
 ## Themes
 
@@ -125,6 +133,19 @@ ggplot(by_week, aes(week, sd_bw)) +
 ```
 
 `geom_path()` draws in row order instead, if that is what you want.
+
+## How to read these results, and caveats
+
+- **A graph is a summary, not a test.** Patterns in a plot are descriptive; confirm them with an estimate and a confidence interval.
+- **Overplotting.** With 490 points many overlap; use `alpha`, jitter or hexagonal bins when you cannot see the density.
+- **Smoothers and fitted lines** show the trend in this sample; read the grey band as uncertainty and do not extend the line beyond the data.
+- **Axes.** A bar chart should start at zero; a scatter plot need not. Say when an axis is cut or on a log scale.
+- **Colour.** Do not rely on red and green alone; test the plot in greyscale or with a colour-blind-safe palette.
+- **Missing values.** `ggplot2` removes rows with `NA` and warns; the plot then shows fewer points than the data have.
+- **Jitter** moves points slightly to reveal ties; it changes the picture, not the data, so say so in the caption.
+- **Connecting lines** imply order: join points only when the x variable is a sequence such as time.
+
+Before you report anything, run the [checklist](getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

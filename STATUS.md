@@ -240,6 +240,18 @@ command, then the help page, tests, journey, `_pkgdown.yml` entry and NEWS.
 4. **Close known differences**: 26 remain; most are Stata stopping its
    iterations at a looser tolerance. `stcrreg`'s variance is now exact.
 
+## Review status of vignettes
+
+Each vignette has a line `> **Review status:** 🤖✔ AI check passed (date) ·
+👤⏳ human check pending`. 🤖✔ means the AI revision is done and each
+interpretation was checked against the rendered output; 🤖○ means the revision
+is pending. 👤✔ means the owner has read and approved it; 👤⏳ means pending.
+After editing a status line run `python3 guides/update-learn-status.py` from
+the repo root to refresh the Review column on `vignettes/articles/learn.Rmd`.
+A test in `tests/test-epi-tools.R` fails if a vignette lacks the line or the
+Learn page differs. As of 3 December 2026 all 44 vignettes are 🤖✔ and 👤⏳:
+the owner's read of every interpretation is the next step.
+
 ## Acock, the R way vignette series
 
 Six vignettes are written, in the order below, with original prose, R-first

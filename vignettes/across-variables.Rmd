@@ -14,6 +14,8 @@ knitr::opts_chunk$set(eval = all(vapply(c("dplyr", "tidyr", "tibble"),
                                         quietly = TRUE)))
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 Doing the same thing to many columns at once, which Stata does with
 `foreach` loops. This follows UCLA OARC's module
 [Working across variables using foreach](https://stats.oarc.ucla.edu/stata/modules/working-across-variables-using-foreach/).
@@ -40,6 +42,12 @@ drug <- as_tibble(Indometh) |>
 
 drug
 ```
+
+## About the data and the methods
+
+> **Data.** `datasets::Indometh`: six volunteers given indomethacin, with blood concentration (mcg/ml) measured at 11 times from 15 minutes to 8 hours. It is reshaped to one row per volunteer and one column per sample.
+>
+> **Methods.** `across()` applies one function to many columns. Concentrations are log-transformed because drug levels fall roughly exponentially. Comparing each column with the one before shows the change between samples.
 
 ## The same calculation on every column: `across()`
 
@@ -116,6 +124,16 @@ for (v in c("conc1", "conc6", "conc11")) {
   cat(v, "mean:", mean(drug[[v]]), "\n")
 }
 ```
+
+## How to read these results, and caveats
+
+- **Six volunteers is a tiny sample.** Row-wise summaries describe these six people; do not generalise them.
+- **Logs need positive values.** `log()` of zero or a negative gives `-Inf` or `NaN`. Check the minimum before transforming.
+- **Wide layouts make "the previous column" depend on column order.** If the order is wrong, so is every difference. Going long first (see the reshaping vignettes) is safer.
+- **`NA` in any column** makes a row total `NA`; use `na.rm = TRUE` deliberately and report how many values were missing.
+- **A loop is rarely needed**, but when you use one, check the result against a single hand-calculated row.
+
+Before you report anything, run the [checklist](getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

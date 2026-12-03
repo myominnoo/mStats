@@ -15,6 +15,8 @@ ok <- all(vapply(c("Epi", "dplyr", "tidyr", "ggplot2"), requireNamespace,
 knitr::opts_chunk$set(eval = ok)
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 Panels by group, several layers in one plot, and several plots side by side.
 This follows UCLA OARC's module
 [Combining twoway scatterplots](https://stats.oarc.ucla.edu/stata/modules/graph8/twoway-scatter-combine/),
@@ -33,6 +35,12 @@ births <- births |>
     hyp = factor(hyp, levels = 0:1, labels = c("Normotensive", "Hypertensive"))
   )
 ```
+
+## About the data and the methods
+
+> **Data.** `Epi::births`: the 490 births with a recorded gestation; sex and maternal hypertension are used as grouping variables.
+>
+> **Methods.** Panels by group (`facet_wrap()`, `facet_grid()`), several layers and fitted lines in one plot, and several plots arranged on one page.
 
 ## A panel for each group
 
@@ -140,6 +148,19 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
   for (p in plots) print(p)
 }
 ```
+
+## How to read these results, and caveats
+
+- **A graph is a summary, not a test.** Patterns in a plot are descriptive; confirm them with an estimate and a confidence interval.
+- **Overplotting.** With 490 points many overlap; use `alpha`, jitter or hexagonal bins when you cannot see the density.
+- **Smoothers and fitted lines** show the trend in this sample; read the grey band as uncertainty and do not extend the line beyond the data.
+- **Axes.** A bar chart should start at zero; a scatter plot need not. Say when an axis is cut or on a log scale.
+- **Colour.** Do not rely on red and green alone; test the plot in greyscale or with a colour-blind-safe palette.
+- **Missing values.** `ggplot2` removes rows with `NA` and warns; the plot then shows fewer points than the data have.
+- **Panels share axes by default**, which makes groups comparable; free axes (`scales = "free"`) make comparison misleading.
+- **Hypertensive mothers are few**, so a fitted line in that panel is uncertain; look at the band and the points.
+
+Before you report anything, run the [checklist](getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

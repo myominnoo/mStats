@@ -14,6 +14,8 @@ ok <- all(vapply(c("epiDisplay", "dplyr"), requireNamespace,
 knitr::opts_chunk$set(eval = ok)
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 Some outcomes have several categories, with or without a natural order. This
 lesson models an ordered outcome (number of living children) with ordinal
 logistic regression, tests its main assumption, and compares it with

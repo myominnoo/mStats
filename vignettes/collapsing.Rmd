@@ -13,6 +13,8 @@ knitr::opts_chunk$set(eval = requireNamespace("dplyr", quietly = TRUE) &&
                         requireNamespace("Epi", quietly = TRUE))
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 Turning one row per person into one row per group, as Stata's `collapse`
 does. This follows UCLA OARC's module
 [Collapsing data across observations](https://stats.oarc.ucla.edu/stata/modules/collapsing-data-across-observations/).
@@ -30,6 +32,12 @@ data(births, package = "Epi")
 births <- births |>
   mutate(sex = factor(sex, levels = 1:2, labels = c("Male", "Female")))
 ```
+
+## About the data and the methods
+
+> **Data.** `Epi::births`: 500 singleton births in a London hospital, with birth weight, gestation, maternal age and hypertension. Ten babies have no gestation recorded.
+>
+> **Methods.** `group_by()` then `summarise()` (or `collapse_data()`) reduces one row per baby to one row per group. Means, counts and sums describe each group; no test is done.
 
 ## With dplyr: `group_by()` and `summarise()`
 
@@ -96,6 +104,16 @@ births |>
   select(id, sex, bweight, sex_mean_weight) |>
   head()
 ```
+
+## How to read these results, and caveats
+
+- **Collapsing destroys rows.** Keep the original data under its own name; you cannot recover the babies from group means.
+- **Means hide spread.** Report the SD or counts next to a mean; groups with few babies have unstable means.
+- **Missing values.** `mean(gestwks)` is `NA` if any value is missing; `na.rm = TRUE` averages the 490 who have a value. Say which you used, and show `n` of non-missing values.
+- **Group differences are not tested.** A difference in mean birth weight between sexes needs a t-test or a model before you call it real.
+- **Keep-next-to-each-row** (`mutate()` instead of `summarise()`) keeps all rows and adds the group value, which is safer for later steps.
+
+Before you report anything, run the [checklist](getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

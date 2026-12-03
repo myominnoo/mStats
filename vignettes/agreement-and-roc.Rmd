@@ -15,6 +15,8 @@ ok <- requireNamespace("irr", quietly = TRUE) &&
 knitr::opts_chunk$set(eval = ok)
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 Agreement and diagnostic accuracy answer different questions. Agreement asks
 whether two raters give comparable classifications. Accuracy asks whether a
 measurement separates people with and without a condition. This vignette uses
@@ -25,6 +27,12 @@ biomarker study from the pROC package.
 library(mStats)
 library(dplyr)
 ```
+
+## About the data and the methods
+
+> **Data.** `irr::anxiety`: three raters scored the anxiety of 20 people on a six-point scale. `pROC::aSAH`: 113 patients after subarachnoid haemorrhage, 41 with a poor outcome after six months, with two admission biomarkers (S100B and NDKA).
+>
+> **Methods.** Cohen's kappa measures agreement beyond chance; ROC analysis measures how well a continuous score separates people with and without an outcome (area under the curve, 0.5 is chance and 1 is perfect); `roccomp()` compares areas from the same people.
 
 ## Agreement beyond chance
 
@@ -87,6 +95,17 @@ roccomp(scores, poor, s100b, ndka)
 
 S100B (0.73) has the larger area, but with 113 patients the difference from
 NDKA (0.61) is not statistically convincing (p = 0.16).
+
+## How to read these results, and caveats
+
+- **Kappa.** Raters agree on 30% of people against 20.5% expected by chance, kappa 0.12 (p = 0.12): agreement is not distinguishable from chance with only 20 people. Weighted kappa (0.19) gives credit for near misses and is still low.
+- **Kappa depends on prevalence and the number of categories.** The same level of agreement can give different kappas in different groups; always show the raw agreement too.
+- **ROC area.** S100B has an area of 0.73 (95% CI 0.63 to 0.83): a randomly chosen poor-outcome patient has a higher S100B than a good-outcome one 73% of the time. This is fair, not strong.
+- **Comparing markers.** NDKA scores 0.61. The difference from S100B is not significant (p = 0.16), but the study is small, so it does not show the two markers are equal either.
+- **Thresholds.** The detailed table shows the trade-off between sensitivity and specificity; picking the cutpoint that fits this table's data alone overfits. Validate it in another sample.
+- **Caveats.** Biomarkers were measured on admission, so the ROC says nothing about whether acting on them improves care. Predictive values depend on prevalence in the setting.
+
+Before you report anything, run the [checklist](getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 

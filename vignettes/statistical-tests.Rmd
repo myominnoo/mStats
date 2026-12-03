@@ -15,6 +15,8 @@ ok <- requireNamespace("MASS", quietly = TRUE) &&
 knitr::opts_chunk$set(eval = ok)
 ```
 
+> **Review status:** 🤖✔ AI check passed (3 December 2026) · 👤⏳ human check pending
+
 A tour of common tests, following UCLA OARC's module
 [A statistical sampler in Stata](https://stats.oarc.ucla.edu/stata/modules/a-statistical-sampler-in-stata/).
 The module uses a file of cars; here the data are `birthwt` from the MASS
@@ -31,6 +33,12 @@ bw <- MASS::birthwt |>
     race = factor(race, levels = 1:3, labels = c("white", "black", "other"))
   )
 ```
+
+## About the data and the methods
+
+> **Data.** `MASS::birthwt`: 189 births at Baystate Medical Center in 1986 (birth weight, smoking, race, mother's age and weight); `Epi::births` for the correlation section. Both are teaching datasets.
+>
+> **Methods.** Two-sample t-test (difference in means), Pearson chi-squared and Fisher exact tests (association in a table), Pearson correlation, and linear regression. Each test needs the assumptions below.
 
 ## t-test
 
@@ -119,6 +127,16 @@ variables, as Stata's `c.` prefix does:
 ```{r anova}
 anova_model(young, bwt ~ race + age + lwt, continuous = c("age", "lwt"))
 ```
+
+## How to read these results, and caveats
+
+- **t-test.** Smokers' babies weigh about 284 g less (95% CI for the difference roughly 73 to 495 g, p = 0.009). The sample SDs are similar and the groups are not small, so the equal-variance t-test is reasonable. The result is crude: smoking and race are related (see chi-squared), so part of the gap may reflect race.
+- **Chi-squared.** Smoking differs strongly by race (p < 0.001): 54% of white, 38% of black and 18% of "other" mothers smoked. "Pr = 0.000" means p < 0.0005, not zero. With all expected counts above five the chi-squared and exact tests agree.
+- **Correlation.** Birth weight and gestation correlate at 0.71 across 490 babies, a strong link; maternal age is close to unrelated (0.02). `correlate()` drops any baby missing any variable (490); `pwcorr()` uses all available pairs, so its counts differ (500 for pairs without gestation).
+- **Regression.** In mothers under 35 each extra pound of weight goes with about 4.4 g more birth weight (p = 0.013); age is unrelated once weight is in. R-squared is only 3%, so the model explains little, and the filter drops five mothers, so these results are for women under 35.
+- **Caveats.** A small p-value does not mean a large effect, and many tests raise the chance of a false positive. The data are observational: the associations are not causal. Check normality (histogram) for t-tests on small groups; use `ranksum()` or a permutation test if it fails.
+
+Before you report anything, run the [checklist](getting-help.html#before-you-trust-this-result).
 
 ## Quick reference
 
