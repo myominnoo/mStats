@@ -138,3 +138,9 @@ births |>
 | `label define yn 0 "no" 1 "yes"` | `yn <- label_define(no = 0, yes = 1)`    |
 | `label values smoke yn`          | `label_values(data, smoke, labels = yn)` |
 | `tabulate smoke, nolabel`        | `tab(data, smoke, nolabel = TRUE)`       |
+
+------------------------------------------------------------------------
+
+Next: [Creating and recoding
+variables](https://myominnoo.github.io/mStats/articles/creating-variables.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

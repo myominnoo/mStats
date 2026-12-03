@@ -177,3 +177,9 @@ read_fwf(path, fwf_cols(ward = c(1, 13), gestwks = c(15, 18),
 | `insheet a b c using f.csv` | `read_csv("f.csv", col_names = c("a", "b", "c"))` |
 | `infile str13 ward gestwks using f.raw` | `read_delim("f.raw", delim = " ")` or [`read_table()`](https://readr.tidyverse.org/reference/read_table.html) |
 | `infix str ward 1-13 gestwks 15-18 using f.raw` | `read_fwf("f.raw", fwf_cols(ward = c(1, 13), gestwks = c(15, 18)))` |
+
+------------------------------------------------------------------------
+
+Next: [Working with
+dates](https://myominnoo.github.io/mStats/articles/dates.md). [All
+lessons](https://myominnoo.github.io/mStats/articles/learn.md).

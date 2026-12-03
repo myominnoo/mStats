@@ -182,3 +182,7 @@ missing-data rule reviewable when the analysis is repeated.
 | `alpha item1 item2 item3, item` | `alpha(d, item1, item2, item3, item = TRUE)` |
 | `egen score = rowmean(item1 item2 item3)` | `egen(d, score = rowmean(item1, item2, item3))` |
 | keep raw and derived variables | make new columns with [`mutate()`](https://dplyr.tidyverse.org/reference/mutate.html) |
+
+------------------------------------------------------------------------
+
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

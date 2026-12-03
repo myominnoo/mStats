@@ -215,3 +215,9 @@ cbind(grid, bweight_hat = predict(curve, newdata = grid))
 
 Keep the grid inside the observed range of gestation: a quadratic can
 behave oddly outside it.
+
+------------------------------------------------------------------------
+
+Next: [Introductory logistic
+regression](https://myominnoo.github.io/mStats/articles/introductory-logistic-regression.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

@@ -552,3 +552,9 @@ births |>
 | `summarize gestwks, detail` | `summ(births, gestwks, detail = TRUE)` |
 | `by sex: summarize gestwks` | `births \|> group_by(sex) \|> summ(gestwks)` |
 | `tabulate sex, summarize(gestwks)` | `births \|> group_by(sex) \|> tabstat(gestwks, statistics = c("mean", "sd", "n"))` |
+
+------------------------------------------------------------------------
+
+Next: [Getting
+help](https://myominnoo.github.io/mStats/articles/getting-help.md). [All
+lessons](https://myominnoo.github.io/mStats/articles/learn.md).

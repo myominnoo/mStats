@@ -126,3 +126,9 @@ estat_ic(bigger)
 
 Lower values are better. With few events, resist adding many predictors:
 a rough rule is at least ten events per predictor.
+
+------------------------------------------------------------------------
+
+Next: [Checking a logistic
+model](https://myominnoo.github.io/mStats/articles/checking-a-logistic-model.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

@@ -144,3 +144,9 @@ lincom(fit, "raceblack - raceother")
   [`anova_model()`](https://myominnoo.github.io/mStats/reference/oneway.md)
   reports partial sums of squares unless you ask for
   `sequential = TRUE`.
+
+------------------------------------------------------------------------
+
+Next: [Regression diagnostics, interactions and
+curves](https://myominnoo.github.io/mStats/articles/regression-diagnostics-and-interactions.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

@@ -168,3 +168,9 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 | `separate bweight, by(sex)` | `aes(colour = sex)` |
 | `legend(order(...) label(...))` | `labs(colour = ...)`, `scale_colour_*()` |
 | `graph combine a b c` | `patchwork::wrap_plots(a, b, c)` |
+
+------------------------------------------------------------------------
+
+Next: [Graphics: titles, labels and
+appearance](https://myominnoo.github.io/mStats/articles/graphics-options.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

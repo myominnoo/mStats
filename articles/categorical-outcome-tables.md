@@ -185,3 +185,9 @@ births |>
 #> ----------------------------------------------------------
 #> chi2(1) = 4.92  Pr>chi2 = 0.0265
 ```
+
+------------------------------------------------------------------------
+
+Next: [Comparing groups, with and without
+adjustment](https://myominnoo.github.io/mStats/articles/adjusted-group-comparisons.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

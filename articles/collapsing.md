@@ -132,3 +132,9 @@ births |>
 | `collapse (count) n=gestwks, by(sex)` | `group_by(sex) \|> summarise(n = sum(!is.na(gestwks)))` |
 | `tab hyp, gen(d)` + `collapse (sum)` | `summarise(hypertensive = sum(hyp))` |
 | `egen m = mean(bweight), by(sex)` | `group_by(sex) \|> mutate(m = mean(bweight))` |
+
+------------------------------------------------------------------------
+
+Next: [Combining data: appending and
+merging](https://myominnoo.github.io/mStats/articles/combining-data.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

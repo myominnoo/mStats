@@ -235,3 +235,9 @@ ggplot() + geom_function(fun = dnorm) + xlim(-4, 4)
 | `histogram` | [`geom_histogram()`](https://ggplot2.tidyverse.org/reference/geom_histogram.html) |
 | `kdensity` | [`geom_density()`](https://ggplot2.tidyverse.org/reference/geom_density.html) |
 | `function` | [`geom_function()`](https://ggplot2.tidyverse.org/reference/geom_function.html) |
+
+------------------------------------------------------------------------
+
+Next: [Graphics: scatter
+plots](https://myominnoo.github.io/mStats/articles/graphics-scatter.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

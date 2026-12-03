@@ -135,3 +135,8 @@ p +
 | `scale(1.5)` | `theme_grey(base_size = 16)` |
 | `graphregion(color())` | `theme(plot.background = element_rect(fill = ))` |
 | `plotregion(fcolor())` | `theme(panel.background = element_rect(fill = ))` |
+
+------------------------------------------------------------------------
+
+That is the last lesson in the main path. [All
+lessons](https://myominnoo.github.io/mStats/articles/learn.md).

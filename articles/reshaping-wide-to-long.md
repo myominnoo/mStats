@@ -243,3 +243,9 @@ duplicates(long, Subject, sample)
 | `reshape long conc, i(Subject) j(sample)` | `pivot_longer(starts_with("conc"), names_prefix = "conc")` | `reshape_long(d, "conc", i = Subject, j = "sample")` |
 | `reshape long time conc, i(Subject) j(sample)` | `pivot_longer(names_to = c(".value", "sample"), names_pattern = ...)` | `reshape_long(d, c("time", "conc"), i = Subject, j = "sample")` |
 | `..., string` | (any text works) | `string = TRUE` |
+
+------------------------------------------------------------------------
+
+Next: [Reshaping data from long to
+wide](https://myominnoo.github.io/mStats/articles/reshaping-long-to-wide.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

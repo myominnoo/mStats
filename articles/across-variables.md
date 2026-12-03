@@ -175,3 +175,9 @@ for (v in c("conc1", "conc6", "conc11")) {
 | `foreach q of numlist 1/3 { ... }` | reshape long, compute, [`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html) + [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html) |
 | `conc`cur’ \< conc`last'` | `conc < lag(conc)` in long form |
 | `forvalues i = 1/11 { ... }` | `for (i in 1:11) { ... }` |
+
+------------------------------------------------------------------------
+
+Next: [Summarising groups into one row
+each](https://myominnoo.github.io/mStats/articles/collapsing.md). [All
+lessons](https://myominnoo.github.io/mStats/articles/learn.md).

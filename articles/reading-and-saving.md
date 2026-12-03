@@ -125,3 +125,9 @@ format(object.size(births), units = "Kb")
 | `use births, clear`     | read it again into the same name           |
 | `clear`                 | `rm(births)`                               |
 | `describe`              | `describe(births)`                         |
+
+------------------------------------------------------------------------
+
+Next: [Reading text data
+files](https://myominnoo.github.io/mStats/articles/importing-text-data.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

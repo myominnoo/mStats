@@ -262,3 +262,9 @@ births |>
 | `if a == 1 & b < 2500`       | `filter(a == 1, b < 2500)`                  |
 | `by x: cmd`                  | `data \|> group_by(x) \|> cmd()`            |
 | `sample 25`                  | `slice_sample(prop = 0.25)`                 |
+
+------------------------------------------------------------------------
+
+Next: [Missing
+values](https://myominnoo.github.io/mStats/articles/missing-values.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

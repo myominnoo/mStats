@@ -266,3 +266,9 @@ anova_model(young, bwt ~ race + age + lwt, continuous = c("age", "lwt"))
 | `regress bwt age i.race` | `regress(births, bwt, age, race)` |
 | `oneway bwt race, tabulate` | `oneway(births, bwt, race, tabulate = TRUE)` |
 | `anova bwt race c.age` | `anova_model(births, bwt ~ race + age, continuous = "age")` |
+
+------------------------------------------------------------------------
+
+Next: [Paired and repeated
+measurements](https://myominnoo.github.io/mStats/articles/paired-and-repeated-measurements.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

@@ -184,3 +184,9 @@ the grouping is no longer needed.
 | `gen c = 1 if x < 37` + `replace` lines | `mutate(c = case_when(x < 37 ~ 1, ...))` |
 | `recode x (min/2499=1) (2500/3999=2), gen(c)` | `recode_vars(data, x, rules = c("min/2499 = 1", "2500/3999 = 2"), generate = "c")` |
 | `by g: ... median` | `group_by(g) \|> mutate(... median(x))` |
+
+------------------------------------------------------------------------
+
+Next: [Keeping and dropping variables and
+observations](https://myominnoo.github.io/mStats/articles/keeping-and-dropping.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

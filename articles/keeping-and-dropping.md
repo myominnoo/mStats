@@ -134,3 +134,9 @@ read it.
 | `drop if missing(gestwks)` | `filter(!is.na(gestwks))` |
 | `keep if gestwks < 37` | `filter(gestwks < 37)` |
 | `use id bweight using births` | `haven::read_dta("births.dta", col_select = c(id, bweight))` |
+
+------------------------------------------------------------------------
+
+Next: [Working across many
+variables](https://myominnoo.github.io/mStats/articles/across-variables.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

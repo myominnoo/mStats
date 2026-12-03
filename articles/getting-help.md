@@ -106,3 +106,9 @@ Each dataset has a help page of its own that names its source:
 | `search memory` | `??memory` |
 | `sysuse dir` | [`data()`](https://rdrr.io/r/utils/data.html) |
 | `sysuse auto` | `data(birthwt, package = "MASS")` (any packaged dataset) |
+
+------------------------------------------------------------------------
+
+Next: [How mStats commands are
+written](https://myominnoo.github.io/mStats/articles/syntax.md). [All
+lessons](https://myominnoo.github.io/mStats/articles/learn.md).

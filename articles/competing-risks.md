@@ -108,3 +108,9 @@ stptime(s, by = sex, per = 1000)$table |>
 | `stcrreg age i.sex, compete(event == 2)` | `stcrreg(s, age, sex, compete = event == 2)` |
 | `stsum, by(sex)` | `stsum(s, by = sex)` |
 | `stptime, by(sex) per(1000)` | `stptime(s, by = sex, per = 1000)` |
+
+------------------------------------------------------------------------
+
+Next: [Graphics: an
+introduction](https://myominnoo.github.io/mStats/articles/graphics-introduction.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

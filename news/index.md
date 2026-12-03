@@ -2,6 +2,10 @@
 
 ## mStats (development version)
 
+- The website has a Learn page that groups every lesson by topic, a
+  shorter Articles menu that links to its sections, and “Next” links at
+  the end of each lesson. The home page links to Learn and to a first
+  lesson.
 - All vignettes now use small public epidemiology datasets from R
   packages (Epi, MASS, outbreaks, mice, irr, pROC, ISwR) instead of
   Stata Press and UCLA data files, so they build offline and without

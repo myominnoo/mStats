@@ -225,3 +225,9 @@ list_obs(flu, case_id, date_of_onset, rows = 1:5)
 | `dow(d)` | `wday(d) - 1`, or `wday(d, label = TRUE)` |
 | `hosp - onset` | `date_of_hospitalisation - date_of_onset` |
 | `(mdy(2,19,2013) - d) / 365.25` | `interval(d, ymd("2013-02-19")) %/% years(1)` |
+
+------------------------------------------------------------------------
+
+Next: [Labelling data, variables and
+values](https://myominnoo.github.io/mStats/articles/labelling.md). [All
+lessons](https://myominnoo.github.io/mStats/articles/learn.md).

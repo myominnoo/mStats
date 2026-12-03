@@ -180,3 +180,9 @@ reshape_wide(pain, "vas", i = patient, j = treatment)
 | `reshape wide conc, i(Subject) j(sample)` | `pivot_wider(id_cols = Subject, names_from = sample, values_from = conc, names_prefix = "conc")` | `reshape_wide(d, "conc", i = Subject, j = sample)` |
 | `reshape wide time conc, i(Subject) j(sample)` | `pivot_wider(names_from = sample, values_from = c(time, conc), names_sep = "")` | `reshape_wide(d, c("time", "conc"), i = Subject, j = sample)` |
 | `..., string` | (any text works) | (any text works) |
+
+------------------------------------------------------------------------
+
+Next: [An overview of statistical
+tests](https://myominnoo.github.io/mStats/articles/statistical-tests.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

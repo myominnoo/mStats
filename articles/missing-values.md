@@ -232,3 +232,9 @@ obese, as Stata would, would have given twelve.
 | `egen m = rowmiss(a b c)` | `egen(data, m = rowmiss(a, b, c))` |
 | `gen y = (x >= 30) if x != .` | `mutate(y = x >= 30)` |
 | `!missing(x)` | `!is.na(x)` |
+
+------------------------------------------------------------------------
+
+Next: [Reading and saving data
+files](https://myominnoo.github.io/mStats/articles/reading-and-saving.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

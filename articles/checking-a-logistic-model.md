@@ -240,3 +240,9 @@ heavily once there are more than a handful of observations.
 | `lroc`, `lsens` | `lroc(fit)`, `lsens(fit)` |
 | `predict db, dbeta` | `mutate(d, db = predict(fit, type = "dbeta"))` |
 | `estat ic` | `estat_ic(fit, other)` |
+
+------------------------------------------------------------------------
+
+Next: [Agreement and diagnostic
+accuracy](https://myominnoo.github.io/mStats/articles/agreement-and-roc.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

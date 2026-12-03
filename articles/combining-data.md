@@ -181,3 +181,9 @@ anti_join(babies, filter(mothers, id != 3), by = "id")
 | `merge 1:m hyp using mothers` | `merge_data(hyp_labels, mothers, by = hyp, type = "1:m")` |
 | `tab _merge` | `tab(merged, "_merge")`, or [`anti_join()`](https://dplyr.tidyverse.org/reference/filter-joins.html) for the misses |
 | `sort id` before merging | not needed |
+
+------------------------------------------------------------------------
+
+Next: [Reshaping data from wide to
+long](https://myominnoo.github.io/mStats/articles/reshaping-wide-to-long.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

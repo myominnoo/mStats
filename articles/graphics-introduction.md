@@ -203,3 +203,9 @@ pairs(births[c("bweight", "gestwks", "matage")])
 | `lfitci bweight gestwks` | `+ geom_smooth(method = "lm")` |
 | `mlabel(id)` | `+ geom_text(aes(label = id))` |
 | `graph matrix bweight gestwks matage` | `pairs(births[c("bweight", "gestwks", "matage")])` |
+
+------------------------------------------------------------------------
+
+Next: [Graphics: kinds of two-way
+plots](https://myominnoo.github.io/mStats/articles/graphics-twoway.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

@@ -171,3 +171,9 @@ draws in row order instead, if that is what you want.
 | `mlabposition(12)` | `geom_text(vjust = -0.8)` |
 | `connect(l) sort` | [`geom_line()`](https://ggplot2.tidyverse.org/reference/geom_path.html) |
 | `clpattern(dot)` | `geom_line(linetype = "dotted")` |
+
+------------------------------------------------------------------------
+
+Next: [Graphics: combining
+plots](https://myominnoo.github.io/mStats/articles/graphics-combining.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).

@@ -114,3 +114,9 @@ Repeated-measures ANOVA is not yet part of mStats. Two practical routes
 are still available: compare each pair of occasions with the paired
 tests above (adjusting the p-values for the number of comparisons), or
 model the repeated measures with a mixed model from another package.
+
+------------------------------------------------------------------------
+
+Next: [Tables for categorical
+outcomes](https://myominnoo.github.io/mStats/articles/categorical-outcome-tables.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
