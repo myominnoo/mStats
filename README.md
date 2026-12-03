@@ -1,4 +1,15 @@
-# mStats
+# mStats <img src="man/figures/logo.png" align="right" height="139" alt="mStats logo: a statistical hierarchy in a shield" />
+
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/myominnoo/mStats/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/myominnoo/mStats/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/myominnoo/mStats/actions/workflows/pkgdown.yaml/badge.svg)](https://myominnoo.github.io/mStats/)
+[![GitHub release](https://img.shields.io/github/v/release/myominnoo/mStats)](https://github.com/myominnoo/mStats/releases/latest)
+[![CRAN status](https://www.r-pkg.org/badges/version/mStats)](https://CRAN.R-project.org/package=mStats)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://myominnoo.github.io/mStats/LICENSE.html)
+[![Last commit](https://img.shields.io/github/last-commit/myominnoo/mStats)](https://github.com/myominnoo/mStats/commits/main)
+[![Issues](https://img.shields.io/github/issues/myominnoo/mStats)](https://github.com/myominnoo/mStats/issues)
+[![Lifecycle: maturing](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html#maturing)
+<!-- badges: end -->
 
 Stata-style commands for exploring data and for epidemiological and statistical
 analysis in R.
