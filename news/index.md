@@ -1,5 +1,15 @@
 # Changelog
 
+## mStats (development version)
+
+- [`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md):
+  statistics for each category of a row variable, with an optional
+  column variable from
+  [`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html).
+  It covers frequencies, percentages and every `tabstat` statistic, and
+  is the R twin of Stata’s `table`. It is named apart from
+  [`base::table`](https://rdrr.io/r/base/table.html).
+
 ## mStats 4.2.0
 
 ### Development

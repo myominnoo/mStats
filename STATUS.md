@@ -63,6 +63,13 @@ README header carries badges for R CMD check, pkgdown, release, CRAN,
 licence, last commit, issues and lifecycle. The CRAN badge shows the old
 3.x version until 4.x is submitted.
 
+[`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md)
+gives frequencies, percentages and any `tabstat` statistic by row
+category, with a column variable from `group_by()`. The package version
+is now `4.2.0.9000` and NEWS has a development section. The pkgdown
+theme uses the logo’s navy (`#203864`) as its primary colour and has a
+light/dark switch.
+
 ## Where things stand
 
 |  |  |
@@ -215,7 +222,11 @@ example printed in the Stata manual, add a benchmark block, write the
 command, then the help page, tests, journey, `_pkgdown.yml` entry and
 NEWS.
 
-1.  **4.3.0 for epidemiologists**: Stata’s `table`.
+1.  **4.3.0**:
+    [`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md)
+    (Stata’s `table`) is in as development work; it is checked against
+    base R, not a Stata manual example, so find a printed example and
+    add a benchmark block. Then pick the rest of 4.3.0 and release.
 2.  **More models**: extend `zip` and `zinb` with covariates in the
     inflation equation when a Stata-compatible interface is designed.
 3.  **CRAN**: the check is clean. Submitting is the owner’s decision,

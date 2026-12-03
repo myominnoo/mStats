@@ -309,6 +309,9 @@ Stata’s \[D\] and \[R\] commands for a first look at a dataset.
 - [`tabstat()`](https://myominnoo.github.io/mStats/reference/tabstat.md)
   [`print(`*`<mstats_tabstat>`*`)`](https://myominnoo.github.io/mStats/reference/tabstat.md)
   : Table of chosen statistics
+- [`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md)
+  [`print(`*`<mstats_table_stat>`*`)`](https://myominnoo.github.io/mStats/reference/table_stat.md)
+  : Table of statistics by category
 - [`dtable()`](https://myominnoo.github.io/mStats/reference/dtable.md)
   [`print(`*`<mstats_dtable>`*`)`](https://myominnoo.github.io/mStats/reference/dtable.md)
   : Table of descriptive statistics (Table 1)
