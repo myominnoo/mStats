@@ -66,38 +66,47 @@ reference:
       - reexports
 
 articles:
-  - title: Models
-    navbar: Models
+  - title: Concept guides
+    desc: Package-authored guides to statistical modelling and analysis.
+    navbar: Concept guides
     contents:
       - checking-a-logistic-model
       - agreement-and-roc
       - competing-risks
-  - title: Stata learning modules, the R way
-    desc: Following UCLA OARC's Stata Learning Modules with tidyverse code.
-    navbar: Stata learning modules
+  - title: UCLA OARC Stata Learning Modules, the R way
+    desc: R-first adaptations of UCLA OARC's Stata Learning Modules, organised in their original learning sequence.
+    navbar: UCLA OARC modules
     contents:
+      # Fundamentals of using Stata
       - descriptive-statistics
-      - subsetting
-      - missing-values
-      - syntax
-      - statistical-tests
       - getting-help
+
+      # Fundamentals, part II
+      - subsetting
+      - statistical-tests
+      - syntax
+      - missing-values
+
+      # Reading data
       - reading-and-saving
       - importing-text-data
       - dates
+
+      # Basic data management
       - labelling
       - creating-variables
       - keeping-and-dropping
+
+      # Intermediate data management
       - collapsing
       - across-variables
       - combining-data
       - reshaping-wide-to-long
       - reshaping-long-to-wide
-  - title: Graphics
-    navbar: Graphics
-    contents:
+
+      # Graphics
       - graphics-introduction
-      - graphics-scatter
       - graphics-twoway
-      - graphics-options
+      - graphics-scatter
       - graphics-combining
+      - graphics-options
