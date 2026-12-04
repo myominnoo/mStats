@@ -216,6 +216,10 @@ tested and benchmarked task:
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation. **Implemented:** both support scalar and row-specific lower truncation, offsets/exposure, frequency weights, and robust/clustered variance; `tnbreg` uses Stata's mean-dispersion model. Right truncation and constant-dispersion negative binomial remain open.
 4. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
+   **Partly implemented:** `sts_generate()` creates basic survival and
+   Nelson--Aalen values on each record; `stvary()` reports within-subject
+   constancy and missingness. Model-based `stcurve()` remains open, as do
+   additional `sts_generate()` functions and grouping options.
 5. Interval-censored survival models: `stintreg` and `stintcox`.
 6. Specialized methods `exlogistic` and `stmc`, only after the exact conditional
    and Monte Carlo procedures have independent reference checks.

@@ -83,6 +83,68 @@ print.mstats_stsum <- function(x, ...) {
   invisible(x)
 }
 
+# Summarize within-subject constancy and missing-value patterns.
+stvary <- function(data, ...) {
+  st <- st_data(data)
+  dots <- rlang::enquos(...)
+  excluded <- c("_st", "_d", "_t", "_t0", "_origin", "_id")
+  positions <- if (length(dots)) {
+    unname(tidyselect::eval_select(rlang::quo(c(!!!dots)), data))
+  } else {
+    which(!names(data) %in% excluded)
+  }
+  if (any(names(data)[positions] %in% excluded)) {
+    stop("survival setup columns cannot be summarized", call. = FALSE)
+  }
+  rows <- which(st$use)
+  if (is.null(st$id)) {
+    groups <- as.list(rows)
+  } else {
+    groups <- split(rows, as.character(st$id[rows]), drop = TRUE)
+  }
+  summarize <- function(position) {
+    values <- data[[position]]
+    pieces <- lapply(groups, function(i) values[i])
+    varying <- vapply(pieces, function(x) {
+      length(unique(x[!is.na(x)])) > 1L
+    }, logical(1))
+    missing <- vapply(pieces, function(x) {
+      anyNA(x)
+    }, logical(1))
+    all_missing <- vapply(pieces, function(x) all(is.na(x)), logical(1))
+    data.frame(
+      variable = names(data)[position],
+      constant = sum(!varying), varying = sum(varying),
+      never_missing = sum(!missing), always_missing = sum(all_missing),
+      sometimes_missing = sum(missing & !all_missing),
+      stringsAsFactors = FALSE
+    )
+  }
+  table <- if (length(positions)) {
+    do.call(rbind, lapply(positions, summarize))
+  } else {
+    data.frame(variable = character(), constant = integer(),
+               varying = integer(), never_missing = integer(),
+               always_missing = integer(), sometimes_missing = integer())
+  }
+  rownames(table) <- NULL
+  new_report("mstats_stvary", list(table = table), list())
+}
+
+print.mstats_stvary <- function(x, ...) {
+  t <- x$table
+  columns <- list(
+    c("Variable", t$variable), c("Constant", format_values(t$constant)),
+    c("Varying", format_values(t$varying)),
+    c("Never missing", format_values(t$never_missing)),
+    c("Always missing", format_values(t$always_missing)),
+    c("Sometimes missing", format_values(t$sometimes_missing))
+  )
+  cat("Subjects for whom the variable is\n",
+      table_lines(columns, getOption("width"), headings = 1L), sep = "\n")
+  invisible(x)
+}
+
 stptime <- function(data, by = NULL, at = NULL, trim = FALSE, per = 1,
                     level = 95) {
   st <- st_data(data); check_flags(list(trim = trim)); check_numbers(per)

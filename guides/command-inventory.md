@@ -505,7 +505,7 @@ the meta-analysis command family.
 | `streg` | mStats | `streg` |
 | `streg postestimation` | mStats | `predict` |
 | `sts` | mStats | `sts_*()` |
-| `sts generate` | next |  |
+| `sts generate` | partial | `sts_generate` (survival, cumulative hazard) |
 | `sts graph` | mStats | `sts_graph` |
 | `sts list` | mStats | `sts_list` |
 | `sts test` | mStats | `sts_test` |
@@ -513,7 +513,7 @@ the meta-analysis command family.
 | `stsplit` | mStats | `stsplit` |
 | `stsum` | mStats | `stsum` |
 | `sttocc` | later |  |
-| `stvary` | next |  |
+| `stvary` | mStats | `stvary` |
 
 ## [META] Meta-analysis
 

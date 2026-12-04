@@ -1,6 +1,7 @@
 \name{stsummary}
 \alias{stdescribe}
 \alias{stsum}
+\alias{stvary}
 \alias{stir}
 \alias{stmh}
 \alias{ltable}
@@ -11,6 +12,7 @@
 \usage{
 stdescribe(data)
 stsum(data, by = NULL)
+stvary(data, ...)
 stir(data, exposure, level = 95)
 stmh(data, exposure, strata, level = 95)
 ltable(data, interval = 1)
@@ -19,6 +21,8 @@ stptime(data, by = NULL, at = NULL, trim = FALSE, per = 1, level = 95)
 \arguments{
   \item{data}{Data declared with \code{\link{stset}}.}
   \item{by}{A grouping variable for separate summaries or person-time rates.}
+  \item{...}{Variables to summarize with \code{stvary()}; when omitted, all
+  data variables except survival setup columns are summarized.}
   \item{exposure}{A binary variable; its higher level is the exposed group.}
   \item{strata}{A categorical variable defining Mantel--Haenszel strata for
     \code{stmh()}.}
@@ -36,7 +40,9 @@ unadjusted incidence rates in two exposure groups. \code{stptime()} partitions
 each record's person-time across the requested intervals; an event belongs to
 the interval containing its exit time.
 \code{stmh()} combines stratum-specific incidence-rate comparisons as a
-Mantel--Haenszel rate ratio.
+Mantel--Haenszel rate ratio. \code{stvary()} reports subject counts for
+within-subject constant and varying values, and for never, always, or
+sometimes missing values.
 }
 \value{A report with a \code{table}; \code{stir()} also has \code{stats}.}
 \examples{

@@ -91,6 +91,27 @@ test("sts_generate aligns step estimates with declared records", {
      all(generated_hazard$hazard >= 0))
 })
 
+test("stvary reports within-subject change and missingness", {
+  d <- data.frame(
+    id = c(1, 1, 2, 2, 3, 3), t = c(1, 2, 1, 2, 1, 2),
+    event = c(0, 1, 0, 1, 0, 1), stable = c("a", "a", "b", "b", "c", "c"),
+    changing = c(1, 2, 1, 1, 3, 4),
+    mixed_na = c(1, NA, 1, 1, NA, 2), all_na = rep(NA_real_, 6)
+  )
+  multi_s <- stset(d, t, failure = event, id = id)
+  x <- stvary(multi_s)
+  ok(identical(x$table$variable, c("id", "t", "event", "stable",
+                                   "changing", "mixed_na", "all_na")),
+     x$table$constant[x$table$variable == "changing"] == 1,
+     x$table$varying[x$table$variable == "changing"] == 2,
+     x$table$never_missing[x$table$variable == "mixed_na"] == 1,
+     x$table$sometimes_missing[x$table$variable == "mixed_na"] == 2,
+     x$table$always_missing[x$table$variable == "all_na"] == 3)
+  chosen <- stvary(multi_s, stable, changing)
+  ok(identical(chosen$table$variable, c("stable", "changing")),
+     length(shown(chosen)) > 0)
+})
+
 test("no failures, one group and empty data do not crash", {
   d <- data.frame(t = 1:5, e = 0, g = 1)
   y <- stset(d, t, failure = e)
