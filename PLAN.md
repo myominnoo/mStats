@@ -225,8 +225,10 @@ tested and benchmarked task:
    risk/event counts, and `by` groups. Cox hazard smoothing, stratified curves,
    and Cox-adjusted generated functions remain open.
 5. Interval-censored survival models: `stintreg` and `stintcox`.
-6. Specialized methods `exlogistic` and `stmc`, only after the exact conditional
-   and Monte Carlo procedures have independent reference checks.
+6. Specialized methods. `stmc()` now supports Mantel-Cox binary rate ratios,
+   numeric trends, categorical control strata, and `by` groups, checked against
+   direct score calculations. `exlogistic` remains gated on independent exact
+   conditional-likelihood checks.
 
 `pwcompare()` now supports factor main effects, joint cells with `a:b`, simple
 effects via `at`/`over`, balanced reference grids, all core comparison methods,

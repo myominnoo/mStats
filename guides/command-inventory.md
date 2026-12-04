@@ -496,7 +496,7 @@ the meta-analysis command family.
 | `stintreg` | next |  |
 | `stintreg postestimation` | later |  |
 | `stir` | mStats | `stir` |
-| `stmc` | next |  |
+| `stmc` | partial | `stmc()` (binary rate ratios, numeric trends, controls, `by`; missing categories not yet supported) |
 | `stmgintcox` | later |  |
 | `stmgintcox postestimation` | later |  |
 | `stmh` | mStats | `stmh` |
