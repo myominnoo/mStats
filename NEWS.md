@@ -31,6 +31,9 @@
   multiple-comparison adjustments, compact-letter groups, and `at`/`over`
   simple effects. Use `a:b` to compare all cells in a factor interaction;
   factor covariates use a balanced reference grid by default.
+- `stepwise()`: select terms with explicit entry and removal criteria for
+  linear, logistic, Poisson, and negative-binomial models; retain the final
+  fit, selected terms, and a reproducible selection history.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools

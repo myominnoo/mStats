@@ -425,7 +425,7 @@ the meta-analysis command family.
 | `spikeplot` | later |  |
 | `ssc` | out of scope |  |
 | `stem` | later |  |
-| `stepwise` | next |  |
+| `stepwise` | implemented | Forward, backward, and bidirectional term selection for linear and supported likelihood models; specify entry/removal criteria; inspect final fit and selection history. |
 | `suest` | later |  |
 | `summarize` | mStats | `summ` |
 | `sunflower` | later |  |

@@ -376,6 +376,16 @@ mfp_fit <- journey("mfp", mfp(mfp_data, y ~ x, x))
 stopifnot(mfp_fit$converged, mfp_fit$table$selected,
           mfp_fit$stats$n == nrow(mfp_data))
 
+# explicit stepwise selection -------------------------------------------------
+stepwise_data <- data.frame(x = seq_len(40), z = rep(c(1, 0), 20))
+stepwise_data$y <- 2 * stepwise_data$x + sin(stepwise_data$x / 3)
+stepwise_fit <- journey("stepwise", stepwise(
+  stepwise_data, y ~ x + z, pe = .01
+))
+stopifnot(identical(stepwise_fit$selected, "x"),
+          inherits(stepwise_fit$fit, "mstats_fit"),
+          nrow(stepwise_fit$history) == 1L)
+
 # pairwise group means -------------------------------------------------------
 pw_data <- data.frame(y = c(1, 2, 2, 4, 5, 7),
                       g = factor(c("a", "a", "b", "b", "c", "c")))

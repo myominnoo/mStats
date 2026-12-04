@@ -212,7 +212,7 @@ tested and benchmarked task:
 1. Add FP zero/catzero handling, analytic/sampling weights, and additional
    Stata-supported model families where manual examples allow independent
    checks.
-2. `stepwise` with explicit selection criteria and reproducible retained terms.
+2. `stepwise` with explicit selection criteria and reproducible retained terms. **Implemented:** forward, backward, and bidirectional selection for linear, logistic, Poisson, and negative-binomial models; tests, documentation, journey, and independent benchmark are included.
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation.
 4. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
