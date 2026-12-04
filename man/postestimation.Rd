@@ -16,7 +16,7 @@ Modelled on Stata's \code{predict}, \code{test}, \code{lincom} and
 test_parm(fit, ...)
 lincom(fit, expression, eform = FALSE, level = 95)
 margins(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE, over = NULL,
-        contrast = FALSE, outcome = NULL, level = 95)
+        contrast = FALSE, outcome = NULL, level = 95, asbalanced = FALSE)
 marginsplot(x, ...)
 
 \method{print}{mstats_margins_contrast}(x, ...)
@@ -44,6 +44,9 @@ marginsplot(x, ...)
   \item{dydx}{Variables for average marginal effects.}
   \item{at}{Named list of values at which to evaluate.}
   \item{atmeans}{Evaluate at the means of the predictors.}
+  \item{asbalanced}{Balance factor covariates by averaging equally across
+    their levels. Defaults to \code{FALSE} in \code{margins()}; Stata's
+    \code{pwcompare} default is balanced.}
   \item{over}{Name of a variable in the model: margins are computed within
     each of its groups, as Stata's \code{over()} does.}
   \item{contrast}{Compare each level of the variables in \code{...} with the

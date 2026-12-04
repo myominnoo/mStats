@@ -371,9 +371,10 @@ slope_function <- function(fit, outcome) {
 
 margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
                     over = NULL, contrast = FALSE, outcome = NULL,
-                    level = 95) {
+                    level = 95, asbalanced = FALSE) {
   check_fit(fit)
-  check_flags(list(atmeans = atmeans, contrast = contrast))
+  check_flags(list(atmeans = atmeans, contrast = contrast,
+                   asbalanced = asbalanced))
   z_value(level)
   predict_mean <- mean_function(fit, outcome)
   predict_slope <- slope_function(fit, outcome)
@@ -412,9 +413,29 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
   # one average prediction as a function of the coefficients
   average <- function(frame) {
     if (!atmeans) {
-      x <- design_matrix(fit, frame)
+      reference <- frame
+      reference_w <- w
+      reference_offset <- offset
+      reference_trials <- trials
+      if (length(balance_vars)) {
+        n_grid <- nrow(balance_grid)
+        reference <- frame[rep(seq_len(nrow(frame)), each = n_grid),
+                           , drop = FALSE]
+        for (name in balance_vars) {
+          original <- frame[[name]]
+          value <- rep(balance_grid[[name]], times = nrow(frame))
+          reference[[name]] <- if (is.factor(original)) {
+            factor(value, levels = levels(original))
+          } else value
+        }
+        reference_w <- rep(w / n_grid, each = n_grid)
+        reference_offset <- rep(offset, each = n_grid)
+        reference_trials <- rep(trials, each = n_grid)
+      }
+      x <- design_matrix(fit, reference)
       return(function(beta) {
-        sum(w * predict_mean(x, beta, offset, trials)) / sum(w)
+        sum(reference_w * predict_mean(x, beta, reference_offset,
+                                       reference_trials)) / sum(reference_w)
       })
     }
     categorical <- predictors[vapply(predictors, discrete, TRUE)]
@@ -467,6 +488,16 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
     v <- data[[name]]
     if (is.factor(v)) levels(droplevels(v)) else sort(unique(v))
   }
+  balance_vars <- if (asbalanced) {
+    setdiff(predictors[vapply(predictors, discrete, TRUE)],
+            c(variables, base::names(at), over))
+  } else character()
+  balance_grid <- if (length(balance_vars)) {
+    do.call(expand.grid, c(stats::setNames(lapply(balance_vars, levels_of),
+                                          balance_vars),
+                           list(KEEP.OUT.ATTRS = FALSE,
+                                stringsAsFactors = FALSE)))
+  } else NULL
   all_data <- data
   all_w <- w
   all_offset <- offset
@@ -575,7 +606,8 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
              list(table = table, level = level, df = fit$df,
                   derivative = length(dydx) > 0L, atmeans = atmeans,
                   over = over, estimates = value, gradients = g,
-                  margins_vcov = v, keys = keys),
+                  margins_vcov = v, keys = keys,
+                  asbalanced = asbalanced),
              list(list(title = "", table = table)))
 }
 

@@ -2,7 +2,7 @@
 
 pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
                       control = NULL, display = "cieffects", sort = FALSE,
-                      at = NULL, over = NULL) {
+                      at = NULL, over = NULL, asbalanced = TRUE) {
   check_fit(fit)
   z_value(level)
   methods <- c("noadjust", "bonferroni", "sidak", "tukey", "scheffe",
@@ -18,7 +18,7 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
     stop("'display' must be one of: ", paste(displays, collapse = ", "),
          call. = FALSE)
   }
-  check_flags(list(sort = sort))
+  check_flags(list(sort = sort, asbalanced = asbalanced))
   if (display == "groups" && mcompare == "dunnett") {
     stop("'groups' requires comparisons among every pair of margins",
          call. = FALSE)
@@ -34,14 +34,19 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
          call. = FALSE)
   }
 
-  variables <- vapply(rlang::exprs(...), function(e) {
-    paste(deparse(e), collapse = "")
-  }, "")
-  if (!length(variables)) {
+  expressions <- rlang::exprs(...)
+  specifications <- lapply(expressions, function(e) {
+    if (rlang::is_call(e, ":")) all.vars(e) else {
+      value <- all.vars(e)
+      if (length(value) == 1L) value else character()
+    }
+  })
+  if (!length(specifications) || any(lengths(specifications) == 0L)) {
     stop("name at least one factor predictor to compare", call. = FALSE)
   }
   m <- fit$model
   predictors <- all.vars(stats::delete.response(m$terms))
+  variables <- unique(unlist(specifications, use.names = FALSE))
   if (length(setdiff(variables, predictors))) {
     stop("'", setdiff(variables, predictors)[1], "' is not a model predictor",
          call. = FALSE)
@@ -56,7 +61,7 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
       stop("'", name, "' must be a factor predictor; use factor() in the model",
            call. = FALSE)
     }
-    if (name %in% base::names(at) || identical(over, name)) {
+    if (name %in% base::names(at) || name %in% over) {
       stop("the comparison factor cannot also be fixed with 'at' or 'over'",
            call. = FALSE)
     }
@@ -82,27 +87,73 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
     shown
   }
 
-  one_term <- function(name) {
+  factor_levels <- function(name) {
+    value <- m$data[[name]]
+    if (is.factor(value)) levels(droplevels(value)) else {
+      sort(unique(value[!is.na(value)]))
+    }
+  }
+
+  one_term <- function(specification) {
+    name <- specification[1]
+    at_spec <- at
+    if (length(specification) > 1L) {
+      for (other in specification[-1]) {
+        if (other %in% base::names(at_spec)) {
+          stop("joint comparisons set their factor levels automatically; remove '",
+               other, "' from 'at'", call. = FALSE)
+        }
+        at_spec[[other]] <- factor_levels(other)
+      }
+    }
     margin <- do.call(margins, c(list(fit), list(as.name(name)),
-                                list(at = at, over = over, level = level)))
-    groups <- split(seq_along(margin$estimates), margin$keys)
-    lapply(names(groups), function(key) {
-      index <- groups[[key]]
+                                list(at = at_spec, over = over, level = level,
+                                     asbalanced = asbalanced)))
+    row_parts <- lapply(margin$table$term, function(label) {
+      strsplit(label, ", ", fixed = TRUE)[[1]]
+    })
+    row_values <- lapply(row_parts, function(parts) {
+      vapply(specification, function(variable) {
+        selected <- parts[startsWith(parts, paste0(variable, "="))]
+        if (!length(selected)) NA_character_ else {
+          sub(paste0("^", variable, "="), "", selected[1])
+        }
+      }, "")
+    })
+    context <- vapply(row_parts, function(parts) {
+      keep <- !vapply(parts, function(part) any(vapply(
+        specification, function(variable) startsWith(part,
+                                                       paste0(variable, "=")),
+        logical(1))), logical(1))
+      paste(parts[keep], collapse = ", ")
+    }, "")
+    group_indices <- split(seq_along(margin$estimates),
+                           factor(context, levels = unique(context)))
+    lapply(seq_along(group_indices), function(group_number) {
+      key <- names(group_indices)[group_number]
+      index <- group_indices[[group_number]]
       k <- length(index)
       if (k < 2L) stop("each comparison set needs at least two margins",
                        call. = FALSE)
       values <- unname(margin$estimates[index])
       rows <- margin$table[index, , drop = FALSE]
-      level_values <- vapply(rows$term, function(label) {
-        pieces <- strsplit(label, ", ", fixed = TRUE)[[1]]
-        selected <- pieces[startsWith(pieces, paste0(name, "="))]
-        sub(paste0("^", name, "="), "", selected[1])
-      }, "")
-      shown <- value_label(name, level_values)
+      raw_levels <- do.call(rbind, row_values[index])
+      if (is.null(dim(raw_levels))) raw_levels <- matrix(raw_levels, ncol = 1L)
+      shown_levels <- lapply(seq_along(specification), function(j) {
+        value_label(specification[j], raw_levels[, j])
+      })
+      shown <- if (length(specification) == 1L) shown_levels[[1]] else {
+        vapply(seq_len(k), function(j) paste(vapply(seq_along(specification),
+          function(i) paste0(specification[i], "=", shown_levels[[i]][j]),
+          ""), collapse = "#"), "")
+      }
+      raw_label <- if (length(specification) == 1L) raw_levels[, 1] else {
+        apply(raw_levels, 1, paste, collapse = "#")
+      }
       if (mcompare == "dunnett") {
         control_index <- if (is.null(control)) 1L else {
           which(shown == as.character(control) |
-                  level_values == as.character(control))
+                  raw_label == as.character(control))
         }
         if (length(control_index) != 1L) {
           stop("'control' must match exactly one displayed margin", call. = FALSE)
@@ -156,9 +207,8 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
                                 nmeans = span, df = df) / sqrt(2),
         dunnett = dunnett_critical_cov(vc, df, alpha)
       )
-      context <- strsplit(key, "\r", fixed = TRUE)[[1]][-1]
-      context <- context[nzchar(context)]
-      heading <- paste(c(name, context), collapse = ", ")
+      context_label <- if (nzchar(key)) paste0(", ", key) else ""
+      heading <- paste0(paste(specification, collapse = "#"), context_label)
       tab <- data.frame(
         term = heading,
         contrast = paste(shown[second], "vs", shown[first]),
@@ -186,14 +236,15 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
                               comparisons = comparisons, df = df))
     })
   }
-  result <- unlist(lapply(variables, one_term), recursive = FALSE)
+  result <- unlist(lapply(specifications, one_term), recursive = FALSE)
   table <- do.call(rbind, lapply(result, `[[`, "table"))
   means <- do.call(rbind, lapply(result, `[[`, "means"))
   stats <- do.call(rbind, lapply(result, `[[`, "stats"))
   new_report("mstats_pwcompare",
              list(table = table, means = means, stats = stats,
                   mcompare = mcompare, level = level, display = display,
-                  sort = sort, at = at, over = over),
+                  sort = sort, at = at, over = over,
+                  asbalanced = asbalanced),
              lapply(result, function(x) list(title = x$stats$term,
                                              table = x$table,
                                              means = x$means)))

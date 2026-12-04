@@ -23,7 +23,8 @@
   integration.
 - `pwcompare()`: compare factor-level margins after a fitted model, with
   multiple-comparison adjustments, compact-letter groups, and `at`/`over`
-  simple effects. Joint comparisons of interaction cells remain open.
+  simple effects. Use `a:b` to compare all cells in a factor interaction;
+  factor covariates use a balanced reference grid by default.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools

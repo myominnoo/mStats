@@ -204,12 +204,11 @@ Several models in the original candidate list are now implemented.
 The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
-1. Finish `pwcompare()` parity: add joint interaction-cell comparisons and
-   balanced reference grids. It now supports factor main effects and simple
-   effects via `at`/`over` in mStats fits, model-based contrasts, and
-   multiple-comparison adjustments. Robust covariance is used for adjustments
-   Stata allows; Tukey-family adjustments correctly reject robust/clustered
-   fits.
+1. Close the remaining robust-adjustment gap for `pwcompare()`. It supports
+   factor main effects, joint cells with `a:b`, simple effects via `at`/`over`,
+   and Stata-style balanced reference grids in mStats fits. Robust covariance
+   is used where supported; Tukey-family adjustments correctly reject
+   robust/clustered fits.
 2. Automatic `fp` power search and `mfp` model selection, building on
    `fp_generate()`.
 3. `stepwise` with explicit selection criteria and reproducible retained terms.
