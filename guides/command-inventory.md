@@ -452,7 +452,7 @@ the meta-analysis command family.
 | `tobit postestimation` | later |  |
 | `total` | mStats | `total()` (unweighted; no survey weights/design) |
 | `total postestimation` | later |  |
-| `tpoisson` | implemented | Left truncation at a scalar or row-specific lower limit, offsets/exposure, frequency weights, robust/clustered variance, and basic prediction; right truncation remains unsupported. |
+| `tpoisson` | implemented | Left, right, or interval truncation at scalar or row-specific limits, offsets/exposure, frequency weights, robust/clustered variance, and basic prediction. |
 | `tpoisson postestimation` | later |  |
 | `translate` | out of scope |  |
 | `truncreg` | later |  |

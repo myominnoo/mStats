@@ -44,6 +44,31 @@ test("tpoisson supports varying lower limits, offsets, and prediction", {
               log(d$exposure))))
 })
 
+test("tpoisson matches the right-truncated conditional likelihood", {
+  d <- data.frame(
+    x = rep(seq(-1, 1, length.out = 50), each = 4),
+    ll = rep(0:3, 50),
+    ul = rep(c(5, 6, 7, Inf), 50))
+  position <- rep(seq_len(50) %% 3, each = 4) %% 3
+  d$y <- d$ll + 1 + position
+  fit <- tpoisson(d, y ~ x, ll = ll, ul = ul)
+  design <- stats::model.matrix(y ~ x, d)
+  objective <- function(beta) {
+    mu <- exp(drop(design %*% beta))
+    probability <- stats::ppois(d$ul - 1, mu) - stats::ppois(d$ll, mu)
+    -sum(stats::dpois(d$y, mu, log = TRUE) - log(probability))
+  }
+  reference <- stats::optim(c(0, 0), objective, method = "BFGS",
+                            hessian = TRUE,
+                            control = list(reltol = 1e-12))
+  stopifnot(isTRUE(all.equal(unname(coef(fit)), reference$par,
+                             tolerance = 2e-5)),
+            near(fit$stats$ll, -reference$value),
+            length(fit$upper_limit) == nrow(d),
+            identical(fit$notes[length(fit$notes)],
+                      "Upper truncation point: varying"))
+})
+
 test("tpoisson frequency weights match expanded observations", {
   d <- data.frame(y = c(1, 2, 3, 2, 4, 5), x = c(-1, -.5, 0, .4, .8, 1),
                   w = c(1, 2, 1, 2, 1, 1))
@@ -57,12 +82,15 @@ test("tpoisson frequency weights match expanded observations", {
 
 test("tpoisson validates counts and truncation limits", {
   d <- data.frame(y = c(1, 2, 3, 4), x = 1:4, ll = c(0, 0, 2, 0))
-  expect_error_like(tpoisson(d, y ~ x, ll = 1), "greater than")
+  expect_error_like(tpoisson(d, y ~ x, ll = 1), "ll < y < ul")
   expect_error_like(tpoisson(transform(d, y = y + .2), y ~ x),
                     "whole numbers")
   expect_error_like(tpoisson(transform(d, ll = -1), y ~ x, ll = ll),
                     "nonnegative whole numbers")
   expect_error_like(tpoisson(transform(d, ll = 1.5), y ~ x, ll = ll),
+                    "nonnegative whole numbers")
+  expect_error_like(tpoisson(d, y ~ x, ul = 2), "ll < y < ul")
+  expect_error_like(tpoisson(transform(d, ul = 2.5), y ~ x, ul = ul),
                     "nonnegative whole numbers")
 })
 

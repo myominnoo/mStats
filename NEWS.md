@@ -43,9 +43,9 @@
 - `stepwise()`: select terms with explicit entry and removal criteria for
   linear, logistic, Poisson, and negative-binomial models; retain the final
   fit, selected terms, and a reproducible selection history.
-- `tpoisson()`: fit left-truncated Poisson models with scalar or row-specific
-  lower limits, offsets/exposure, frequency weights, and robust or clustered
-  standard errors. Right truncation is not implemented.
+- `tpoisson()`: fit left-, right-, or interval-truncated Poisson models with
+  scalar or row-specific limits, offsets/exposure, frequency weights, and
+  robust or clustered standard errors.
 - `tnbreg()`: fit mean-dispersion negative-binomial models with scalar or
   row-specific lower limits, offsets/exposure, frequency weights, and robust
   or clustered standard errors. Constant dispersion and right truncation are

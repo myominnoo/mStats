@@ -22,6 +22,28 @@ block("tpoisson-runshoes-1", "tpoisson", "[R] tpoisson, example 1", {
           fit$table$se[fit$table$term == "(Intercept)"])
 })
 
+block("tpoisson-upper-conditional", "tpoisson", "independent interval-truncation likelihood", {
+  d <- data.frame(
+    x = rep(seq(-1, 1, length.out = 50), each = 4),
+    ll = rep(0:3, 50),
+    ul = rep(c(5, 6, 7, Inf), 50))
+  position <- rep(seq_len(50) %% 3, each = 4) %% 3
+  d$y <- d$ll + 1 + position
+  fit <- tpoisson(d, y ~ x, ll = ll, ul = ul)
+  design <- stats::model.matrix(y ~ x, d)
+  objective <- function(beta) {
+    mu <- exp(drop(design %*% beta))
+    probability <- stats::ppois(d$ul - 1, mu) - stats::ppois(d$ll, mu)
+    -sum(stats::dpois(d$y, mu, log = TRUE) - log(probability))
+  }
+  reference <- stats::optim(c(0, 0), objective, method = "BFGS",
+                            control = list(reltol = 1e-12))
+  against("independent truncated-likelihood coefficients",
+          reference$par, coef(fit))
+  against("independent truncated log likelihood",
+          -reference$value, fit$stats$ll)
+})
+
 block("tnbreg-medpar-1", "tnbreg", "[R] tnbreg, example 1", {
   d <- stata_data("medpar")
   fit <- tnbreg(d, los ~ died + hmo + type2 + type3, cluster = provnum)

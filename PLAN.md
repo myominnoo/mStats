@@ -220,7 +220,7 @@ tested and benchmarked task:
    families remain open.
 2. `stepwise` with explicit selection criteria and reproducible retained terms. **Implemented:** forward, backward, and bidirectional selection for linear, logistic, Poisson, and negative-binomial models; tests, documentation, journey, and independent benchmark are included.
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
-   standard errors against Stata and an independent implementation. **Implemented:** both support scalar and row-specific lower truncation, offsets/exposure, frequency weights, and robust/clustered variance; `tnbreg` uses Stata's mean-dispersion model. Right truncation and constant-dispersion negative binomial remain open.
+   standard errors against Stata and an independent implementation. **Implemented:** both support scalar and row-specific lower truncation, offsets/exposure, frequency weights, and robust/clustered variance; `tnbreg` uses Stata's mean-dispersion model. `tpoisson` now also supports scalar or row-specific upper limits, including interval truncation. Right truncation and constant-dispersion negative binomial remain open for `tnbreg`.
 4. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
    **Implemented with documented limits:** `sts_generate()` supports the
    unadjusted survival-related functions, uncertainty bounds, risk/event counts,

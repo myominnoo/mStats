@@ -1,6 +1,7 @@
 # Left-truncated count models, following Stata's tpoisson and tnbreg.
 
-truncation_argument <- function(data, quo, name = "ll") {
+truncation_argument <- function(data, quo, name = "ll",
+                                allow_infinite = FALSE) {
   value <- rlang::eval_tidy(quo, data)
   if (!is.numeric(value) || is.complex(value) ||
       !(length(value) %in% c(1L, nrow(data)))) {
@@ -8,55 +9,76 @@ truncation_argument <- function(data, quo, name = "ll") {
          call. = FALSE)
   }
   if (length(value) == 1L) value <- rep(value, nrow(data))
-  if (any(!is.finite(value)) || any(value < 0) || any(value != round(value))) {
+  valid <- is.finite(value) & value == round(value)
+  if (allow_infinite) valid <- valid | value == Inf
+  if (any(!valid) || any(value < 0)) {
     stop("'", name, "' must contain nonnegative whole numbers",
          call. = FALSE)
   }
   as.numeric(value)
 }
 
-truncated_poisson_pieces <- function(y, x, offset, lower) {
+logspace_subtract <- function(log_x, log_y) {
+  result <- log_x + log1p(-exp(pmin(0, log_y - log_x)))
+  result[log_y == -Inf] <- log_x[log_y == -Inf]
+  result
+}
+
+truncated_poisson_pieces <- function(y, x, offset, lower, upper = Inf) {
+  log_probability <- function(mu, lower, upper) {
+    log_above_lower <- stats::ppois(lower, mu, lower.tail = FALSE,
+                                    log.p = TRUE)
+    log_at_upper <- stats::ppois(upper - 1, mu, lower.tail = FALSE,
+                                 log.p = TRUE)
+    logspace_subtract(log_above_lower, log_at_upper)
+  }
+  conditional_mean <- function(mu, lower, upper) {
+    log_denominator <- log_probability(mu, lower, upper)
+    log_first <- stats::ppois(lower - 1, mu, lower.tail = FALSE, log.p = TRUE)
+    log_second <- stats::ppois(upper - 2, mu, lower.tail = FALSE, log.p = TRUE)
+    mu * exp(logspace_subtract(log_first, log_second) - log_denominator)
+  }
   list(
     loglik = function(b) {
       eta <- drop(x %*% b) + offset
       mu <- exp(eta)
       stats::dpois(y, mu, log = TRUE) -
-        stats::ppois(lower, mu, lower.tail = FALSE, log.p = TRUE)
+        log_probability(mu, lower, upper)
     },
     score = function(b) {
       eta <- drop(x %*% b) + offset
       mu <- exp(eta)
-      log_tail <- stats::ppois(lower, mu, lower.tail = FALSE, log.p = TRUE)
-      log_previous <- stats::ppois(lower - 1, mu, lower.tail = FALSE,
-                                   log.p = TRUE)
-      conditional_mean <- exp(eta + log_previous - log_tail)
-      x * (y - conditional_mean)
+      x * (y - conditional_mean(mu, lower, upper))
     })
 }
 
 tpoisson <- function(data, ..., irr = FALSE, ll = 0, exposure = NULL,
-                     offset = NULL, vce = "default", cluster = NULL,
+                     ul = Inf, offset = NULL, vce = "default", cluster = NULL,
                      weight = NULL, noconstant = FALSE, level = 95) {
   check_flags(list(irr = irr, noconstant = noconstant))
   z_value(level)
   check_data(data)
   formula <- model_formula(rlang::exprs(...), parent.frame())
   lower <- truncation_argument(data, rlang::enquo(ll))
+  upper <- truncation_argument(data, rlang::enquo(ul), "ul",
+                               allow_infinite = TRUE)
   m <- prepare_ml(data, formula, rlang::enquo(cluster), rlang::enquo(weight),
                   vce, noconstant, rlang::enquo(exposure),
-                  rlang::enquo(offset), more = list(truncation = lower))
+                  rlang::enquo(offset),
+                  more = list(truncation = lower, upper_truncation = upper))
   if ((is.numeric(m$y) || is.logical(m$y)) && any(m$y != round(m$y))) {
     stop("the outcome must contain whole numbers", call. = FALSE)
   }
   y <- outcome_count(m$y)
   lower <- m$extra$truncation
-  if (any(y <= lower)) {
-    stop("each observed count must be greater than its lower truncation point",
+  upper <- m$extra$upper_truncation
+  if (any(y <= lower | y >= upper)) {
+    stop("each observed count must satisfy 'll < y < ul'",
          call. = FALSE)
   }
   x <- m$x
   w <- m$w
-  parts <- truncated_poisson_pieces(y, x, m$offset, lower)
+  parts <- truncated_poisson_pieces(y, x, m$offset, lower, upper)
   start <- poisson_start(y, x, m$offset, w)
   fit <- ml_fit(start, parts$loglik, parts$score, w, column_scale(x))
   constant <- "(Intercept)" %in% colnames(x)
@@ -65,20 +87,24 @@ tpoisson <- function(data, ..., irr = FALSE, ll = 0, exposure = NULL,
     # Stata sets the null intercept to the ordinary Poisson estimate, then
     # evaluates that intercept under the truncated likelihood.
     null_intercept <- log(sum(w * y) / sum(w * exp(m$offset)))
-    null_mean <- exp(null_intercept + m$offset)
-    ll0 <- sum(w * (stats::dpois(y, null_mean, log = TRUE) -
-      stats::ppois(lower, null_mean, lower.tail = FALSE, log.p = TRUE)))
+    null_parts <- truncated_poisson_pieces(
+      y, matrix(1, nrow = length(y), ncol = 1L,
+               dimnames = list(NULL, "(Intercept)")), m$offset, lower, upper)
+    ll0 <- sum(w * null_parts$loglik(null_intercept))
   }
   fit <- finish_ml(m, fit, parts$score, m$type,
                    which(colnames(x) != "(Intercept)"), ll0)
   table <- coefficient_table(fit$coefficients, fit$vcov, Inf, level, irr,
                              m$omitted)
   shown_limit <- if (length(unique(lower)) == 1L) unique(lower) else "varying"
+  shown_upper <- if (all(is.infinite(upper))) "none" else if (
+    length(unique(upper)) == 1L) unique(upper) else "varying"
   new_fit("tpoisson", "Truncated Poisson regression", m, fit, table,
           fit$stats, Inf, level, irr, if (irr) "IRR" else "Coefficient",
           notes = c(vce_note(m$type),
                    paste("Lower truncation point:", shown_limit),
-                   "No upper truncation"), lower_limit = lower)
+                   paste("Upper truncation point:", shown_upper)),
+          lower_limit = lower, upper_limit = upper)
 }
 
 truncated_nb_fit <- function(y, x, w, offset, lower, alpha_start = 0.3) {

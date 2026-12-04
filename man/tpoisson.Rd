@@ -2,9 +2,10 @@
 \alias{tpoisson}
 \title{Truncated Poisson regression}
 \description{Fits a Poisson regression conditional on the response exceeding
-  a specified lower truncation point. Modelled on Stata's \code{tpoisson}.}
+  specified lower and/or upper truncation points. Modelled on Stata's
+  \code{tpoisson}.}
 \usage{
-tpoisson(data, ..., irr = FALSE, ll = 0, exposure = NULL,
+tpoisson(data, ..., irr = FALSE, ll = 0, exposure = NULL, ul = Inf,
   offset = NULL, vce = "default", cluster = NULL, weight = NULL,
   noconstant = FALSE, level = 95)
 }
@@ -14,6 +15,9 @@ tpoisson(data, ..., irr = FALSE, ll = 0, exposure = NULL,
   \item{irr}{Report exponentiated coefficients and confidence intervals.}
   \item{ll}{Nonnegative integer lower truncation point, either one number or
     a column with a point for each row. The model conditions on \code{y > ll}.}
+  \item{ul}{Upper truncation point, either \code{Inf}, one nonnegative integer,
+    or a column with a point for each row. The model conditions on
+    \code{y < ul}.}
   \item{exposure}{Optional positive exposure column; its log is included as an
     offset.}
   \item{offset}{Optional numeric offset column. Cannot be combined with
@@ -27,11 +31,12 @@ tpoisson(data, ..., irr = FALSE, ll = 0, exposure = NULL,
 }
 \details{
 The conditional log likelihood for observation \eqn{j} is the Poisson log
-probability at the observed count minus \eqn{\log\Pr(Y_j > ll_j)}. The
-function supports left truncation, including row-specific lower limits,
-offsets, exposure, frequency weights, and robust or clustered standard errors.
-Right truncation and survey weights are not implemented. Counts must be whole
-numbers strictly above their truncation limits. \code{predict()} supports
+probability at the observed count minus
+\eqn{\log\Pr(ll_j < Y_j < ul_j)}. Set \code{ul = Inf} for left
+truncation only. The function supports scalar or row-specific truncation
+limits, offsets, exposure, frequency weights, and robust or clustered standard
+errors. Survey weights are not implemented. Counts must be whole numbers
+strictly between the truncation limits. \code{predict()} supports
 \code{n}, \code{ir}, \code{xb}, and \code{stdp}; \code{n} is the
 unconditional Poisson mean, and \code{ir} excludes the offset.
 }
