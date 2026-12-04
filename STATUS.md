@@ -247,8 +247,8 @@ without its speed section; run the full form before committing results.
 ## Work in progress (handoff for the next session, written 3 December 2026)
 
 - **Doing:** release 4.3.0 follow-up. The win-builder notes are resolved in a
-   fresh local source build. The updated source was submitted to win-builder's
-   R-devel service on 3 December; its report is pending in the maintainer inbox.
+  fresh local source build. The updated source was submitted to win-builder's
+  R-devel service on 3 December; its report is pending in the maintainer inbox.
 - **Verified:** `R CMD build .` completed with all vignettes. The built archive
   excludes `cran-comments.md` and `guides/`, packages `inst/WORDLIST`, and has
   absolute Learn-page links. MiKTeX 25.12 is installed per-user and its
@@ -262,7 +262,8 @@ without its speed section; run the full form before committing results.
   so the inbox was not inspected.
 - **Reference conversion:** `guides/stata-users-guide-r19.md` contains searchable
   text extracted from all 404 pages of the local Stata 19 User's Guide PDF.
-  The original `u.pdf` remains untracked and was not included in the commit.
+  The original PDF was moved to the user's Downloads folder and is no longer in
+  the repository.
 - **Left out of commit:** the original PDF and generated check/build artifacts.
 
 ## Review status of vignettes
