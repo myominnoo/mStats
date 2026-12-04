@@ -204,20 +204,21 @@ Several models in the original candidate list are now implemented.
 The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
-1. Close the remaining robust-adjustment gap for `pwcompare()`. It supports
-   factor main effects, joint cells with `a:b`, simple effects via `at`/`over`,
-   and Stata-style balanced reference grids in mStats fits. Robust covariance
-   is used where supported; Tukey-family adjustments correctly reject
-   robust/clustered fits.
-2. Automatic `fp` power search and `mfp` model selection, building on
-   `fp_generate()`.
-3. `stepwise` with explicit selection criteria and reproducible retained terms.
-4. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
+1. Automatic univariate `fp` power search, followed by multivariable `mfp`
+   model selection, building on `fp_generate()`.
+2. `stepwise` with explicit selection criteria and reproducible retained terms.
+3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation.
-5. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
-6. Interval-censored survival models: `stintreg` and `stintcox`.
-7. Specialized methods `exlogistic` and `stmc`, only after the exact conditional
+4. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
+5. Interval-censored survival models: `stintreg` and `stintcox`.
+6. Specialized methods `exlogistic` and `stmc`, only after the exact conditional
    and Monte Carlo procedures have independent reference checks.
+
+`pwcompare()` now supports factor main effects, joint cells with `a:b`, simple
+effects via `at`/`over`, balanced reference grids, all core comparison methods,
+and robust covariance where Stata permits it. The remaining [R] pwcompare gaps
+are multiequation/survey fits, `adjustall`, exponentiated contrasts, and posting
+the margins as estimation results.
 
 Other spline bases (B-spline, quadratic/cubic piecewise, restricted cubic) are
 separate follow-up work to `makespline()` and should be checked against
