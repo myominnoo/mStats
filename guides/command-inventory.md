@@ -318,7 +318,7 @@ the meta-analysis command family.
 | `lrtest` | R | `stats::anova()` |
 | `lsens` | mStats | `lsens` |
 | `lv` | later |  |
-| `makespline` | partial | `makespline()` (unscaled linear spline basis only) |
+| `makespline` | partial | `makespline()` (linear, B-spline, piecewise, restricted cubic) |
 | `margins` | mStats | `margins` |
 | `margins postestimation` | later |  |
 | `marginsplot` | mStats | `marginsplot` |

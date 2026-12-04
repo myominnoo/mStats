@@ -1,7 +1,20 @@
-# Generate linear spline basis columns, modelled on Stata's makespline linear.
+# Generate spline basis columns, modelled on Stata's makespline.
 
-makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL) {
+makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
+                       type = c("linear", "bspline", "piecewise", "rcs"),
+                       order = NULL) {
   check_data(data)
+  type <- match.arg(type)
+  if (is.null(order)) order <- if (type == "linear") 1L else 3L
+  if (!is.numeric(order) || length(order) != 1L || is.na(order) ||
+      !is.finite(order) || order != floor(order) || !order %in% 1:3) {
+    stop("'order' must be 1, 2, or 3", call. = FALSE)
+  }
+  if (type %in% c("linear", "rcs") &&
+      order != if (type == "linear") 1L else 3L) {
+    stop("'order' must be 1 for linear or 3 for restricted cubic splines",
+         call. = FALSE)
+  }
   selected <- select_columns(data, ...)
   if (!length(selected)) stop("select at least one variable", call. = FALSE)
   if (is.null(knots)) {
@@ -45,10 +58,27 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL) {
     prefix <- if (is.null(basis)) names(data)[i] else if (length(selected) == 1L) {
       basis
     } else paste(basis, names(data)[i], sep = "_")
-    columns <- lapply(seq_along(current_knots), function(k) {
-      pmax(x - current_knots[k], 0)
-    })
-    new_names <- paste0(prefix, "_1_", seq_along(current_knots))
+    matrix <- switch(type,
+      linear = do.call(cbind, lapply(current_knots, function(k) {
+        pmax(x - k, 0)
+      })),
+      piecewise = {
+        base <- lapply(seq_len(order), function(power) x^power)
+        hinge <- unlist(lapply(current_knots, function(k) {
+          lapply(seq_len(order), function(power) pmax(x - k, 0)^power)
+        }), recursive = FALSE)
+        do.call(cbind, c(base, hinge))
+      },
+      bspline = splines::bs(x, knots = current_knots, degree = order,
+                            Boundary.knots = range(values), intercept = TRUE),
+      rcs = splines::ns(x, knots = current_knots,
+                        Boundary.knots = range(values), intercept = FALSE)
+    )
+    matrix <- as.matrix(matrix)
+    columns <- lapply(seq_len(ncol(matrix)), function(k) matrix[, k])
+    new_names <- if (type == "linear") {
+      paste0(prefix, "_1_", seq_along(columns))
+    } else paste0(prefix, "_", seq_along(columns))
     if (any(new_names %in% names(result))) {
       stop("generated spline column already exists: ",
            paste(new_names[new_names %in% names(result)], collapse = ", "),

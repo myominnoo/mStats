@@ -5,7 +5,8 @@
 Add hinge basis columns for a continuous piecewise-linear relationship.
 }
 \usage{
-makespline(data, ..., knots = NULL, nknots = 3, basis = NULL)
+makespline(data, ..., knots = NULL, nknots = 3, basis = NULL,
+           type = c("linear", "bspline", "piecewise", "rcs"), order = NULL)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -15,17 +16,22 @@ makespline(data, ..., knots = NULL, nknots = 3, basis = NULL)
   knots are placed at equally spaced empirical quantiles.}
   \item{basis}{Optional character prefix for the generated columns. For more
   than one input column, the input name is also added to the prefix.}
+  \item{type}{Spline basis: linear hinge, B-spline, piecewise polynomial, or
+  restricted cubic spline.}
+  \item{order}{Polynomial order 1--3 for B-spline and piecewise bases. Linear
+  and restricted cubic bases use order 1 and 3, respectively.}
 }
 \value{
-The input data frame with one hinge term \code{pmax(x - knot, 0)} per knot
-and selected variable. The \code{spline_knots} attribute records the knots by
-variable.
+The input data frame with generated basis columns. The
+\code{spline_knots} attribute records the knots by variable.
 }
 \details{
-This implements Stata's unscaled linear spline basis. The original columns
-remain unchanged, and new columns are named \code{<variable>_1_<knot>}. Missing
-values propagate to generated columns. B-spline, quadratic/cubic piecewise,
-and restricted cubic-spline bases are not yet implemented.
+The default implements Stata's unscaled linear hinge basis. B-splines use
+\code{splines::bs()}, restricted cubic splines use \code{splines::ns()}, and
+piecewise polynomial columns use truncated-power terms. Knots are shared by
+the selected variables. Missing values propagate to generated columns.
+Additional Stata options for rescaling, local bases, Harrell knot placement,
+and custom names are not implemented.
 }
 \examples{
 d <- data.frame(age = c(20, 30, 40, 50, 60), outcome = 1:5)

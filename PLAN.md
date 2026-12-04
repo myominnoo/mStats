@@ -191,9 +191,9 @@ estimates a single ratio of unweighted totals using delta-method uncertainty.
 each copy a distinct identifier.
 `brier()` scores binary forecasts and reports calibration and resolution
 components, ROC discrimination, and Spiegelhalter's test.
-`makespline()` now generates the unscaled linear hinge basis. B-spline and
-restricted-cubic bases remain open; the rest of the open command inventory is
-to be addressed in bounded tasks with manual benchmarks.
+`makespline()` generates linear hinge, B-spline, quadratic/cubic piecewise,
+and restricted cubic bases. Rescaling, local bases, Harrell knot placement,
+and Stata's naming/replacement options remain open.
 `fp_generate()` handles specified power-term generation, explicit
 scaling/centering, and zero/catzero values. `fp_search()` searches standard
 univariate FP1/FP2 forms for unweighted Gaussian, logistic, Poisson, and
@@ -233,10 +233,9 @@ and robust covariance where Stata permits it. The remaining [R] pwcompare gaps
 are multiequation/survey fits, `adjustall`, exponentiated contrasts, and posting
 the margins as estimation results.
 
-Other spline bases (B-spline, quadratic/cubic piecewise, restricted cubic) are
-separate follow-up work to `makespline()` and should be checked against
-`splines::bs()`/`splines::ns()` and Stata's examples. Do not count the command
-as full parity while those bases remain absent.
+Remaining `makespline()` options should be checked against Stata's manual;
+the implemented B-spline and restricted-cubic columns are checked against
+`splines::bs()` and `splines::ns()`.
 
 ## Future vignette series: Acock, the R way
 

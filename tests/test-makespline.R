@@ -29,4 +29,29 @@ test("makespline rejects invalid variables, knots, and collisions", {
                     "already exists")
 })
 
+test("makespline supports B-spline and restricted cubic bases", {
+  d <- data.frame(x = seq(1, 20), y = 1:20)
+  bs <- makespline(d, x, knots = c(7, 13), type = "bspline", order = 3,
+                   basis = "bs")
+  expected_bs <- splines::bs(d$x, knots = c(7, 13), degree = 3,
+                             Boundary.knots = range(d$x), intercept = TRUE)
+  stopifnot(near(as.matrix(bs[paste0("bs_", 1:6)]), unclass(expected_bs)))
+  rcs <- makespline(d, x, knots = c(7, 13), type = "rcs", basis = "rcs")
+  expected_rcs <- splines::ns(d$x, knots = c(7, 13),
+                              Boundary.knots = range(d$x))
+  stopifnot(near(as.matrix(rcs[paste0("rcs_", 1:3)]), unclass(expected_rcs)))
+})
+
+test("makespline supports quadratic and cubic piecewise polynomials", {
+  d <- data.frame(x = 1:6)
+  quadratic <- makespline(d, x, knots = 3, type = "piecewise", order = 2)
+  stopifnot(identical(names(quadratic)[-1], paste0("x_", 1:4)),
+            near(quadratic$x_1, d$x), near(quadratic$x_2, d$x^2),
+            near(quadratic$x_3, pmax(d$x - 3, 0)),
+            near(quadratic$x_4, pmax(d$x - 3, 0)^2))
+  cubic <- makespline(d, x, knots = 3, type = "piecewise", order = 3)
+  stopifnot(ncol(cubic) == 7,
+            near(cubic$x_6, pmax(d$x - 3, 0)^3))
+})
+
 finish()
