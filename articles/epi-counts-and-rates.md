@@ -190,17 +190,15 @@ counts were overdispersed, it would be above zero:
 
 nb <- nbreg(montana, respdeath ~ arsenic + agegr + period + starting,
             exposure = personyrs, irr = TRUE)
-#> Warning: estimates may not have converged: check for perfect prediction
-#> Warning in sqrt(fit$vcov[p + 1L, p + 1L]): NaNs produced
 nb$stats[c("alpha", "chi2_alpha", "p_alpha")]
 #> $alpha
-#> [1] 7.875171e-07
+#> [1] 8.53925e-08
 #> 
 #> $chi2_alpha
-#> [1] 0
+#> [1] 2.298515e-06
 #> 
 #> $p_alpha
-#> [1] 1
+#> [1] 0.4993952
 ```
 
 The estimated `alpha` is essentially zero, and the likelihood-ratio test

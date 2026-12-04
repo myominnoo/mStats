@@ -283,7 +283,7 @@ doc <- officer::read_docx() |>
 target <- tempfile(fileext = ".docx")
 print(doc, target = target)
 file.info(target)$size
-#> [1] 17643
+#> [1] 17647
 unlink(target)
 ```
 

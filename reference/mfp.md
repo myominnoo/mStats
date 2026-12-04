@@ -8,7 +8,8 @@ a closed-test procedure.
 ``` r
 mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
   select = 0.05, alpha = 0.05, cycles = 5, scale = "auto", level = 95,
-  method = c("regress", "logistic", "probit", "cloglog", "poisson_reg", "nbreg", "glm_reg"),
+  method = c("regress", "logistic", "probit", "cloglog", "poisson_reg",
+             "nbreg", "glm_reg"),
   weight = NULL, zero = FALSE, catzero = FALSE, family = NULL, link = NULL,
   weight_type = c("frequency", "analytic"))
 ```

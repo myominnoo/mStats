@@ -91,6 +91,7 @@ set.seed(42)
 d <- data.frame(x = rnorm(120))
 d$y <- pmax(1, MASS::rnegbin(120, mu = exp(.4 + .3 * d$x), theta = 2))
 fit <- tnbreg(d, y ~ x)
+#> Warning: estimates may not have converged: check for perfect prediction
 fit$stats$alpha
-#> [1] 5.855284
+#> [1] 5.864382
 ```

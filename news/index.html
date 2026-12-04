@@ -47,6 +47,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="mstats-development-version">mStats (development version)<a class="anchor" aria-label="anchor" href="#mstats-development-version"></a></h2>
 <ul><li>
+<code><a href="../reference/tnbreg.html">tnbreg()</a></code>: fixed the score when the truncation point is above zero. Robust and clustered standard errors were wrong in that case (by about 14% in a test). The fit now also converges to the optimum with Newton steps after BFGS, so estimates agree across platforms; this fixes the macOS check failure.</li>
+<li>
 <code><a href="../reference/stintreg.html">stintreg()</a></code>: interval-censored exponential, Weibull, lognormal and loglogistic regression, with robust or clustered errors and PH/AFT output.</li>
 <li>
 <code><a href="../reference/stintcox.html">stintcox()</a></code>: single-record semiparametric interval-censored Cox regression through optional <code>icenReg</code>, with bootstrap standard errors.</li>

@@ -2,6 +2,12 @@
 
 ## mStats (development version)
 
+- [`tnbreg()`](https://myominnoo.github.io/mStats/reference/tnbreg.md):
+  fixed the score when the truncation point is above zero. Robust and
+  clustered standard errors were wrong in that case (by about 14% in a
+  test). The fit now also converges to the optimum with Newton steps
+  after BFGS, so estimates agree across platforms; this fixes the macOS
+  check failure.
 - [`stintreg()`](https://myominnoo.github.io/mStats/reference/stintreg.md):
   interval-censored exponential, Weibull, lognormal and loglogistic
   regression, with robust or clustered errors and PH/AFT output.

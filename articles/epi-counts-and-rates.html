@@ -255,17 +255,15 @@ zero:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/regress.html">nbreg</a></span><span class="op">(</span><span class="va">montana</span>, <span class="va">respdeath</span> <span class="op">~</span> <span class="va">arsenic</span> <span class="op">+</span> <span class="va">agegr</span> <span class="op">+</span> <span class="va">period</span> <span class="op">+</span> <span class="va">starting</span>,</span>
 <span>            exposure <span class="op">=</span> <span class="va">personyrs</span>, irr <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: estimates may not have converged: check for perfect prediction</span></span>
-<span><span class="co">#&gt; Warning in sqrt(fit$vcov[p + 1L, p + 1L]): NaNs produced</span></span>
 <span><span class="va">nb</span><span class="op">$</span><span class="va">stats</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"alpha"</span>, <span class="st">"chi2_alpha"</span>, <span class="st">"p_alpha"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $alpha</span></span>
-<span><span class="co">#&gt; [1] 7.875171e-07</span></span>
+<span><span class="co">#&gt; [1] 8.53925e-08</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $chi2_alpha</span></span>
-<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; [1] 2.298515e-06</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $p_alpha</span></span>
-<span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.4993952</span></span></code></pre></div>
 <p>The estimated <code>alpha</code> is essentially zero, and the
 likelihood-ratio test of <code>alpha = 0</code> is not significant. The
 negative binomial model reduces to the Poisson model, with the same rate
