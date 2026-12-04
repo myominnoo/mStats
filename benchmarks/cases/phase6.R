@@ -112,6 +112,27 @@ block("stcox-1", "stcox", "[ST] stcox, examples 1-3", {
         st_term(x, "age"))
 })
 
+block("stcurve-strata-1", "stcurve", "survival::survfit stratified Cox reference", {
+  d <- transform(survival::lung, dead = status - 1)
+  s <- stset(d, time, failure = dead)
+  fit <- stcox(s, age, strata = sex)
+  curve <- stcurve(fit, at = list(age = 65), times = c(100, 300, 500))
+  reference_fit <- survival::coxph(
+    survival::Surv(time, dead) ~ age + survival::strata(sex), d,
+    ties = "breslow")
+  reference <- unlist(lapply(1:2, function(stratum) {
+    summary(survival::survfit(
+      reference_fit,
+      newdata = data.frame(age = 65, sex = stratum)),
+      times = c(100, 300, 500), extend = TRUE)$surv
+  }))
+  against("stratified survival curves", reference, curve$estimate)
+  same_as("stratum labels",
+          rep(c("Stratum 1 - Profile 1", "Stratum 2 - Profile 1"),
+              each = 3),
+          curve$profile, kind = "package")
+})
+
 block("streg-1", "streg", "[ST] streg, examples 1-4", {
   d <- stset(stata_data("kva"), failtime)
   x <- streg(d, load, bearings)

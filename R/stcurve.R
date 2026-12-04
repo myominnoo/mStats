@@ -54,6 +54,16 @@ stcurve_profiles <- function(fit, at) {
   if (anyNA(profile)) stop("covariate profiles contain missing values",
                            call. = FALSE)
   profile$.profile <- paste0("Profile ", seq_len(nrow(profile)))
+  if (!is.null(fit$model$extra$strata)) {
+    labels <- levels(factor(fit$model$extra$strata))
+    original_profiles <- profile$.profile
+    profile <- profile[rep(seq_len(nrow(profile)), times = length(labels)), ,
+                       drop = FALSE]
+    profile$.stratum <- rep(seq_along(labels), each = length(original_profiles))
+    profile$.profile <- paste0("Stratum ",
+                               rep(labels, each = length(original_profiles)),
+                               " - ", rep(original_profiles, times = length(labels)))
+  }
   rownames(profile) <- NULL
   profile
 }
@@ -97,8 +107,14 @@ streg_curve <- function(fit, profile, times, type) {
   data.frame(time = times, estimate = estimate)
 }
 
-stcox_baseline <- function(fit) {
+stcox_baseline <- function(fit, stratum = NULL) {
   frame <- fit$cox_frame
+  if (!is.null(stratum)) {
+    keep <- frame$s == stratum
+    frame <- lapply(frame, function(x) {
+      if (is.matrix(x)) x[keep, , drop = FALSE] else x[keep]
+    })
+  }
   times <- sort(unique(frame$t[frame$d == 1]))
   lp <- drop(frame$x %*% fit$coefficients)
   risk_weight <- exp(pmin(lp, 700))
@@ -135,9 +151,6 @@ stcurve <- function(fit, type = c("survival", "failure", "cumhaz", "hazard"),
     stop("'fit' must be an stcox() or streg() result", call. = FALSE)
   }
   type <- match.arg(type)
-  if (!is.null(fit$model$extra$strata)) {
-    stop("stratified curves are not supported", call. = FALSE)
-  }
   if (fit$command == "stcox" && type == "hazard") {
     stop("smoothed Cox hazard curves are not supported", call. = FALSE)
   }
@@ -160,7 +173,8 @@ stcurve <- function(fit, type = c("survival", "failure", "cumhaz", "hazard"),
     if (fit$command == "stcox") {
       x <- design_matrix(fit, one)
       lp <- sum(drop(x) * fit$coefficients)
-      baseline <- stcox_baseline(fit)
+      stratum <- if (".stratum" %in% names(one)) one$.stratum else NULL
+      baseline <- stcox_baseline(fit, stratum)
       at_time <- findInterval(times, baseline$time)
       base_hazard <- ifelse(at_time == 0, 0,
                             baseline$hazard[pmax(at_time, 1L)])

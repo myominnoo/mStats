@@ -159,8 +159,22 @@ test("stcurve agrees with model-based survival predictions", {
   dev.off()
   ok(length(unique(two$profile)) == 2,
      all(two$estimate >= 0 & two$estimate <= 1))
-  expect_error_like(stcurve(stcox(s, age, strata = sex), times = times),
-                    "stratified")
+  stratified <- stcox(s, age, strata = sex)
+  png(tempfile())
+  stratified_curve <- stcurve(stratified, at = list(age = 65), times = times)
+  dev.off()
+  stratified_reference <- survival::coxph(
+    survival::Surv(time, dead) ~ age + survival::strata(sex), lung,
+    ties = "breslow")
+  for (stratum in 1:2) {
+    reference <- summary(survival::survfit(
+      stratified_reference, newdata = data.frame(age = 65, sex = stratum)),
+      times = times, extend = TRUE)$surv
+    actual <- stratified_curve$estimate[
+      stratified_curve$profile == paste("Stratum", stratum, "- Profile 1")]
+    ok(near(actual, reference))
+  }
+  ok(nrow(stratified_curve) == 2L * length(times))
 })
 
 test("no failures, one group and empty data do not crash", {

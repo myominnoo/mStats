@@ -224,8 +224,9 @@ tested and benchmarked task:
    unadjusted survival-related functions, uncertainty bounds, risk/event counts,
    and `by` groups; `stvary()` reports within-subject constancy and missingness;
    `stcurve()` draws survival, failure, and cumulative-hazard curves after
-   `stcox()` and `streg()`. Remaining work is Cox hazard smoothing, stratified
-   curves, and Cox-adjusted generated functions.
+   `stcox()` and `streg()`, including separate baselines for stratified Cox
+   models. Remaining work is Cox hazard smoothing and Cox-adjusted generated
+   functions.
 5. Interval-censored survival models: `stintreg` and `stintcox`.
    **Partly implemented:** `stintreg()` fits exponential, Weibull, lognormal,
    and loglogistic models, supports PH/AFT reporting for exponential and

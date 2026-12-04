@@ -16,7 +16,8 @@ stcurve(fit, type = c("survival", "failure", "cumhaz", "hazard"),
   failure times are used.}
   \item{...}{Plot settings passed to \code{graphics::plot()}.}
 }
-\details{Cox hazard smoothing and stratified curves are not supported.}
+\details{Cox hazard smoothing is not supported. For stratified Cox fits,
+curves are returned for each stratum and requested covariate profile.}
 \value{The plotted values are returned invisibly as a data frame with profile,
 time, and estimate columns.}
 \examples{
