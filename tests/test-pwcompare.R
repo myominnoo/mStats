@@ -33,12 +33,17 @@ test("pwcompare supports adjustments, views, and control selection", {
             !identical(dunnett$mean1, dunnett_ref$mean1))
 })
 
-test("pwcompare rejects invalid predictors and interactions", {
+test("pwcompare supports simple effects and validates predictors", {
   fit <- regress(mtcars, mpg ~ wt + factor(cyl))
   interaction <- regress(mtcars, mpg ~ factor(cyl) * factor(am))
   expect_error_like(pwcompare(fit, wt), "factor predictor")
-  expect_error_like(pwcompare(interaction, cyl), "interaction terms")
   expect_error_like(pwcompare(fit), "at least one factor")
+  simple <- pwcompare(interaction, cyl, at = list(am = c(0, 1)))
+  stratified <- pwcompare(interaction, cyl, over = "am")
+  stopifnot(nrow(report_table(simple)) == 6L,
+            length(unique(simple$table$term)) == 2L,
+            nrow(report_table(stratified)) == 6L,
+            length(unique(stratified$table$term)) == 2L)
   robust <- regress(mtcars, mpg ~ factor(cyl), vce = "robust")
   expect_error_like(pwcompare(robust, cyl, mcompare = "tukey"),
                     "robust or clustered")

@@ -22,8 +22,8 @@
   confidence limits can differ slightly from Stata because of multivariate-t
   integration.
 - `pwcompare()`: compare factor-level margins after a fitted model, with
-  multiple-comparison adjustments and compact-letter groups. The initial
-  version supports main effects without interactions.
+  multiple-comparison adjustments, compact-letter groups, and `at`/`over`
+  simple effects. Joint comparisons of interaction cells remain open.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools

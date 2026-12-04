@@ -575,7 +575,7 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
              list(table = table, level = level, df = fit$df,
                   derivative = length(dydx) > 0L, atmeans = atmeans,
                   over = over, estimates = value, gradients = g,
-                  margins_vcov = v),
+                  margins_vcov = v, keys = keys),
              list(list(title = "", table = table)))
 }
 

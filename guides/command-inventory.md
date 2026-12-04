@@ -375,7 +375,7 @@ the meta-analysis command family.
 | `proportion` | mStats | `proportion()` (category estimates; no survey weights/standardization) |
 | `proportion postestimation` | later |  |
 | `prtest` | mStats | `prtest, prtesti` |
-| `pwcompare` | partial | `pwcompare()` (factor main effects from mStats fits; interactions and robust-adjusted Tukey-family methods remain open) |
+| `pwcompare` | partial | `pwcompare()` (factor main effects and `at`/`over` simple effects; joint interaction-cell comparisons and robust-adjusted Tukey-family methods remain open) |
 | `pwcompare postestimation` | later |  |
 | `pwmean` | partial | `pwmean()` (raw means; adjustments include Tukey, Scheffe, SNK, Duncan, and Dunnett; reporting views remain open) |
 | `pwmean postestimation` | later |  |

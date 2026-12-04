@@ -1,7 +1,8 @@
 # Pairwise comparisons of factor-level margins after an mStats model.
 
 pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
-                      control = NULL, display = "cieffects", sort = FALSE) {
+                      control = NULL, display = "cieffects", sort = FALSE,
+                      at = NULL, over = NULL) {
   check_fit(fit)
   z_value(level)
   methods <- c("noadjust", "bonferroni", "sidak", "tukey", "scheffe",
@@ -55,9 +56,8 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
       stop("'", name, "' must be a factor predictor; use factor() in the model",
            call. = FALSE)
     }
-    interactions <- labels[attr(m$terms, "order") > 1L]
-    if (any(grepl(name, interactions, fixed = TRUE))) {
-      stop("interaction terms are not supported by pwcompare yet; use margins()",
+    if (name %in% base::names(at) || identical(over, name)) {
+      stop("the comparison factor cannot also be fixed with 'at' or 'over'",
            call. = FALSE)
     }
   }
@@ -84,104 +84,116 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
 
   one_term <- function(name) {
     margin <- do.call(margins, c(list(fit), list(as.name(name)),
-                                list(level = level)))
-    k <- length(margin$estimates)
-    if (k < 2L) stop("each factor needs at least two observed levels",
-                     call. = FALSE)
-    values <- unname(margin$estimates)
-    level_values <- sub(paste0("^", name, "="), "", margin$table$term)
-    shown <- value_label(name, level_values)
-    if (mcompare == "dunnett") {
-      control_index <- if (is.null(control)) 1L else {
-        which(shown == as.character(control) |
-                level_values == as.character(control))
-      }
-      if (length(control_index) != 1L) {
-        stop("'control' must match exactly one displayed margin", call. = FALSE)
-      }
-      first <- rep(control_index, k - 1L)
-      second <- setdiff(seq_len(k), control_index)
-    } else {
-      pairs <- utils::combn(seq_len(k), 2L)
-      first <- pairs[1, ]
-      second <- pairs[2, ]
-    }
-    # Pair rows are differences in the same level order as Stata: second - first.
-    contrast <- matrix(0, nrow = length(first), ncol = k)
-    contrast[cbind(seq_along(first), first)] <- -1
-    contrast[cbind(seq_along(second), second)] <- 1
-    estimate <- drop(contrast %*% values)
-    gradient <- contrast %*% margin$gradients
-    vc <- gradient %*% fit$vcov %*% t(gradient)
-    se <- sqrt(pmax(diag(vc), 0))
-    statistic <- estimate / se
-    df <- fit$df
-    raw_p <- 2 * stats::pt(-abs(statistic), df = df)
-    comparisons <- length(estimate)
-    alpha <- 1 - level / 100
-    span <- abs(rank(values, ties.method = "first")[second] -
-                  rank(values, ties.method = "first")[first]) + 1L
-    p <- switch(mcompare,
-      noadjust = raw_p,
-      bonferroni = pmin(1, raw_p * comparisons),
-      sidak = 1 - (1 - raw_p)^comparisons,
-      tukey = stats::ptukey(abs(statistic) * sqrt(2), nmeans = k, df = df,
-                            lower.tail = FALSE),
-      scheffe = stats::pf(statistic^2 / (k - 1), k - 1, df,
-                          lower.tail = FALSE),
-      snk = stats::ptukey(abs(statistic) * sqrt(2), nmeans = span, df = df,
-                          lower.tail = FALSE),
-      duncan = 1 - (1 - stats::ptukey(abs(statistic) * sqrt(2),
-                                      nmeans = span, df = df,
-                                      lower.tail = FALSE))^(1 / (span - 1)),
-      dunnett = dunnett_p_cov(statistic, vc, df)
-    )
-    critical <- switch(mcompare,
-      noadjust = stats::qt(1 - alpha / 2, df),
-      bonferroni = stats::qt(1 - alpha / (2 * comparisons), df),
-      sidak = stats::qt((1 + (1 - alpha)^(1 / comparisons)) / 2, df),
-      tukey = stats::qtukey(1 - alpha, nmeans = k, df = df) / sqrt(2),
-      scheffe = sqrt((k - 1) * stats::qf(1 - alpha, k - 1, df)),
-      snk = stats::qtukey(1 - alpha, nmeans = span, df = df) / sqrt(2),
-      duncan = stats::qtukey(1 - (1 - alpha)^(span - 1),
-                              nmeans = span, df = df) / sqrt(2),
-      dunnett = dunnett_critical_cov(vc, df, alpha)
-    )
-    tab <- data.frame(
-      term = name,
-      contrast = paste(shown[second], "vs", shown[first]),
-      mean1 = values[first], mean2 = values[second], estimate = estimate,
-      se = se, df = df, statistic = statistic, p = p,
-      lower = estimate - critical * se, upper = estimate + critical * se,
-      mcompare = mcompare, stringsAsFactors = FALSE
-    )
-    means <- data.frame(term = name, level = shown, estimate = values,
-                        se = sqrt(pmax(diag(margin$margins_vcov), 0)),
-                        lower = margin$table$lower,
-                        upper = margin$table$upper,
-                        stringsAsFactors = FALSE)
-    if (display == "groups") {
-      means$groups <- compact_letters(k, first, second, p, alpha, values)
-    }
-    if (isTRUE(sort)) {
-      if (display %in% c("cimargins", "groups")) {
-        means <- means[order(means$estimate), , drop = FALSE]
+                                list(at = at, over = over, level = level)))
+    groups <- split(seq_along(margin$estimates), margin$keys)
+    lapply(names(groups), function(key) {
+      index <- groups[[key]]
+      k <- length(index)
+      if (k < 2L) stop("each comparison set needs at least two margins",
+                       call. = FALSE)
+      values <- unname(margin$estimates[index])
+      rows <- margin$table[index, , drop = FALSE]
+      level_values <- vapply(rows$term, function(label) {
+        pieces <- strsplit(label, ", ", fixed = TRUE)[[1]]
+        selected <- pieces[startsWith(pieces, paste0(name, "="))]
+        sub(paste0("^", name, "="), "", selected[1])
+      }, "")
+      shown <- value_label(name, level_values)
+      if (mcompare == "dunnett") {
+        control_index <- if (is.null(control)) 1L else {
+          which(shown == as.character(control) |
+                  level_values == as.character(control))
+        }
+        if (length(control_index) != 1L) {
+          stop("'control' must match exactly one displayed margin", call. = FALSE)
+        }
+        first <- rep(control_index, k - 1L)
+        second <- setdiff(seq_len(k), control_index)
       } else {
-        tab <- tab[order(tab$estimate), , drop = FALSE]
+        pairs <- utils::combn(seq_len(k), 2L)
+        first <- pairs[1, ]
+        second <- pairs[2, ]
       }
-    }
-    list(table = tab, means = means,
-         stats = data.frame(term = name, levels = k,
-                            comparisons = comparisons, df = df))
+      # Pair rows are differences in the same level order as Stata: second - first.
+      contrast <- matrix(0, nrow = length(first), ncol = k)
+      contrast[cbind(seq_along(first), first)] <- -1
+      contrast[cbind(seq_along(second), second)] <- 1
+      estimate <- drop(contrast %*% values)
+      margin_gradient <- margin$gradients[index, , drop = FALSE]
+      gradient <- contrast %*% margin_gradient
+      vc <- gradient %*% fit$vcov %*% t(gradient)
+      se <- sqrt(pmax(diag(vc), 0))
+      statistic <- estimate / se
+      df <- fit$df
+      raw_p <- 2 * stats::pt(-abs(statistic), df = df)
+      comparisons <- length(estimate)
+      alpha <- 1 - level / 100
+      order_means <- rank(values, ties.method = "first")
+      span <- abs(order_means[second] - order_means[first]) + 1L
+      p <- switch(mcompare,
+        noadjust = raw_p,
+        bonferroni = pmin(1, raw_p * comparisons),
+        sidak = 1 - (1 - raw_p)^comparisons,
+        tukey = stats::ptukey(abs(statistic) * sqrt(2), nmeans = k, df = df,
+                              lower.tail = FALSE),
+        scheffe = stats::pf(statistic^2 / (k - 1), k - 1, df,
+                            lower.tail = FALSE),
+        snk = stats::ptukey(abs(statistic) * sqrt(2), nmeans = span, df = df,
+                            lower.tail = FALSE),
+        duncan = 1 - (1 - stats::ptukey(abs(statistic) * sqrt(2),
+                                        nmeans = span, df = df,
+                                        lower.tail = FALSE))^(1 / (span - 1)),
+        dunnett = dunnett_p_cov(statistic, vc, df)
+      )
+      critical <- switch(mcompare,
+        noadjust = stats::qt(1 - alpha / 2, df),
+        bonferroni = stats::qt(1 - alpha / (2 * comparisons), df),
+        sidak = stats::qt((1 + (1 - alpha)^(1 / comparisons)) / 2, df),
+        tukey = stats::qtukey(1 - alpha, nmeans = k, df = df) / sqrt(2),
+        scheffe = sqrt((k - 1) * stats::qf(1 - alpha, k - 1, df)),
+        snk = stats::qtukey(1 - alpha, nmeans = span, df = df) / sqrt(2),
+        duncan = stats::qtukey(1 - (1 - alpha)^(span - 1),
+                                nmeans = span, df = df) / sqrt(2),
+        dunnett = dunnett_critical_cov(vc, df, alpha)
+      )
+      context <- strsplit(key, "\r", fixed = TRUE)[[1]][-1]
+      context <- context[nzchar(context)]
+      heading <- paste(c(name, context), collapse = ", ")
+      tab <- data.frame(
+        term = heading,
+        contrast = paste(shown[second], "vs", shown[first]),
+        mean1 = values[first], mean2 = values[second], estimate = estimate,
+        se = se, df = df, statistic = statistic, p = p,
+        lower = estimate - critical * se, upper = estimate + critical * se,
+        mcompare = mcompare, stringsAsFactors = FALSE
+      )
+      means <- data.frame(term = heading, level = shown, estimate = values,
+                          se = sqrt(pmax(diag(margin$margins_vcov)[index], 0)),
+                          lower = rows$lower, upper = rows$upper,
+                          stringsAsFactors = FALSE)
+      if (display == "groups") {
+        means$groups <- compact_letters(k, first, second, p, alpha, values)
+      }
+      if (isTRUE(sort)) {
+        if (display %in% c("cimargins", "groups")) {
+          means <- means[order(means$estimate), , drop = FALSE]
+        } else {
+          tab <- tab[order(tab$estimate), , drop = FALSE]
+        }
+      }
+      list(table = tab, means = means,
+           stats = data.frame(term = heading, levels = k,
+                              comparisons = comparisons, df = df))
+    })
   }
-  result <- lapply(variables, one_term)
+  result <- unlist(lapply(variables, one_term), recursive = FALSE)
   table <- do.call(rbind, lapply(result, `[[`, "table"))
   means <- do.call(rbind, lapply(result, `[[`, "means"))
   stats <- do.call(rbind, lapply(result, `[[`, "stats"))
   new_report("mstats_pwcompare",
              list(table = table, means = means, stats = stats,
                   mcompare = mcompare, level = level, display = display,
-                  sort = sort),
+                  sort = sort, at = at, over = over),
              lapply(result, function(x) list(title = x$stats$term,
                                              table = x$table,
                                              means = x$means)))
