@@ -80,7 +80,7 @@ mean_function <- function(fit, outcome) {
   inverse <- switch(fit$command,
     regress = identity,
     logit = , logistic = stats::plogis,
-    poisson_reg = , tpoisson = , nbreg = exp,
+    poisson_reg = , tpoisson = , tnbreg = , nbreg = exp,
     glm_reg = fit$family$linkinv,
     stop("not available after ", fit$command, call. = FALSE))
   function(x, b, offset, trials) {
@@ -96,7 +96,8 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
   categorical <- fit$command %in% c("ologit", "oprobit", "mlogit")
   default <- switch(fit$command, regress = "xb", logit = "pr",
                     logistic = "pr", ologit = "pr", oprobit = "pr", mlogit = "pr",
-                    poisson_reg = "n", tpoisson = "n", nbreg = "n", glm_reg = "mu",
+                    poisson_reg = "n", tpoisson = "n", tnbreg = "n",
+                    nbreg = "n", glm_reg = "mu",
                     clogit_reg = "xb", stcox = "hr", streg = "time")
   if (is.null(type)) type <- default
   allowed <- switch(fit$command,
@@ -109,6 +110,7 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
     mlogit = "pr",
     poisson_reg = c("n", "ir", "xb", "stdp", "pearson", "deviance"),
     tpoisson = c("n", "ir", "xb", "stdp"),
+    tnbreg = c("n", "ir", "xb", "stdp"),
     nbreg = c("n", "ir", "xb", "stdp"),
     glm_reg = c("mu", "xb", "stdp", "pearson", "deviance"),
     clogit_reg = c("xb", "stdp"),
@@ -362,7 +364,7 @@ slope_function <- function(fit, outcome) {
   density <- switch(fit$command,
     regress = function(eta) rep(1, length(eta)),
     logit = , logistic = stats::dlogis,
-    poisson_reg = , tpoisson = , nbreg = exp,
+    poisson_reg = , tpoisson = , tnbreg = , nbreg = exp,
     glm_reg = fit$family$mu_eta)
   function(x, dx, b, offset, trials) {
     main <- seq_len(ncol(x))

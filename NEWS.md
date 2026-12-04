@@ -37,6 +37,10 @@
 - `tpoisson()`: fit left-truncated Poisson models with scalar or row-specific
   lower limits, offsets/exposure, frequency weights, and robust or clustered
   standard errors. Right truncation is not implemented.
+- `tnbreg()`: fit mean-dispersion negative-binomial models with scalar or
+  row-specific lower limits, offsets/exposure, frequency weights, and robust
+  or clustered standard errors. Constant dispersion and right truncation are
+  not implemented.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools

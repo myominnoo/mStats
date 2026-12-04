@@ -296,8 +296,10 @@ without its speed section; run the full form before committing results.
    performs forward, backward, and bidirectional term selection with explicit
    criteria for linear, logistic, Poisson, and negative-binomial models.
    `tpoisson()` fits left-truncated Poisson models with fixed or row-specific
-   lower limits. The benchmark suite now has 1,975 checks: 1,947 matches, 28 documented differences, and
-   no unexplained differences. Nine `next` commands and six partially
+   lower limits. `tnbreg()` fits the mean-dispersion truncated negative-binomial
+   model with fixed or row-specific lower limits. The benchmark suite now has
+   1,991 checks: 1,963 matches, 28 documented differences, and no unexplained
+   differences. Eight `next` commands and six partially
    supported commands remain; their order
    is in `PLAN.md`.
 5. **Versioning rule**: bump only the patch number from here (4.3.1, 4.3.2 ...).

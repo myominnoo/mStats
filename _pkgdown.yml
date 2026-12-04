@@ -113,6 +113,7 @@ reference:
       - regress
       - stepwise
       - tpoisson
+      - tnbreg
       - pwmean
       - pwcompare
       - probit

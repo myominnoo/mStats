@@ -392,6 +392,13 @@ tpoisson_fit <- journey("tpoisson", tpoisson(tpoisson_data, y ~ x))
 tpoisson_n <- predict(tpoisson_fit, type = "n")
 stopifnot(length(tpoisson_n) == nrow(tpoisson_data), all(tpoisson_n > 0),
           tpoisson_fit$command == "tpoisson")
+set.seed(781)
+tnbreg_data <- data.frame(x = rnorm(160))
+tnbreg_data$y <- pmax(1, stats::rnbinom(160, size = 1.5,
+                                        mu = exp(.3 + .35 * tnbreg_data$x)))
+tnbreg_fit <- journey("tnbreg", tnbreg(tnbreg_data, y ~ x))
+stopifnot(tnbreg_fit$command == "tnbreg", tnbreg_fit$stats$alpha > 0,
+          length(predict(tnbreg_fit, type = "n")) == nrow(tnbreg_data))
 
 # pairwise group means -------------------------------------------------------
 pw_data <- data.frame(y = c(1, 2, 2, 4, 5, 7),

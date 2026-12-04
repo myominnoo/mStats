@@ -11,16 +11,16 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1758 | 1730 | 28 | 0 |
+| Stata manual | 1771 | 1743 | 28 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 59 | 59 | 0 | 0 |
+| R package or base R | 62 | 62 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1818 | 1792 | 26 | 0 |
+| Development cases | 1834 | 1808 | 26 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -114,6 +114,7 @@ examples not used to build them.
 | `tabodds` | Stata manual | 61 | 61 | 0 | 0 |
 | `tabstat` | Stata manual | 8 | 8 | 0 | 0 |
 | `test_parm` | Stata manual | 14 | 14 | 0 | 0 |
+| `tnbreg` | Stata manual; R package or base R | 16 | 16 | 0 | 0 |
 | `total` | R package or base R | 3 | 3 | 0 | 0 |
 | `tpoisson` | Stata manual; R package or base R | 16 | 16 | 0 | 0 |
 | `ttest`, `ttesti` | Stata manual | 62 | 62 | 0 | 0 |
@@ -215,52 +216,52 @@ which usually computes less than the mStats command.
 | command | rows | seconds | reference |
 |---|---|---|---|
 | describe | 1000 | 0.000 |  |
-| codebook | 1000 | 0.030 |  |
+| codebook | 1000 | 0.010 |  |
 | summ, detail | 1000 | 0.000 | 0.000 |
-| tab | 1000 | 0.010 | 0.000 |
-| tabstat | 1000 | 0.020 |  |
-| collapse_data | 1000 | 0.000 | 0.000 |
+| tab | 1000 | 0.000 | 0.000 |
+| tabstat | 1000 | 0.000 |  |
+| collapse_data | 1000 | 0.020 | 0.000 |
 | merge_data | 1000 | 0.000 | 0.000 |
 | cc | 1000 | 0.000 | 0.000 |
 | ttest | 1000 | 0.000 | 0.000 |
-| ranksum | 1000 | 0.000 | 0.010 |
+| ranksum | 1000 | 0.020 | 0.000 |
 | anova_model | 1000 | 0.000 | 0.000 |
 | pwcorr | 1000 | 0.000 | 0.000 |
 | regress | 1000 | 0.000 | 0.000 |
-| logit | 1000 | 0.000 | 0.000 |
-| poisson_reg | 1000 | 0.000 | 0.010 |
-| nbreg | 1000 | 0.010 | 0.030 |
-| ologit | 1000 | 0.010 | 0.020 |
+| logit | 1000 | 0.000 | 0.010 |
+| poisson_reg | 1000 | 0.000 | 0.000 |
+| nbreg | 1000 | 0.000 | 0.020 |
+| ologit | 1000 | 0.020 | 0.020 |
 | mlogit | 1000 | 0.000 | 0.000 |
-| clogit_reg | 1000 | 0.010 |  |
-| margins, dydx | 1000 | 0.000 |  |
-| stcox | 1000 | 0.010 | 0.000 |
-| streg | 1000 | 0.010 | 0.000 |
+| clogit_reg | 1000 | 0.020 |  |
+| margins, dydx | 1000 | 0.020 |  |
+| stcox | 1000 | 0.000 | 0.000 |
+| streg | 1000 | 0.020 | 0.000 |
 | sts_test | 1000 | 0.000 | 0.000 |
 | sts_list | 1000 | 0.000 | 0.000 |
 | describe | 100000 | 0.000 |  |
-| codebook | 100000 | 0.130 |  |
-| summ, detail | 100000 | 0.050 | 0.000 |
-| tab | 100000 | 0.020 | 0.020 |
-| tabstat | 100000 | 0.010 |  |
-| collapse_data | 100000 | 0.030 | 0.020 |
-| merge_data | 100000 | 0.050 | 0.170 |
-| cc | 100000 | 0.160 | 0.000 |
+| codebook | 100000 | 0.140 |  |
+| summ, detail | 100000 | 0.030 | 0.000 |
+| tab | 100000 | 0.000 | 0.020 |
+| tabstat | 100000 | 0.030 |  |
+| collapse_data | 100000 | 0.020 | 0.020 |
+| merge_data | 100000 | 0.040 | 0.150 |
+| cc | 100000 | 0.150 | 0.000 |
 | ttest | 100000 | 0.000 | 0.000 |
-| ranksum | 100000 | 0.030 | 0.140 |
+| ranksum | 100000 | 0.000 | 0.140 |
 | anova_model | 100000 | 0.100 | 0.020 |
-| pwcorr | 100000 | 0.010 | 0.000 |
-| regress | 100000 | 0.040 | 0.020 |
-| logit | 100000 | 0.090 | 0.110 |
-| poisson_reg | 100000 | 0.120 | 0.130 |
-| nbreg | 100000 | 0.750 | 1.650 |
-| ologit | 100000 | 1.110 | 1.290 |
-| mlogit | 100000 | 0.240 | 0.680 |
+| pwcorr | 100000 | 0.020 | 0.000 |
+| regress | 100000 | 0.030 | 0.030 |
+| logit | 100000 | 0.090 | 0.130 |
+| poisson_reg | 100000 | 0.120 | 0.120 |
+| nbreg | 100000 | 0.750 | 1.640 |
+| ologit | 100000 | 1.120 | 1.280 |
+| mlogit | 100000 | 0.250 | 0.690 |
 | clogit_reg | 100000 | 0.580 |  |
-| margins, dydx | 100000 | 0.050 |  |
+| margins, dydx | 100000 | 0.060 |  |
 | stcox | 100000 | 0.310 | 0.190 |
-| streg | 100000 | 0.440 | 0.360 |
-| sts_test | 100000 | 0.030 | 0.140 |
+| streg | 100000 | 0.430 | 0.370 |
+| sts_test | 100000 | 0.020 | 0.120 |
 | sts_list | 100000 | 0.030 | 0.140 |
 
 ## Cases and their sources
@@ -334,6 +335,7 @@ which usually computes less than the mStats command.
 | pwcompare-1 | pwcompare | [R] pwcompare, one-way regression |
 | stepwise-forward-1 | stepwise | base R linear-model reference |
 | tpoisson-runshoes-1 | tpoisson | [R] tpoisson, example 1 |
+| tnbreg-medpar-1 | tnbreg | [R] tnbreg, example 1 |
 | duplicates-1 | duplicates | [D] duplicates, example 1 |
 | collapse-1 | collapse_data | [D] collapse, examples |
 | egen-1 | egen | [D] egen, examples |
