@@ -71,6 +71,21 @@ test("meta_summarize pools effects and reports heterogeneity", {
      report_stats(reml)$model == "random")
 })
 
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  test("meta plots return customizable data-backed ggplot objects", {
+    d <- data.frame(study = c("A", "B", "C"), yi = c(0.2, 0.4, -0.1),
+                    sei = c(0.1, 0.2, 0.15))
+    x <- meta_summarize(meta_set(d, yi, sei, study), model = "random",
+                        method = "DL")
+    forest <- meta_forestplot(x)
+    funnel <- meta_funnelplot(x, contours = TRUE)
+    ok(inherits(forest, "ggplot"), nrow(forest$data) == 4L,
+       sum(forest$data$pooled) == 1L,
+       inherits(funnel, "ggplot"), nrow(funnel$data) == 3L,
+       length(funnel$layers) == 3L)
+  })
+}
+
 test("meta-analysis validates effect inputs", {
   d <- data.frame(yi = 1, sei = 0)
   expect_error_like(meta_set(d, yi, sei), "greater than zero")

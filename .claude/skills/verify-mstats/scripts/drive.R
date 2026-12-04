@@ -258,5 +258,18 @@ meta_pool <- journey("meta-summarize", meta_summarize(meta_rr, "random", "DL"))
 stopifnot(meta_pool$stats$studies == 3L,
           meta_pool$stats$Q >= 0,
           nrow(meta_pool$studies) == 3L)
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  forest <- journey("meta-forestplot", meta_forestplot(meta_pool))
+  funnel <- journey("meta-funnelplot", meta_funnelplot(meta_pool,
+                                                       contours = TRUE))
+  png("meta-forestplot.png")
+  print(forest)
+  invisible(dev.off())
+  png("meta-funnelplot.png")
+  print(funnel)
+  invisible(dev.off())
+  stopifnot(file.size("meta-forestplot.png") > 0,
+            file.size("meta-funnelplot.png") > 0)
+}
 
 cat("\nAll journeys completed\n")

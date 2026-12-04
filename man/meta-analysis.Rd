@@ -2,6 +2,8 @@
 \alias{meta_set}
 \alias{meta_esize}
 \alias{meta_summarize}
+\alias{meta_forestplot}
+\alias{meta_funnelplot}
 \alias{print.mstats_meta_data}
 \alias{print.mstats_meta_summary}
 \title{Prepare effect sizes for meta-analysis}
@@ -20,6 +22,12 @@ meta_esize(data, measure = c("RR", "OR", "RD", "MD", "SMD"),
 
 meta_summarize(x, model = c("random", "common", "fixed"),
   method = c("REML", "DL"), level = NULL, prediction = FALSE)
+
+meta_forestplot(x, model = c("random", "common", "fixed"),
+  method = c("REML", "DL"), level = NULL, prediction = FALSE,
+  exponentiate = FALSE, show_overall = TRUE)
+
+meta_funnelplot(x, contours = FALSE)
 }
 \arguments{
   \item{data}{A data frame with one row per study.}
@@ -36,6 +44,9 @@ meta_summarize(x, model = c("random", "common", "fixed"),
   \item{model}{Pooling model: random effects, common effect, or fixed effects. Common and fixed use inverse-variance weighting.}
   \item{method}{Between-study variance estimator for the random-effects model: restricted maximum likelihood (REML) or DerSimonian-Laird (DL).}
   \item{prediction}{Include a prediction interval when a random-effects model has at least three studies.}
+  \item{exponentiate}{Exponentiate estimates and intervals for log-scale measures in the forest plot.}
+  \item{show_overall}{Add the pooled estimate and confidence interval to the forest plot.}
+  \item{contours}{Add 90\%, 95\%, and 99\% significance contours to the funnel plot.}
 }
 \details{
 Missing study identifiers or incomplete effect estimates are excluded. The
@@ -52,7 +63,13 @@ normal approximation for pooled-effect confidence intervals. The Q statistic
 and I-squared are based on common-effect weights. Prediction intervals use a
 Student t critical value with \eqn{k-2} degrees of freedom and are unavailable
 for fewer than three studies. Results remain on the declared effect scale; for
-RR and OR this is the log scale.
+RR and OR this is the log scale. \code{meta_forestplot()} and
+\code{meta_funnelplot()} return ggplot objects that can be extended with
+additional layers. Their plotted data are available in the returned object's
+\code{data} component. The optional \pkg{ggplot2} package is required only
+when creating plots. Funnel contours are centered on the null effect and
+describe two-sided significance regions; they are not a test for publication
+bias.
 }
 \value{
 An \code{mstats_meta_data} report with a \code{table} containing study,
@@ -61,6 +78,7 @@ effect size (\code{yi}) and standard error (\code{sei}) columns, and a
 \code{meta_summarize()}, an \code{mstats_meta_summary} report with pooled
 estimates in \code{table}, model and heterogeneity statistics in \code{stats},
 and per-study estimates, intervals and relative weights in \code{studies}.
+The plot functions return ggplot objects.
 }
 \examples{
 studies <- data.frame(study = c("A", "B", "C"),

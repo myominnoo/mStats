@@ -1,5 +1,8 @@
 # Study-level data preparation for Stata-style meta-analysis commands.
 
+utils::globalVariables(c("study", "lower", "upper", "weight", "yi", "sei",
+                         "contour", "side"))
+
 meta_column <- function(data, quo, name, required = TRUE) {
   absent <- rlang::quo_is_missing(quo) ||
     identical(rlang::quo_get_expr(quo), NULL)
@@ -301,4 +304,120 @@ print.mstats_meta_summary <- function(x, ...) {
   cat("Test of homogeneity: Q(", s$Q_df, ") = ", format_values(s$Q),
       "; p = ", format_values(s$Q_p), "\n", sep = "")
   invisible(x)
+}
+
+meta_require_ggplot2 <- function() {
+  if (!requireNamespace("ggplot2", quietly = TRUE)) {
+    stop("install the optional 'ggplot2' package to create meta-analysis plots",
+         call. = FALSE)
+  }
+}
+
+meta_forestplot <- function(x, model = c("random", "common", "fixed"),
+                            method = c("REML", "DL"), level = NULL,
+                            prediction = FALSE, exponentiate = FALSE,
+                            show_overall = TRUE) {
+  meta_require_ggplot2()
+  if (inherits(x, "mstats_meta_data")) {
+    summary <- meta_summarize(x, model = match.arg(model),
+                              method = match.arg(method), level = level,
+                              prediction = prediction)
+  } else if (inherits(x, "mstats_meta_summary")) {
+    summary <- x
+  } else {
+    stop("`x` must be created by `meta_set()`, `meta_esize()`, or `meta_summarize()`",
+         call. = FALSE)
+  }
+  if (!is.logical(exponentiate) || length(exponentiate) != 1L ||
+      is.na(exponentiate) || !is.logical(show_overall) ||
+      length(show_overall) != 1L || is.na(show_overall)) {
+    stop("`exponentiate` and `show_overall` must be TRUE or FALSE",
+         call. = FALSE)
+  }
+  d <- summary$studies
+  plot_data <- data.frame(
+    study = d$study, estimate = d$yi, lower = d$lower, upper = d$upper,
+    weight = d$weight, pooled = FALSE, stringsAsFactors = FALSE
+  )
+  if (show_overall) {
+    pooled <- summary$table
+    label <- "Overall"
+    if (label %in% plot_data$study) label <- "Overall (pooled)"
+    plot_data <- rbind(plot_data, data.frame(
+      study = label, estimate = pooled$estimate, lower = pooled$lower,
+      upper = pooled$upper, weight = max(d$weight), pooled = TRUE,
+      stringsAsFactors = FALSE
+    ))
+  }
+  null <- if (isTRUE(exponentiate) && summary$scale == "log") 1 else 0
+  if (isTRUE(exponentiate) && summary$scale == "log") {
+    plot_data[c("estimate", "lower", "upper")] <-
+      lapply(plot_data[c("estimate", "lower", "upper")], exp)
+  }
+  plot_data$study <- factor(plot_data$study, levels = rev(plot_data$study))
+  p <- ggplot2::ggplot(plot_data,
+                       ggplot2::aes(x = estimate, y = study)) +
+    ggplot2::geom_vline(xintercept = null, linetype = "dashed",
+                        colour = "grey45") +
+    ggplot2::geom_segment(ggplot2::aes(x = lower, xend = upper,
+                                      yend = study,
+                                      linewidth = pooled,
+                                      colour = pooled)) +
+    ggplot2::geom_point(ggplot2::aes(shape = pooled, size = weight),
+                        na.rm = TRUE) +
+    ggplot2::scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 18),
+                                guide = "none") +
+    ggplot2::scale_size_continuous(range = c(2, 4), guide = "none") +
+    ggplot2::scale_colour_manual(values = c(`FALSE` = "#203864",
+                                             `TRUE` = "#B54A3A"),
+                                 guide = "none") +
+    ggplot2::scale_linewidth_manual(values = c(`FALSE` = 0.5,
+                                                `TRUE` = 1),
+                                    guide = "none") +
+    ggplot2::labs(x = if (exponentiate && summary$scale == "log") {
+      paste0(summary$effect_label, " (ratio scale)")
+    } else summary$effect_label, y = NULL,
+    title = paste("Meta-analysis forest plot:", summary$model, "effects")) +
+    ggplot2::theme_minimal()
+  p
+}
+
+meta_funnelplot <- function(x, contours = FALSE) {
+  meta_require_ggplot2()
+  if (!inherits(x, c("mstats_meta_data", "mstats_meta_summary"))) {
+    stop("`x` must be created by `meta_set()`, `meta_esize()`, or `meta_summarize()`",
+         call. = FALSE)
+  }
+  if (!is.logical(contours) || length(contours) != 1L || is.na(contours)) {
+    stop("`contours` must be TRUE or FALSE", call. = FALSE)
+  }
+  studies <- if (inherits(x, "mstats_meta_summary")) x$studies else x$table
+  center <- if (inherits(x, "mstats_meta_summary")) x$table$estimate else 0
+  p <- ggplot2::ggplot(studies,
+                       ggplot2::aes(x = yi, y = sei)) +
+    ggplot2::geom_vline(xintercept = center, linetype = "dashed",
+                        colour = "grey45") +
+    ggplot2::geom_point(colour = "#203864", size = 2.5) +
+    ggplot2::scale_y_reverse() +
+    ggplot2::labs(x = x$effect_label, y = "Standard error",
+                  title = "Meta-analysis funnel plot") +
+    ggplot2::theme_minimal()
+  if (contours) {
+    se_range <- range(studies$sei)
+    se_values <- seq(se_range[1], se_range[2], length.out = 100)
+    contour_data <- do.call(rbind, lapply(c(.10, .05, .01), function(alpha) {
+      critical <- stats::qnorm(1 - alpha / 2)
+      data.frame(sei = rep(se_values, 2),
+                 yi = c(center - critical * se_values,
+                        center + critical * se_values),
+                 side = rep(c("lower", "upper"), each = length(se_values)),
+                 contour = factor(alpha))
+    }))
+    p <- p + ggplot2::geom_line(
+      data = contour_data,
+      ggplot2::aes(x = yi, y = sei, group = interaction(contour, side)),
+      inherit.aes = FALSE, colour = "grey65", linetype = "dotted"
+    )
+  }
+  p
 }

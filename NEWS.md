@@ -5,6 +5,8 @@
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools
   effects with inverse-variance common/fixed or REML/DerSimonian-Laird random
   effects and reports heterogeneity and optional prediction intervals.
+  `meta_forestplot()` and `meta_funnelplot()` create customizable ggplot2 plots;
+  ggplot2 remains optional.
 - `report_table()` and `report_stats()` expose the data components of an mStats
   report. Optional broom methods tidy model coefficients and model-level
   statistics for downstream reporting packages.

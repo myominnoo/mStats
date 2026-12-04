@@ -19,7 +19,7 @@ the planned meta-analysis command family.
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
 | [R] Base reference | 46 | 32 | 32 | 144 | 46 |
 | [ST] Survival analysis | 11 | 0 | 14 | 13 | 0 |
-| [META] Meta-analysis | 5 | 0 | 5 | 15 | 0 |
+| [META] Meta-analysis | 7 | 0 | 3 | 15 | 0 |
 
 ## [D] Data management
 
@@ -529,14 +529,14 @@ in [PLAN.md](../PLAN.md).
 | `meta set` | mStats | `meta_set()` |
 | `meta psycorr` | later | `metafor` |
 | `meta update` | next | Explicit settings on `mstats_meta_data` (planned) |
-| `meta forestplot` | next | `meta_forestplot()` (planned) |
+| `meta forestplot` | mStats | `meta_forestplot()` |
 | `meta summarize` | mStats | `meta_summarize()` |
 | `meta galbraithplot` | later |  |
 | `meta labbeplot` | later | `meta` |
 | `meta regress` | next | `meta_regress()` (planned) |
 | `meta regress postestimation` | later |  |
 | `estat bubbleplot` | later |  |
-| `meta funnelplot` | next | `meta_funnelplot()` (planned) |
+| `meta funnelplot` | mStats | `meta_funnelplot()` |
 | `meta bias` | next | `meta_bias()` (planned) |
 | `meta trimfill` | next | `meta_trimfill()` (planned) |
 | `meta meregress` | later | `metafor` |

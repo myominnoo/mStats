@@ -268,9 +268,10 @@ without its speed section; run the full form before committing results.
 6. **Meta-analysis (in progress).** Study-level effect preparation is
    implemented in `meta_set()` and `meta_esize()`. `meta_summarize()` now pools
    inverse-variance common/fixed or random effects (REML and DerSimonian-Laird)
-   and reports heterogeneity, with optional prediction intervals. Next: forest
-   and funnel plots, then subgroup/meta-regression and bias/sensitivity
-   methods. Add the planned vignettes after the command workflows stabilize.
+   and reports heterogeneity, with optional prediction intervals. Forest and
+   funnel plots are now implemented with optional ggplot2. Next:
+   subgroup/meta-regression and bias/sensitivity methods. Add the planned
+   vignettes after the command workflows stabilize.
 
 ## Work in progress (handoff for the next session, written 3 December 2026)
 
