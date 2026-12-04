@@ -13,14 +13,14 @@ See [README.md](README.md) for the pass rules and what they do not show.
 |---|---|---|---|---|
 | Stata manual | 1794 | 1758 | 36 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 71 | 71 | 0 | 0 |
+| R package or base R | 72 | 72 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1866 | 1832 | 34 | 0 |
+| Development cases | 1867 | 1833 | 34 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -71,7 +71,7 @@ examples not used to build them.
 | `logit` | Stata manual | 11 | 11 | 0 | 0 |
 | `lroc` | Stata manual | 1 | 1 | 0 | 0 |
 | `lrtest` | Stata manual | 3 | 3 | 0 | 0 |
-| `makespline` | Stata manual; R package or base R | 7 | 7 | 0 | 0 |
+| `makespline` | Stata manual; R package or base R | 8 | 8 | 0 | 0 |
 | `margins` | Stata manual; R package or base R | 70 | 69 | 1 | 0 |
 | `mcci` | Stata manual | 15 | 15 | 0 | 0 |
 | `merge_data` | Stata manual | 4 | 4 | 0 | 0 |
@@ -282,6 +282,7 @@ Commands checked, but not against Stata output:
 | brier-1 | brier | [R] brier, example 1 |
 | makespline-linear-1 | makespline | [R] makespline, example 4 |
 | makespline-local-1 | makespline | [R] makespline, local option formulas |
+| makespline-harrell-1 | makespline | [R] makespline, Harrell knot percentiles |
 | fp-generate-1 | fp_generate | [R] fp, example 1 |
 | fp-search-1 | fp_search | [R] fp, example 1 |
 | mfp-gaussian-1 | mfp | [R] mfp, closed-test procedure; base R reference |

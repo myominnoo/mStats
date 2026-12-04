@@ -30,6 +30,24 @@ test("makespline creates locally scaled first-order interval bases", {
                     "supported for linear")
 })
 
+test("makespline uses Harrell percentiles for restricted cubic knots", {
+  d <- data.frame(x = seq(1, 101, length.out = 101))
+  percentiles <- list(`3` = c(10, 50, 90), `4` = c(5, 35, 65, 95),
+                      `5` = c(5, 27.5, 50, 72.5, 95),
+                      `6` = c(5, 23, 41, 59, 77, 95),
+                      `7` = c(2.5, 18.33, 34.17, 50, 65.83, 81.67, 97.5))
+  for (count in 3:7) {
+    fit <- makespline(d, x, type = "rcs", nknots = count, harrell = TRUE)
+    expected <- unname(quantile(d$x, percentiles[[as.character(count)]] / 100,
+                                type = 2))
+    stopifnot(near(attr(fit, "spline_knots")$x, expected))
+  }
+  expect_error_like(makespline(d, x, type = "linear", harrell = TRUE),
+                    "only for restricted cubic")
+  expect_error_like(makespline(d, x, type = "rcs", nknots = 2,
+                               harrell = TRUE), "3 to 7 knots")
+})
+
 test("makespline uses Stata percentile knots and supports a basis prefix", {
   d <- data.frame(x = c(1, 2, 3, 4, 5), z = c(2, 4, 6, 8, 10))
   x <- makespline(d, x, nknots = 3, basis = "s")

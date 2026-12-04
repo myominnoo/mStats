@@ -45,6 +45,15 @@ block("makespline-local-1", "makespline",
           as.matrix(x[paste0("x_1_", 1:3)]))
 })
 
+block("makespline-harrell-1", "makespline",
+      "[R] makespline, Harrell knot percentiles", {
+  d <- data.frame(x = seq(1, 101, length.out = 101))
+  spline <- makespline(d, x, type = "rcs", nknots = 3, harrell = TRUE)
+  against("Harrell 3-knot placement",
+          unname(stats::quantile(d$x, c(.10, .50, .90), type = 2)),
+          attr(spline, "spline_knots")$x)
+})
+
 block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
   d <- stata_data("auto")
   d$weight <- d$weight / 1000

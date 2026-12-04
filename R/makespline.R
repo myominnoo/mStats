@@ -2,9 +2,9 @@
 
 makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
                        type = c("linear", "bspline", "piecewise", "rcs"),
-                       order = NULL, local = FALSE) {
+                       order = NULL, local = FALSE, harrell = FALSE) {
   check_data(data)
-  check_flags(list(local = local))
+  check_flags(list(local = local, harrell = harrell))
   type <- match.arg(type)
   if (is.null(order)) order <- if (type == "linear") 1L else 3L
   if (!is.numeric(order) || length(order) != 1L || is.na(order) ||
@@ -20,6 +20,24 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
                  (type == "piecewise" && order == 1L))) {
     stop("'local' is supported for linear or first-order piecewise bases",
          call. = FALSE)
+  }
+  if (harrell && type != "rcs") {
+    stop("'harrell' is supported only for restricted cubic splines",
+         call. = FALSE)
+  }
+  harrell_probs <- list(
+    `3` = c(10, 50, 90),
+    `4` = c(5, 35, 65, 95),
+    `5` = c(5, 27.5, 50, 72.5, 95),
+    `6` = c(5, 23, 41, 59, 77, 95),
+    `7` = c(2.5, 18.33, 34.17, 50, 65.83, 81.67, 97.5)
+  )
+  if (harrell && !is.null(knots)) {
+    stop("give 'nknots' rather than explicit 'knots' with 'harrell'",
+         call. = FALSE)
+  }
+  if (harrell && !as.character(nknots) %in% names(harrell_probs)) {
+    stop("'harrell' requires 3 to 7 knots", call. = FALSE)
   }
   selected <- select_columns(data, ...)
   if (!length(selected)) stop("select at least one variable", call. = FALSE)
@@ -52,9 +70,11 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
            call. = FALSE)
     }
     current_knots <- if (is.null(knots)) {
-      if (nknots) unique(unname(stats::quantile(
-        values, probs = seq_len(nknots) / (nknots + 1), type = 2
-      ))) else numeric()
+      probs <- if (harrell) harrell_probs[[as.character(nknots)]] / 100 else {
+        seq_len(nknots) / (nknots + 1)
+      }
+      if (nknots) unique(unname(stats::quantile(values, probs = probs,
+                                                 type = 2))) else numeric()
     } else sort(unique(knots))
     if (any(current_knots <= min(values) | current_knots >= max(values))) {
       stop("knots must lie strictly inside the observed range of '",

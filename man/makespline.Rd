@@ -7,7 +7,7 @@ Add hinge basis columns for a continuous piecewise-linear relationship.
 \usage{
 makespline(data, ..., knots = NULL, nknots = 3, basis = NULL,
            type = c("linear", "bspline", "piecewise", "rcs"), order = NULL,
-           local = FALSE)
+           local = FALSE, harrell = FALSE)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -23,6 +23,8 @@ makespline(data, ..., knots = NULL, nknots = 3, basis = NULL,
   and restricted cubic bases use order 1 and 3, respectively.}
   \item{local}{For linear or first-order piecewise bases, use locally scaled
   interval terms centered at adjacent knots.}
+  \item{harrell}{For restricted cubic splines, place 3--7 knots at Harrell's
+  recommended empirical percentiles.}
 }
 \value{
 The input data frame with generated basis columns. The
@@ -33,8 +35,7 @@ The default implements Stata's unscaled linear hinge basis. B-splines use
 \code{splines::bs()}, restricted cubic splines use \code{splines::ns()}, and
 piecewise polynomial columns use truncated-power terms. Knots are shared by
 the selected variables. Missing values propagate to generated columns.
-Additional Stata options for rescaling, Harrell knot placement, and custom
-names are not implemented.
+Additional Stata options for rescaling and custom names are not implemented.
 }
 \examples{
 d <- data.frame(age = c(20, 30, 40, 50, 60), outcome = 1:5)

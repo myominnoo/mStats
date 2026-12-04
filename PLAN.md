@@ -192,8 +192,8 @@ each copy a distinct identifier.
 `brier()` scores binary forecasts and reports calibration and resolution
 components, ROC discrimination, and Spiegelhalter's test.
 `makespline()` generates linear hinge and local bases, B-splines,
-quadratic/cubic piecewise bases, and restricted cubic bases. Rescaling, Harrell
-knot placement, and Stata's naming/replacement options remain open.
+quadratic/cubic piecewise bases, restricted cubic bases, and Harrell knot
+placement. Rescaling and Stata's naming/replacement options remain open.
 `fp_generate()`, `fp_search()`, and `mfp()` handle zero/catzero values.
 `fp_generate()` also handles specified power-term generation and explicit
 scaling/centering. `fp_search()` searches standard
