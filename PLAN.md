@@ -218,8 +218,9 @@ tested and benchmarked task:
 4. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
    **Partly implemented:** `sts_generate()` creates basic survival and
    Nelson--Aalen values on each record; `stvary()` reports within-subject
-   constancy and missingness. Model-based `stcurve()` remains open, as do
-   additional `sts_generate()` functions and grouping options.
+   constancy and missingness; `stcurve()` draws survival, failure, and
+   cumulative-hazard curves after `stcox()` and `streg()`. Cox hazard smoothing,
+   stratified curves, and additional `sts_generate()` functions remain open.
 5. Interval-censored survival models: `stintreg` and `stintcox`.
 6. Specialized methods `exlogistic` and `stmc`, only after the exact conditional
    and Monte Carlo procedures have independent reference checks.

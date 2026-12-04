@@ -112,6 +112,33 @@ test("stvary reports within-subject change and missingness", {
      length(shown(chosen)) > 0)
 })
 
+test("stcurve agrees with model-based survival predictions", {
+  cox <- stcox(s, age, sex)
+  profile <- data.frame(age = 74, sex = 1)
+  times <- c(100, 300, 500)
+  png(tempfile())
+  curve <- stcurve(cox, at = profile, times = times)
+  dev.off()
+  reference_fit <- survival::coxph(survival::Surv(time, dead) ~ age + sex,
+                                   lung, ties = "breslow")
+  reference <- summary(survival::survfit(reference_fit, newdata = profile),
+                       times = times, extend = TRUE)$surv
+  ok(nrow(curve) == length(times), near(curve$estimate, reference),
+     identical(curve$profile, rep("Profile 1", length(times))))
+  reg <- streg(s, age, sex, distribution = "weibull")
+  eta <- predict(reg, newdata = profile, type = "xb")
+  shape <- exp(reg$coefficients[["/ln_p"]])
+  expected <- exp(-exp(eta) * times^shape)
+  got <- stcurve(reg, at = profile, times = times)
+  ok(near(got$estimate, expected))
+  two <- stcurve(cox, at = list(sex = c(1, 2)), times = times,
+                 type = "failure")
+  ok(length(unique(two$profile)) == 2,
+     all(two$estimate >= 0 & two$estimate <= 1))
+  expect_error_like(stcurve(stcox(s, age, strata = sex), times = times),
+                    "stratified")
+})
+
 test("no failures, one group and empty data do not crash", {
   d <- data.frame(t = 1:5, e = 0, g = 1)
   y <- stset(d, t, failure = e)
