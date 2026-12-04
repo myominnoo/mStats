@@ -214,8 +214,8 @@ for the initial series.
 Use Chen and Peace's *Applied Meta-Analysis with R and Stata* as a topic map,
 not as code to copy: write current, original R examples and verify package APIs
 and methods before teaching them. Before these lessons, review Stata 19's
-dedicated [META] reference manual and define the mStats command scope; the
-current package has no study-level pooling commands.
+dedicated [META] reference manual and define the mStats command scope; that
+review and scope definition are now recorded in the command inventory.
 
 Build the series in this order, after the matching analysis functionality is
 available and tested:
@@ -233,30 +233,30 @@ available and tested:
    data, each only after its method and supported command interface are set.
 
 Keep protocol and extraction advice brief and link to the data-preparation
-lessons. An interoperability lesson using specialist R packages can supplement
-the series, but must clearly distinguish those packages' results from mStats
+lessons. The first four workflows are now represented by runnable vignettes:
+binary outcomes, continuous outcomes, heterogeneity/meta-regression, and
+publication-bias sensitivity. Specialist lessons on diagnostic-accuracy,
+rare-event, network, and individual-participant-data methods remain deferred.
+An interoperability lesson using specialist R packages can supplement the
+series, but must clearly distinguish those packages' results from mStats
 commands.
 
 ### Proposed command interface
 
 Use explicit, pipe-friendly objects instead of Stata's hidden current-analysis
-state. `meta_set(data, yi, sei, study = NULL, measure = "generic")` declares
-precomputed effects; `meta_esize(data, ...)` computes effects from study-level
-counts or summaries. Both return an `mstats_meta_data` object that carries the
-study rows and settings.
+state. The implemented interface includes `meta_set()` and `meta_esize()` for
+study effects; `meta_update()` and `meta_query()` for settings; and
+`meta_summarize()`, `meta_subgroup()`, and `meta_regress()` for pooling and
+moderator workflows. `meta_forestplot()` and `meta_funnelplot()` return
+customizable ggplot objects. `meta_bias()` offers Egger and Begg tests, and
+`meta_trimfill()` wraps the optional `metafor` sensitivity method. Reports
+retain study-level data, pooled effects, uncertainty, and heterogeneity.
 
-The first implementation should provide `meta_summarize()` and
-`meta_forestplot()`. Follow with `meta_regress()`, `meta_funnelplot()`,
-`meta_bias()`, `meta_trimfill()` and explicit sensitivity analyses. Reports
-should retain the per-study table, pooled estimate, uncertainty and
-heterogeneity statistics. Plot commands should make plot data reusable; use
-optional ggplot2 support where it fits without adding a core dependency.
-
-Before implementation, inventory the Stata 19 [META] manual and choose the
-supported effect measures, common/fixed/random model meanings, estimators,
-variance conventions and edge-case behavior. Benchmark against printed Stata
-results where available and an established R package. Add specialist methods
-only as separate, validated work.
+Before release, benchmark against printed Stata results where available and an
+established R package. The current implementation supports inverse-variance
+common/fixed models and random-effects REML or DerSimonian-Laird pooling; it
+does not claim full Stata [META] parity. Add specialist methods only as
+separate, validated work.
 
 ## Reporting interoperability
 

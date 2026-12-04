@@ -41,10 +41,13 @@ Every vignette now uses a small public package dataset (see
 at build time. `AGENTS.md` now says to commit and push after a major change,
 not after small tasks.
 
-The meta-analysis command interface and vignette sequence, plus a reporting
-interoperability plan, are recorded in PLAN.md. Work is now open: scope Stata
-19's [META] suite, then implement and validate methods before writing those
-lessons. Report exports should use optional ecosystem packages.
+The Stata 19 [META] command scope and mStats interface are documented in
+[guides/command-inventory.md](guides/command-inventory.md). Core effect
+preparation, pooling, plots, subgroup/meta-regression, and sensitivity helpers
+are implemented. Four original meta-analysis vignettes now cover the supported
+workflows; local rendering and human review remain. Specialist methods and
+direct Stata output comparisons remain future work. Reporting uses optional
+ecosystem packages.
 
 The first reporting interoperability task is complete: `report_table()` and
 `report_stats()` expose report data, and optional broom methods provide tidy
@@ -255,7 +258,7 @@ without its speed section; run the full form before committing results.
    was needed because this machine has no `pdflatex`. Re-run win-builder on the
    final source before tagging and pushing `v4.3.0`; create the GitHub release
    from the NEWS.md 4.3.0 section. CRAN submission is the owner's decision.
-2. **Human review of vignettes (owner).** All 44 vignettes are AI-checked and
+2. **Human review of vignettes (owner).** All 48 vignettes are AI-checked and
    await review. Mark approved ones with
    `python3 guides/update-learn-status.py --human-ok SLUG ...`.
 3. **Optional polish.** The new caveat sections quote numbers typed from output;
@@ -315,7 +318,7 @@ python3 guides/update-learn-status.py                       # only refresh the L
 ```
 
 A test in `tests/test-epi-tools.R` fails if a vignette lacks the line or the
-Learn page differs. As of 3 December 2026 all 44 vignettes are AI-checked and
+Learn page differs. As of 3 December 2026 all 48 vignettes are AI-checked and
 awaiting human review.
 
 **Versioning:** from now on bump only the patch number (4.3.0, then 4.3.1, 4.3.2 ...),

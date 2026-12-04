@@ -3,7 +3,7 @@
 Every entry in Stata 19's [D], [R], [ST] and [META] reference manuals, and where
 mStats stands on it. Entry names come from the manuals' headings;
 the statuses are ours. The [META] inventory was added 3 December 2026 to scope
-the planned meta-analysis command family.
+the meta-analysis command family.
 
 - **mStats**: an mStats command covers it.
 - **R**: base R or a widely used package already does it; *In R* names it.

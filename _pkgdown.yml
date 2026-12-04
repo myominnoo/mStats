@@ -198,6 +198,14 @@ articles:
       - epi-attitudes-scales
       - epi-manuscript-tables
       - epi-sample-size
+  - title: Meta-analysis, the R way
+    desc: Study-level effects, pooling, heterogeneity, and sensitivity checks.
+    navbar: Meta-analysis
+    contents:
+      - meta-binary
+      - meta-continuous
+      - meta-heterogeneity-meta-regression
+      - meta-publication-bias
   - title: Acock, the R way
     desc: R-first research workflows inspired by A Gentle Introduction to Stata.
     navbar: Acock, the R way
