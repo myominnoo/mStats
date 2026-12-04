@@ -554,6 +554,8 @@
 "tpoisson-runshoes-1","tpoisson","stata","[R] tpoisson, example 1","standard errors [4]",".0137786","0.0137785589858",TRUE,"match",""
 "tpoisson-runshoes-1","tpoisson","stata","[R] tpoisson, example 1","standard errors [5]",".2785044","0.278504416442",TRUE,"match",""
 "tpoisson-runshoes-1","tpoisson","package","[R] tpoisson, example 1","intercept standard error, Stata manual reference","1 values within 1e-06","largest relative difference 8.3e-08",TRUE,"match",""
+"tpoisson-upper-conditional","tpoisson","package","independent interval-truncation likelihood","independent truncated-likelihood coefficients","2 values within 1e-06","largest relative difference 1.48e-07",TRUE,"match",""
+"tpoisson-upper-conditional","tpoisson","package","independent interval-truncation likelihood","independent truncated log likelihood","1 values within 1e-06","largest relative difference 6.16e-15",TRUE,"match",""
 "tnbreg-medpar-1","tnbreg","stata","[R] tnbreg, example 1","log pseudolikelihood","-4737.535","-4737.53502273",TRUE,"match",""
 "tnbreg-medpar-1","tnbreg","stata","[R] tnbreg, example 1","Wald chi-squared","36.01","36.0091222744",TRUE,"match",""
 "tnbreg-medpar-1","tnbreg","stata","[R] tnbreg, example 1","model p-value",".0000","2.88121915992e-07",TRUE,"match",""
