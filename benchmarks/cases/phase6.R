@@ -154,6 +154,33 @@ block("stcurve-hazard-kernel", "stcurve",
   against("smoothed Cox hazard", direct, curve$estimate)
 })
 
+block("sts-generate-cox-adjusted", "sts_generate",
+      "survival::basehaz Cox reference", {
+  d <- transform(survival::lung, dead = status - 1)
+  s <- stset(d, time, failure = dead)
+  fit <- stcox(s, age, ties = "breslow")
+  adjusted <- sts_generate(s, type = "s", fit = fit, at = list(age = 0))
+  baseline <- survival::basehaz(fit$cox, centered = FALSE)
+  at_time <- findInterval(s$time[fit$model$rows], baseline$time)
+  hazard <- ifelse(at_time == 0, 0,
+                   baseline$hazard[pmax(at_time, 1L)])
+  against("Cox-adjusted survival", exp(-hazard),
+          adjusted[["_sts"]][fit$model$rows])
+  adjusted_failure <- sts_generate(
+    s, type = "f", fit = fit, at = list(age = 0))
+  against("Cox-adjusted failure", 1 - exp(-hazard),
+          adjusted_failure[["_failure"]][fit$model$rows])
+  increment <- diff(c(0, baseline$hazard))
+  event <- match(s$time[fit$model$rows], baseline$time)
+  expected_hazard <- numeric(length(event))
+  observed <- !is.na(event)
+  expected_hazard[observed] <- increment[event[observed]]
+  adjusted_hazard <- sts_generate(
+    s, type = "h", fit = fit, at = list(age = 0))
+  against("Cox-adjusted hazard", expected_hazard,
+          adjusted_hazard[["_hazard"]][fit$model$rows])
+})
+
 block("streg-1", "streg", "[ST] streg, examples 1-4", {
   d <- stset(stata_data("kva"), failtime)
   x <- streg(d, load, bearings)

@@ -131,6 +131,88 @@ sts_list <- function(data, by = NULL, cumhaz = FALSE, failure = FALSE,
 }
 
 # Generate a survivor-related function at each declared record's analysis time.
+sts_adjusted_generate <- function(data, st, fit, type, name, at) {
+  if (!inherits(fit, "mstats_fit") || fit$command != "stcox") {
+    stop("'fit' must be an stcox() result", call. = FALSE)
+  }
+  if (!type %in% c("survival", "failure", "hazard")) {
+    stop("Cox-adjusted generation supports only survival, failure, or hazard",
+         call. = FALSE)
+  }
+  if (length(fit$model$data[["_t"]]) != nrow(data) ||
+      !isTRUE(all.equal(as.numeric(st$t),
+                        as.numeric(fit$model$data[["_t"]]),
+                        check.attributes = FALSE))) {
+    stop("'fit' must use the same stset analysis times as 'data'",
+         call. = FALSE)
+  }
+  if (!is.null(at)) {
+    valid_at <- if (is.data.frame(at)) {
+      nrow(at) == 1L
+    } else if (is.list(at) && !is.null(names(at)) && all(nzchar(names(at)))) {
+      length(at) > 0L && all(lengths(at) == 1L)
+    } else FALSE
+    if (!valid_at) stop("'at' must define one named covariate profile",
+                        call. = FALSE)
+  }
+  variables <- all.vars(stats::delete.response(fit$model$terms))
+  source <- fit$model$data[variables]
+  if (is.null(at)) {
+    at <- source[1L, , drop = FALSE]
+    for (variable in variables) {
+      value <- source[[variable]]
+      if (is.numeric(value) && !is.factor(value)) {
+        at[[variable]] <- 0
+      } else {
+        levels <- if (is.factor(value)) levels(value) else unique(value)
+        reference <- if ("0" %in% levels) "0" else levels[1L]
+        at[[variable]] <- if (is.factor(value)) {
+          factor(reference, levels = levels)
+        } else reference
+      }
+    }
+  }
+  profiles <- stcurve_profiles(fit, at)
+  if (fit$ties == "exactp") {
+    stop("Cox-adjusted generated functions are not supported after exact ",
+         "partial-likelihood fits", call. = FALSE)
+  }
+  stratified <- !is.null(fit$model$extra$strata)
+  stratum_at <- rep(1L, nrow(data))
+  if (stratified) {
+    stratum_at[] <- NA_integer_
+    strata <- fit$model$extra$strata
+    codes <- as.integer(factor(strata, levels = levels(factor(strata))))
+    stratum_at[fit$model$rows] <- codes
+  }
+  result <- rep(NA_real_, nrow(data))
+  rows <- fit$model$rows
+  for (j in seq_len(nrow(profiles))) {
+    profile <- profiles[j, , drop = FALSE]
+    code <- if (".stratum" %in% names(profile)) profile$.stratum else 1L
+    i <- rows[stratum_at[rows] == code]
+    baseline <- stcox_baseline(fit, if (stratified) code else NULL)
+    at_time <- findInterval(st$t[i], baseline$time)
+    base_hazard <- ifelse(at_time == 0, 0,
+                          baseline$hazard[pmax(at_time, 1L)])
+    lp <- sum(drop(design_matrix(fit, profile)) * fit$coefficients)
+    multiplier <- exp(lp)
+    if (type == "survival") {
+      result[i] <- exp(-base_hazard * multiplier)
+    } else if (type == "failure") {
+      result[i] <- 1 - exp(-base_hazard * multiplier)
+    } else {
+      event <- match(st$t[i], baseline$time)
+      increment <- diff(c(0, baseline$hazard))
+      value <- numeric(length(i))
+      value[!is.na(event)] <- increment[event[!is.na(event)]] * multiplier
+      result[i] <- value
+    }
+  }
+  data[[name]] <- result
+  data
+}
+
 sts_generate <- function(data, type = c(
     "survival", "se_survival", "hazard", "se_loglog_survival",
     "lower_survival", "upper_survival", "failure", "se_failure",
@@ -138,7 +220,8 @@ sts_generate <- function(data, type = c(
     "lower_cumhaz", "upper_cumhaz", "risk", "failures", "s", "se(s)",
     "h", "se(lls)", "lb(s)", "ub(s)", "f", "se(f)", "lb(f)",
     "ub(f)", "na", "se(na)", "lb(na)", "ub(na)", "n", "d"),
-                        name = NULL, by = NULL, level = 95) {
+                        name = NULL, by = NULL, level = 95, fit = NULL,
+                        at = NULL) {
   check_data(data)
   type <- match.arg(type)
   aliases <- c(s = "survival", `se(s)` = "se_survival", h = "hazard",
@@ -165,6 +248,16 @@ sts_generate <- function(data, type = c(
   }
   if (name %in% names(data)) {
     stop("'name' must be a new column name", call. = FALSE)
+  }
+  if (!is.null(fit)) {
+    if (!rlang::quo_is_null(rlang::enquo(by))) {
+      stop("'by' cannot be combined with Cox-adjusted generation; use a ",
+           "stratified stcox() fit", call. = FALSE)
+    }
+    return(sts_adjusted_generate(data, st, fit, type, name, at))
+  }
+  if (!is.null(at)) {
+    stop("'at' requires a Cox fit supplied with 'fit'", call. = FALSE)
   }
   result <- rep(NA_real_, nrow(data))
   rows <- which(st$use)

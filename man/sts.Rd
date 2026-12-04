@@ -18,7 +18,7 @@ sts_generate(data, type = c("survival", "se_survival", "hazard",
   "lower_cumhaz", "upper_cumhaz", "risk", "failures", "s", "se(s)",
   "h", "se(lls)", "lb(s)", "ub(s)", "f", "se(f)", "lb(f)", "ub(f)",
   "na", "se(na)", "lb(na)", "ub(na)", "n", "d"), name = NULL,
-  by = NULL, level = 95)
+  by = NULL, level = 95, fit = NULL, at = NULL)
 strate(data, ..., per = 1, smr = NULL, level = 95)
 }
 \arguments{
@@ -27,7 +27,9 @@ strate(data, ..., per = 1, smr = NULL, level = 95)
   generated functions.}
   \item{cumhaz, failure}{Nelson-Aalen cumulative hazard, or the failure
     function.}
-  \item{at}{Times at which to report.}
+  \item{at}{For \code{sts_list()}, times at which to report; for
+  Cox-adjusted \code{sts_generate()}, one named covariate profile as a list or
+  one-row data frame.}
   \item{test}{\code{"logrank"}, \code{"wilcoxon"}, \code{"tware"} or
     \code{"peto"}.}
   \item{strata}{Stratifying variables.}
@@ -46,9 +48,19 @@ strate(data, ..., per = 1, smr = NULL, level = 95)
     and \code{"na"} are accepted as aliases.}
   \item{name}{For \code{sts_generate()}, the name of the generated numeric
     column.}
+  \item{fit}{An \code{stcox()} result for generating adjusted survival,
+    failure, or hazard values.}
 }
-\details{Smoothed hazard curves and Cox-adjusted or stratified generated
-functions are not supported.}
+\details{Without \code{fit}, \code{sts_generate()} calculates the
+Kaplan--Meier or Nelson--Aalen functions from the declared sample. With an
+\code{stcox()} result, it generates adjusted survival, failure, or hazard
+values from that model's baseline hazard. By default, numeric covariates are
+set to zero and categorical covariates to their reference level (or level
+\code{"0"} when present); supply \code{at} to choose one profile. A stratified
+Cox fit uses a separate baseline for each stratum. Generated values are
+\code{NA} outside the fit's estimation sample. Adjusted standard errors,
+confidence limits, counts, and combinations with \code{by} are not supported.
+For smoothed Cox hazard curves, see \code{stcurve(type = "hazard")}.}
 \value{A report with a \code{table}; \code{sts_graph} returns the plotted
 values invisibly.}
 \examples{

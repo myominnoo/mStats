@@ -139,7 +139,9 @@
 - `binreg()`: binomial regression with risk-ratio or risk-difference output.
 - `nptrend()`: Cuzick-style nonparametric trend test across ordered groups.
 - `sts_generate()`: record-aligned Kaplan--Meier survival or Nelson--Aalen
-  cumulative-hazard estimates after `stset()`.
+  cumulative-hazard estimates after `stset()`, with optional Cox-adjusted
+  survival, failure, or hazard values from an `stcox()` fit, including
+  stratified baselines.
 - `ltable()`: interval-based actuarial life tables after `stset()`.
 - `zip()` and `zinb()`: zero-inflated Poisson and negative-binomial count
   models with an intercept-only structural-zero equation.

@@ -13,14 +13,14 @@ See [README.md](README.md) for the pass rules and what they do not show.
 |---|---|---|---|---|
 | Stata manual | 1794 | 1758 | 36 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 85 | 85 | 0 | 0 |
+| R package or base R | 88 | 88 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1880 | 1846 | 34 | 0 |
+| Development cases | 1883 | 1849 | 34 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -108,6 +108,7 @@ examples not used to build them.
 | `stintreg` | Stata manual | 13 | 11 | 2 | 0 |
 | `strate` | Stata manual | 16 | 16 | 0 | 0 |
 | `streg` | Stata manual; R package or base R | 65 | 65 | 0 | 0 |
+| `sts_generate` | R package or base R | 3 | 3 | 0 | 0 |
 | `sts_list` | Stata manual; R package or base R | 45 | 45 | 0 | 0 |
 | `sts_test` | Stata manual | 27 | 27 | 0 | 0 |
 | `stset`, `stsplit` | Stata manual | 16 | 16 | 0 | 0 |
@@ -124,10 +125,10 @@ examples not used to build them.
 | `ttest`, `ttesti` | Stata manual | 62 | 62 | 0 | 0 |
 
 Commands with no check against an external reference:
-`alpha`, `binreg`, `cloglog`, `decode`, `epi_curve`, `esize`, `estat_brant`, `estat_hettest`, `icc`, `intreg`, `label_data`, `label_define`, `label_values`, `label_variable`, `list_obs`, `lsens`, `ltable`, `marginsplot`, `mcc`, `meta_bias`, `meta_esize`, `meta_forestplot`, `meta_funnelplot`, `meta_query`, `meta_regress`, `meta_set`, `meta_subgroup`, `meta_summarize`, `meta_trimfill`, `meta_update`, `nptrend`, `oprobit`, `probit`, `report_stats`, `report_table`, `reri`, `stdescribe`, `stir`, `stmc`, `stmh`, `stptime`, `sts_generate`, `sts_graph`, `stsum`, `stvary`, `tobit`, `zinb`, `zip`.
+`alpha`, `binreg`, `cloglog`, `decode`, `epi_curve`, `esize`, `estat_brant`, `estat_hettest`, `icc`, `intreg`, `label_data`, `label_define`, `label_values`, `label_variable`, `list_obs`, `lsens`, `ltable`, `marginsplot`, `mcc`, `meta_bias`, `meta_esize`, `meta_forestplot`, `meta_funnelplot`, `meta_query`, `meta_regress`, `meta_set`, `meta_subgroup`, `meta_summarize`, `meta_trimfill`, `meta_update`, `nptrend`, `oprobit`, `probit`, `report_stats`, `report_table`, `reri`, `stdescribe`, `stir`, `stmc`, `stmh`, `stptime`, `sts_graph`, `stsum`, `stvary`, `tobit`, `zinb`, `zip`.
 
 Commands checked, but not against Stata output:
-`fp_search and mfp`, `fp_search zero/catzero`, `mfp`, `stcurve`, `stepwise`, `total`.
+`fp_search and mfp`, `fp_search zero/catzero`, `mfp`, `stcurve`, `stepwise`, `sts_generate`, `total`.
 
 ## Known differences from Stata
 
@@ -363,6 +364,7 @@ Commands checked, but not against Stata output:
 | stcox-1 | stcox | [ST] stcox, examples 1-3 |
 | stcurve-strata-1 | stcurve | survival::survfit stratified Cox reference |
 | stcurve-hazard-kernel | stcurve | independent weighted kernel calculation |
+| sts-generate-cox-adjusted | sts_generate | survival::basehaz Cox reference |
 | streg-1 | streg | [ST] streg, examples 1-4 |
 | streg-2 | streg | survival::survreg and flexsurv |
 | sts-2 | sts_list | survival::survfit and survdiff |

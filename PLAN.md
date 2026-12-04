@@ -225,10 +225,12 @@ tested and benchmarked task:
 4. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
    **Implemented with documented limits:** `sts_generate()` supports the
    unadjusted survival-related functions, uncertainty bounds, risk/event counts,
-   and `by` groups; `stvary()` reports within-subject constancy and missingness;
-   `stcurve()` draws survival, failure, cumulative-hazard, and smoothed hazard
-   curves after `stcox()` and `streg()`, including separate baselines for
-   stratified Cox models. Cox-adjusted `sts_generate()` functions remain open.
+   and `by` groups, plus Cox-adjusted survival, failure, and hazard values
+   from a supplied `stcox()` fit, including stratified baselines. Adjusted
+   uncertainty bounds and `by` groups remain unsupported; `stvary()` reports
+   within-subject constancy and missingness; `stcurve()` draws survival,
+   failure, cumulative-hazard, and smoothed hazard curves after `stcox()` and
+   `streg()`, including separate baselines for stratified Cox models.
 5. Interval-censored survival models: `stintreg` and `stintcox`.
    **Partly implemented:** `stintreg()` fits exponential, Weibull, lognormal,
    and loglogistic models, supports PH/AFT reporting for exponential and

@@ -111,6 +111,38 @@ test("sts_generate creates related functions and grouped values", {
   ok(all(ci_lower$`_lb_sts` <= ci_upper$`_ub_sts`, na.rm = TRUE))
 })
 
+test("sts_generate supports Cox-adjusted and stratified functions", {
+  fit <- stcox(s, age, ties = "breslow")
+  adjusted <- sts_generate(s, type = "s", fit = fit, at = list(age = 0))
+  baseline <- survival::basehaz(fit$cox, centered = FALSE)
+  rows <- fit$model$rows
+  event_index <- findInterval(s$time[rows], baseline$time)
+  expected <- exp(-ifelse(event_index == 0, 0,
+                          baseline$hazard[pmax(event_index, 1L)]))
+  ok(near(adjusted[["_sts"]][rows], expected),
+     all(is.na(adjusted[["_sts"]][-rows])))
+  failure <- sts_generate(s, type = "f", fit = fit, at = list(age = 0))
+  ok(near(failure[["_failure"]][rows], 1 - expected))
+
+  stratified <- stcox(s, age, strata = sex, ties = "breslow")
+  adjusted_by_stratum <- sts_generate(
+    s, type = "s", fit = stratified, at = list(age = 0))
+  stratified_baseline <- survival::basehaz(stratified$cox, centered = FALSE)
+  for (level in 1:2) {
+    use <- intersect(stratified$model$rows, which(s$sex == level))
+    baseline <- stratified_baseline[
+      stratified_baseline$strata == paste0("s=", level), ]
+    at_time <- findInterval(s$time[use], baseline$time)
+    reference <- exp(-ifelse(at_time == 0, 0,
+                             baseline$hazard[pmax(at_time, 1L)]))
+    ok(near(adjusted_by_stratum[["_sts"]][use], reference))
+  }
+  expect_error_like(sts_generate(s, type = "se(s)", fit = fit),
+                    "only survival, failure, or hazard")
+  expect_error_like(sts_generate(s, fit = fit, at = list(age = c(0, 1))),
+                    "one named covariate profile")
+})
+
 test("stvary reports within-subject change and missingness", {
   d <- data.frame(
     id = c(1, 1, 2, 2, 3, 3), t = c(1, 2, 1, 2, 1, 2),
