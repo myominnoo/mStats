@@ -18,7 +18,8 @@
   to every resulting cluster copy.
 - `brier()`: score binary forecasts and report the Yates, Sanders, and Murphy
   decompositions, ROC area, and Spiegelhalter test.
-- `makespline()`: add unscaled, piecewise-linear hinge terms at specified or
+- `makespline()`: add linear hinge, locally scaled linear, B-spline,
+  piecewise-polynomial, and restricted-cubic basis terms at specified or
   empirical-quantile knots.
 - `fp_generate()`: create specified fractional-polynomial power terms with
   optional explicit scaling, centering, and nonpositive-value handling.

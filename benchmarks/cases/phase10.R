@@ -33,6 +33,18 @@ block("makespline-linear-1", "makespline", "[R] makespline, example 4", {
   against("third linear hinge", pmax(d$mpg - 25, 0), x$mpg_1_3)
 })
 
+block("makespline-local-1", "makespline",
+      "[R] makespline, local option formulas", {
+  d <- data.frame(x = 1:6)
+  x <- makespline(d, x, knots = c(3, 4), local = TRUE)
+  scaled <- (d$x - 1) / 5
+  expected <- cbind(pmin(scaled, .4),
+                    pmax(pmin(scaled, .6) - .4, 0),
+                    pmax(scaled - .6, 0))
+  against("local interval basis", expected,
+          as.matrix(x[paste0("x_1_", 1:3)]))
+})
+
 block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
   d <- stata_data("auto")
   d$weight <- d$weight / 1000

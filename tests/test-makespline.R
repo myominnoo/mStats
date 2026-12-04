@@ -11,6 +11,25 @@ test("makespline generates piecewise-linear hinge terms", {
   fits(x)
 })
 
+test("makespline creates locally scaled first-order interval bases", {
+  d <- data.frame(x = 1:6)
+  local <- makespline(d, x, knots = c(3, 4), local = TRUE)
+  scaled <- (d$x - 1) / 5
+  knots <- c(3, 4) / 5 - 1 / 5
+  expected <- cbind(pmin(scaled, knots[1]),
+                    pmax(pmin(scaled, knots[2]) - knots[1], 0),
+                    pmax(scaled - knots[2], 0))
+  stopifnot(ncol(local) == 4L,
+            near(as.matrix(local[paste0("x_1_", 1:3)]), expected),
+            isTRUE(attr(local, "spline_local")))
+  piecewise <- makespline(d, x, knots = 3, type = "piecewise", order = 1,
+                          local = TRUE)
+  stopifnot(near(as.matrix(piecewise[paste0("x_", 1:2)]),
+                  cbind(pmin(scaled, .4), pmax(scaled - .4, 0))))
+  expect_error_like(makespline(d, x, type = "bspline", local = TRUE),
+                    "supported for linear")
+})
+
 test("makespline uses Stata percentile knots and supports a basis prefix", {
   d <- data.frame(x = c(1, 2, 3, 4, 5), z = c(2, 4, 6, 8, 10))
   x <- makespline(d, x, nknots = 3, basis = "s")

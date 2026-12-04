@@ -2,8 +2,9 @@
 
 makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
                        type = c("linear", "bspline", "piecewise", "rcs"),
-                       order = NULL) {
+                       order = NULL, local = FALSE) {
   check_data(data)
+  check_flags(list(local = local))
   type <- match.arg(type)
   if (is.null(order)) order <- if (type == "linear") 1L else 3L
   if (!is.numeric(order) || length(order) != 1L || is.na(order) ||
@@ -13,6 +14,11 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
   if (type %in% c("linear", "rcs") &&
       order != if (type == "linear") 1L else 3L) {
     stop("'order' must be 1 for linear or 3 for restricted cubic splines",
+         call. = FALSE)
+  }
+  if (local && !(type == "linear" ||
+                 (type == "piecewise" && order == 1L))) {
+    stop("'local' is supported for linear or first-order piecewise bases",
          call. = FALSE)
   }
   selected <- select_columns(data, ...)
@@ -58,16 +64,34 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
     prefix <- if (is.null(basis)) names(data)[i] else if (length(selected) == 1L) {
       basis
     } else paste(basis, names(data)[i], sep = "_")
+    local_basis <- function(value, knot_values) {
+      scaled <- (value - min(values)) / diff(range(values))
+      scaled_knots <- (knot_values - min(values)) / diff(range(values))
+      if (!length(scaled_knots)) return(matrix(scaled, ncol = 1L))
+      pieces <- c(
+        list(pmin(scaled, scaled_knots[1L])),
+        if (length(scaled_knots) > 1L) lapply(
+          seq.int(2L, length(scaled_knots)), function(j) {
+          pmax(pmin(scaled, scaled_knots[j]), scaled_knots[j - 1L]) -
+            scaled_knots[j - 1L]
+        }) else list(),
+        list(pmax(scaled - scaled_knots[length(scaled_knots)], 0)))
+      do.call(cbind, pieces)
+    }
     matrix <- switch(type,
-      linear = do.call(cbind, lapply(current_knots, function(k) {
-        pmax(x - k, 0)
-      })),
+      linear = if (local) local_basis(x, current_knots) else {
+        do.call(cbind, lapply(current_knots, function(k) {
+          pmax(x - k, 0)
+        }))
+      },
       piecewise = {
-        base <- lapply(seq_len(order), function(power) x^power)
-        hinge <- unlist(lapply(current_knots, function(k) {
-          lapply(seq_len(order), function(power) pmax(x - k, 0)^power)
-        }), recursive = FALSE)
-        do.call(cbind, c(base, hinge))
+        if (local) local_basis(x, current_knots) else {
+          base <- lapply(seq_len(order), function(power) x^power)
+          hinge <- unlist(lapply(current_knots, function(k) {
+            lapply(seq_len(order), function(power) pmax(x - k, 0)^power)
+          }), recursive = FALSE)
+          do.call(cbind, c(base, hinge))
+        }
       },
       bspline = splines::bs(x, knots = current_knots, degree = order,
                             Boundary.knots = range(values), intercept = TRUE),
@@ -87,5 +111,6 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
     for (k in seq_along(columns)) result[[new_names[k]]] <- columns[[k]]
   }
   attr(result, "spline_knots") <- knot_map
+  attr(result, "spline_local") <- local
   result
 }
