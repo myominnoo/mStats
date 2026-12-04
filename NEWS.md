@@ -3,6 +3,9 @@
 - `report_table()` and `report_stats()` expose the data components of an mStats
   report. Optional broom methods tidy model coefficients and model-level
   statistics for downstream reporting packages.
+- The manuscript-tables vignette now shows `gt` and `gtsummary` tables,
+  editable Word output with `flextable` and `officer`, and an ROC figure built
+  from model predictions. These packages remain optional.
 
 # mStats 4.3.0
 

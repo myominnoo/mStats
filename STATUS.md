@@ -52,6 +52,11 @@ coefficient and model-level summaries. Full `verify.R` passed after clearing
 unsupported `C.UTF-8` locale variables and adding Positron's bundled Pandoc to
 `PATH`. No console output or document-rendering dependency changed.
 
+The manuscript-tables vignette now demonstrates `gt`, `gtsummary`,
+`flextable`/`officer` and a ggplot2 ROC figure from model predictions. The four
+rendering packages and `broom.helpers` are in `Suggests`; the full `verify.R`
+workflow passes with these dependencies installed.
+
 The website's navigation: `vignettes/articles/learn.Rmd` is a pkgdown-only
 index of all lessons (excluded from the package build), the navbar has a
 "Learn" item, and each lesson ends with a "Next" link along the main path.

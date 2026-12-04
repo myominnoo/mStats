@@ -9,8 +9,10 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-ok <- all(vapply(c("epiDisplay", "dplyr", "knitr", "tidyr"), requireNamespace,
-                 logical(1), quietly = TRUE))
+ok <- all(vapply(c("epiDisplay", "dplyr", "knitr", "tidyr", "broom",
+                   "broom.helpers",
+                   "gt", "gtsummary", "flextable", "officer", "ggplot2"),
+                 requireNamespace, logical(1), quietly = TRUE))
 knitr::opts_chunk$set(eval = ok)
 ```
 
@@ -19,8 +21,8 @@ knitr::opts_chunk$set(eval = ok)
 The first table of most epidemiological papers describes the study groups side
 by side. This lesson builds that table with `dtable()`, adds statistics with
 `table_stat()`, reads it critically (a Table 1 often shows where a later
-analysis could go wrong), and turns the result into a data frame ready for a
-word processor. It follows chapter 27 of Chongsuvivatwong's
+analysis could go wrong), and takes the results into publication tables and a
+Word report. It follows chapter 27 of Chongsuvivatwong's
 [*Analysis of Epidemiological Data Using R and Epicalc*](https://cran.r-project.org/doc/contrib/Epicalc_Book.pdf),
 with original code and wording.
 
@@ -115,21 +117,91 @@ as.data.frame(table1) |>
   head(8)
 ```
 
-`knitr::kable()` turns any data frame into a table that renders in HTML, PDF or
-Word when you knit an R Markdown document:
+`gt` can style the same mStats result for an HTML or PDF report:
 
 ```{r kable}
-as.data.frame(table1) |>
+stage_table <- report_table(table1) |>
   filter(variable == "stage", column != "Total") |>
   mutate(cell = sprintf("%d (%.1f%%)", n, percent)) |>
   select(level, column, cell) |>
-  tidyr::pivot_wider(names_from = column, values_from = cell) |>
-  knitr::kable(col.names = c("Stage", "Public hospital", "Private hospital"))
+  tidyr::pivot_wider(names_from = column, values_from = cell)
+
+stage_table |>
+  gt::gt() |>
+  gt::tab_header(title = "Cancer stage by hospital") |>
+  gt::cols_label(level = "Stage")
 ```
 
-For Word documents or journal templates, packages such as flextable or gt take the
-same data frame and handle fonts, borders and spacing. Writing the data frame to a
-file with `write.csv()` also works if you format the table in a spreadsheet.
+For descriptive and model tables, `gtsummary` provides a reporting layer above
+the analysis. Here `tbl_summary()` describes the data, while
+`tbl_regression()` uses the mStats fit through its broom tidier:
+
+```{r gtsummary}
+summary_table <- compaq |>
+  select(hospital, agegr, stage, ses, year, died) |>
+  gtsummary::tbl_summary(
+    by = hospital,
+    include = c(agegr, stage, ses, year, died),
+    type = list(died ~ "categorical"),
+    statistic = list(gtsummary::all_continuous() ~ "{mean} ({sd})"),
+    missing = "no"
+  ) |>
+  gtsummary::add_p()
+
+adjusted <- logistic(compaq, died, agegr, stage, ses, hospital)
+regression_table <- gtsummary::tbl_regression(adjusted, exponentiate = TRUE)
+regression_table
+```
+
+`flextable` and `officer` make editable Word tables and let you assemble them
+with text and figures. This example writes a temporary report; use a project
+path and a Word template when you want to keep the document:
+
+```{r word-report}
+word_table <- summary_table |>
+  gtsummary::as_flex_table() |>
+  flextable::set_caption("Table 1. Participants by hospital") |>
+  flextable::autofit()
+
+word_model <- regression_table |>
+  gtsummary::as_flex_table() |>
+  flextable::set_caption("Table 2. Adjusted odds of death") |>
+  flextable::autofit()
+
+doc <- officer::read_docx() |>
+  officer::body_add_par("Study results", style = "heading 1") |>
+  flextable::body_add_flextable(value = word_table) |>
+  flextable::body_add_flextable(value = word_model)
+target <- tempfile(fileext = ".docx")
+print(doc, target = target)
+file.info(target)$size
+unlink(target)
+```
+
+The same fitted model can supply a figure. The code below uses its predicted
+probabilities to create an ROC curve with a figure caption; use the plot data to
+apply the journal's colors, labels and dimensions:
+
+```{r roc-figure, fig.cap = "ROC curve for the adjusted model's predicted probabilities."}
+roc_input <- data.frame(
+  died = compaq$died,
+  predicted = predict(adjusted, type = "pr")
+)
+roc_data <- roctab(roc_input, died, predicted, detail = TRUE) |>
+  report_table()
+
+ggplot2::ggplot(roc_data,
+                ggplot2::aes(x = 1 - specificity, y = sensitivity)) +
+  ggplot2::geom_abline(slope = 1, intercept = 0, colour = "grey70") +
+  ggplot2::geom_path(linewidth = 0.8, colour = "#203864") +
+  ggplot2::coord_equal() +
+  ggplot2::labs(x = "1 - specificity", y = "Sensitivity") +
+  ggplot2::theme_minimal()
+```
+
+The tables and figure are regenerated from the analysis when the report is
+rendered. `gt` is suited to HTML and LaTeX output; use `flextable` with
+`officer` when the journal workflow needs editable Word content.
 
 ## Caveats and what to do
 
@@ -158,7 +230,10 @@ file with `write.csv()` also works if you format the table in a spreadsheet.
 | Show 0/1 variable as a category | `factor = x` |
 | Statistics for each category | `table_stat(data, row, var = y, statistic = c("n", "median"))` |
 | Numbers as a data frame | `as.data.frame(table1)` |
-| Render a table | `knitr::kable(df)` |
+| Table and model data | `report_table(x)`, `report_stats(x)`, `broom::tidy(fit)`, `broom::glance(fit)` |
+| Style HTML or LaTeX tables | `gt::gt(df)` |
+| Create editable Word reports | `flextable` + `officer` |
+| Build a regression table | `gtsummary::tbl_regression(fit)` |
 
 Next: [Sample size and power](epi-sample-size.html).
 [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).
