@@ -2,7 +2,8 @@
 
 pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
                       control = NULL, display = "cieffects", sort = FALSE,
-                      at = NULL, over = NULL, asbalanced = TRUE) {
+                      at = NULL, over = NULL, asbalanced = TRUE,
+                      eform = FALSE) {
   check_fit(fit)
   z_value(level)
   methods <- c("noadjust", "bonferroni", "sidak", "tukey", "scheffe",
@@ -18,7 +19,7 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
     stop("'display' must be one of: ", paste(displays, collapse = ", "),
          call. = FALSE)
   }
-  check_flags(list(sort = sort, asbalanced = asbalanced))
+  check_flags(list(sort = sort, asbalanced = asbalanced, eform = eform))
   if (display == "groups" && mcompare == "dunnett") {
     stop("'groups' requires comparisons among every pair of margins",
          call. = FALSE)
@@ -207,14 +208,22 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
                                 nmeans = span, df = df) / sqrt(2),
         dunnett = dunnett_critical_cov(vc, df, alpha)
       )
+      reported_estimate <- if (eform) exp(estimate) else estimate
+      reported_se <- if (eform) exp(estimate) * se else se
+      lower <- estimate - critical * se
+      upper <- estimate + critical * se
+      if (eform) {
+        lower <- exp(lower)
+        upper <- exp(upper)
+      }
       context_label <- if (nzchar(key)) paste0(", ", key) else ""
       heading <- paste0(paste(specification, collapse = "#"), context_label)
       tab <- data.frame(
         term = heading,
         contrast = paste(shown[second], "vs", shown[first]),
-        mean1 = values[first], mean2 = values[second], estimate = estimate,
-        se = se, df = df, statistic = statistic, p = p,
-        lower = estimate - critical * se, upper = estimate + critical * se,
+        mean1 = values[first], mean2 = values[second],
+        estimate = reported_estimate, se = reported_se, df = df,
+        statistic = statistic, p = p, lower = lower, upper = upper,
         mcompare = mcompare, stringsAsFactors = FALSE
       )
       means <- data.frame(term = heading, level = shown, estimate = values,
@@ -244,7 +253,7 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
              list(table = table, means = means, stats = stats,
                   mcompare = mcompare, level = level, display = display,
                   sort = sort, at = at, over = over,
-                  asbalanced = asbalanced),
+                  asbalanced = asbalanced, eform = eform),
              lapply(result, function(x) list(title = x$stats$term,
                                              table = x$table,
                                              means = x$means)))

@@ -67,4 +67,15 @@ test("pwcompare balances factor reference grids by default", {
             near(observed$means$estimate, c(4, 20)))
 })
 
+test("pwcompare exponentiates contrasts and confidence limits", {
+  fit <- regress(mtcars, mpg ~ factor(cyl))
+  raw <- pwcompare(fit, cyl, display = "effects")$table
+  ratio <- pwcompare(fit, cyl, display = "effects", eform = TRUE)$table
+  stopifnot(near(log(ratio$estimate), raw$estimate),
+            near(log(ratio$lower), raw$lower),
+            near(log(ratio$upper), raw$upper),
+            near(ratio$p, raw$p), near(ratio$statistic, raw$statistic))
+  expect_error_like(pwcompare(fit, cyl, eform = 1), "TRUE or FALSE")
+})
+
 finish()

@@ -8,7 +8,7 @@ Compare margins of factor predictors from a fitted mStats model.
 \usage{
 pwcompare(fit, ..., mcompare = "noadjust", level = 95, control = NULL,
   display = "cieffects", sort = FALSE, at = NULL, over = NULL,
-  asbalanced = TRUE)
+  asbalanced = TRUE, eform = FALSE)
 }
 \arguments{
   \item{fit}{A fitted mStats model.}
@@ -27,6 +27,9 @@ pwcompare(fit, ..., mcompare = "noadjust", level = 95, control = NULL,
   \item{over}{Optional model predictor that defines separate comparison sets.}
   \item{asbalanced}{If \code{TRUE}, average equally over the levels of other
   factor predictors, as Stata's default reference grid does.}
+  \item{eform}{If \code{TRUE}, exponentiate contrast estimates, standard
+  errors by the delta method, and confidence limits. Tests remain on the
+  original contrast scale.}
 }
 \value{
 An \code{mstats_pwcompare} report. \code{report_table()} returns pairwise
