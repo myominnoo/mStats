@@ -475,6 +475,8 @@
 "fp-frequency-1","fp_search and mfp","package","base R frequency expansion reference","weighted FP residual sum of squares","1 values within 1e-06","largest relative difference 3.69e-16",TRUE,"match",""
 "fp-frequency-1","fp_search and mfp","package","base R frequency expansion reference","weighted MFP coefficients","2 values within 1e-06","largest relative difference 7.15e-15",TRUE,"match",""
 "fp-frequency-1","fp_search and mfp","package","base R frequency expansion reference","weighted MFP deviance","1 values within 1e-06","largest relative difference 3.81e-16",TRUE,"match",""
+"fp-zero-catzero-1","fp_search zero/catzero","package","base R regression using explicit transformed terms","zero transformed coefficients","2 values within 1e-06","largest relative difference 0",TRUE,"match",""
+"fp-zero-catzero-1","fp_search zero/catzero","package","base R regression using explicit transformed terms","catzero transformed coefficients","3 values within 1e-06","largest relative difference 0",TRUE,"match",""
 "pwmean-1","pwmean","stata","[R] pwmean, example 1","group means [1]","41.36243","41.3624294758",TRUE,"match",""
 "pwmean-1","pwmean","stata","[R] pwmean, example 1","group means [2]","44.98515","44.9851493359",TRUE,"match",""
 "pwmean-1","pwmean","stata","[R] pwmean, example 1","group means [3]","41.85306","41.8530593395",TRUE,"match",""

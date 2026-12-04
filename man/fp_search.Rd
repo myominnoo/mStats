@@ -11,7 +11,7 @@ fp_search(data, formula, x,
   powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3), dimension = 2,
   scale = NULL, level = 95,
   method = c("regress", "logistic", "poisson_reg", "nbreg"),
-  weight = NULL)
+  weight = NULL, zero = FALSE, catzero = FALSE)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -27,6 +27,8 @@ fp_search(data, formula, x,
   \item{method}{Likelihood model: Gaussian \code{regress()},
   \code{logistic()}, \code{poisson_reg()}, or \code{nbreg()}.}
   \item{weight}{Optional frequency-weight column.}
+  \item{zero, catzero}{Set fractional-polynomial terms to zero for nonpositive
+  scaled values; \code{catzero} also includes a nonpositive-value indicator.}
 }
 \value{
 An \code{mstats_fp_search} report. \code{report_table()} returns the
@@ -41,7 +43,8 @@ logistic, Poisson, and negative-binomial regressions use likelihood-ratio
 chi-squared comparisons. This is the univariate
 \code{fp} search, not the closed-test simplification or multivariable
 selection performed by \code{mfp()}. The current implementation supports
-these model classes; frequency weights are supported. Predictor
+these model classes; frequency weights and \code{zero}/\code{catzero} are
+supported. Predictor
 transformations and interactions are not supported in the formula.
 }
 \examples{

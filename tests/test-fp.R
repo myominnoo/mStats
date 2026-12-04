@@ -135,4 +135,29 @@ test("FP commands support automatic scaling and frequency weights", {
                               dimension = 1), "whole numbers")
 })
 
+test("FP searches handle zero and catzero values", {
+  d <- data.frame(x = rep(c(-2, -1, 0, 1, 2, 3), 8))
+  d$y <- 1 + 0.8 * log(pmax(d$x, 1)) + 1.5 * (d$x <= 0) +
+    rep(c(-.1, .1), 24)
+  zero_fit <- fp_search(d, y ~ x, x, powers = 0, dimension = 1,
+                        scale = NULL, zero = TRUE)
+  d$term <- ifelse(d$x > 0, log(d$x), 0)
+  zero_reference <- regress(d, y ~ term)
+  stopifnot(near(zero_fit$fit$coefficients, zero_reference$coefficients),
+            isTRUE(zero_fit$zero), !zero_fit$catzero)
+  cat_fit <- fp_search(d, y ~ x, x, powers = 0, dimension = 1,
+                       scale = NULL, catzero = TRUE)
+  d$nonpositive <- as.integer(d$x <= 0)
+  cat_reference <- regress(d, y ~ term + nonpositive)
+  stopifnot(near(cat_fit$fit$coefficients, cat_reference$coefficients),
+            isTRUE(cat_fit$zero), isTRUE(cat_fit$catzero))
+  multi <- mfp(d, y ~ x, x, powers = 0, scale = NULL, select = 1,
+               zero = TRUE)
+  multi_cat <- mfp(d, y ~ x, x, powers = 0, scale = NULL, select = 1,
+                   catzero = TRUE)
+  stopifnot(isTRUE(multi$zero), !multi$catzero,
+            isTRUE(multi_cat$zero), isTRUE(multi_cat$catzero),
+            any(grepl("mstats_mfp1", names(multi_cat$fit$coefficients))))
+})
+
 finish()

@@ -131,10 +131,12 @@ fp_auto_scale <- function(x) {
 fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                       dimension = 2L, scale = NULL, level = 95,
                       method = c("regress", "logistic", "poisson_reg", "nbreg"),
-                      weight = NULL) {
+                      weight = NULL, zero = FALSE, catzero = FALSE) {
   check_data(data)
   z_value(level)
   method <- match.arg(method)
+  check_flags(list(zero = zero, catzero = catzero))
+  if (catzero) zero <- TRUE
   if (!is.numeric(dimension) || length(dimension) != 1L || is.na(dimension) ||
       !is.finite(dimension) || !dimension %in% 1:2) {
     stop("'dimension' must be 1 or 2", call. = FALSE)
@@ -206,14 +208,22 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
   }
 
   fit_candidate <- function(candidate, index) {
-    if (length(candidate$powers) > 0L && candidate$label != "linear") {
+    is_fp <- length(candidate$powers) > 0L && candidate$label != "linear"
+    if (is_fp || catzero) {
       prefix <- paste0(".mstats_fp", index)
+      generated_powers <- if (is_fp) candidate$powers else 1
       generate_call <- rlang::call2(
-        "fp_generate", data, rlang::sym(variable), powers = candidate$powers,
-        scale = scale, prefix = prefix)
+        "fp_generate", data, rlang::sym(variable), powers = generated_powers,
+        scale = scale, zero = zero, catzero = catzero, prefix = prefix)
       generated <- eval(generate_call, envir = environment())
-      generated_names <- paste0(prefix, "_", seq_along(candidate$powers))
-      f <- make_formula(generated_names)
+      generated_names <- if (is_fp) {
+        paste0(prefix, "_", seq_along(candidate$powers))
+      } else character()
+      terms <- if (candidate$label == "linear") candidate$terms else {
+        generated_names
+      }
+      extra <- if (catzero) paste0(prefix, "_0") else character()
+      f <- make_formula(c(terms, extra))
       fit <- fp_fit_model(generated, f, method, level, weight_name)
     } else {
       f <- make_formula(candidate$terms)
@@ -275,7 +285,8 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
   new_report("mstats_fp_search",
              list(table = tab, fit = full$fit, powers = full$powers,
                   predictor = variable, dimension = dimension, level = level,
-                  method = method, scale = scale, weight = weight_name),
+                  method = method, scale = scale, weight = weight_name,
+                  zero = zero, catzero = catzero),
              list(list(title = "", table = tab)))
 }
 
@@ -296,10 +307,12 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                 select = 0.05, alpha = 0.05, cycles = 5L, scale = "auto",
                 level = 95,
                 method = c("regress", "logistic", "poisson_reg", "nbreg"),
-                weight = NULL) {
+                weight = NULL, zero = FALSE, catzero = FALSE) {
   check_data(data)
   z_value(level)
   method <- match.arg(method)
+  check_flags(list(zero = zero, catzero = catzero))
+  if (catzero) zero <- TRUE
   if (!is.numeric(select) || length(select) != 1L || is.na(select) ||
       select <= 0 || select > 1) {
     stop("'select' must be greater than 0 and at most 1", call. = FALSE)
@@ -391,17 +404,39 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
     for (j in seq_along(variables)) {
       name <- variables[j]
       form <- forms[[name]]
-      if (form$type == "omit") next
+      if (form$type == "omit") {
+        if (catzero) {
+          prefix <- paste0(".mstats_mfp", j)
+          generate_call <- rlang::call2(
+            "fp_generate", frame, rlang::sym(name), powers = 1,
+            scale = scales[[name]], zero = TRUE, catzero = TRUE,
+            prefix = prefix)
+          frame <- eval(generate_call, envir = environment())
+          rhs <- c(rhs, paste0(prefix, "_0"))
+        }
+        next
+      }
       if (form$type == "linear") {
         rhs <- c(rhs, name)
+        if (catzero) {
+          prefix <- paste0(".mstats_mfp", j)
+          generate_call <- rlang::call2(
+            "fp_generate", frame, rlang::sym(name), powers = 1,
+            scale = scales[[name]], zero = TRUE, catzero = TRUE,
+            prefix = prefix)
+          frame <- eval(generate_call, envir = environment())
+          rhs <- c(rhs, paste0(prefix, "_0"))
+        }
         next
       }
       prefix <- paste0(".mstats_mfp", j)
       generate_call <- rlang::call2(
         "fp_generate", frame, rlang::sym(name), powers = form$powers,
-        scale = scales[[name]], center = TRUE, prefix = prefix)
+        scale = scales[[name]], center = TRUE, zero = zero,
+        catzero = catzero, prefix = prefix)
       frame <- eval(generate_call, envir = environment())
       rhs <- c(rhs, paste0(prefix, "_", seq_along(form$powers)))
+      if (catzero) rhs <- c(rhs, paste0(prefix, "_0"))
     }
     fit_formula <- make_formula(rhs)
     fp_fit_model(frame, fit_formula, method, level, weight_name)
@@ -528,6 +563,7 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
              list(table = table, fit = final_fit, stats = stats,
                   method = method,
                   scales = scales, weight = weight_name,
+                  zero = zero, catzero = catzero,
                   powers = lapply(forms, function(form) {
                     if (form$type == "fp") form$powers else NULL
                   }), converged = converged),

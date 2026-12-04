@@ -109,6 +109,25 @@ block("fp-frequency-1", "fp_search and mfp", "base R frequency expansion referen
           selected$stats$deviance)
 })
 
+block("fp-zero-catzero-1", "fp_search zero/catzero",
+      "base R regression using explicit transformed terms", {
+  d <- data.frame(x = rep(c(-2, -1, 0, 1, 2, 3), 8))
+  d$y <- 1 + 0.8 * log(pmax(d$x, 1)) + 1.5 * (d$x <= 0) +
+    rep(c(-.1, .1), 24)
+  zero <- fp_search(d, y ~ x, x, powers = 0, dimension = 1, scale = NULL,
+                    zero = TRUE)
+  d$term <- ifelse(d$x > 0, log(d$x), 0)
+  zero_reference <- stats::lm(y ~ term, data = d)
+  against("zero transformed coefficients", stats::coef(zero_reference),
+          stats::coef(zero$fit))
+  catzero <- fp_search(d, y ~ x, x, powers = 0, dimension = 1,
+                       scale = NULL, catzero = TRUE)
+  d$nonpositive <- as.integer(d$x <= 0)
+  catzero_reference <- stats::lm(y ~ term + nonpositive, data = d)
+  against("catzero transformed coefficients", stats::coef(catzero_reference),
+          stats::coef(catzero$fit))
+})
+
 block("pwmean-1", "pwmean", "[R] pwmean, example 1", {
   d <- stata_data("yield")
   x <- pwmean(d, yield, fertilizer)

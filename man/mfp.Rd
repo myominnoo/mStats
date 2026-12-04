@@ -9,7 +9,7 @@ Select fractional-polynomial forms for multiple numeric predictors using a close
 mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
   select = 0.05, alpha = 0.05, cycles = 5, scale = "auto", level = 95,
   method = c("regress", "logistic", "poisson_reg", "nbreg"),
-  weight = NULL)
+  weight = NULL, zero = FALSE, catzero = FALSE)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -27,6 +27,8 @@ mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
   \item{method}{Likelihood model: \code{regress()},
   \code{logistic()}, \code{poisson_reg()}, or \code{nbreg()}.}
   \item{weight}{Optional frequency-weight column.}
+  \item{zero, catzero}{Set fractional-polynomial terms to zero for nonpositive
+  scaled values; \code{catzero} also includes a nonpositive-value indicator.}
 }
 \value{
 An \code{mstats_mfp} report. \code{report_table()} gives the selected form and closed-test p-values for each predictor; \code{fit} is the final model fit, and \code{report_stats()} gives the final deviance, sample size, cycle count, and convergence flag.
@@ -38,7 +40,7 @@ Gaussian models use F tests based on normal deviance; logistic, Poisson, and
 negative-binomial models use likelihood-ratio chi-squared tests. Other formula
 terms remain fixed and linear. Predictors with four or more distinct
 values must be positive unless \code{scale} is supplied. Frequency weights
-are supported; analytic and sampling weights, predictor-specific
+are supported, as are \code{zero} and \code{catzero}; analytic and sampling weights, predictor-specific
 df/power/selection lists, sequential selection, and other model families are
 not implemented.
 }

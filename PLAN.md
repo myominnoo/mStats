@@ -194,8 +194,9 @@ components, ROC discrimination, and Spiegelhalter's test.
 `makespline()` generates linear hinge, B-spline, quadratic/cubic piecewise,
 and restricted cubic bases. Rescaling, local bases, Harrell knot placement,
 and Stata's naming/replacement options remain open.
-`fp_generate()` handles specified power-term generation, explicit
-scaling/centering, and zero/catzero values. `fp_search()` searches standard
+`fp_generate()`, `fp_search()`, and `mfp()` handle zero/catzero values.
+`fp_generate()` also handles specified power-term generation and explicit
+scaling/centering. `fp_search()` searches standard
 univariate FP1/FP2 forms for unweighted Gaussian, logistic, Poisson, and
 negative-binomial models. `mfp()` applies iterative closed-test selection to
 multiple numeric predictors for those model families. Both accept frequency
@@ -209,9 +210,9 @@ Several models in the original candidate list are now implemented.
 The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
-1. Add FP zero/catzero handling, analytic/sampling weights, and additional
-   Stata-supported model families where manual examples allow independent
-   checks.
+1. Add analytic/sampling weights and additional FP-supported Stata model
+   families where manual examples allow independent checks. Zero/catzero is
+   implemented for `fp_generate()`, `fp_search()`, and `mfp()`.
 2. `stepwise` with explicit selection criteria and reproducible retained terms. **Implemented:** forward, backward, and bidirectional selection for linear, logistic, Poisson, and negative-binomial models; tests, documentation, journey, and independent benchmark are included.
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation. **Implemented:** both support scalar and row-specific lower truncation, offsets/exposure, frequency weights, and robust/clustered variance; `tnbreg` uses Stata's mean-dispersion model. Right truncation and constant-dispersion negative binomial remain open.
