@@ -324,7 +324,7 @@ the meta-analysis command family.
 | `marginsplot` | mStats | `marginsplot` |
 | `mean` | R | `summ()` |
 | `mean postestimation` | later |  |
-| `mfp` | next |  |
+| `mfp` | partial | `mfp()` (closed-test selection for unweighted Gaussian regression) |
 | `mfp postestimation` | later |  |
 | `misstable` | R | `naniar` |
 | `ml` | out of scope |  |

@@ -58,6 +58,25 @@ block("fp-search-1", "fp_search", "[R] fp, example 1", {
   stata("FP1 comparison p-value", ".733", row$p[3])
 })
 
+block("mfp-gaussian-1", "mfp", "[R] mfp, closed-test procedure; base R reference", {
+  set.seed(42)
+  d <- data.frame(x = seq(1, 10, length.out = 80),
+                  z = sample(seq(1, 10, length.out = 80)))
+  d$y <- 2 * log(d$x) + rnorm(80, sd = .1)
+  x <- mfp(d, y ~ x + z, c(x, z))
+  reference <- stats::lm(y ~ log(x), data = d)
+  against("selected log-term coefficients", stats::coef(reference),
+          stats::coef(x$fit))
+  against("selected model residual sum of squares",
+          sum(stats::residuals(reference)^2), x$fit$stats$rss)
+  same_as("selected predictor status", c("x:in", "z:out"),
+          paste(x$table$predictor,
+                ifelse(x$table$selected, "in", "out"), sep = ":"),
+          kind = "package")
+  same_as("selected FP1 power", "0", x$table$powers[x$table$selected],
+          kind = "package")
+})
+
 block("pwmean-1", "pwmean", "[R] pwmean, example 1", {
   d <- stata_data("yield")
   x <- pwmean(d, yield, fertilizer)

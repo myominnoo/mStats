@@ -57,8 +57,42 @@ test("fp_search validates its model and predictor", {
   d <- data.frame(y = 1:8, x = 1:8, z = 8:1)
   expect_error_like(fp_search(d, y ~ x + z, missing), "doesn't exist")
   expect_error_like(fp_search(d, y ~ log(x) + z, x), "untransformed main effect")
+  expect_error_like(fp_search(d, y ~ x + I(x^2), x), "cannot transform or interact")
   expect_error_like(fp_search(d, y ~ x + z, x, dimension = 3), "must be 1 or 2")
   expect_error_like(fp_search(d, y ~ x + z, x, powers = c(0, 0)), "unique")
+})
+
+test("mfp selects nonlinear signals and drops noise", {
+  set.seed(42)
+  d <- data.frame(x = seq(1, 10, length.out = 80),
+                  z = sample(seq(1, 10, length.out = 80)))
+  d$y <- 2 * log(d$x) + rnorm(80, sd = .1)
+  fit <- mfp(d, y ~ x + z, c(x, z))
+  tab <- report_table(fit)
+  stopifnot(inherits(fit, "mstats_mfp"), inherits(fit$fit, "mstats_fit"),
+            fit$converged, fit$stats$cycles <= 5L,
+            tab$selected[tab$predictor == "x"],
+            tab$form[tab$predictor == "x"] == "fractional polynomial",
+            tab$powers[tab$predictor == "x"] == "0",
+            !tab$selected[tab$predictor == "z"],
+            fit$stats$n == 80)
+  fits(fit)
+})
+
+test("mfp honors forced binary terms and validates selection inputs", {
+  d <- data.frame(y = c(1, 1, 2, 2, 1, 2),
+                  exposed = c(0, 0, 0, 1, 1, 1))
+  forced <- mfp(d, y ~ exposed, exposed, select = 1)
+  stopifnot(forced$table$selected, forced$table$form == "linear",
+            forced$table$max_dimension == 0L)
+  expect_error_like(mfp(d, y ~ exposed, exposed, alpha = 1),
+                    "between 0 and 1")
+  expect_error_like(mfp(d, y ~ exposed, exposed, cycles = 0),
+                    "positive integer")
+  expect_error_like(mfp(d, y ~ exposed, y),
+                    "untransformed main effect")
+  expect_error_like(mfp(d, y ~ exposed + exposed:z, exposed),
+                    "cannot transform or interact")
 })
 
 finish()

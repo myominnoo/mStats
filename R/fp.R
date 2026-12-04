@@ -129,6 +129,14 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
   }
 
   covariates <- term_labels[term_labels != variable]
+  if (any(vapply(covariates, function(term) {
+    selected <- all.vars(stats::as.formula(paste("~", term),
+                                            env = environment(formula)))
+    variable %in% selected
+  }, logical(1)))) {
+    stop("other formula terms cannot transform or interact with 'x'",
+         call. = FALSE)
+  }
   response <- paste(deparse(formula[[2L]], width.cutoff = 500L), collapse = "")
   make_formula <- function(terms) {
     rhs <- c(covariates, terms)
@@ -232,6 +240,246 @@ print.mstats_fp_search <- function(x, ...) {
                      c("Resid. SD", format_values(a$residual_sd)),
                      c("Diff", format_values(a$deviance_difference)),
                      c("P", format_fixed(a$p, 3)), c("Powers", a$powers)),
+                width)
+  })
+}
+
+# Closed-test multivariable fractional-polynomial selection for Gaussian models.
+mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
+                select = 0.05, alpha = 0.05, cycles = 5L, scale = NULL,
+                level = 95) {
+  check_data(data)
+  z_value(level)
+  if (!is.numeric(select) || length(select) != 1L || is.na(select) ||
+      select <= 0 || select > 1) {
+    stop("'select' must be greater than 0 and at most 1", call. = FALSE)
+  }
+  if (!is.numeric(alpha) || length(alpha) != 1L || is.na(alpha) ||
+      alpha <= 0 || alpha >= 1) {
+    stop("'alpha' must be between 0 and 1", call. = FALSE)
+  }
+  if (!is.numeric(cycles) || length(cycles) != 1L || is.na(cycles) ||
+      cycles < 1 || cycles != floor(cycles)) {
+    stop("'cycles' must be a positive integer", call. = FALSE)
+  }
+  if (!is.numeric(powers) || !length(powers) || any(!is.finite(powers)) ||
+      anyDuplicated(powers)) {
+    stop("'powers' must be a nonempty vector of unique finite numbers",
+         call. = FALSE)
+  }
+  if (!inherits(formula, "formula") || length(formula) != 3L) {
+    stop("'formula' must be a two-sided model formula", call. = FALSE)
+  }
+  positions <- some_columns(data, rlang::enquo(x))
+  if (!length(positions)) stop("select at least one predictor in 'x'",
+                                call. = FALSE)
+  variables <- names(data)[positions]
+  if (anyDuplicated(variables)) stop("'x' contains duplicate predictors",
+                                     call. = FALSE)
+  term_labels <- attr(stats::terms(formula), "term.labels")
+  if (any(!variables %in% term_labels)) {
+    stop("each selected predictor must occur as an untransformed main effect in 'formula'",
+         call. = FALSE)
+  }
+  if ("." %in% term_labels) stop("'.' is not supported in 'formula'",
+                                  call. = FALSE)
+  for (name in variables) {
+    value <- data[[name]]
+    if (!is.numeric(value) || is.complex(value) ||
+        any(!is.finite(value[!is.na(value)]))) {
+      stop("'", name, "' must contain finite numeric values", call. = FALSE)
+    }
+    if (length(unique(value[!is.na(value)])) < 2L) {
+      stop("'", name, "' needs at least two distinct values", call. = FALSE)
+    }
+  }
+  covariates <- term_labels[!term_labels %in% variables]
+  if (any(vapply(covariates, function(term) {
+    selected <- all.vars(stats::as.formula(paste("~", term),
+                                            env = environment(formula)))
+    any(variables %in% selected)
+  }, logical(1)))) {
+    stop("other formula terms cannot transform or interact with selected predictors",
+         call. = FALSE)
+  }
+  response <- paste(deparse(formula[[2L]], width.cutoff = 500L), collapse = "")
+  intercept <- attr(stats::terms(formula), "intercept") == 1L
+  make_formula <- function(rhs) {
+    if (!length(rhs)) rhs <- "1"
+    text <- paste(rhs, collapse = " + ")
+    if (!intercept) text <- paste(text, "- 1")
+    stats::as.formula(paste(response, "~", text), env = environment(formula))
+  }
+  deviance <- function(fit) fit$stats$n *
+    (1 + log(2 * pi * fit$stats$rss / fit$stats$n))
+  initial_dimension <- vapply(variables, function(name) {
+    distinct <- length(unique(data[[name]][!is.na(data[[name]])]))
+    if (distinct <= 3L) 0L else if (distinct <= 5L) 1L else 2L
+  }, integer(1))
+  scales <- stats::setNames(vector("list", length(variables)), variables)
+  if (!is.null(scale)) {
+    if (is.list(scale) && !is.null(names(scale))) {
+      unknown <- setdiff(names(scale), variables)
+      if (length(unknown)) stop("'scale' names unknown predictor '", unknown[1],
+                                "'", call. = FALSE)
+      scales[names(scale)] <- scale
+    } else {
+      scales[] <- rep(list(scale), length(variables))
+    }
+  }
+  fit_forms <- function(forms) {
+    frame <- data
+    rhs <- covariates
+    for (j in seq_along(variables)) {
+      name <- variables[j]
+      form <- forms[[name]]
+      if (form$type == "omit") next
+      if (form$type == "linear") {
+        rhs <- c(rhs, name)
+        next
+      }
+      prefix <- paste0(".mstats_mfp", j)
+      generate_call <- rlang::call2(
+        "fp_generate", frame, rlang::sym(name), powers = form$powers,
+        scale = scales[[name]], prefix = prefix)
+      frame <- eval(generate_call, envir = environment())
+      rhs <- c(rhs, paste0(prefix, "_", seq_along(form$powers)))
+    }
+    fit_formula <- make_formula(rhs)
+    regress(frame, fit_formula, level = level)
+  }
+  estimate_power_df <- function(form) {
+    if (form$type != "fp") return(0L)
+    length(form$powers)
+  }
+  test_p <- function(reduced, full, extra_df, full_power_df = extra_df) {
+    ddf <- length(full$coefficients) - length(reduced$coefficients) + extra_df
+    df2 <- full$stats$df_residual - full_power_df
+    difference <- deviance(reduced) - deviance(full)
+    if (ddf <= 0L || df2 <= 0L || !is.finite(difference) ||
+        difference < -sqrt(.Machine$double.eps)) return(NA_real_)
+    statistic <- df2 / ddf * (exp(max(0, difference) / full$stats$n) - 1)
+    stats::pf(statistic, ddf, df2, lower.tail = FALSE)
+  }
+
+  forms <- stats::setNames(lapply(variables, function(name) {
+    list(type = "linear", powers = numeric())
+  }), variables)
+  histories <- stats::setNames(vector("list", length(variables)), variables)
+  for (cycle in seq_len(cycles)) {
+    before <- lapply(forms, function(form) form)
+    for (name in variables) {
+      degree <- initial_dimension[[name]]
+      base_forms <- forms
+      base_forms[[name]] <- list(type = "omit", powers = numeric())
+      null_fit <- fit_forms(base_forms)
+      linear_forms <- forms
+      linear_forms[[name]] <- list(type = "linear", powers = numeric())
+      linear_fit <- fit_forms(linear_forms)
+      if (degree == 0L) {
+        p_inclusion <- test_p(null_fit, linear_fit, 0L)
+        chosen <- if (select >= 1 ||
+                      (is.finite(p_inclusion) && p_inclusion < select)) {
+          linear_forms[[name]]
+        } else base_forms[[name]]
+        p_nonlinearity <- p_simplification <- NA_real_
+        best_full <- linear_fit
+      } else {
+        candidates <- if (degree == 1L) {
+          lapply(powers, function(p) list(type = "fp", powers = p))
+        } else {
+          pairs <- expand.grid(first = powers, second = powers,
+                               KEEP.OUT.ATTRS = FALSE)
+          pairs <- pairs[pairs$first <= pairs$second, , drop = FALSE]
+          lapply(seq_len(nrow(pairs)), function(i) {
+            list(type = "fp", powers = unname(as.numeric(pairs[i, ])))
+          })
+        }
+        full_fits <- lapply(candidates, function(candidate) {
+          current <- forms
+          current[[name]] <- candidate
+          fit_forms(current)
+        })
+        best_index <- which.min(vapply(full_fits, deviance, 0.0))
+        best_form <- candidates[[best_index]]
+        best_full <- full_fits[[best_index]]
+        full_forms <- forms
+        full_forms[[name]] <- best_form
+        forms_full <- full_forms
+        p_inclusion <- test_p(null_fit, best_full,
+                              estimate_power_df(best_form),
+                              estimate_power_df(best_form))
+        p_nonlinearity <- test_p(linear_fit, best_full,
+                                 estimate_power_df(best_form),
+                                 estimate_power_df(best_form))
+        if (degree == 1L) {
+          p_simplification <- NA_real_
+          chosen <- if (select < 1 &&
+                        (!is.finite(p_inclusion) || p_inclusion >= select)) {
+            base_forms[[name]]
+          } else if (!is.finite(p_nonlinearity) || p_nonlinearity >= alpha) {
+            linear_forms[[name]]
+          } else best_form
+        } else {
+          fp1_candidates <- lapply(powers, function(p) list(type = "fp", powers = p))
+          fp1_fits <- lapply(fp1_candidates, function(candidate) {
+            current <- forms
+            current[[name]] <- candidate
+            fit_forms(current)
+          })
+          fp1_index <- which.min(vapply(fp1_fits, deviance, 0.0))
+          fp1_form <- fp1_candidates[[fp1_index]]
+          fp1_fit <- fp1_fits[[fp1_index]]
+          p_simplification <- test_p(fp1_fit, best_full,
+                                     estimate_power_df(best_form) -
+                                       estimate_power_df(fp1_form),
+                                     estimate_power_df(best_form))
+          chosen <- if (select < 1 &&
+                        (!is.finite(p_inclusion) || p_inclusion >= select)) {
+            base_forms[[name]]
+          } else if (!is.finite(p_nonlinearity) || p_nonlinearity >= alpha) {
+            linear_forms[[name]]
+          } else if (!is.finite(p_simplification) ||
+                     p_simplification >= alpha) fp1_form else best_form
+        }
+      }
+      forms[[name]] <- chosen
+      histories[[name]] <- list(
+        predictor = name, max_dimension = degree, selected = chosen$type != "omit",
+        form = if (chosen$type == "fp") "fractional polynomial" else chosen$type,
+        powers = if (chosen$type == "fp") {
+          paste(as.character(chosen$powers), collapse = ", ")
+        } else "",
+        p_inclusion = p_inclusion, p_nonlinearity = p_nonlinearity,
+        p_simplification = p_simplification, cycle = cycle)
+    }
+    if (identical(before, forms)) break
+  }
+  converged <- identical(before, forms)
+  final_fit <- fit_forms(forms)
+  table <- do.call(rbind, lapply(variables, function(name) {
+    as.data.frame(histories[[name]], stringsAsFactors = FALSE)
+  }))
+  rownames(table) <- NULL
+  stats <- list(n = final_fit$stats$n, deviance = deviance(final_fit),
+                cycles = cycle, converged = converged)
+  new_report("mstats_mfp",
+             list(table = table, fit = final_fit, stats = stats,
+                  powers = lapply(forms, function(form) {
+                    if (form$type == "fp") form$powers else NULL
+                  }), converged = converged),
+             list(list(title = "", table = table)))
+}
+
+print.mstats_mfp <- function(x, ...) {
+  print_report(x, function(report, width) {
+    a <- report$table
+    table_lines(list(c("Predictor", a$predictor), c("Max df", a$max_dimension),
+                     c("Selected", ifelse(a$selected, "in", "out")),
+                     c("Form", a$form), c("Powers", a$powers),
+                     c("Inclusion P", format_fixed(a$p_inclusion, 3)),
+                     c("Nonlinear P", format_fixed(a$p_nonlinearity, 3)),
+                     c("Simplify P", format_fixed(a$p_simplification, 3))),
                 width)
   })
 }

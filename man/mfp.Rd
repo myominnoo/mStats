@@ -1,0 +1,42 @@
+\name{mfp}
+\alias{mfp}
+\alias{print.mstats_mfp}
+\title{Multivariable Fractional-Polynomial Selection}
+\description{
+Select fractional-polynomial forms for multiple numeric predictors in a Gaussian linear regression using a closed-test procedure.
+}
+\usage{
+mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
+  select = 0.05, alpha = 0.05, cycles = 5, scale = NULL, level = 95)
+}
+\arguments{
+  \item{data}{A data frame.}
+  \item{formula}{A two-sided formula with each selected predictor as an untransformed main effect; additional terms remain in the model throughout selection.}
+  \item{x}{One or more numeric predictors selected with tidyselect syntax.}
+  \item{powers}{Unique finite powers to search. Zero represents the natural logarithm.}
+  \item{select}{Variable-inclusion significance level, from greater than zero through one. A value of one forces selected predictors into the model.}
+  \item{alpha}{Significance level for linearity and FP-degree tests, between zero and one.}
+  \item{cycles}{Maximum number of backfitting cycles.}
+  \item{scale}{Optional common \code{c(a, b)} scaling \code{(x + a) / b}, or a named list of such vectors by predictor. Positive inputs need no scaling.}
+  \item{level}{Confidence level, in percent, passed to the selected regression fit.}
+}
+\value{
+An \code{mstats_mfp} report. \code{report_table()} gives the selected form and closed-test p-values for each predictor; \code{fit} is the final \code{regress()} fit, and \code{report_stats()} gives the final deviance, sample size, cycle count, and convergence flag.
+}
+\details{
+The default maximum FP degree follows the number of distinct nonmissing values: up to three values are treated as linear, four or five allow FP1, and six or more allow FP2. The algorithm starts with linear terms, processes selected predictors in the supplied order, and repeats until the selected forms stop changing or \code{cycles} is reached. It tests inclusion at \code{select} and model degree at \code{alpha}.
+
+The implementation is limited to unweighted Gaussian regression. Other
+formula terms remain fixed and linear. Predictors with four or more distinct
+values must be positive unless \code{scale} is supplied. Automatic Stata
+scaling/centering, predictor-specific df/power/selection lists, sequential
+selection, and non-Gaussian model families are not implemented.
+}
+\examples{
+set.seed(4)
+d <- data.frame(x = seq(1, 10, length.out = 80))
+d$y <- 2 * log(d$x) + rnorm(nrow(d), sd = 0.1)
+result <- mfp(d, y ~ x, x)
+report_table(result)
+coef(result$fit)
+}

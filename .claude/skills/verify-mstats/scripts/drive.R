@@ -370,6 +370,11 @@ fp_search_data$y <- log(fp_search_data$x)^2 +
 fp_search_fit <- journey("fp-search", fp_search(fp_search_data, y ~ x, x))
 stopifnot(nrow(report_table(fp_search_fit)) == 4L,
           inherits(fp_search_fit$fit, "mstats_fit"))
+mfp_data <- data.frame(x = seq(1, 10, length.out = 60))
+mfp_data$y <- 1.5 * log(mfp_data$x) + cos(seq_len(nrow(mfp_data))) * .02
+mfp_fit <- journey("mfp", mfp(mfp_data, y ~ x, x))
+stopifnot(mfp_fit$converged, mfp_fit$table$selected,
+          mfp_fit$stats$n == nrow(mfp_data))
 
 # pairwise group means -------------------------------------------------------
 pw_data <- data.frame(y = c(1, 2, 2, 4, 5, 7),

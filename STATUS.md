@@ -287,10 +287,11 @@ without its speed section; run the full form before committing results.
    uncertainty; `ratio()` estimates a single ratio of totals; `expandcl()`
    duplicates whole clusters; `brier()` scores binary forecasts;
    `makespline()` generates linear spline terms; `fp_generate()` creates
-   specified fractional-polynomial terms; and `fp_search()` searches univariate
-   Gaussian FP1/FP2 forms. `pwmean()` compares raw group means
+   specified fractional-polynomial terms; `fp_search()` searches univariate
+   Gaussian FP1/FP2 forms; and `mfp()` applies closed-test selection for
+   Gaussian models. `pwmean()` compares raw group means
    with pooled-variance inference and selected adjustments. The benchmark
-   suite now has 1,946 checks: 1,918 matches, 28 documented differences, and
+   suite now has 1,950 checks: 1,922 matches, 28 documented differences, and
    no unexplained differences. Twelve `next` commands and three partially
    supported commands remain; their order
    is in `PLAN.md`.
