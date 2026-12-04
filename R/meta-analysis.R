@@ -621,3 +621,81 @@ print.mstats_meta_bias <- function(x, ...) {
   cat("Interpret cautiously: asymmetry can have causes other than publication bias, and these tests have low power.\n")
   invisible(x)
 }
+
+meta_trimfill <- function(x, model = c("random", "common", "fixed"),
+                          estimator = c("L0", "R0", "Q0"), side = NULL,
+                          maxiter = 100L) {
+  if (!inherits(x, "mstats_meta_data")) {
+    stop("`x` must be created by `meta_set()` or `meta_esize()`",
+         call. = FALSE)
+  }
+  if (!requireNamespace("metafor", quietly = TRUE)) {
+    stop("install the optional 'metafor' package to run trim-and-fill",
+         call. = FALSE)
+  }
+  model <- match.arg(model)
+  estimator <- match.arg(estimator)
+  if (!is.null(side)) side <- match.arg(side, c("left", "right"))
+  if (!is.numeric(maxiter) || length(maxiter) != 1L || is.na(maxiter) ||
+      !is.finite(maxiter) || maxiter < 1 || maxiter != floor(maxiter)) {
+    stop("`maxiter` must be one positive whole number", call. = FALSE)
+  }
+  if (nrow(x$table) < 3L) {
+    stop("trim-and-fill requires at least three studies", call. = FALSE)
+  }
+  method <- if (model == "random") "REML" else "FE"
+  fit <- metafor::rma.uni(yi = x$table$yi, vi = x$table$sei^2,
+                          method = method)
+  args <- list(x = fit, estimator = estimator, maxiter = as.integer(maxiter),
+               verbose = FALSE)
+  if (!is.null(side)) args$side <- side
+  adjusted <- do.call(metafor::trimfill, args)
+  yi <- as.numeric(adjusted$yi)
+  vi <- as.numeric(adjusted$vi)
+  imputed <- as.logical(adjusted$fill)
+  if (length(yi) != length(vi) || length(yi) != length(imputed)) {
+    stop("metafor returned inconsistent trim-and-fill results",
+         call. = FALSE)
+  }
+  study <- c(x$table$study,
+             paste0("Imputed ", seq_len(sum(imputed))))
+  study <- study[seq_along(yi)]
+  augmented <- data.frame(study = study, yi = yi, sei = sqrt(vi),
+                          imputed = imputed, stringsAsFactors = FALSE)
+  table <- data.frame(
+    measure = x$effect_label, estimate = as.numeric(adjusted$b[1]),
+    se = as.numeric(adjusted$se[1]),
+    statistic = as.numeric(adjusted$zval[1]),
+    p = as.numeric(adjusted$pval[1]),
+    lower = as.numeric(adjusted$ci.lb[1]),
+    upper = as.numeric(adjusted$ci.ub[1]),
+    prediction_lower = NA_real_, prediction_upper = NA_real_,
+    stringsAsFactors = FALSE
+  )
+  stats <- data.frame(
+    studies_observed = nrow(x$table), studies_imputed = sum(imputed),
+    side = adjusted$side, estimator = estimator, model = model,
+    method = method, tau2 = as.numeric(adjusted$tau2),
+    stringsAsFactors = FALSE
+  )
+  structure(list(table = table, stats = stats, studies = augmented,
+                 data = x$data, fit = adjusted, measure = x$measure,
+                 scale = x$scale, effect_label = x$effect_label,
+                 call = match.call()),
+            class = c("mstats_meta_trimfill", "mstats_report"))
+}
+
+print.mstats_meta_trimfill <- function(x, ...) {
+  s <- x$stats
+  cat("Trim-and-fill sensitivity analysis\n")
+  cat("Model: ", s$model, " (", s$method, ")\n", sep = "")
+  cat("Estimator: ", s$estimator, "; side: ", s$side, "\n", sep = "")
+  cat("Observed studies = ", s$studies_observed,
+      "; imputed studies = ", s$studies_imputed, "\n", sep = "")
+  cat("Adjusted estimate = ", format_values(x$table$estimate),
+      " (SE = ", format_values(x$table$se), "; 95% CI [",
+      format_values(x$table$lower), ", ",
+      format_values(x$table$upper), "])\n", sep = "")
+  cat("This is a sensitivity analysis; imputed studies are model-based, not observed evidence.\n")
+  invisible(x)
+}

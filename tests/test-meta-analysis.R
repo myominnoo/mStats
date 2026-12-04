@@ -126,6 +126,20 @@ test("meta_bias returns Egger and Begg small-study tests", {
                               test = "begg"), "at least three studies")
 })
 
+if (requireNamespace("metafor", quietly = TRUE)) {
+  test("meta_trimfill labels augmented studies", {
+    d <- data.frame(study = paste0("S", 1:8),
+                    yi = c(.05, .1, .18, .25, .4, .5, .75, .9),
+                    sei = c(.08, .1, .12, .14, .18, .2, .22, .25))
+    x <- meta_trimfill(meta_set(d, yi, sei, study), model = "random",
+                       estimator = "L0", side = "left")
+    ok(inherits(x, "mstats_meta_trimfill"),
+       report_stats(x)$studies_observed == 8L,
+       report_stats(x)$studies_imputed == sum(x$studies$imputed),
+       all(grepl("^Imputed ", x$studies$study[x$studies$imputed])))
+  })
+}
+
 test("meta-analysis validates effect inputs", {
   d <- data.frame(yi = 1, sei = 0)
   expect_error_like(meta_set(d, yi, sei), "greater than zero")

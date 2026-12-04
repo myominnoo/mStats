@@ -6,6 +6,7 @@
 \alias{meta_funnelplot}
 \alias{meta_regress}
 \alias{meta_bias}
+\alias{meta_trimfill}
 \alias{print.mstats_meta_data}
 \alias{print.mstats_meta_summary}
 \title{Prepare effect sizes for meta-analysis}
@@ -37,6 +38,9 @@ meta_regress(x, formula, model = c("random", "common", "fixed"),
 meta_bias(x, test = c("egger", "begg"),
   model = c("random", "common", "fixed"),
   tau_method = c("REML", "DL"))
+
+meta_trimfill(x, model = c("random", "common", "fixed"),
+  estimator = c("L0", "R0", "Q0"), side = NULL, maxiter = 100L)
 }
 \arguments{
   \item{data}{A data frame with one row per study.}
@@ -59,6 +63,9 @@ meta_bias(x, test = c("egger", "begg"),
   \item{formula}{A one-sided formula specifying study-level moderators, such as \code{~ age + region}.}
   \item{test}{Small-study-effect test: Egger weighted regression or Begg rank correlation.}
   \item{tau_method}{Estimator of between-study variance for random-effects Egger regression.}
+  \item{estimator}{Trim-and-fill estimator of the number of missing studies, passed to \pkg{metafor}.}
+  \item{side}{Optional funnel-plot side on which studies are imputed: \code{"left"} or \code{"right"}.}
+  \item{maxiter}{Maximum iterations for the trim-and-fill algorithm.}
 }
 \details{
 Missing study identifiers or incomplete effect estimates are excluded. The
@@ -91,6 +98,10 @@ study effects on their standard errors and Begg's rank correlation test of
 standardized effects against sampling variances. These tests can be misleading
 when study effects are heterogeneous and have low power when few studies are
 available. A significant result does not establish publication bias.
+\code{meta_trimfill()} requires the optional \pkg{metafor} package and delegates
+the rank-based trim-and-fill algorithm to it. This is a sensitivity analysis
+under one selection mechanism; imputed studies are hypothetical and should not
+be interpreted as recovered observations.
 }
 \value{
 An \code{mstats_meta_data} report with a \code{table} containing study,
@@ -103,7 +114,9 @@ The plot functions return ggplot objects.
 \code{meta_regress()} returns an \code{mstats_meta_regression} report with
 coefficient estimates in \code{table} and residual heterogeneity statistics
 in \code{stats}. \code{meta_bias()} returns an \code{mstats_meta_bias} report
-with the test result in \code{table} and \code{stats}.
+with the test result in \code{table} and \code{stats}. \code{meta_trimfill()}
+returns an \code{mstats_meta_trimfill} report with an adjusted estimate and
+observed/imputed study rows.
 }
 \examples{
 studies <- data.frame(study = c("A", "B", "C"),

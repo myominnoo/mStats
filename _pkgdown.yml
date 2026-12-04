@@ -91,6 +91,7 @@ reference:
       - meta_funnelplot
       - meta_regress
       - meta_bias
+      - meta_trimfill
   - title: Epidemiology
     desc: Stata's [Epi] tables.
     contents:

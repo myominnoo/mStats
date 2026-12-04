@@ -279,5 +279,13 @@ journey("meta-regress", meta_regress(
 ))
 journey("meta-bias-egger", meta_bias(meta_set(meta_moderators, yi, sei, study),
                                      test = "egger", model = "common"))
+if (requireNamespace("metafor", quietly = TRUE)) {
+  journey("meta-trimfill", meta_trimfill(
+    meta_set(meta_moderators, yi, sei, study), model = "random",
+    estimator = "L0", side = "left"
+  ))
+} else {
+  cat("\n## meta-trimfill\nSKIP: optional package 'metafor' is not installed\n")
+}
 
 cat("\nAll journeys completed\n")

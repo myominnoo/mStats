@@ -19,7 +19,7 @@ the planned meta-analysis command family.
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
 | [R] Base reference | 46 | 32 | 32 | 144 | 46 |
 | [ST] Survival analysis | 11 | 0 | 14 | 13 | 0 |
-| [META] Meta-analysis | 8 | 0 | 2 | 15 | 0 |
+| [META] Meta-analysis | 9 | 0 | 1 | 15 | 0 |
 
 ## [D] Data management
 
@@ -538,7 +538,7 @@ in [PLAN.md](../PLAN.md).
 | `estat bubbleplot` | later |  |
 | `meta funnelplot` | mStats | `meta_funnelplot()` |
 | `meta bias` | mStats | `meta_bias()` |
-| `meta trimfill` | next | `meta_trimfill()` (planned) |
+| `meta trimfill` | mStats | `meta_trimfill()` |
 | `meta meregress` | later | `metafor` |
 | `meta multilevel` | later | `metafor` |
 | `meta me postestimation` | later | `metafor` |

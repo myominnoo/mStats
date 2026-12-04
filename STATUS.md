@@ -272,8 +272,9 @@ without its speed section; run the full form before committing results.
    funnel plots are now implemented with optional ggplot2. Next:
    subgroup analyses and sensitivity methods. Meta-regression is available
    through `meta_regress()` with common/fixed or random effects. `meta_bias()`
-   adds Egger and Begg small-study-effect tests. Add the planned vignettes after
-   the command workflows stabilize.
+   adds Egger and Begg small-study-effect tests; `meta_trimfill()` wraps
+   `metafor`'s sensitivity analysis. Add the planned vignettes after the command
+   workflows stabilize.
 
 ## Work in progress (handoff for the next session, written 3 December 2026)
 
