@@ -209,6 +209,34 @@ repeated-measures ANOVA before lessons that need it. Multiple imputation and
 SEM are useful but are separate, substantial projects rather than prerequisites
 for the initial series.
 
+## Future vignette series: meta-analysis
+
+Use Chen and Peace's *Applied Meta-Analysis with R and Stata* as a topic map,
+not as code to copy: write current, original R examples and verify package APIs
+and methods before teaching them. Before these lessons, review Stata 19's
+dedicated [META] reference manual and define the mStats command scope; the
+current package has no study-level pooling commands.
+
+Build the series in this order, after the matching analysis functionality is
+available and tested:
+
+1. **Pairwise meta-analysis of binary outcomes**: risk ratios, odds ratios and
+   risk differences; fixed-effect and random-effects models; forest plots.
+2. **Meta-analysis of continuous outcomes**: mean differences and standardized
+   mean differences, with interpretation of pooled effects.
+3. **Heterogeneity and meta-regression**: Q, I-squared and tau-squared, then
+   study-level moderators and their limits.
+4. **Publication bias and sensitivity analysis**: funnel plots, asymmetry tests
+   and sensitivity checks, with careful interpretation.
+5. **Specialist methods**: separate later lessons for diagnostic-accuracy
+   meta-analysis, rare events, network meta-analysis and individual-participant
+   data, each only after its method and supported command interface are set.
+
+Keep protocol and extraction advice brief and link to the data-preparation
+lessons. An interoperability lesson using specialist R packages can supplement
+the series, but must clearly distinguish those packages' results from mStats
+commands.
+
 ## Vignette revision: datasets, methods, annotated output, caveats
 
 Every vignette gets one standard structure, applied in batches (agreed 3

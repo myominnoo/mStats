@@ -41,6 +41,10 @@ Every vignette now uses a small public package dataset (see
 at build time. `AGENTS.md` now says to commit and push after a major change,
 not after small tasks.
 
+The meta-analysis vignette sequence is recorded in PLAN.md for later work. It
+is gated on reviewing Stata 19's [META] manual and implementing and validating
+the corresponding study-level methods; this task added no analysis code.
+
 The website's navigation: `vignettes/articles/learn.Rmd` is a pkgdown-only
 index of all lessons (excluded from the package build), the navbar has a
 "Learn" item, and each lesson ends with a "Next" link along the main path.
