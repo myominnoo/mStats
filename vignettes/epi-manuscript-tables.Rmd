@@ -146,10 +146,13 @@ summary_table <- compaq |>
     statistic = list(gtsummary::all_continuous() ~ "{mean} ({sd})"),
     missing = "no"
   ) |>
-  gtsummary::add_p()
+  gtsummary::add_p() |>
+  gtsummary::modify_caption("Table 1. Participant characteristics by hospital")
 
 adjusted <- logistic(compaq, died, agegr, stage, ses, hospital)
-regression_table <- gtsummary::tbl_regression(adjusted, exponentiate = TRUE)
+regression_table <- gtsummary::tbl_regression(adjusted, exponentiate = TRUE) |>
+  gtsummary::modify_caption("Table 2. Adjusted odds of death")
+summary_table
 regression_table
 ```
 
@@ -160,7 +163,7 @@ path and a Word template when you want to keep the document:
 ```{r word-report}
 word_table <- summary_table |>
   gtsummary::as_flex_table() |>
-  flextable::set_caption("Table 1. Participants by hospital") |>
+  flextable::set_caption("Table 1. Participant characteristics by hospital") |>
   flextable::autofit()
 
 word_model <- regression_table |>
@@ -177,6 +180,10 @@ print(doc, target = target)
 file.info(target)$size
 unlink(target)
 ```
+
+Table 1 summarizes the groups before modelling; Table 2 reports adjusted odds
+ratios from the logistic model. Figure 1 shows how well that model's
+predicted probabilities separate patients who died from those who survived.
 
 The same fitted model can supply a figure. The code below uses its predicted
 probabilities to create an ROC curve with a figure caption; use the plot data to

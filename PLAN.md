@@ -265,22 +265,19 @@ separate, validated work.
 
 ## Reporting interoperability
 
-Keep mStats focused on analysis results. Reports already expose `table` and
-`stats`, and `as.data.frame()` returns the table; formal accessors should make
-those parts stable for downstream tools. Add broom-compatible
-`tidy.mstats_fit()` and `glance.mstats_fit()` methods so model terms and
-model-level statistics can feed `gtsummary` and other table packages; consider
-`augment.mstats_fit()` after defining observation-level outputs. Keep broom and
-rendering packages optional rather than adding them to `Imports`.
+Keep mStats focused on analysis results. `report_table()` and `report_stats()`
+provide stable accessors; `as.data.frame()` returns report tables, and optional
+broom methods let model terms and statistics feed `gtsummary` and other table
+packages. `augment.mstats_fit()` remains deferred until observation-level
+outputs are defined. Broom and rendering packages stay optional.
 
-Do not add mStats-specific wrappers for `gt`, `flextable` or `officer`. Extend
-`epi-manuscript-tables.Rmd` into a runnable reporting workflow that starts with
-`dtable()` and model results, shapes the returned data with tidyverse tools,
-then demonstrates `gtsummary`/`gt` and `flextable`/`officer` outputs. Add a
-Quarto or R Markdown example with reusable figures, captions and table/figure
-references. Where possible, plotting commands should expose reusable plot data
-so users can style figures with ggplot2. All these tools belong in `Suggests`
-only when vignettes need them.
+The runnable `epi-manuscript-tables.Rmd` workflow starts with `dtable()` and
+model results, reshapes report data with tidyverse tools, and demonstrates
+`gtsummary`/`gt` and `flextable`/`officer`. It labels and references two tables
+and a reusable ROC figure with a caption. Do not add mStats-specific wrappers
+for `gt`, `flextable` or `officer`; plotting commands should expose reusable
+plot data where possible. Rendering packages belong in `Suggests` only when
+vignettes need them.
 
 ## Vignette revision: datasets, methods, annotated output, caveats
 

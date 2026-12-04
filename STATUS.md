@@ -70,10 +70,11 @@ moderator and re-estimates residual heterogeneity in that model, matching the
 Stata regression workflow. Its estimates, standard errors, and p-value are
 checked against `metafor::regtest()`; direct Stata execution remains pending.
 
-The manuscript-tables vignette now demonstrates `gt`, `gtsummary`,
-`flextable`/`officer` and a ggplot2 ROC figure from model predictions. The four
-rendering packages and `broom.helpers` are in `Suggests`; the full `verify.R`
-workflow passes with these dependencies installed.
+The manuscript-tables vignette demonstrates `gt`, `gtsummary`,
+`flextable`/`officer` and a reusable ggplot2 ROC figure from model predictions.
+It captions and references two tables and the figure. The rendering packages
+and `broom.helpers` are in `Suggests`; the full `verify.R` workflow passes with
+these dependencies installed.
 
 The command inventory now includes Stata 19's [META] suite. Data setup,
 effect-size calculation, pooling, plots, subgroup/meta-regression, settings,
