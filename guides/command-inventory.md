@@ -19,7 +19,7 @@ the planned meta-analysis command family.
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
 | [R] Base reference | 46 | 32 | 32 | 144 | 46 |
 | [ST] Survival analysis | 11 | 0 | 14 | 13 | 0 |
-| [META] Meta-analysis | 9 | 0 | 1 | 15 | 0 |
+| [META] Meta-analysis | 11 | 0 | 0 | 15 | 0 |
 
 ## [D] Data management
 
@@ -528,7 +528,8 @@ in [PLAN.md](../PLAN.md).
 | `meta esize` | mStats | `meta_esize()` |
 | `meta set` | mStats | `meta_set()` |
 | `meta psycorr` | later | `metafor` |
-| `meta update` | next | Explicit settings on `mstats_meta_data` (planned) |
+| `meta update` | mStats | `meta_update()` |
+| `meta query` | mStats | `meta_query()` |
 | `meta forestplot` | mStats | `meta_forestplot()` |
 | `meta summarize` | mStats | `meta_summarize()` |
 | `meta galbraithplot` | later |  |

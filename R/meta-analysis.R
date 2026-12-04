@@ -32,6 +32,10 @@ meta_study <- function(data, quo) {
   as.character(data[[position]])
 }
 
+meta_value <- function(value, default) {
+  if (is.null(value)) default else value
+}
+
 meta_new_data <- function(data, study, yi, sei, measure, scale, effect_label,
                           level, call) {
   complete <- !is.na(study) & !is.na(yi) & !is.na(sei)
@@ -50,8 +54,57 @@ meta_new_data <- function(data, study, yi, sei, measure, scale, effect_label,
                       stringsAsFactors = FALSE)
   structure(list(table = table, stats = stats, data = analysis,
                  measure = measure, scale = scale,
-                 effect_label = effect_label, level = level, call = call),
+                 effect_label = effect_label, level = level,
+                 model = "random", method = "REML", call = call),
             class = c("mstats_meta_data", "mstats_report"))
+}
+
+meta_update <- function(x, model = NULL, method = NULL, level = NULL,
+                       effect_label = NULL) {
+  if (!inherits(x, "mstats_meta_data")) {
+    stop("`x` must be created by `meta_set()` or `meta_esize()`",
+         call. = FALSE)
+  }
+  if (!is.null(model)) x$model <- match.arg(model,
+                                             c("random", "common", "fixed"))
+  if (!is.null(method)) x$method <- match.arg(method, c("REML", "DL"))
+  if (!is.null(level)) {
+    z_value(level)
+    x$level <- level
+  }
+  if (!is.null(effect_label)) {
+    if (!is.character(effect_label) || length(effect_label) != 1L ||
+        is.na(effect_label) || !nzchar(effect_label)) {
+      stop("`effect_label` must be one non-empty label", call. = FALSE)
+    }
+    x$effect_label <- effect_label
+  }
+  x$update_call <- match.call()
+  x
+}
+
+meta_query <- function(x) {
+  if (!inherits(x, "mstats_meta_data")) {
+    stop("`x` must be created by `meta_set()` or `meta_esize()`",
+         call. = FALSE)
+  }
+  settings <- data.frame(
+    setting = c("studies", "excluded", "measure", "scale", "effect_label",
+                "model", "method", "confidence_level"),
+    value = c(as.character(x$stats$studies), as.character(x$stats$excluded),
+              x$measure, x$scale, x$effect_label,
+              meta_value(x$model, "random"), meta_value(x$method, "REML"),
+              as.character(x$level)),
+    stringsAsFactors = FALSE
+  )
+  structure(settings, class = c("mstats_meta_settings", "data.frame"))
+}
+
+print.mstats_meta_settings <- function(x, ...) {
+  cat("Meta-analysis settings\n")
+  cat(table_lines(list(c("Setting", x$setting), c("Value", x$value)),
+                  getOption("width")), sep = "\n")
+  invisible(x)
 }
 
 meta_set <- function(data, yi, sei, study = NULL, measure = "GEN",
@@ -187,6 +240,7 @@ print.mstats_meta_data <- function(x, ...) {
   cat("Meta-analysis settings\n")
   cat("Number of studies = ", nrow(x$table), "\n", sep = "")
   cat("Effect size: ", x$effect_label, " (", x$scale, " scale)\n", sep = "")
+  cat("Default model: ", x$model, " (", x$method, ")\n", sep = "")
   t <- x$table
   cat(table_lines(list(c("Study", t$study),
                        c("Effect size", format_values(t$yi)),
@@ -208,16 +262,19 @@ meta_reml_tau2 <- function(yi, vi) {
   candidates[which.min(vapply(candidates, reml, numeric(1)))]
 }
 
-meta_summarize <- function(x, model = c("random", "common", "fixed"),
-                           method = c("REML", "DL"), level = NULL,
+meta_summarize <- function(x, model = NULL,
+                           method = NULL, level = NULL,
                            prediction = FALSE) {
   if (!inherits(x, "mstats_meta_data")) {
     stop("`x` must be created by `meta_set()` or `meta_esize()`",
          call. = FALSE)
   }
-  model <- match.arg(model)
-  method <- match.arg(method)
-  if (model != "random" && !missing(method) && method != "REML") {
+  if (is.null(model)) model <- meta_value(x$model, "random")
+  model <- match.arg(model, c("random", "common", "fixed"))
+  method_was_set <- !is.null(method)
+  if (is.null(method)) method <- meta_value(x$method, "REML")
+  method <- match.arg(method, c("REML", "DL"))
+  if (model != "random" && method_was_set && method != "REML") {
     stop("`method` applies only to the random-effects model", call. = FALSE)
   }
   if (is.null(level)) level <- x$level
@@ -313,8 +370,8 @@ meta_require_ggplot2 <- function() {
   }
 }
 
-meta_forestplot <- function(x, model = c("random", "common", "fixed"),
-                            method = c("REML", "DL"), level = NULL,
+meta_forestplot <- function(x, model = NULL,
+                            method = NULL, level = NULL,
                             prediction = FALSE, exponentiate = FALSE,
                             show_overall = TRUE) {
   meta_require_ggplot2()
@@ -422,8 +479,8 @@ meta_funnelplot <- function(x, contours = FALSE) {
   p
 }
 
-meta_regress <- function(x, formula, model = c("random", "common", "fixed"),
-                         method = c("REML", "DL"), level = NULL) {
+meta_regress <- function(x, formula, model = NULL,
+                         method = NULL, level = NULL) {
   if (!inherits(x, "mstats_meta_data")) {
     stop("`x` must be created by `meta_set()` or `meta_esize()`",
          call. = FALSE)
@@ -432,9 +489,12 @@ meta_regress <- function(x, formula, model = c("random", "common", "fixed"),
     stop("`formula` must be one-sided, for example `~ age + region`",
          call. = FALSE)
   }
-  model <- match.arg(model)
-  method <- match.arg(method)
-  if (model != "random" && !missing(method) && method != "REML") {
+  if (is.null(model)) model <- meta_value(x$model, "random")
+  model <- match.arg(model, c("random", "common", "fixed"))
+  method_was_set <- !is.null(method)
+  if (is.null(method)) method <- meta_value(x$method, "REML")
+  method <- match.arg(method, c("REML", "DL"))
+  if (model != "random" && method_was_set && method != "REML") {
     stop("`method` applies only to the random-effects model", call. = FALSE)
   }
   if (is.null(level)) level <- x$level
@@ -534,15 +594,16 @@ print.mstats_meta_regression <- function(x, ...) {
 }
 
 meta_bias <- function(x, test = c("egger", "begg"),
-                      model = c("random", "common", "fixed"),
-                      tau_method = c("REML", "DL")) {
+                      model = NULL, tau_method = NULL) {
   if (!inherits(x, "mstats_meta_data")) {
     stop("`x` must be created by `meta_set()` or `meta_esize()`",
          call. = FALSE)
   }
   test <- match.arg(test)
-  model <- match.arg(model)
-  tau_method <- match.arg(tau_method)
+  if (is.null(model)) model <- meta_value(x$model, "random")
+  model <- match.arg(model, c("random", "common", "fixed"))
+  if (is.null(tau_method)) tau_method <- meta_value(x$method, "REML")
+  tau_method <- match.arg(tau_method, c("REML", "DL"))
   yi <- x$table$yi
   vi <- x$table$sei^2
   k <- length(yi)
@@ -622,7 +683,7 @@ print.mstats_meta_bias <- function(x, ...) {
   invisible(x)
 }
 
-meta_trimfill <- function(x, model = c("random", "common", "fixed"),
+meta_trimfill <- function(x, model = NULL,
                           estimator = c("L0", "R0", "Q0"), side = NULL,
                           maxiter = 100L) {
   if (!inherits(x, "mstats_meta_data")) {
@@ -633,7 +694,8 @@ meta_trimfill <- function(x, model = c("random", "common", "fixed"),
     stop("install the optional 'metafor' package to run trim-and-fill",
          call. = FALSE)
   }
-  model <- match.arg(model)
+  if (is.null(model)) model <- meta_value(x$model, "random")
+  model <- match.arg(model, c("random", "common", "fixed"))
   estimator <- match.arg(estimator)
   if (!is.null(side)) side <- match.arg(side, c("left", "right"))
   if (!is.numeric(maxiter) || length(maxiter) != 1L || is.na(maxiter) ||
@@ -643,7 +705,7 @@ meta_trimfill <- function(x, model = c("random", "common", "fixed"),
   if (nrow(x$table) < 3L) {
     stop("trim-and-fill requires at least three studies", call. = FALSE)
   }
-  method <- if (model == "random") "REML" else "FE"
+  method <- if (model == "random") meta_value(x$method, "REML") else "FE"
   fit <- metafor::rma.uni(yi = x$table$yi, vi = x$table$sei^2,
                           method = method)
   args <- list(x = fit, estimator = estimator, maxiter = as.integer(maxiter),

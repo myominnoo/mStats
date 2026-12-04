@@ -253,6 +253,9 @@ generic <- data.frame(study = c("A", "B"), effect = c(-0.2, 0.1),
 meta_input <- journey("meta-set", meta_set(
   generic, effect, standard_error, study
 ))
+meta_settings <- meta_update(meta_input, model = "common", level = 90)
+journey("meta-query", meta_query(meta_settings))
+journey("meta-update-summary", meta_summarize(meta_settings))
 stopifnot(nrow(report_table(meta_input)) == 2L)
 meta_pool <- journey("meta-summarize", meta_summarize(meta_rr, "random", "DL"))
 stopifnot(meta_pool$stats$studies == 3L,

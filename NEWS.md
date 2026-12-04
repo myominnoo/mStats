@@ -10,7 +10,8 @@
   using common/fixed or random effects. `meta_bias()` provides Egger and Begg
   small-study-effect tests with interpretation cautions. `meta_trimfill()` wraps
   the optional `metafor` implementation and reports observed and imputed studies
-  as a sensitivity analysis.
+  as a sensitivity analysis. `meta_update()` changes model defaults and
+  `meta_query()` displays the current study and analysis settings.
 - `report_table()` and `report_stats()` expose the data components of an mStats
   report. Optional broom methods tidy model coefficients and model-level
   statistics for downstream reporting packages.

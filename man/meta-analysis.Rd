@@ -7,6 +7,9 @@
 \alias{meta_regress}
 \alias{meta_bias}
 \alias{meta_trimfill}
+\alias{meta_update}
+\alias{meta_query}
+\alias{print.mstats_meta_settings}
 \alias{print.mstats_meta_data}
 \alias{print.mstats_meta_summary}
 \title{Prepare effect sizes for meta-analysis}
@@ -23,24 +26,27 @@ meta_esize(data, measure = c("RR", "OR", "RD", "MD", "SMD"),
   mean1 = NULL, sd1 = NULL, mean0 = NULL, sd0 = NULL,
   correction = 0.5, level = 95)
 
-meta_summarize(x, model = c("random", "common", "fixed"),
-  method = c("REML", "DL"), level = NULL, prediction = FALSE)
+meta_summarize(x, model = NULL, method = NULL, level = NULL,
+  prediction = FALSE)
 
-meta_forestplot(x, model = c("random", "common", "fixed"),
-  method = c("REML", "DL"), level = NULL, prediction = FALSE,
+meta_forestplot(x, model = NULL, method = NULL, level = NULL,
+  prediction = FALSE,
   exponentiate = FALSE, show_overall = TRUE)
 
 meta_funnelplot(x, contours = FALSE)
 
-meta_regress(x, formula, model = c("random", "common", "fixed"),
-  method = c("REML", "DL"), level = NULL)
+meta_regress(x, formula, model = NULL, method = NULL, level = NULL)
 
 meta_bias(x, test = c("egger", "begg"),
-  model = c("random", "common", "fixed"),
-  tau_method = c("REML", "DL"))
+  model = NULL, tau_method = NULL)
 
-meta_trimfill(x, model = c("random", "common", "fixed"),
+meta_trimfill(x, model = NULL,
   estimator = c("L0", "R0", "Q0"), side = NULL, maxiter = 100L)
+
+meta_update(x, model = NULL, method = NULL, level = NULL,
+  effect_label = NULL)
+
+meta_query(x)
 }
 \arguments{
   \item{data}{A data frame with one row per study.}
@@ -102,6 +108,11 @@ available. A significant result does not establish publication bias.
 the rank-based trim-and-fill algorithm to it. This is a sensitivity analysis
 under one selection mechanism; imputed studies are hypothetical and should not
 be interpreted as recovered observations.
+\code{meta_update()} returns a copy of the effect data with updated default
+model, estimator, confidence level, or display label. These settings are used
+when later commands omit their corresponding arguments. It does not recalculate
+effects or change their scale. \code{meta_query()} returns a printable data
+frame of the current settings.
 }
 \value{
 An \code{mstats_meta_data} report with a \code{table} containing study,
@@ -116,7 +127,7 @@ coefficient estimates in \code{table} and residual heterogeneity statistics
 in \code{stats}. \code{meta_bias()} returns an \code{mstats_meta_bias} report
 with the test result in \code{table} and \code{stats}. \code{meta_trimfill()}
 returns an \code{mstats_meta_trimfill} report with an adjusted estimate and
-observed/imputed study rows.
+observed/imputed study rows. \code{meta_query()} returns a settings data frame.
 }
 \examples{
 studies <- data.frame(study = c("A", "B", "C"),

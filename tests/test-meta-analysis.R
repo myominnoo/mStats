@@ -148,4 +148,21 @@ test("meta-analysis validates effect inputs", {
                                event0 = e0, n0 = n0), "event counts")
 })
 
+test("meta_update stores defaults without changing the source object", {
+  d <- data.frame(study = c("A", "B", "C"), yi = c(-.1, .2, .5),
+                  sei = c(.1, .15, .2))
+  x <- meta_set(d, yi, sei, study)
+  updated <- meta_update(x, model = "common", method = "DL", level = 90,
+                         effect_label = "Generic effect")
+  settings <- meta_query(updated)
+  summary <- meta_summarize(updated)
+  ok(x$model == "random", x$level == 95,
+     updated$model == "common", updated$method == "DL",
+     settings$value[match("effect_label", settings$setting)] ==
+       "Generic effect",
+     report_stats(summary)$model == "common",
+     report_stats(summary)$level == 90,
+     report_table(summary)$measure == "Generic effect")
+})
+
 finish()

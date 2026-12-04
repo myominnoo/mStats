@@ -92,6 +92,8 @@ reference:
       - meta_regress
       - meta_bias
       - meta_trimfill
+      - meta_update
+      - meta_query
   - title: Epidemiology
     desc: Stata's [Epi] tables.
     contents:
