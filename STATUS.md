@@ -57,6 +57,11 @@ The manuscript-tables vignette now demonstrates `gt`, `gtsummary`,
 rendering packages and `broom.helpers` are in `Suggests`; the full `verify.R`
 workflow passes with these dependencies installed.
 
+The command inventory now includes Stata 19's [META] suite. Its core data,
+pairwise pooling, plotting, meta-regression and small-study-effect commands are
+marked as future mStats work; advanced multilevel and multivariate commands
+remain later scope.
+
 The website's navigation: `vignettes/articles/learn.Rmd` is a pkgdown-only
 index of all lessons (excluded from the package build), the navbar has a
 "Learn" item, and each lesson ends with a "Next" link along the main path.

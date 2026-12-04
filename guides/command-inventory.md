@@ -1,8 +1,9 @@
 # Stata command inventory
 
-Every entry in Stata 19's [D], [R] and [ST] reference manuals, and where
+Every entry in Stata 19's [D], [R], [ST] and [META] reference manuals, and where
 mStats stands on it. Entry names come from the manuals' headings;
-the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
+the statuses are ours. The [META] inventory was added 3 December 2026 to scope
+the planned meta-analysis command family.
 
 - **mStats**: an mStats command covers it.
 - **R**: base R or a widely used package already does it; *In R* names it.
@@ -18,6 +19,7 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
 | [R] Base reference | 46 | 32 | 32 | 144 | 46 |
 | [ST] Survival analysis | 11 | 0 | 14 | 13 | 0 |
+| [META] Meta-analysis | 0 | 0 | 10 | 15 | 0 |
 
 ## [D] Data management
 
@@ -511,3 +513,41 @@ the statuses are ours. Generated 2 December 2026 for PLAN.md phase 0.
 | `stsum` | next |  |
 | `sttocc` | later |  |
 | `stvary` | next |  |
+
+## [META] Meta-analysis
+
+The suite starts by declaring study-level effects or computing them from
+summary data, then provides pooling, plots, meta-regression and small-study
+effect analyses. `meta` and `metafor` are established R alternatives; the
+`next` statuses below are candidates for a native mStats interface, as planned
+in [PLAN.md](../PLAN.md).
+
+| Stata | Status | In R |
+|---|---|---|
+| `meta data` | next | `meta_set()` (planned) |
+| `meta esize` | next | `meta_esize()` (planned) |
+| `meta set` | next | `meta_set()` (planned) |
+| `meta psycorr` | later | `metafor` |
+| `meta update` | next | Explicit settings on `mstats_meta_data` (planned) |
+| `meta forestplot` | next | `meta_forestplot()` (planned) |
+| `meta summarize` | next | `meta_summarize()` (planned) |
+| `meta galbraithplot` | later |  |
+| `meta labbeplot` | later | `meta` |
+| `meta regress` | next | `meta_regress()` (planned) |
+| `meta regress postestimation` | later |  |
+| `estat bubbleplot` | later |  |
+| `meta funnelplot` | next | `meta_funnelplot()` (planned) |
+| `meta bias` | next | `meta_bias()` (planned) |
+| `meta trimfill` | next | `meta_trimfill()` (planned) |
+| `meta meregress` | later | `metafor` |
+| `meta multilevel` | later | `metafor` |
+| `meta me postestimation` | later | `metafor` |
+| `meta mvregress` | later | `metafor` |
+| `meta mvregress postestimation` | later | `metafor` |
+| `estat group` | later |  |
+| `estat heterogeneity (me)` | later |  |
+| `estat heterogeneity (mv)` | later |  |
+| `estat recovariance` | later |  |
+| `estat sd` | later |  |
+
+Source: [Stata 19 Meta-Analysis Reference Manual](https://www.stata.com/bookstore/meta-analysis-reference-manual/).
