@@ -11,16 +11,16 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1707 | 1681 | 26 | 0 |
+| Stata manual | 1710 | 1684 | 26 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 41 | 41 | 0 | 0 |
+| R package or base R | 44 | 44 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1749 | 1725 | 24 | 0 |
+| Development cases | 1755 | 1731 | 24 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -67,6 +67,7 @@ examples not used to build them.
 | `logit` | Stata manual | 11 | 11 | 0 | 0 |
 | `lroc` | Stata manual | 1 | 1 | 0 | 0 |
 | `lrtest` | Stata manual | 3 | 3 | 0 | 0 |
+| `makespline` | Stata manual; R package or base R | 6 | 6 | 0 | 0 |
 | `margins` | Stata manual; R package or base R | 70 | 69 | 1 | 0 |
 | `mcci` | Stata manual | 15 | 15 | 0 | 0 |
 | `merge_data` | Stata manual | 4 | 4 | 0 | 0 |
@@ -204,12 +205,12 @@ which usually computes less than the mStats command.
 |---|---|---|---|
 | describe | 1000 | 0.000 |  |
 | codebook | 1000 | 0.030 |  |
-| summ, detail | 1000 | 0.000 | 0.000 |
+| summ, detail | 1000 | 0.020 | 0.000 |
 | tab | 1000 | 0.000 | 0.000 |
-| tabstat | 1000 | 0.010 |  |
+| tabstat | 1000 | 0.000 |  |
 | collapse_data | 1000 | 0.000 | 0.000 |
 | merge_data | 1000 | 0.000 | 0.000 |
-| cc | 1000 | 0.020 | 0.000 |
+| cc | 1000 | 0.010 | 0.000 |
 | ttest | 1000 | 0.000 | 0.000 |
 | ranksum | 1000 | 0.000 | 0.000 |
 | anova_model | 1000 | 0.000 | 0.000 |
@@ -218,38 +219,38 @@ which usually computes less than the mStats command.
 | logit | 1000 | 0.000 | 0.000 |
 | poisson_reg | 1000 | 0.000 | 0.000 |
 | nbreg | 1000 | 0.000 | 0.020 |
-| ologit | 1000 | 0.020 | 0.020 |
-| mlogit | 1000 | 0.000 | 0.000 |
-| clogit_reg | 1000 | 0.020 |  |
+| ologit | 1000 | 0.010 | 0.010 |
+| mlogit | 1000 | 0.010 | 0.020 |
+| clogit_reg | 1000 | 0.010 |  |
 | margins, dydx | 1000 | 0.000 |  |
-| stcox | 1000 | 0.010 | 0.000 |
+| stcox | 1000 | 0.000 | 0.000 |
 | streg | 1000 | 0.010 | 0.000 |
-| sts_test | 1000 | 0.000 | 0.010 |
-| sts_list | 1000 | 0.000 | 0.020 |
+| sts_test | 1000 | 0.010 | 0.000 |
+| sts_list | 1000 | 0.000 | 0.000 |
 | describe | 100000 | 0.000 |  |
-| codebook | 100000 | 0.110 |  |
-| summ, detail | 100000 | 0.030 | 0.000 |
-| tab | 100000 | 0.010 | 0.000 |
+| codebook | 100000 | 0.140 |  |
+| summ, detail | 100000 | 0.030 | 0.010 |
+| tab | 100000 | 0.020 | 0.000 |
 | tabstat | 100000 | 0.010 |  |
-| collapse_data | 100000 | 0.020 | 0.000 |
-| merge_data | 100000 | 0.050 | 0.180 |
-| cc | 100000 | 0.150 | 0.000 |
-| ttest | 100000 | 0.000 | 0.000 |
-| ranksum | 100000 | 0.010 | 0.140 |
-| anova_model | 100000 | 0.120 | 0.020 |
+| collapse_data | 100000 | 0.010 | 0.020 |
+| merge_data | 100000 | 0.060 | 0.180 |
+| cc | 100000 | 0.160 | 0.000 |
+| ttest | 100000 | 0.020 | 0.000 |
+| ranksum | 100000 | 0.010 | 0.150 |
+| anova_model | 100000 | 0.100 | 0.030 |
 | pwcorr | 100000 | 0.010 | 0.000 |
-| regress | 100000 | 0.040 | 0.030 |
-| logit | 100000 | 0.090 | 0.110 |
-| poisson_reg | 100000 | 0.130 | 0.130 |
-| nbreg | 100000 | 0.750 | 1.450 |
+| regress | 100000 | 0.050 | 0.050 |
+| logit | 100000 | 0.080 | 0.120 |
+| poisson_reg | 100000 | 0.140 | 0.140 |
+| nbreg | 100000 | 0.750 | 1.420 |
 | ologit | 100000 | 1.110 | 1.300 |
-| mlogit | 100000 | 0.250 | 0.680 |
-| clogit_reg | 100000 | 0.570 |  |
+| mlogit | 100000 | 0.250 | 0.700 |
+| clogit_reg | 100000 | 0.580 |  |
 | margins, dydx | 100000 | 0.060 |  |
-| stcox | 100000 | 0.310 | 0.190 |
-| streg | 100000 | 0.430 | 0.360 |
-| sts_test | 100000 | 0.030 | 0.130 |
-| sts_list | 100000 | 0.030 | 0.130 |
+| stcox | 100000 | 0.310 | 0.180 |
+| streg | 100000 | 0.440 | 0.360 |
+| sts_test | 100000 | 0.020 | 0.120 |
+| sts_list | 100000 | 0.030 | 0.140 |
 
 ## Cases and their sources
 
@@ -310,6 +311,7 @@ which usually computes less than the mStats command.
 | tab-1 | tab | [R] tabulate oneway and twoway |
 | tabstat-1 | tabstat | [R] tabstat, examples |
 | brier-1 | brier | [R] brier, example 1 |
+| makespline-linear-1 | makespline | [R] makespline, example 4 |
 | duplicates-1 | duplicates | [D] duplicates, example 1 |
 | collapse-1 | collapse_data | [D] collapse, examples |
 | egen-1 | egen | [D] egen, examples |

@@ -22,3 +22,13 @@ block("brier-1", "brier", "[R] brier, example 1", {
   stata("Reliability in the large", ".0294", x$relinla)
   stata("Twice forecast-outcome covariance", ".1179", x$cov_2f)
 })
+
+block("makespline-linear-1", "makespline", "[R] makespline, example 4", {
+  d <- stata_data("auto")
+  x <- makespline(d, mpg, nknots = 3)
+  knots <- attr(x, "spline_knots")$mpg
+  stata("quartile knot locations", c("18", "20", "25"), knots)
+  against("first linear hinge", pmax(d$mpg - 18, 0), x$mpg_1_1)
+  against("second linear hinge", pmax(d$mpg - 20, 0), x$mpg_1_2)
+  against("third linear hinge", pmax(d$mpg - 25, 0), x$mpg_1_3)
+})

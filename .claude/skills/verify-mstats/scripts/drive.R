@@ -353,6 +353,12 @@ stopifnot(isTRUE(all.equal(symmetry_table$chi2[1], bowker_reference)),
           symmetry_table$df[2] == 2L,
           report_stats(symmetry_fit)$pairs == 344L)
 
+# piecewise-linear predictor basis ------------------------------------------
+spline_data <- data.frame(x = c(1, 2, 3, 4, 5), outcome = 5:1)
+spline_fit <- journey("makespline", makespline(spline_data, x, knots = c(2, 4)))
+stopifnot(identical(spline_fit$x_1_1, pmax(spline_data$x - 2, 0)),
+          identical(spline_fit$x_1_2, pmax(spline_data$x - 4, 0)))
+
 # binary forecast evaluation -------------------------------------------------
 brier_data <- data.frame(
   outcome = c(0, 0, 1, 1, 0, 1),

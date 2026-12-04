@@ -191,7 +191,30 @@ estimates a single ratio of unweighted totals using delta-method uncertainty.
 each copy a distinct identifier.
 `brier()` scores binary forecasts and reports calibration and resolution
 components, ROC discrimination, and Spiegelhalter's test.
+`makespline()` now generates the unscaled linear hinge basis. B-spline and
+restricted-cubic bases remain open; the rest of the open command inventory is
+to be addressed in bounded tasks with manual benchmarks.
 Several models in the original candidate list are now implemented.
+
+### Remaining command queue
+
+The next command work follows this order, splitting each method into its own
+tested and benchmarked task:
+
+1. `fp` power-term generation, then the model-selection work shared with `mfp`.
+2. `pwmean` and `pwcompare` for adjusted pairwise comparisons.
+3. `stepwise` with explicit selection criteria and reproducible retained terms.
+4. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
+   standard errors against Stata and an independent implementation.
+5. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
+6. Interval-censored survival models: `stintreg` and `stintcox`.
+7. Specialized methods `exlogistic` and `stmc`, only after the exact conditional
+   and Monte Carlo procedures have independent reference checks.
+
+Other spline bases (B-spline, quadratic/cubic piecewise, restricted cubic) are
+separate follow-up work to `makespline()` and should be checked against
+`splines::bs()`/`splines::ns()` and Stata's examples. Do not count the command
+as full parity while those bases remain absent.
 
 ## Future vignette series: Acock, the R way
 
