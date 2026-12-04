@@ -265,6 +265,12 @@ without its speed section; run the full form before committing results.
    differences (most are Stata's looser stopping tolerance).
 5. **Versioning rule**: bump only the patch number from here (4.3.1, 4.3.2 ...).
 
+6. **Meta-analysis (planned, now started).** Study-level effect preparation is
+   implemented in `meta_set()` and `meta_esize()`. Next: common/fixed and
+   random-effects pooling, heterogeneity and prediction intervals, forest and
+   funnel plots, then subgroup/meta-regression and bias/sensitivity methods.
+   Add the planned vignettes after the command workflows stabilize.
+
 ## Work in progress (handoff for the next session, written 3 December 2026)
 
 - **Doing:** release 4.3.0 follow-up. The win-builder notes are resolved in a

@@ -81,6 +81,11 @@ reference:
   - title: Measurement and effect sizes
     contents:
       - alpha
+  - title: Meta-analysis
+    desc: Prepare study-level effect sizes for meta-analysis.
+    contents:
+      - meta_set
+      - meta_esize
   - title: Epidemiology
     desc: Stata's [Epi] tables.
     contents:

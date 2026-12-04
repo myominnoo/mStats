@@ -30,3 +30,4 @@ verifying a command.
 - [phase 4](./phase4.md): statistical tests.
 - [phase 5](./phase5.md): regression and post-estimation.
 - [phase 6](./phase6.md): survival analysis.
+- [meta-analysis](./meta-analysis.md): study-level effect preparation.

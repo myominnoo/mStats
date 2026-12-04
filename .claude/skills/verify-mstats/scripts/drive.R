@@ -235,4 +235,24 @@ journey("alpha", alpha(items, item1, item2, item3, item = TRUE))
 journey("icc", icc(items, item1, item2, item3, model = "twoway"))
 journey("esize", esize(items, item1, by = group))
 
+# meta-analysis effect preparation -------------------------------------------
+
+meta_studies <- data.frame(
+  study = c("A", "B", "C"),
+  event_t = c(12, 8, 15), n_t = c(100, 90, 110),
+  event_c = c(20, 14, 18), n_c = c(100, 95, 105)
+)
+meta_rr <- journey("meta-esize-RR", meta_esize(
+  meta_studies, "RR", study, event_t, n_t, event_c, n_c
+))
+stopifnot(isTRUE(all.equal(report_table(meta_rr)$yi[1],
+                            log((12 / 100) / (20 / 100)))),
+          report_stats(meta_rr)$studies == 3L)
+generic <- data.frame(study = c("A", "B"), effect = c(-0.2, 0.1),
+                      standard_error = c(0.08, 0.12))
+meta_input <- journey("meta-set", meta_set(
+  generic, effect, standard_error, study
+))
+stopifnot(nrow(report_table(meta_input)) == 2L)
+
 cat("\nAll journeys completed\n")

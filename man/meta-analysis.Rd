@@ -1,0 +1,58 @@
+\name{meta-analysis}
+\alias{meta_set}
+\alias{meta_esize}
+\alias{print.mstats_meta_data}
+\title{Prepare effect sizes for meta-analysis}
+\description{
+Create a study-level effect-size data set from estimates and standard errors,
+or calculate effects from two-group binary or continuous summary data.
+}
+\usage{
+meta_set(data, yi, sei, study = NULL, measure = "GEN", scale = NULL,
+  effect_label = NULL, level = 95)
+
+meta_esize(data, measure = c("RR", "OR", "RD", "MD", "SMD"),
+  study = NULL, event1 = NULL, n1 = NULL, event0 = NULL, n0 = NULL,
+  mean1 = NULL, sd1 = NULL, mean0 = NULL, sd0 = NULL,
+  correction = 0.5, level = 95)
+}
+\arguments{
+  \item{data}{A data frame with one row per study.}
+  \item{yi, sei}{Column names for the study effect and its standard error.}
+  \item{study}{Optional column identifying each study. If omitted, rows are named Study 1, Study 2, and so on.}
+  \item{measure}{Effect measure. \code{meta_set()} accepts a descriptive label; \code{meta_esize()} supports risk ratio (RR), odds ratio (OR), risk difference (RD), mean difference (MD), and standardized mean difference (SMD).}
+  \item{scale}{Effect scale, either \code{"identity"} or \code{"log"}. Ratios default to the log scale.}
+  \item{effect_label}{Optional display label for the effect measure.}
+  \item{level}{Confidence level as a percentage, between 0 and 100.}
+  \item{event1, n1, event0, n0}{Events and sample sizes for the two groups. Group 1 is the treatment/exposed group.}
+  \item{mean1, sd1, mean0, sd0}{Means and standard deviations for the two groups.}
+  \item{correction}{Continuity correction applied to all four cells in studies with a zero cell when calculating RR or OR. Set to zero to reject studies with zero cells.}
+}
+\details{
+Missing study identifiers or incomplete effect estimates are excluded. The
+returned object inherits from \code{mstats_report}; use \code{report_table()}
+and \code{report_stats()} to access its components. RR and OR estimates are
+stored on the log scale. Risk differences and continuous effects use the
+identity scale. Double-zero or double-all-event studies are omitted for RR and
+OR. The SMD estimator is Hedges' g.
+
+These functions prepare study-level inputs only. They do not pool effects or
+account for clustering, multi-arm dependence, or continuity-correction
+sensitivity.
+}
+\value{
+An \code{mstats_meta_data} report with a \code{table} containing study,
+effect size (\code{yi}) and standard error (\code{sei}) columns, and a
+\code{stats} summary with included and excluded study counts.
+}
+\examples{
+studies <- data.frame(study = c("A", "B", "C"),
+  event_t = c(12, 8, 15), n_t = c(100, 90, 110),
+  event_c = c(20, 14, 18), n_c = c(100, 95, 105))
+effects <- meta_esize(studies, "RR", study, event_t, n_t, event_c, n_c)
+report_table(effects)
+
+published <- data.frame(study = c("A", "B"), yi = c(-0.2, 0.1),
+  se = c(0.08, 0.12))
+meta_set(published, yi, se, study, measure = "GEN")
+}

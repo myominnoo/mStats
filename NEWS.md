@@ -1,5 +1,8 @@
 # mStats (development version)
 
+- `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
+  calculates risk ratios, odds ratios, risk differences, mean differences and
+  Hedges' g from study counts or summary statistics. Pooling is planned next.
 - `report_table()` and `report_stats()` expose the data components of an mStats
   report. Optional broom methods tidy model coefficients and model-level
   statistics for downstream reporting packages.

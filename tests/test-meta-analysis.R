@@ -1,0 +1,56 @@
+library(mStats)
+source("harness/helpers.R")
+options(width = 80)
+ok <- function(...) stopifnot(...)
+
+test("meta_set stores study effects and filters incomplete rows", {
+  d <- data.frame(id = c("A", "B", "C"), effect = c(0.2, NA, -0.1),
+                  stderr = c(0.1, 0.2, 0.05))
+  x <- meta_set(d, effect, stderr, id, measure = "GEN")
+  ok(inherits(x, "mstats_meta_data"), nrow(report_table(x)) == 2L,
+     report_stats(x)$studies == 2L, report_stats(x)$excluded == 1L,
+     identical(report_table(x)$study, c("A", "C")),
+     identical(as.data.frame(x), report_table(x)))
+})
+
+test("meta_esize computes binary effects", {
+  d <- data.frame(id = c("A", "B"), e1 = c(10, 0), n1 = c(100, 50),
+                  e0 = c(20, 5), n0 = c(100, 50))
+  rr <- meta_esize(d, "RR", id, e1, n1, e0, n0)
+  expected <- log((10 / 100) / (20 / 100))
+  ok(near(report_table(rr)$yi[1], expected),
+     near(report_table(rr)$sei[1], sqrt(1 / 10 - 1 / 100 + 1 / 20 - 1 / 100)),
+     is.finite(report_table(rr)$sei[2]))
+
+  or <- meta_esize(d[1, ], "OR", id, e1, n1, e0, n0)
+  ok(near(report_table(or)$yi, log((10 * 80) / (90 * 20))))
+
+  rd <- meta_esize(d[1, ], "RD", id, e1, n1, e0, n0)
+  ok(near(report_table(rd)$yi, -0.1),
+     near(report_table(rd)$sei, sqrt(.1 * .9 / 100 + .2 * .8 / 100)))
+})
+
+test("meta_esize computes continuous effects", {
+  d <- data.frame(id = "A", m1 = 12, s1 = 3, n1 = 30,
+                  m0 = 10, s0 = 4, n0 = 28)
+  md <- meta_esize(d, "MD", id, n1 = n1, mean1 = m1, sd1 = s1,
+                   n0 = n0, mean0 = m0, sd0 = s0)
+  ok(near(report_table(md)$yi, 2),
+     near(report_table(md)$sei, sqrt(3^2 / 30 + 4^2 / 28)))
+  smd <- meta_esize(d, "SMD", id, n1 = n1, mean1 = m1, sd1 = s1,
+                    n0 = n0, mean0 = m0, sd0 = s0)
+  df <- 30 + 28 - 2
+  pooled <- sqrt((29 * 9 + 27 * 16) / df)
+  g <- (1 - 3 / (4 * df - 1)) * 2 / pooled
+  ok(near(report_table(smd)$yi, g), report_stats(smd)$measure == "SMD")
+})
+
+test("meta-analysis validates effect inputs", {
+  d <- data.frame(yi = 1, sei = 0)
+  expect_error_like(meta_set(d, yi, sei), "greater than zero")
+  d <- data.frame(e1 = 4, n1 = 3, e0 = 1, n0 = 5)
+  expect_error_like(meta_esize(d, "RR", event1 = e1, n1 = n1,
+                               event0 = e0, n0 = n0), "event counts")
+})
+
+finish()
