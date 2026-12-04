@@ -193,7 +193,8 @@ each copy a distinct identifier.
 components, ROC discrimination, and Spiegelhalter's test.
 `makespline()` generates linear hinge and local bases, B-splines,
 quadratic/cubic piecewise bases, restricted cubic bases, and Harrell knot
-placement. Rescaling and Stata's naming/replacement options remain open.
+placement. Prefixes, exact generated names, and replacement of generated
+columns are implemented; rescaling options remain open.
 `fp_generate()`, `fp_search()`, and `mfp()` handle zero/catzero values.
 `fp_generate()` also handles specified power-term generation and explicit
 scaling/centering. `fp_search()` searches standard

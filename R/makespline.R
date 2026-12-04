@@ -2,9 +2,10 @@
 
 makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
                        type = c("linear", "bspline", "piecewise", "rcs"),
-                       order = NULL, local = FALSE, harrell = FALSE) {
+                       order = NULL, local = FALSE, harrell = FALSE,
+                       replace = FALSE) {
   check_data(data)
-  check_flags(list(local = local, harrell = harrell))
+  check_flags(list(local = local, harrell = harrell, replace = replace))
   type <- match.arg(type)
   if (is.null(order)) order <- if (type == "linear") 1L else 3L
   if (!is.numeric(order) || length(order) != 1L || is.na(order) ||
@@ -50,13 +51,16 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
              any(!is.finite(knots))) {
     stop("'knots' must contain finite numeric values", call. = FALSE)
   }
-  if (!is.null(basis) && (!is.character(basis) || length(basis) != 1L ||
-                          is.na(basis) || !nzchar(basis))) {
-    stop("'basis' must be one nonempty character prefix", call. = FALSE)
+  if (!is.null(basis) && (!is.character(basis) || !length(basis) ||
+                          anyNA(basis) || any(!nzchar(basis)) ||
+                          anyDuplicated(basis))) {
+    stop("'basis' must contain nonempty, unique character names or a prefix",
+         call. = FALSE)
   }
 
   result <- data
   knot_map <- list()
+  basis_index <- 1L
   for (i in selected) {
     x <- data[[i]]
     if (!(is.numeric(x) && !is.complex(x)) ||
@@ -81,9 +85,10 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
            names(data)[i], "'", call. = FALSE)
     }
     knot_map[[names(data)[i]]] <- current_knots
-    prefix <- if (is.null(basis)) names(data)[i] else if (length(selected) == 1L) {
-      basis
-    } else paste(basis, names(data)[i], sep = "_")
+    prefix <- if (is.null(basis)) names(data)[i] else if (length(basis) == 1L) {
+      if (length(selected) == 1L) basis else paste(basis, names(data)[i],
+                                                   sep = "_")
+    } else NULL
     local_basis <- function(value, knot_values) {
       scaled <- (value - min(values)) / diff(range(values))
       scaled_knots <- (knot_values - min(values)) / diff(range(values))
@@ -120,15 +125,32 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
     )
     matrix <- as.matrix(matrix)
     columns <- lapply(seq_len(ncol(matrix)), function(k) matrix[, k])
-    new_names <- if (type == "linear") {
+    new_names <- if (!is.null(basis) && length(basis) > 1L) {
+      last <- basis_index + length(columns) - 1L
+      if (last > length(basis)) {
+        stop("'basis' does not provide enough names for the generated terms",
+             call. = FALSE)
+      }
+      current <- basis[basis_index:last]
+      basis_index <- last + 1L
+      current
+    } else if (type == "linear") {
       paste0(prefix, "_1_", seq_along(columns))
     } else paste0(prefix, "_", seq_along(columns))
-    if (any(new_names %in% names(result))) {
+    collisions <- new_names %in% names(result)
+    if (replace && any(collisions)) {
+      result <- result[, !names(result) %in% new_names, drop = FALSE]
+      collisions <- new_names %in% names(result)
+    }
+    if (any(collisions)) {
       stop("generated spline column already exists: ",
-           paste(new_names[new_names %in% names(result)], collapse = ", "),
+           paste(new_names[collisions], collapse = ", "),
            call. = FALSE)
     }
     for (k in seq_along(columns)) result[[new_names[k]]] <- columns[[k]]
+  }
+  if (!is.null(basis) && length(basis) > 1L && basis_index <= length(basis)) {
+    stop("'basis' contains more names than the generated terms", call. = FALSE)
   }
   attr(result, "spline_knots") <- knot_map
   attr(result, "spline_local") <- local

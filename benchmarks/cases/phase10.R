@@ -54,6 +54,17 @@ block("makespline-harrell-1", "makespline",
           attr(spline, "spline_knots")$x)
 })
 
+block("makespline-names-1", "makespline",
+      "[R] makespline, basis naming and replacement", {
+  d <- data.frame(x = 1:5, first = rep(-1, 5), second = rep(-1, 5))
+  x <- makespline(d, x, knots = c(2, 4), basis = c("first", "second"),
+                  replace = TRUE)
+  against("explicit first basis name", c(0, 0, 1, 2, 3), x$first)
+  against("explicit second basis name", c(0, 0, 0, 0, 1), x$second)
+  same_as("replaced original names", c("x", "first", "second"), names(x),
+          kind = "package")
+})
+
 block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
   d <- stata_data("auto")
   d$weight <- d$weight / 1000

@@ -48,6 +48,20 @@ test("makespline uses Harrell percentiles for restricted cubic knots", {
                                harrell = TRUE), "3 to 7 knots")
 })
 
+test("makespline accepts explicit basis names and optional replacement", {
+  d <- data.frame(x = 1:5, custom1 = rep(-1, 5), custom2 = rep(-1, 5))
+  named <- makespline(d, x, knots = c(2, 4), basis = c("custom1", "custom2"),
+                      replace = TRUE)
+  stopifnot(identical(named$custom1, c(0, 0, 1, 2, 3)),
+            identical(named$custom2, c(0, 0, 0, 0, 1)),
+            !any(c("x_1_1", "x_1_2") %in% names(named)))
+  expect_error_like(makespline(d, x, type = "rcs",
+                               basis = c("a", "b")), "not provide enough")
+  expect_error_like(makespline(d, x, knots = 2,
+                               basis = c("a", "b", "c")),
+                    "more names than")
+})
+
 test("makespline uses Stata percentile knots and supports a basis prefix", {
   d <- data.frame(x = c(1, 2, 3, 4, 5), z = c(2, 4, 6, 8, 10))
   x <- makespline(d, x, nknots = 3, basis = "s")
