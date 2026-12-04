@@ -94,6 +94,7 @@ reference:
       - meta_trimfill
       - meta_update
       - meta_query
+      - meta_subgroup
   - title: Epidemiology
     desc: Stata's [Epi] tables.
     contents:

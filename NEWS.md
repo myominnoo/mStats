@@ -12,6 +12,8 @@
   the optional `metafor` implementation and reports observed and imputed studies
   as a sensitivity analysis. `meta_update()` changes model defaults and
   `meta_query()` displays the current study and analysis settings.
+  `meta_subgroup()` pools effects within groups and tests between-group
+  heterogeneity.
 - `report_table()` and `report_stats()` expose the data components of an mStats
   report. Optional broom methods tidy model coefficients and model-level
   statistics for downstream reporting packages.

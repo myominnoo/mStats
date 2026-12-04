@@ -9,6 +9,7 @@
 \alias{meta_trimfill}
 \alias{meta_update}
 \alias{meta_query}
+\alias{meta_subgroup}
 \alias{print.mstats_meta_settings}
 \alias{print.mstats_meta_data}
 \alias{print.mstats_meta_summary}
@@ -47,6 +48,8 @@ meta_update(x, model = NULL, method = NULL, level = NULL,
   effect_label = NULL)
 
 meta_query(x)
+
+meta_subgroup(x, subgroup, model = NULL, method = NULL, level = NULL)
 }
 \arguments{
   \item{data}{A data frame with one row per study.}
@@ -67,6 +70,7 @@ meta_query(x)
   \item{show_overall}{Add the pooled estimate and confidence interval to the forest plot.}
   \item{contours}{Add 90\%, 95\%, and 99\% significance contours to the funnel plot.}
   \item{formula}{A one-sided formula specifying study-level moderators, such as \code{~ age + region}.}
+  \item{subgroup}{Column defining the study subgroups.}
   \item{test}{Small-study-effect test: Egger weighted regression or Begg rank correlation.}
   \item{tau_method}{Estimator of between-study variance for random-effects Egger regression.}
   \item{estimator}{Trim-and-fill estimator of the number of missing studies, passed to \pkg{metafor}.}
@@ -113,6 +117,10 @@ model, estimator, confidence level, or display label. These settings are used
 when later commands omit their corresponding arguments. It does not recalculate
 effects or change their scale. \code{meta_query()} returns a printable data
 frame of the current settings.
+\code{meta_subgroup()} pools each subgroup separately and tests the
+between-subgroup difference using a common-effect Q statistic. Subgroup
+analyses are observational comparisons across studies and can be confounded by
+other study-level differences.
 }
 \value{
 An \code{mstats_meta_data} report with a \code{table} containing study,
@@ -128,6 +136,9 @@ in \code{stats}. \code{meta_bias()} returns an \code{mstats_meta_bias} report
 with the test result in \code{table} and \code{stats}. \code{meta_trimfill()}
 returns an \code{mstats_meta_trimfill} report with an adjusted estimate and
 observed/imputed study rows. \code{meta_query()} returns a settings data frame.
+\code{meta_subgroup()} returns an \code{mstats_meta_subgroup} report with
+group-specific estimates in \code{table} and the between-group test in
+\code{stats}.
 }
 \examples{
 studies <- data.frame(study = c("A", "B", "C"),

@@ -107,6 +107,111 @@ print.mstats_meta_settings <- function(x, ...) {
   invisible(x)
 }
 
+meta_subgroup <- function(x, subgroup, model = NULL, method = NULL,
+                          level = NULL) {
+  if (!inherits(x, "mstats_meta_data")) {
+    stop("`x` must be created by `meta_set()` or `meta_esize()`",
+         call. = FALSE)
+  }
+  if (is.null(model)) model <- meta_value(x$model, "random")
+  model <- match.arg(model, c("random", "common", "fixed"))
+  method_was_set <- !is.null(method)
+  if (is.null(method)) method <- meta_value(x$method, "REML")
+  method <- match.arg(method, c("REML", "DL"))
+  if (model != "random" && method_was_set && method != "REML") {
+    stop("`method` applies only to the random-effects model", call. = FALSE)
+  }
+  if (is.null(level)) level <- x$level
+  z_value(level)
+  group_position <- tidyselect::eval_select(rlang::enquo(subgroup), x$data)
+  if (length(group_position) != 1L) {
+    stop("`subgroup` must select exactly one column", call. = FALSE)
+  }
+  group_raw <- x$data[[group_position]]
+  group <- as.character(group_raw)
+  keep <- !is.na(group)
+  groups <- if (is.factor(group_raw)) {
+    levels(droplevels(group_raw))
+  } else unique(group[keep])
+  groups <- groups[groups %in% group[keep]]
+  if (length(groups) < 2L) {
+    stop("subgroup analysis requires at least two non-missing groups",
+         call. = FALSE)
+  }
+  if (any(vapply(groups, function(value) sum(keep & group == value),
+                 integer(1)) < 2L)) {
+    stop("each subgroup must contain at least two studies", call. = FALSE)
+  }
+
+  results <- lapply(groups, function(value) {
+    idx <- which(keep & group == value)
+    subset <- meta_new_data(
+      x$data[idx, , drop = FALSE], x$table$study[idx], x$table$yi[idx],
+      x$table$sei[idx], x$measure, x$scale, x$effect_label, level,
+      match.call()
+    )
+    subset$model <- model
+    subset$method <- method
+    summary <- meta_summarize(subset, model = model, method = method,
+                              level = level)
+    data.frame(group = value, studies = length(idx),
+               summary$table[, c("estimate", "se", "lower", "upper")],
+               tau2 = summary$stats$tau2, Q = summary$stats$Q,
+               I2 = summary$stats$I2, stringsAsFactors = FALSE)
+  })
+  table <- do.call(rbind, results)
+  table$studies <- as.integer(table$studies)
+  for (nm in c("estimate", "se", "lower", "upper", "tau2", "Q", "I2")) {
+    table[[nm]] <- as.numeric(table[[nm]])
+  }
+  included <- which(keep)
+  w <- 1 / x$table$sei[included]^2
+  yi <- x$table$yi[included]
+  overall <- sum(w * yi) / sum(w)
+  q_total <- sum(w * (yi - overall)^2)
+  q_within <- sum(vapply(groups, function(value) {
+    idx <- which(keep & group == value)
+    wg <- 1 / x$table$sei[idx]^2
+    mean_g <- sum(wg * x$table$yi[idx]) / sum(wg)
+    sum(wg * (x$table$yi[idx] - mean_g)^2)
+  }, numeric(1)))
+  df_between <- length(groups) - 1L
+  q_between <- max(0, q_total - q_within)
+  stats <- data.frame(
+    groups = length(groups), studies = sum(table$studies),
+    excluded = sum(!keep), model = model,
+    method = if (model == "random") method else "inverse-variance",
+    Q_between = q_between, Q_between_df = df_between,
+    Q_between_p = stats::pchisq(q_between, df_between, lower.tail = FALSE),
+    stringsAsFactors = FALSE
+  )
+  structure(list(table = table, stats = stats, studies = x$table,
+                 data = x$data[keep, , drop = FALSE], measure = x$measure,
+                 scale = x$scale, effect_label = x$effect_label,
+                 level = level, model = model, method = method,
+                 subgroup = rlang::as_name(rlang::ensym(subgroup)),
+                 call = match.call()),
+            class = c("mstats_meta_subgroup", "mstats_report"))
+}
+
+print.mstats_meta_subgroup <- function(x, ...) {
+  s <- x$stats
+  cat("Meta-analysis by subgroup: ", x$subgroup, "\n", sep = "")
+  cat("Model: ", s$model, " (", s$method, ")\n", sep = "")
+  cat("Between-subgroup test: Q(", s$Q_between_df, ") = ",
+      format_values(s$Q_between), "; p = ",
+      format_values(s$Q_between_p), "\n", sep = "")
+  t <- x$table
+  cat(table_lines(list(c("Group", t$group), c("Studies", t$studies),
+                       c("Estimate", format_values(t$estimate)),
+                       c("Std. err.", format_values(t$se)),
+                       c("[conf. interval]", paste0("[",
+                         format_values(t$lower), ", ",
+                         format_values(t$upper), "]"))),
+                  getOption("width")), sep = "\n")
+  invisible(x)
+}
+
 meta_set <- function(data, yi, sei, study = NULL, measure = "GEN",
                      scale = NULL, effect_label = NULL, level = 95) {
   check_data(data)

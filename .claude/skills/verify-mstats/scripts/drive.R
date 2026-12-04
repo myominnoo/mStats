@@ -256,6 +256,13 @@ meta_input <- journey("meta-set", meta_set(
 meta_settings <- meta_update(meta_input, model = "common", level = 90)
 journey("meta-query", meta_query(meta_settings))
 journey("meta-update-summary", meta_summarize(meta_settings))
+subgroup_data <- data.frame(
+  study = paste0("S", 1:6), yi = c(.1, .2, .15, .7, .8, .75),
+  sei = rep(.1, 6), group = factor(rep(c("A", "B"), each = 3))
+)
+journey("meta-subgroup", meta_subgroup(
+  meta_set(subgroup_data, yi, sei, study), group, model = "common"
+))
 stopifnot(nrow(report_table(meta_input)) == 2L)
 meta_pool <- journey("meta-summarize", meta_summarize(meta_rr, "random", "DL"))
 stopifnot(meta_pool$stats$studies == 3L,

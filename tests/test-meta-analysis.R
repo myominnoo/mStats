@@ -165,4 +165,18 @@ test("meta_update stores defaults without changing the source object", {
      report_table(summary)$measure == "Generic effect")
 })
 
+test("meta_subgroup pools groups and tests between-group heterogeneity", {
+  d <- data.frame(study = paste0("S", 1:6),
+                  yi = c(.1, .2, .15, .7, .8, .75),
+                  sei = rep(.1, 6), group = factor(rep(c("A", "B"), each = 3)))
+  x <- meta_set(d, yi, sei, study)
+  result <- meta_subgroup(x, group, model = "common")
+  tab <- report_table(result)
+  ok(nrow(tab) == 2L, tab$group[1] == "A", tab$group[2] == "B",
+     near(tab$estimate, c(.15, .75)),
+     report_stats(result)$Q_between_df == 1L,
+     report_stats(result)$Q_between > 0,
+     is.finite(report_stats(result)$Q_between_p))
+})
+
 finish()

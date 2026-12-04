@@ -9,6 +9,9 @@ models (REML or DerSimonian-Laird) and reports heterogeneity.
 `meta_bias()` offers Egger and Begg small-study-effect tests with cautions.
 `meta_trimfill()` optionally delegates trim-and-fill to `metafor` and labels
 imputed rows explicitly.
+`meta_update()` stores analysis defaults and `meta_query()` exposes them.
+`meta_subgroup()` reports group-specific pooled effects and the between-group
+Q test.
 
 ## User journey
 
@@ -20,8 +23,10 @@ imputed rows explicitly.
 - Check weighted moderator estimates against base R weighted least squares.
 - Check Egger and Begg test outputs and sample-size validation.
 - When `metafor` is installed, check the trim-and-fill wrapper and imputed rows.
+- Check updates remain local to the returned object and summaries use defaults.
+- Check subgroup pooled estimates and Q-between against hand calculations.
 
 ## Scope
 
-Plots, meta-regression, and small-study diagnostics are planned. Real Stata
-output has not been compared.
+Real Stata output has not been compared. More specialized methods remain
+outside the current implementation.

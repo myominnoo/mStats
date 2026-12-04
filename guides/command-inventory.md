@@ -531,7 +531,7 @@ in [PLAN.md](../PLAN.md).
 | `meta update` | mStats | `meta_update()` |
 | `meta query` | mStats | `meta_query()` |
 | `meta forestplot` | mStats | `meta_forestplot()` |
-| `meta summarize` | mStats | `meta_summarize()` |
+| `meta summarize` | mStats | `meta_summarize()`, `meta_subgroup()` |
 | `meta galbraithplot` | later |  |
 | `meta labbeplot` | later | `meta` |
 | `meta regress` | mStats | `meta_regress()` |
