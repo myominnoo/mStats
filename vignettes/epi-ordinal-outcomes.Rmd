@@ -154,4 +154,4 @@ wider, but the urban effect remains clear of 1.
 | Compare nested models | `lrtest(small, big)` |
 
 Next: [Survival: from Kaplan-Meier to Cox regression](epi-survival.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

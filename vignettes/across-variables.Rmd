@@ -146,4 +146,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Summarising groups into one row each](collapsing.html). [All lessons](learn.html).
+Next: [Summarising groups into one row each](collapsing.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

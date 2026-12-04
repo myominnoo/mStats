@@ -163,4 +163,4 @@ different answers, report both and explain why one is preferred.
 | Compare control series | repeat `cc()` on each subset |
 
 Next: [Counts and rates: Poisson and negative binomial regression](epi-counts-and-rates.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

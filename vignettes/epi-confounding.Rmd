@@ -176,4 +176,4 @@ differs by sex.
 | Compare crude and adjusted | `cc()` and `mhodds()` on the same pair |
 
 Next: [Matched case-control studies](epi-matched-case-control.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

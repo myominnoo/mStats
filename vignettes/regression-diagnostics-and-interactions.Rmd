@@ -117,4 +117,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Introductory logistic regression](introductory-logistic-regression.html). [All lessons](learn.html).
+Next: [Introductory logistic regression](introductory-logistic-regression.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

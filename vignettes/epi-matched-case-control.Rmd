@@ -143,4 +143,4 @@ model also adds an intercept that has no meaning here.
 | Cross-check | `survival::clogit(y ~ x + strata(set))` |
 
 Next: [Case-control study with a risk factor](epi-case-control-logistic.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

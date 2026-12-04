@@ -130,4 +130,4 @@ vignettes link here.
 
 ---
 
-Next: [How mStats commands are written](syntax.html). [All lessons](learn.html).
+Next: [How mStats commands are written](syntax.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

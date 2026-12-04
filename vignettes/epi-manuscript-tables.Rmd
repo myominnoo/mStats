@@ -161,4 +161,4 @@ file with `write.csv()` also works if you format the table in a spreadsheet.
 | Render a table | `knitr::kable(df)` |
 
 Next: [Sample size and power](epi-sample-size.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

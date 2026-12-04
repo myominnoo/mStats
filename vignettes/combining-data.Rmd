@@ -137,4 +137,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Reshaping data from wide to long](reshaping-wide-to-long.html). [All lessons](learn.html).
+Next: [Reshaping data from wide to long](reshaping-wide-to-long.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

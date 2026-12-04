@@ -178,4 +178,4 @@ every step is higher. The step from none to some is by far the largest.
 | Trend across ordered groups | `nptrend(data, outcome, by = group)` |
 
 Next: [Odds ratios, confounding and effect modification](epi-confounding.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

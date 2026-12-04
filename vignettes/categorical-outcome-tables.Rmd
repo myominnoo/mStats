@@ -103,4 +103,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Comparing groups, with and without adjustment](adjusted-group-comparisons.html). [All lessons](learn.html).
+Next: [Comparing groups, with and without adjustment](adjusted-group-comparisons.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

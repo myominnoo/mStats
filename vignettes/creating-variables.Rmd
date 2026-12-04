@@ -148,4 +148,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Keeping and dropping variables and observations](keeping-and-dropping.html). [All lessons](learn.html).
+Next: [Keeping and dropping variables and observations](keeping-and-dropping.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

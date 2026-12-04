@@ -186,4 +186,4 @@ some of the difference is due to who remained, not only to salt.
 | Specification checks | `linktest(fit)`, `estat_hettest(fit)` |
 
 Next: [Generalized linear models: choosing a link](epi-glm.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

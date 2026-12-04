@@ -180,4 +180,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Labelling data, variables and values](labelling.html). [All lessons](learn.html).
+Next: [Labelling data, variables and values](labelling.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

@@ -153,4 +153,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Paired and repeated measurements](paired-and-repeated-measurements.html). [All lessons](learn.html).
+Next: [Paired and repeated measurements](paired-and-repeated-measurements.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

@@ -168,4 +168,4 @@ likely per 10 units.
 | Goodness of fit | `estat_gof(logistic(data, y ~ x), group = 10)` |
 
 Next: [Attitudes and scales for surveys](epi-attitudes-scales.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

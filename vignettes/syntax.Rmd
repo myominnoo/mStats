@@ -140,4 +140,4 @@ option with its default value.
 
 ---
 
-Next: [Working with subsets of data](subsetting.html). [All lessons](learn.html).
+Next: [Working with subsets of data](subsetting.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

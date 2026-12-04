@@ -164,4 +164,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Graphics: combining plots](graphics-combining.html). [All lessons](learn.html).
+Next: [Graphics: combining plots](graphics-combining.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

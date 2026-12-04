@@ -133,4 +133,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-That is the last lesson in the main path. [All lessons](learn.html).
+That is the last lesson in the main path. [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

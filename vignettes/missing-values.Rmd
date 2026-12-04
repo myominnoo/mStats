@@ -152,4 +152,4 @@ See the [checklist](getting-help.html#before-you-trust-this-result) before repor
 
 ---
 
-Next: [Reading and saving data files](reading-and-saving.html). [All lessons](learn.html).
+Next: [Reading and saving data files](reading-and-saving.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

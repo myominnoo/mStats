@@ -157,4 +157,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Agreement and diagnostic accuracy](agreement-and-roc.html). [All lessons](learn.html).
+Next: [Agreement and diagnostic accuracy](agreement-and-roc.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

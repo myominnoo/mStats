@@ -251,4 +251,4 @@ births |>
 
 ---
 
-Next: [Getting help](getting-help.html). [All lessons](learn.html).
+Next: [Getting help](getting-help.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

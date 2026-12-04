@@ -163,4 +163,4 @@ missed.
 | Compare groups | `ttest(data, score, by = g)`, `oneway(data, score, g)` |
 
 Next: [Tables for a manuscript](epi-manuscript-tables.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

@@ -166,4 +166,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Graphics: scatter plots](graphics-scatter.html). [All lessons](learn.html).
+Next: [Graphics: scatter plots](graphics-scatter.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

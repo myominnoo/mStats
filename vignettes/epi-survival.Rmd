@@ -187,4 +187,4 @@ main result.
 | Stratified Cox | `stcox(surv, x1, strata = z)` |
 
 Next: [Stratified and curvilinear linear regression](epi-linear-regression.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

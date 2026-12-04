@@ -124,4 +124,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Reading text data files](importing-text-data.html). [All lessons](learn.html).
+Next: [Reading text data files](importing-text-data.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

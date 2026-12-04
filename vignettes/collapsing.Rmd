@@ -127,4 +127,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Combining data: appending and merging](combining-data.html). [All lessons](learn.html).
+Next: [Combining data: appending and merging](combining-data.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

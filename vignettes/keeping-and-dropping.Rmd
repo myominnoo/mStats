@@ -128,4 +128,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Working across many variables](across-variables.html). [All lessons](learn.html).
+Next: [Working across many variables](across-variables.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

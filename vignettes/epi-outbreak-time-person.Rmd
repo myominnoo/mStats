@@ -194,4 +194,4 @@ which agent; that needs laboratory results.
 | Incubation period | `summ(hours, detail = TRUE)` after `difftime()` |
 
 Next: [Outbreak investigation: comparing risk](epi-outbreak-risk.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

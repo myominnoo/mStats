@@ -113,4 +113,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Regression diagnostics, interactions and curves](regression-diagnostics-and-interactions.html). [All lessons](learn.html).
+Next: [Regression diagnostics, interactions and curves](regression-diagnostics-and-interactions.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

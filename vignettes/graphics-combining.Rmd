@@ -176,4 +176,4 @@ Before you report anything, run the [checklist](getting-help.html#before-you-tru
 
 ---
 
-Next: [Graphics: titles, labels and appearance](graphics-options.html). [All lessons](learn.html).
+Next: [Graphics: titles, labels and appearance](graphics-options.html). [All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

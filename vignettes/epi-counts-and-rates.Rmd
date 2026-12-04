@@ -185,4 +185,4 @@ p-value: arsenic exposure explains variation that age, period and start do not.
 | Compare nested models | `lrtest(small, big)` |
 
 Next: [Categorical and ordinal outcomes](epi-ordinal-outcomes.html).
-[All lessons](learn.html).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).
