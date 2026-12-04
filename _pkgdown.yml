@@ -112,6 +112,11 @@ reference:
     contents:
       - regress
       - stepwise
+      - brier
+      - fp_generate
+      - fp_search
+      - mfp
+      - makespline
       - tpoisson
       - tnbreg
       - pwmean
@@ -133,6 +138,11 @@ reference:
       - sts
       - stci
       - stcox
+      - streg
+      - stintreg
+      - stintcox
+      - stcurve
+      - stmc
   - title: Helpers
     contents:
       - reexports

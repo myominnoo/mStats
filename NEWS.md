@@ -2,6 +2,8 @@
 
 - `stintreg()`: interval-censored exponential, Weibull, lognormal and
   loglogistic regression, with robust or clustered errors and PH/AFT output.
+- `stintcox()`: single-record semiparametric interval-censored Cox regression
+  through optional `icenReg`, with bootstrap standard errors.
 - `symmetry()`: Bowker's test of paired-table symmetry and Stuart-Maxwell's
   test of marginal homogeneity for matched categorical responses.
 - `proportion()`: category proportions, standard errors, confidence intervals,

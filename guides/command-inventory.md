@@ -491,8 +491,8 @@ the meta-analysis command family.
 | `stdescribe` | mStats | `stdescribe` |
 | `stfill` | later |  |
 | `stgen` | later |  |
-| `stintcox` | next |  |
-| `stintcox postestimation` | later |  |
+| `stintcox` | partial | `stintcox()` (single-record; optional `icenReg`; bootstrap covariance) |
+| `stintcox postestimation` | partial | `predict.mstats_fit` (`hr`, `xb`) |
 | `stintreg` | partial | `stintreg()` (exponential, Weibull, lognormal, loglogistic; no strata/ancillary covariates) |
 | `stintreg postestimation` | partial | `predict.mstats_fit` (`time`, `xb`) |
 | `stir` | mStats | `stir` |

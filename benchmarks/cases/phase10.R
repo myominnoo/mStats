@@ -175,7 +175,7 @@ block("pwcompare-1", "pwcompare", "[R] pwcompare, one-way regression", {
   stata("first margin", "41.36243", x$means$estimate[1])
 })
 
-block("stintreg-1", "stintreg Weibull PH", "[ST] stintreg, cosmesis", {
+block("stintreg-1", "stintreg", "[ST] stintreg, cosmesis", {
   d <- stata_data("cosmesis")
   fit <- stintreg(d, ltime, rtime, factor(treat))
   term <- match("factor(treat)1", fit$table$term)
@@ -193,4 +193,20 @@ block("stintreg-1", "stintreg Weibull PH", "[ST] stintreg, cosmesis", {
         c(fit$table$estimate[fit$table$term == "/ln_p"],
           fit$table$se[fit$table$term == "/ln_p"],
           fit$table$estimate[fit$table$term == "1/p"]))
+})
+
+block("stintcox-1", "stintcox", "[ST] stintcox, idu", {
+  d <- stata_data("idu")
+  fit <- stintcox(d, ltime, rtime, age_mean, factor(male), factor(needle),
+                  factor(inject), factor(jail), bs_samples = 0L)
+  terms <- c("age_mean", "factor(male)1", "factor(needle)1",
+             "factor(inject)1", "factor(jail)1")
+  actual <- fit$table$estimate[match(terms, fit$table$term)]
+  stata("observations and censoring", c("1124", "41", "991", "92"),
+        c(fit$stats$n, fit$stats$left_censored,
+          fit$stats$right_censored, fit$stats$interval_censored))
+  stata("hazard ratios", c(".9684341", ".6846949", "1.275912",
+                           "1.250154", "1.567244"),
+        fit$table$estimate[match(terms, fit$table$term)])
+  stata("log likelihood", "-597.56443", fit$stats$ll)
 })

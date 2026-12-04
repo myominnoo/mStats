@@ -36,6 +36,7 @@ Suggests:
     gt,
     gtsummary,
     haven,
+    icenReg,
     irr,
     ISwR,
     knitr,

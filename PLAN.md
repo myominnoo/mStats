@@ -228,8 +228,12 @@ tested and benchmarked task:
    and loglogistic models, supports PH/AFT reporting for exponential and
    Weibull, and matches Stata's `cosmesis` example. Remaining `stintreg`
    options include Gompertz/generalized gamma, strata, offsets, ancillary
-   covariates, and survey weights. Assess `stintcox` feasibility separately
-   against supported survival packages.
+   covariates, and survey weights. `stintcox()` now wraps `icenReg::ic_sp()`
+   for single-record semiparametric Cox models with bootstrap covariance; its
+   estimates are close to, but not identical to, Stata's HIV example. The
+   method, likelihood, and standard errors differ from Stata. Multiple-record
+   data, time-varying covariates, strata, and Stata's OPG/OIM errors remain
+   open.
 6. Specialized methods. `stmc()` now supports Mantel-Cox binary rate ratios,
    numeric trends, categorical control strata, and `by` groups, checked against
    direct score calculations. `exlogistic` remains gated on independent exact

@@ -4,7 +4,7 @@ ok <- function(...) stopifnot(...)
 
 test("stintreg fits interval and censoring endpoints", {
   set.seed(641)
-  n <- 241L
+  n <- 242L
   x <- stats::rnorm(n)
   event <- stats::rweibull(n, shape = 1.35, scale = exp(2 + .3 * x))
   lower <- upper <- event
@@ -15,13 +15,16 @@ test("stintreg fits interval and censoring endpoints", {
   lower[73:120] <- event[73:120] * .8
   upper[73:120] <- NA_real_
   lower[241] <- upper[241] <- NA_real_
+  lower[242] <- 0
+  upper[242] <- NA_real_
   d <- data.frame(lower, upper, x,
                   id = rep(seq_len(60), length.out = n))
 
   fit <- stintreg(d, lower, upper, x, distribution = "weibull", nohr = TRUE)
   ref_lo <- d$lower
   ref_hi <- d$upper
-  keep <- !(is.na(ref_lo) & is.na(ref_hi))
+  keep <- !(is.na(ref_lo) & is.na(ref_hi)) &
+    !(ref_lo == 0 & is.na(ref_hi))
   ref_lo <- ref_lo[keep]
   ref_hi <- ref_hi[keep]
   ref_lo[is.na(ref_lo) | ref_lo == 0] <- -Inf

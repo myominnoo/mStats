@@ -442,6 +442,24 @@ stopifnot(stintreg_fit$command == "stintreg",
           length(predict(stintreg_fit)) == nrow(stintreg_data),
           stintreg_fit$stats$right_censored == sum(stintreg_data$x > .5))
 
+if (requireNamespace("icenReg", quietly = TRUE)) {
+  set.seed(715)
+  stintcox_data <- data.frame(x = stats::rnorm(100))
+  stintcox_event <- stats::rweibull(
+    100, shape = 1.2, scale = exp(2 + .25 * stintcox_data$x)
+  )
+  stintcox_data$lower <- stintcox_event * .8
+  stintcox_data$upper <- stintcox_event * 1.2
+  stintcox_data$upper[stintcox_data$x > .5] <- NA_real_
+  stintcox_fit <- journey("stintcox", stintcox(
+    stintcox_data, lower, upper, x, bs_samples = 0L
+  ))
+  stopifnot(stintcox_fit$command == "stintcox",
+            length(predict(stintcox_fit)) == nrow(stintcox_data))
+} else {
+  cat("\n## stintcox\nSKIP: optional package 'icenReg' is not installed\n")
+}
+
 if (requireNamespace("metafor", quietly = TRUE)) {
   journey("meta-trimfill", meta_trimfill(
     meta_set(meta_moderators, yi, sei, study), model = "random",

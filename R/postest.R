@@ -99,7 +99,7 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
                     poisson_reg = "n", tpoisson = "n", tnbreg = "n",
                     nbreg = "n", glm_reg = "mu",
                     clogit_reg = "xb", stcox = "hr", streg = "time",
-                    stintreg = "time")
+                    stintreg = "time", stintcox = "hr")
   if (is.null(type)) type <- default
   allowed <- switch(fit$command,
     regress = c("xb", "stdp", "stdf", "residuals", "rstandard", "rstudent",
@@ -117,7 +117,7 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
     clogit_reg = c("xb", "stdp"),
     stcox = c("hr", "xb", "stdp", "csnell", "mgale", "schoenfeld"),
     streg = c("time", "surv", "hr", "xb", "stdp"),
-    stintreg = c("time", "xb"))
+    stintreg = c("time", "xb"), stintcox = c("hr", "xb"))
   if (!type %in% allowed) {
     stop("'type' must be one of ", paste(allowed, collapse = ", "),
          call. = FALSE)
@@ -138,6 +138,9 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
   check_data(data)
   x <- design_matrix(fit, data)
   b <- fit$coefficients
+  if (fit$command == "stintcox") {
+    return(predict_stintcox(fit, x, type))
+  }
   if (fit$command == "stintreg") {
     return(predict_stintreg(fit, data, type, x, b))
   }

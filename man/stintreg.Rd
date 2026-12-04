@@ -11,7 +11,8 @@ stintreg(data, lower, upper, ..., distribution = "weibull", time = FALSE,
   \item{lower, upper}{Numeric lower and upper event-time endpoints. Equal
   endpoints represent exact times; zero or missing lower endpoints represent
   left censoring; a missing upper endpoint represents right censoring. Rows
-  with both endpoints missing are omitted.}
+  with both endpoints missing, or zero lower and missing upper endpoints, are
+  omitted.}
   \item{...}{Bare predictor names or predictor expressions, such as
   \code{factor(treatment)}.}
   \item{distribution}{One of \code{"exponential"}, \code{"weibull"},

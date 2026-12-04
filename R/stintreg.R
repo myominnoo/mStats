@@ -48,7 +48,7 @@ stintreg <- function(data, lower, upper, ..., distribution = "weibull",
     stop("finite interval endpoints must be nonnegative and upper endpoints positive",
          call. = FALSE)
   }
-  keep <- !(is.na(lo) & is.na(hi))
+  keep <- !(is.na(lo) & is.na(hi)) & !(lo == 0 & is.na(hi))
   if (!any(keep)) stop("no observations with interval endpoints", call. = FALSE)
   work <- data[keep, , drop = FALSE]
   lo <- lo[keep]
