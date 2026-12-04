@@ -80,6 +80,24 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
   }
   selected <- select_columns(data, ...)
   if (!length(selected)) stop("select at least one variable", call. = FALSE)
+  if (is.list(knots)) {
+    selected_names <- names(data)[selected]
+    knot_names <- names(knots)
+    if (is.null(knot_names)) {
+      if (length(knots) != length(selected)) {
+        stop("unnamed 'knots' lists must provide one entry per selected variable",
+             call. = FALSE)
+      }
+      names(knots) <- selected_names
+    } else {
+      if (anyNA(knot_names) || any(!nzchar(knot_names)) ||
+          anyDuplicated(knot_names) || !setequal(knot_names, selected_names)) {
+        stop("named 'knots' lists must name each selected variable once",
+             call. = FALSE)
+      }
+      knots <- knots[selected_names]
+    }
+  }
   if (!is.null(rescaled) &&
       (!is.character(rescaled) || !length(rescaled) || anyNA(rescaled) ||
        any(!nzchar(rescaled)) || anyDuplicated(rescaled))) {
@@ -101,8 +119,14 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
         !is.finite(nknots) || nknots < 0 || nknots != floor(nknots)) {
       stop("'nknots' must be one nonnegative integer", call. = FALSE)
     }
-  } else if (!is.numeric(knots) || is.complex(knots) || !length(knots) ||
-             any(!is.finite(knots))) {
+  } else if (is.list(knots) && (!length(knots) || any(vapply(knots, function(z) {
+    !is.numeric(z) || is.complex(z) || !length(z) || any(!is.finite(z))
+  }, logical(1))))) {
+    stop("each 'knots' entry must contain finite numeric values",
+         call. = FALSE)
+  } else if (!is.list(knots) &&
+             (!is.numeric(knots) || is.complex(knots) || !length(knots) ||
+              any(!is.finite(knots)))) {
     stop("'knots' must contain finite numeric values", call. = FALSE)
   }
   if (!is.null(basis) && (!is.character(basis) || !length(basis) ||
@@ -142,7 +166,10 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
       } else {
         unique(unname(stats::quantile(values, probs = probs, type = 2)))
       }
-    } else sort(unique(knots))
+    } else {
+      variable_knots <- if (is.list(knots)) knots[[names(data)[i]]] else knots
+      sort(unique(variable_knots))
+    }
     if (any(current_knots <= min(values) | current_knots >= max(values))) {
       stop("knots must lie strictly inside the observed range of '",
            names(data)[i], "'", call. = FALSE)

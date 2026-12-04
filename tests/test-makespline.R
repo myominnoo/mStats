@@ -109,6 +109,31 @@ test("makespline supports B-spline and restricted cubic bases", {
   expect_error_like(makespline(d, x, bsepsilon = 0), "only to B-spline")
 })
 
+test("makespline accepts named per-variable knot locations", {
+  d <- data.frame(x = 1:20, y = 11:30)
+  fitted <- makespline(d, x:y,
+                       knots = list(y = c(16, 24), x = c(6, 14)),
+                       type = "bspline", basis = "bs")
+  x_reference <- splines::bs((d$x - 1) / 19, knots = c(5, 13) / 19,
+                             degree = 3, Boundary.knots = c(.01, .99),
+                             intercept = TRUE)
+  y_reference <- splines::bs((d$y - 11) / 19, knots = c(5, 13) / 19,
+                             degree = 3, Boundary.knots = c(.01, .99),
+                             intercept = TRUE)
+  stopifnot(identical(attr(fitted, "spline_knots"),
+                      list(x = c(6, 14), y = c(16, 24))),
+            near(as.matrix(fitted[paste0("bs_x_", 1:6)]),
+                 unclass(x_reference)),
+            near(as.matrix(fitted[paste0("bs_y_", 1:6)]),
+                 unclass(y_reference)))
+  expect_error_like(makespline(d, x:y, knots = list(x = c(6, 14)),
+                               type = "bspline"),
+                    "must name each selected variable")
+  expect_error_like(makespline(d, x:y, knots = list(c(6, 14)),
+                               type = "bspline"),
+                    "one entry per selected variable")
+})
+
 test("makespline supports quadratic and cubic piecewise polynomials", {
   d <- data.frame(x = 1:6)
   z <- (d$x - min(d$x)) / diff(range(d$x))

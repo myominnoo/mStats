@@ -121,6 +121,26 @@ block("makespline-bspline-boundary", "makespline",
           as.matrix(exact[paste0("exact_", 1:5)]))
 })
 
+block("makespline-per-variable-knots", "makespline",
+      "[R] makespline per-variable explicit knots and splines::bs()", {
+  d <- stata_data("auto")
+  knots <- list(weight = c(2500, 4000), length = c(160, 210))
+  fit <- makespline(d, weight, length, knots = knots,
+                    type = "bspline", basis = "pervar")
+  reference <- lapply(c("weight", "length"), function(name) {
+    x <- d[[name]]
+    scaled <- (x - min(x)) / diff(range(x))
+    scaled_knots <- (knots[[name]] - min(x)) / diff(range(x))
+    suppressWarnings(splines::bs(
+      scaled, knots = scaled_knots, degree = 3,
+      Boundary.knots = c(.01, .99), intercept = TRUE))
+  })
+  against("per-variable B-spline knots for weight", reference[[1]],
+          as.matrix(fit[paste0("pervar_weight_", 1:6)]))
+  against("per-variable B-spline knots for length", reference[[2]],
+          as.matrix(fit[paste0("pervar_length_", 1:6)]))
+})
+
 block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
   d <- stata_data("auto")
   d$weight <- d$weight / 1000

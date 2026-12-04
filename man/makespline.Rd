@@ -14,7 +14,9 @@ makespline(data, ..., knots = NULL, nknots = 3, basis = NULL,
 \arguments{
   \item{data}{A data frame.}
   \item{...}{Numeric columns selected with tidyselect syntax.}
-  \item{knots}{Optional finite knot locations shared by the selected columns.}
+  \item{knots}{Optional finite knot locations shared by the selected columns,
+  or a named list giving a separate finite vector of knot locations for each
+  selected column. Named lists may be supplied in any order.}
   \item{nknots}{Number of internal knots. When \code{knots} is omitted,
   knots are placed at equally spaced empirical quantiles.}
   \item{basis}{Optional prefix for generated columns, or an exact character
@@ -51,8 +53,10 @@ The default linear basis implements Stata's unscaled hinge terms. Piecewise
 polynomial bases are rescaled to \code{[0, 1]} by default; set
 \code{rescale = FALSE} to use original units. B-splines use
 \code{splines::bs()}, restricted cubic splines use \code{splines::ns()}, and
-piecewise polynomial columns use truncated-power terms. Knots are shared by
-the selected variables. Missing values propagate to generated columns.
+piecewise polynomial columns use truncated-power terms. Numeric \code{knots}
+are shared by the selected variables; a named list can provide different
+knot locations for each variable. Missing values propagate to generated
+columns.
 Use \code{rescaled} to retain the transformed input variables, as Stata's
 \code{rescale(stub | newvarlist)} option does. Other Stata options remain
 unsupported.

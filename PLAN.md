@@ -259,10 +259,10 @@ The Stata 19 `[R] makespline` option review is complete. mStats covers basis
 families, order, local and Harrell placement, knot counts and shared explicit
 knots, uniform placement, the distinct-value threshold, replacement, optional
 rescaled columns, basis naming, and B-spline boundary epsilon. Remaining gaps
-are Stata weights (frequency, analytic, and importance), per-variable
-`knotslist()`/`knotsmat()` inputs, and float storage. These need separate specs
-and independent checks; do not treat a shared `knots` vector as equivalent to
-Stata's per-variable knot syntax.
+are Stata weights (frequency, analytic, and importance), and float storage.
+Named `knots` lists now provide separate explicit knot vectors per variable,
+with output checked against `splines::bs()`; Stata's `knotslist()`/`knotsmat()`
+syntax still needs separate compatibility review.
 
 For this work queue, each independently verifiable feature is a separate task
 with its tests, help page, benchmark or explicit documented limitation, NEWS
