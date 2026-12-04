@@ -122,3 +122,12 @@ block("total-analytic-1", "total", "base R analytic total formula", {
             sqrt(length(values)) * sd(values),
           c(x$lower, x$upper))
 })
+
+block("ratio-1", "ratio", "[R] ratio, example 1", {
+  d <- stata_data("fuel")
+  x <- ratio(d, mpg1, mpg2)$table
+  stata("ratio estimate", ".9230769", x$ratio)
+  stata("linearized standard error", ".032493", x$se)
+  stata("lower confidence limit", ".8515603", x$lower)
+  stata("upper confidence limit", ".9945936", x$upper)
+})

@@ -34,3 +34,4 @@ verifying a command.
 - [symmetry](./symmetry.md): paired-category symmetry and marginal homogeneity.
 - [proportion](./proportion.md): category proportions and confidence intervals.
 - [total](./total.md): unweighted totals and analytic confidence intervals.
+- [ratio](./ratio.md): ratios of sample totals and linearized uncertainty.

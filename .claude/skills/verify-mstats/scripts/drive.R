@@ -33,6 +33,18 @@ stopifnot(total_result$obs == length(total_values),
 total_by_month <- journey("total-by-month", total(airquality, Ozone, by = Month))
 stopifnot(sum(total_by_month$table$total) == sum(total_values))
 
+# ratios of sample totals -----------------------------------------------------
+ratio_data <- data.frame(events = c(1, 2, 3, 4), population = c(10, 20, 30, 40),
+                         group = c("a", "a", "b", "b"))
+ratio_fit <- journey("ratio", ratio(ratio_data, events, population))
+ratio_table <- report_table(ratio_fit)
+ratio_expected <- sum(ratio_data$events) / sum(ratio_data$population)
+stopifnot(isTRUE(all.equal(ratio_table$ratio, ratio_expected)))
+ratio_by <- journey("ratio-by-group", ratio(ratio_data, events, population,
+                                            by = group))
+stopifnot(nrow(ratio_by$table) == 2L,
+          isTRUE(all.equal(ratio_by$table$ratio, c(3 / 30, 7 / 70))))
+
 journey("describe-short", describe(mtcars, short = TRUE))
 journey("describe-simple", describe(mtcars, simple = TRUE))
 journey("describe-numbers", describe(CO2, numbers = TRUE))

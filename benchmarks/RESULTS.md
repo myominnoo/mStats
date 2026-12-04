@@ -11,7 +11,7 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1683 | 1657 | 26 | 0 |
+| Stata manual | 1687 | 1661 | 26 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
 | R package or base R | 41 | 41 | 0 | 0 |
 
@@ -20,7 +20,7 @@ examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1725 | 1701 | 24 | 0 |
+| Development cases | 1729 | 1705 | 24 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -81,6 +81,7 @@ examples not used to build them.
 | `proportion` | Stata manual | 40 | 40 | 0 | 0 |
 | `prtest`, `prtesti` | Stata manual | 23 | 23 | 0 | 0 |
 | `ranksum` | Stata manual | 9 | 9 | 0 | 0 |
+| `ratio` | Stata manual | 4 | 4 | 0 | 0 |
 | `recode_vars` | Stata manual | 1 | 1 | 0 | 0 |
 | `regress` | Stata manual; NIST certified; R package or base R | 156 | 156 | 0 | 0 |
 | `reshape_long`, `reshape_wide` | Stata manual | 17 | 17 | 0 | 0 |
@@ -200,48 +201,48 @@ which usually computes less than the mStats command.
 | command | rows | seconds | reference |
 |---|---|---|---|
 | describe | 1000 | 0.000 |  |
-| codebook | 1000 | 0.030 |  |
+| codebook | 1000 | 0.040 |  |
 | summ, detail | 1000 | 0.000 | 0.000 |
 | tab | 1000 | 0.000 | 0.000 |
-| tabstat | 1000 | 0.020 |  |
+| tabstat | 1000 | 0.010 |  |
 | collapse_data | 1000 | 0.000 | 0.000 |
-| merge_data | 1000 | 0.000 | 0.000 |
-| cc | 1000 | 0.000 | 0.000 |
+| merge_data | 1000 | 0.010 | 0.000 |
+| cc | 1000 | 0.010 | 0.000 |
 | ttest | 1000 | 0.000 | 0.000 |
 | ranksum | 1000 | 0.000 | 0.000 |
 | anova_model | 1000 | 0.000 | 0.000 |
 | pwcorr | 1000 | 0.000 | 0.000 |
 | regress | 1000 | 0.000 | 0.000 |
 | logit | 1000 | 0.000 | 0.000 |
-| poisson_reg | 1000 | 0.000 | 0.000 |
-| nbreg | 1000 | 0.020 | 0.030 |
-| ologit | 1000 | 0.020 | 0.010 |
-| mlogit | 1000 | 0.000 | 0.000 |
-| clogit_reg | 1000 | 0.010 |  |
+| poisson_reg | 1000 | 0.010 | 0.000 |
+| nbreg | 1000 | 0.000 | 0.010 |
+| ologit | 1000 | 0.010 | 0.010 |
+| mlogit | 1000 | 0.010 | 0.000 |
+| clogit_reg | 1000 | 0.000 |  |
 | margins, dydx | 1000 | 0.000 |  |
-| stcox | 1000 | 0.010 | 0.000 |
-| streg | 1000 | 0.000 | 0.000 |
-| sts_test | 1000 | 0.000 | 0.020 |
-| sts_list | 1000 | 0.010 | 0.000 |
+| stcox | 1000 | 0.000 | 0.010 |
+| streg | 1000 | 0.020 | 0.000 |
+| sts_test | 1000 | 0.000 | 0.000 |
+| sts_list | 1000 | 0.000 | 0.000 |
 | describe | 100000 | 0.000 |  |
-| codebook | 100000 | 0.130 |  |
+| codebook | 100000 | 0.120 |  |
 | summ, detail | 100000 | 0.030 | 0.000 |
-| tab | 100000 | 0.010 | 0.000 |
-| tabstat | 100000 | 0.010 |  |
-| collapse_data | 100000 | 0.010 | 0.010 |
-| merge_data | 100000 | 0.050 | 0.180 |
-| cc | 100000 | 0.150 | 0.020 |
-| ttest | 100000 | 0.000 | 0.010 |
-| ranksum | 100000 | 0.020 | 0.140 |
-| anova_model | 100000 | 0.110 | 0.020 |
-| pwcorr | 100000 | 0.010 | 0.000 |
-| regress | 100000 | 0.040 | 0.030 |
-| logit | 100000 | 0.090 | 0.110 |
+| tab | 100000 | 0.010 | 0.020 |
+| tabstat | 100000 | 0.020 |  |
+| collapse_data | 100000 | 0.010 | 0.020 |
+| merge_data | 100000 | 0.050 | 0.170 |
+| cc | 100000 | 0.140 | 0.000 |
+| ttest | 100000 | 0.000 | 0.000 |
+| ranksum | 100000 | 0.020 | 0.160 |
+| anova_model | 100000 | 0.100 | 0.020 |
+| pwcorr | 100000 | 0.020 | 0.000 |
+| regress | 100000 | 0.030 | 0.030 |
+| logit | 100000 | 0.080 | 0.130 |
 | poisson_reg | 100000 | 0.130 | 0.130 |
 | nbreg | 100000 | 0.750 | 1.430 |
-| ologit | 100000 | 1.090 | 1.300 |
-| mlogit | 100000 | 0.250 | 0.690 |
-| clogit_reg | 100000 | 0.580 |  |
+| ologit | 100000 | 1.120 | 1.280 |
+| mlogit | 100000 | 0.240 | 0.690 |
+| clogit_reg | 100000 | 0.570 |  |
 | margins, dydx | 100000 | 0.060 |  |
 | stcox | 100000 | 0.310 | 0.170 |
 | streg | 100000 | 0.440 | 0.360 |
@@ -391,6 +392,7 @@ which usually computes less than the mStats command.
 | symmetry-1 | symmetry | [R] symmetry, example 1 |
 | proportion-1 | proportion | [R] proportion, examples 1-2 |
 | total-analytic-1 | total | base R analytic total formula |
+| ratio-1 | ratio | [R] ratio, example 1 |
 
 ## Package versions
 

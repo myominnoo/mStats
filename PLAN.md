@@ -185,8 +185,9 @@ marginal-homogeneity and trend options remain unsupported. `proportion()` now
 reports category estimates, standard errors, and supported confidence
 intervals, including grouped results. Survey weights and standardization
 remain unsupported. `total()` now returns unweighted totals with analytic
-uncertainty; survey design and weights remain unsupported. Several models in
-the original candidate list are now implemented.
+uncertainty; survey design and weights remain unsupported. `ratio()` now
+estimates a single ratio of unweighted totals using delta-method uncertainty.
+Several models in the original candidate list are now implemented.
 
 ## Future vignette series: Acock, the R way
 

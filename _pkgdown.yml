@@ -71,6 +71,7 @@ reference:
     contents:
       - ttest
       - proportion
+      - ratio
       - ranksum
       - oneway
       - ci

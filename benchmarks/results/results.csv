@@ -1881,3 +1881,7 @@
 "total-analytic-1","total","package","base R analytic total formula","unweighted total","1 values within 1e-06","largest relative difference 0",TRUE,"match",""
 "total-analytic-1","total","package","base R analytic total formula","analytic standard error","1 values within 1e-06","largest relative difference 0",TRUE,"match",""
 "total-analytic-1","total","package","base R analytic total formula","t-based confidence limits","2 values within 1e-06","largest relative difference 0",TRUE,"match",""
+"ratio-1","ratio","stata","[R] ratio, example 1","ratio estimate",".9230769","0.923076923077",TRUE,"match",""
+"ratio-1","ratio","stata","[R] ratio, example 1","linearized standard error",".032493","0.0324930241926",TRUE,"match",""
+"ratio-1","ratio","stata","[R] ratio, example 1","lower confidence limit",".8515603","0.851560259023",TRUE,"match",""
+"ratio-1","ratio","stata","[R] ratio, example 1","upper confidence limit",".9945936","0.994593587131",TRUE,"match",""

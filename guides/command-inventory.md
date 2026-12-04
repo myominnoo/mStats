@@ -17,7 +17,7 @@ the meta-analysis command family.
 | Manual | mStats | R | next | later | out of scope |
 |---|---|---|---|---|---|
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
-| [R] Base reference | 54 | 32 | 24 | 144 | 46 |
+| [R] Base reference | 55 | 32 | 23 | 144 | 46 |
 | [ST] Survival analysis | 16 | 0 | 9 | 13 | 0 |
 | [META] Meta-analysis | 11 | 0 | 0 | 15 | 0 |
 
@@ -382,7 +382,7 @@ the meta-analysis command family.
 | `qreg postestimation` | later |  |
 | `query` | out of scope |  |
 | `ranksum` | mStats | `ranksum` |
-| `ratio` | next |  |
+| `ratio` | mStats | `ratio()` (one unweighted ratio; no survey design/multiple contrasts) |
 | `ratio postestimation` | later |  |
 | `reg3` | later |  |
 | `regress` | mStats | `regress` |
