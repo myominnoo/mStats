@@ -198,8 +198,10 @@ to be addressed in bounded tasks with manual benchmarks.
 scaling/centering, and zero/catzero values. `fp_search()` searches standard
 univariate FP1/FP2 forms for unweighted Gaussian, logistic, Poisson, and
 negative-binomial models. `mfp()` applies iterative closed-test selection to
-multiple numeric predictors for those model families. Automatic Stata
-scaling/centering and weighted behavior remain open.
+multiple numeric predictors for those model families. Both accept frequency
+weights; `fp_search(scale = "auto")` and the default `mfp()` apply Stata-style
+scaling, and `mfp()` centers transformed terms. Analytic/sampling weights,
+zero/catzero, and additional model families remain open.
 Several models in the original candidate list are now implemented.
 
 ### Remaining command queue
@@ -207,9 +209,9 @@ Several models in the original candidate list are now implemented.
 The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
-1. Add automatic Stata-compatible scale/centering and weighted FP behavior;
-   benchmark additional likelihood families against Stata where examples are
-   available.
+1. Add FP zero/catzero handling, analytic/sampling weights, and additional
+   Stata-supported model families where manual examples allow independent
+   checks.
 2. `stepwise` with explicit selection criteria and reproducible retained terms.
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation.

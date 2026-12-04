@@ -4,13 +4,14 @@
 \title{Search Fractional-Polynomial Models}
 \description{
 Search the standard one- and two-term fractional-polynomial forms for one
-predictor in a supported unweighted likelihood model.
+predictor in a supported likelihood model.
 }
 \usage{
 fp_search(data, formula, x,
   powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3), dimension = 2,
   scale = NULL, level = 95,
-  method = c("regress", "logistic", "poisson_reg", "nbreg"))
+  method = c("regress", "logistic", "poisson_reg", "nbreg"),
+  weight = NULL)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -20,10 +21,12 @@ fp_search(data, formula, x,
   \item{powers}{Unique finite powers to search. A zero means the natural log.}
   \item{dimension}{Maximum fractional-polynomial degree, 1 or 2.}
   \item{scale}{Optional \code{c(a, b)} transformation \code{(x + a) / b}
-  passed to \code{fp_generate()}.}
+  passed to \code{fp_generate()}, or \code{"auto"} for Stata-style
+  positivity and power-of-ten scaling.}
   \item{level}{Confidence level, in percent, stored on the selected fit.}
-  \item{method}{Likelihood model: unweighted Gaussian \code{regress()},
+  \item{method}{Likelihood model: Gaussian \code{regress()},
   \code{logistic()}, \code{poisson_reg()}, or \code{nbreg()}.}
+  \item{weight}{Optional frequency-weight column.}
 }
 \value{
 An \code{mstats_fp_search} report. \code{report_table()} returns the
@@ -38,8 +41,8 @@ logistic, Poisson, and negative-binomial regressions use likelihood-ratio
 chi-squared comparisons. This is the univariate
 \code{fp} search, not the closed-test simplification or multivariable
 selection performed by \code{mfp()}. The current implementation supports
-these unweighted model classes; predictor transformations and interactions are
-not supported in the formula.
+these model classes; frequency weights are supported. Predictor
+transformations and interactions are not supported in the formula.
 }
 \examples{
 d <- data.frame(x = seq(1, 12, length.out = 80))

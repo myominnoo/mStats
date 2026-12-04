@@ -113,4 +113,26 @@ test("fractional-polynomial search supports likelihood models", {
                     "'arg' should be one of")
 })
 
+test("FP commands support automatic scaling and frequency weights", {
+  d <- data.frame(x = c(1, 2, 3, 4, 5), y = c(1, 2, 4, 3, 6),
+                  w = c(1, 2, 1, 3, 1))
+  weighted <- fp_search(d, y ~ x, x, powers = c(0, 1), dimension = 1,
+                        weight = w)
+  expanded <- d[rep(seq_len(nrow(d)), d$w), ]
+  reference <- fp_search(expanded, y ~ x, x, powers = c(0, 1), dimension = 1)
+  stopifnot(identical(weighted$weight, "w"),
+            near(weighted$fit$coefficients, reference$fit$coefficients),
+            near(weighted$fit$stats$rss, reference$fit$stats$rss))
+  negative <- data.frame(x = seq(-4, 4, length.out = 60))
+  negative$y <- log(negative$x + 5) + sin(seq_len(nrow(negative))) * .01
+  auto <- fp_search(negative, y ~ x, x, powers = 0, dimension = 1,
+                    scale = "auto")
+  multiple <- mfp(negative, y ~ x, x, powers = 0, scale = "auto")
+  stopifnot(near(auto$scale, c(-min(negative$x) + min(diff(negative$x)), 1)),
+            near(multiple$scales$x, auto$scale), multiple$converged)
+  expect_error_like(fp_search(transform(d, w = c(1, 1.5, 1, 1, 1)),
+                              y ~ x, x, weight = w, powers = 0,
+                              dimension = 1), "whole numbers")
+})
+
 finish()

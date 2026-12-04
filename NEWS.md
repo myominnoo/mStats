@@ -17,9 +17,11 @@
 - `fp_generate()`: create specified fractional-polynomial power terms with
   optional explicit scaling, centering, and nonpositive-value handling.
 - `fp_search()`: search standard univariate FP1/FP2 forms for unweighted
-  Gaussian, logistic, Poisson, or negative-binomial models.
+  Gaussian, logistic, Poisson, or negative-binomial models, with optional
+  automatic Stata-style scaling and frequency weights.
 - `mfp()`: select multivariable fractional-polynomial forms by closed tests
-  for supported unweighted likelihood models, with iterative backfitting.
+  for supported likelihood models, with iterative backfitting, automatic
+  scaling/centering, and frequency weights.
 - `pwmean()`: compare raw group means with pooled-variance standard errors and
   no-adjustment, Bonferroni, Sidak, Tukey, Scheffe, Student–Newman–Keuls,
   Duncan, or Dunnett inference. Dunnett uses the optional `mvtnorm` package;

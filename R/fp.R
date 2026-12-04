@@ -97,10 +97,15 @@ fp_generate <- function(data, x, powers, scale = NULL, center = NULL,
 }
 
 # Fit a model type supported by the FP search commands.
-fp_fit_model <- function(data, formula, method, level) {
-  fitter <- switch(method, regress = regress, logistic = logistic,
-                   poisson_reg = poisson_reg, nbreg = nbreg)
-  fitter(data, formula, level = level)
+fp_fit_model <- function(data, formula, method, level, weight = NULL) {
+  if (is.null(weight)) {
+    fitter <- switch(method, regress = regress, logistic = logistic,
+                     poisson_reg = poisson_reg, nbreg = nbreg)
+    return(fitter(data, formula, level = level))
+  }
+  fit_call <- rlang::call2(method, data, formula,
+                           weight = rlang::sym(weight), level = level)
+  eval(fit_call, envir = environment())
 }
 
 fp_deviance <- function(fit, method) {
@@ -111,10 +116,22 @@ fp_deviance <- function(fit, method) {
   }
 }
 
+fp_auto_scale <- function(x) {
+  values <- sort(unique(x[!is.na(x)]))
+  minimum <- values[1L]
+  adjustment <- if (minimum <= 0) -minimum + min(diff(values)) else 0
+  scaled <- values + adjustment
+  extent <- diff(range(scaled))
+  log_extent <- log10(extent)
+  exponent <- sign(log_extent) * floor(abs(log_extent))
+  c(adjustment, 10^exponent)
+}
+
 # Search the standard fractional-polynomial forms for one predictor.
 fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                       dimension = 2L, scale = NULL, level = 95,
-                      method = c("regress", "logistic", "poisson_reg", "nbreg")) {
+                      method = c("regress", "logistic", "poisson_reg", "nbreg"),
+                      weight = NULL) {
   check_data(data)
   z_value(level)
   method <- match.arg(method)
@@ -133,9 +150,19 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
   x_position <- some_columns(data, rlang::enquo(x))
   if (length(x_position) != 1L) stop("'x' must name one variable", call. = FALSE)
   variable <- names(data)[x_position]
-  if (!is.numeric(data[[variable]]) || is.complex(data[[variable]])) {
-    stop("'x' must be numeric", call. = FALSE)
+  if (!is.numeric(data[[variable]]) || is.complex(data[[variable]]) ||
+      any(!is.finite(data[[variable]][!is.na(data[[variable]])]))) {
+    stop("'x' must contain finite numeric values", call. = FALSE)
   }
+  if (length(unique(data[[variable]][!is.na(data[[variable]])])) < 2L) {
+    stop("'x' needs at least two distinct values", call. = FALSE)
+  }
+  weight_position <- some_columns(data, rlang::enquo(weight))
+  if (length(weight_position) > 1L) {
+    stop("'weight' must name one variable", call. = FALSE)
+  }
+  weight_name <- if (length(weight_position)) names(data)[weight_position] else NULL
+  if (identical(scale, "auto")) scale <- fp_auto_scale(data[[variable]])
   term_labels <- attr(stats::terms(formula), "term.labels")
   if (sum(term_labels == variable) != 1L) {
     stop("'formula' must contain 'x' as an untransformed main effect",
@@ -187,10 +214,10 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
       generated <- eval(generate_call, envir = environment())
       generated_names <- paste0(prefix, "_", seq_along(candidate$powers))
       f <- make_formula(generated_names)
-      fit <- fp_fit_model(generated, f, method, level)
+      fit <- fp_fit_model(generated, f, method, level, weight_name)
     } else {
       f <- make_formula(candidate$terms)
-      fit <- fp_fit_model(data, f, method, level)
+      fit <- fp_fit_model(data, f, method, level, weight_name)
     }
     candidate$fit <- fit
     candidate$deviance <- fp_deviance(fit, method)
@@ -248,7 +275,7 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
   new_report("mstats_fp_search",
              list(table = tab, fit = full$fit, powers = full$powers,
                   predictor = variable, dimension = dimension, level = level,
-                  method = method),
+                  method = method, scale = scale, weight = weight_name),
              list(list(title = "", table = tab)))
 }
 
@@ -264,11 +291,12 @@ print.mstats_fp_search <- function(x, ...) {
   })
 }
 
-# Closed-test multivariable fractional-polynomial selection for Gaussian models.
+# Closed-test multivariable fractional-polynomial selection.
 mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
-                select = 0.05, alpha = 0.05, cycles = 5L, scale = NULL,
+                select = 0.05, alpha = 0.05, cycles = 5L, scale = "auto",
                 level = 95,
-                method = c("regress", "logistic", "poisson_reg", "nbreg")) {
+                method = c("regress", "logistic", "poisson_reg", "nbreg"),
+                weight = NULL) {
   check_data(data)
   z_value(level)
   method <- match.arg(method)
@@ -298,6 +326,11 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
   variables <- names(data)[positions]
   if (anyDuplicated(variables)) stop("'x' contains duplicate predictors",
                                      call. = FALSE)
+  weight_position <- some_columns(data, rlang::enquo(weight))
+  if (length(weight_position) > 1L) {
+    stop("'weight' must name one variable", call. = FALSE)
+  }
+  weight_name <- if (length(weight_position)) names(data)[weight_position] else NULL
   term_labels <- attr(stats::terms(formula), "term.labels")
   if (any(!variables %in% term_labels)) {
     stop("each selected predictor must occur as an untransformed main effect in 'formula'",
@@ -337,9 +370,13 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
     distinct <- length(unique(data[[name]][!is.na(data[[name]])]))
     if (distinct <= 3L) 0L else if (distinct <= 5L) 1L else 2L
   }, integer(1))
-  scales <- stats::setNames(vector("list", length(variables)), variables)
+  scales <- stats::setNames(lapply(variables, function(name) {
+    if (identical(scale, "auto")) fp_auto_scale(data[[name]]) else NULL
+  }), variables)
   if (!is.null(scale)) {
-    if (is.list(scale) && !is.null(names(scale))) {
+    if (identical(scale, "auto")) {
+      # Stata's mfp scales each continuous predictor automatically.
+    } else if (is.list(scale) && !is.null(names(scale))) {
       unknown <- setdiff(names(scale), variables)
       if (length(unknown)) stop("'scale' names unknown predictor '", unknown[1],
                                 "'", call. = FALSE)
@@ -362,12 +399,12 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
       prefix <- paste0(".mstats_mfp", j)
       generate_call <- rlang::call2(
         "fp_generate", frame, rlang::sym(name), powers = form$powers,
-        scale = scales[[name]], prefix = prefix)
+        scale = scales[[name]], center = TRUE, prefix = prefix)
       frame <- eval(generate_call, envir = environment())
       rhs <- c(rhs, paste0(prefix, "_", seq_along(form$powers)))
     }
     fit_formula <- make_formula(rhs)
-    fp_fit_model(frame, fit_formula, method, level)
+    fp_fit_model(frame, fit_formula, method, level, weight_name)
   }
   estimate_power_df <- function(form) {
     if (form$type != "fp") return(0L)
@@ -490,6 +527,7 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
   new_report("mstats_mfp",
              list(table = table, fit = final_fit, stats = stats,
                   method = method,
+                  scales = scales, weight = weight_name,
                   powers = lapply(forms, function(form) {
                     if (form$type == "fp") form$powers else NULL
                   }), converged = converged),

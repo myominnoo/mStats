@@ -13,14 +13,14 @@ See [README.md](README.md) for the pass rules and what they do not show.
 |---|---|---|---|---|
 | Stata manual | 1744 | 1716 | 28 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 50 | 50 | 0 | 0 |
+| R package or base R | 54 | 54 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1795 | 1769 | 26 | 0 |
+| Development cases | 1799 | 1773 | 26 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -57,6 +57,7 @@ examples not used to build them.
 | `expandcl` | Stata manual | 2 | 2 | 0 | 0 |
 | `fp_generate` | Stata manual | 3 | 3 | 0 | 0 |
 | `fp_search` | Stata manual; R package or base R | 10 | 10 | 0 | 0 |
+| `fp_search and mfp` | R package or base R | 4 | 4 | 0 | 0 |
 | `glm_reg` | Stata manual; R package or base R | 40 | 39 | 1 | 0 |
 | `inspect` | Stata manual | 3 | 3 | 0 | 0 |
 | `ir` | Stata manual | 50 | 50 | 0 | 0 |
@@ -119,7 +120,7 @@ Commands with no check against an external reference:
 `alpha`, `binreg`, `cloglog`, `decode`, `epi_curve`, `esize`, `estat_brant`, `estat_hettest`, `icc`, `intreg`, `label_data`, `label_define`, `label_values`, `label_variable`, `list_obs`, `lsens`, `ltable`, `marginsplot`, `mcc`, `meta_bias`, `meta_esize`, `meta_forestplot`, `meta_funnelplot`, `meta_query`, `meta_regress`, `meta_set`, `meta_subgroup`, `meta_summarize`, `meta_trimfill`, `meta_update`, `nptrend`, `oprobit`, `probit`, `report_stats`, `report_table`, `reri`, `stdescribe`, `stir`, `stmh`, `stptime`, `sts_generate`, `sts_graph`, `stsum`, `tobit`, `zinb`, `zip`.
 
 Commands checked, but not against Stata output:
-`mfp`, `total`.
+`fp_search and mfp`, `mfp`, `total`.
 
 ## Known differences from Stata
 
@@ -212,52 +213,52 @@ which usually computes less than the mStats command.
 | command | rows | seconds | reference |
 |---|---|---|---|
 | describe | 1000 | 0.000 |  |
-| codebook | 1000 | 0.030 |  |
+| codebook | 1000 | 0.040 |  |
 | summ, detail | 1000 | 0.000 | 0.000 |
-| tab | 1000 | 0.010 | 0.000 |
-| tabstat | 1000 | 0.000 |  |
-| collapse_data | 1000 | 0.000 | 0.000 |
+| tab | 1000 | 0.020 | 0.000 |
+| tabstat | 1000 | 0.020 |  |
+| collapse_data | 1000 | 0.010 | 0.000 |
 | merge_data | 1000 | 0.000 | 0.000 |
-| cc | 1000 | 0.020 | 0.000 |
-| ttest | 1000 | 0.020 | 0.010 |
+| cc | 1000 | 0.000 | 0.000 |
+| ttest | 1000 | 0.000 | 0.000 |
 | ranksum | 1000 | 0.000 | 0.000 |
-| anova_model | 1000 | 0.010 | 0.000 |
-| pwcorr | 1000 | 0.000 | 0.000 |
+| anova_model | 1000 | 0.020 | 0.000 |
+| pwcorr | 1000 | 0.010 | 0.000 |
 | regress | 1000 | 0.000 | 0.000 |
 | logit | 1000 | 0.000 | 0.000 |
 | poisson_reg | 1000 | 0.000 | 0.000 |
-| nbreg | 1000 | 0.000 | 0.030 |
-| ologit | 1000 | 0.010 | 0.020 |
-| mlogit | 1000 | 0.000 | 0.010 |
-| clogit_reg | 1000 | 0.010 |  |
+| nbreg | 1000 | 0.010 | 0.010 |
+| ologit | 1000 | 0.020 | 0.010 |
+| mlogit | 1000 | 0.000 | 0.000 |
+| clogit_reg | 1000 | 0.000 |  |
 | margins, dydx | 1000 | 0.000 |  |
 | stcox | 1000 | 0.010 | 0.000 |
 | streg | 1000 | 0.000 | 0.000 |
-| sts_test | 1000 | 0.000 | 0.000 |
+| sts_test | 1000 | 0.010 | 0.000 |
 | sts_list | 1000 | 0.000 | 0.000 |
 | describe | 100000 | 0.000 |  |
-| codebook | 100000 | 0.130 |  |
-| summ, detail | 100000 | 0.050 | 0.000 |
+| codebook | 100000 | 0.120 |  |
+| summ, detail | 100000 | 0.030 | 0.000 |
 | tab | 100000 | 0.010 | 0.000 |
 | tabstat | 100000 | 0.020 |  |
-| collapse_data | 100000 | 0.010 | 0.030 |
-| merge_data | 100000 | 0.050 | 0.160 |
-| cc | 100000 | 0.160 | 0.000 |
+| collapse_data | 100000 | 0.010 | 0.020 |
+| merge_data | 100000 | 0.060 | 0.170 |
+| cc | 100000 | 0.150 | 0.000 |
 | ttest | 100000 | 0.000 | 0.000 |
-| ranksum | 100000 | 0.030 | 0.180 |
-| anova_model | 100000 | 0.090 | 0.030 |
-| pwcorr | 100000 | 0.020 | 0.000 |
+| ranksum | 100000 | 0.020 | 0.150 |
+| anova_model | 100000 | 0.100 | 0.020 |
+| pwcorr | 100000 | 0.010 | 0.000 |
 | regress | 100000 | 0.030 | 0.010 |
-| logit | 100000 | 0.090 | 0.110 |
-| poisson_reg | 100000 | 0.130 | 0.120 |
-| nbreg | 100000 | 0.750 | 1.420 |
-| ologit | 100000 | 1.140 | 1.260 |
-| mlogit | 100000 | 0.250 | 0.690 |
-| clogit_reg | 100000 | 0.590 |  |
+| logit | 100000 | 0.090 | 0.130 |
+| poisson_reg | 100000 | 0.140 | 0.130 |
+| nbreg | 100000 | 0.750 | 1.430 |
+| ologit | 100000 | 1.130 | 1.300 |
+| mlogit | 100000 | 0.240 | 0.690 |
+| clogit_reg | 100000 | 0.580 |  |
 | margins, dydx | 100000 | 0.060 |  |
-| stcox | 100000 | 0.310 | 0.180 |
-| streg | 100000 | 0.440 | 0.350 |
-| sts_test | 100000 | 0.030 | 0.110 |
+| stcox | 100000 | 0.330 | 0.190 |
+| streg | 100000 | 0.420 | 0.360 |
+| sts_test | 100000 | 0.030 | 0.120 |
 | sts_list | 100000 | 0.030 | 0.140 |
 
 ## Cases and their sources
@@ -324,6 +325,7 @@ which usually computes less than the mStats command.
 | fp-search-1 | fp_search | [R] fp, example 1 |
 | mfp-gaussian-1 | mfp | [R] mfp, closed-test procedure; base R reference |
 | fp-search-logistic-1 | fp_search | base R binomial glm reference |
+| fp-frequency-1 | fp_search and mfp | base R frequency expansion reference |
 | pwmean-1 | pwmean | [R] pwmean, example 1 |
 | pwmean-dunnett-1 | pwmean | [R] pwmean, Dunnett example |
 | pwmean-views-1 | pwmean | [R] pwmean, views and sorting |

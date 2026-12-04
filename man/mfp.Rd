@@ -7,8 +7,9 @@ Select fractional-polynomial forms for multiple numeric predictors using a close
 }
 \usage{
 mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
-  select = 0.05, alpha = 0.05, cycles = 5, scale = NULL, level = 95,
-  method = c("regress", "logistic", "poisson_reg", "nbreg"))
+  select = 0.05, alpha = 0.05, cycles = 5, scale = "auto", level = 95,
+  method = c("regress", "logistic", "poisson_reg", "nbreg"),
+  weight = NULL)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -18,10 +19,14 @@ mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
   \item{select}{Variable-inclusion significance level, from greater than zero through one. A value of one forces selected predictors into the model.}
   \item{alpha}{Significance level for linearity and FP-degree tests, between zero and one.}
   \item{cycles}{Maximum number of backfitting cycles.}
-  \item{scale}{Optional common \code{c(a, b)} scaling \code{(x + a) / b}, or a named list of such vectors by predictor. Positive inputs need no scaling.}
+  \item{scale}{Default \code{"auto"} applies Stata-style shift and
+  power-of-ten scaling by predictor. Supply \code{c(a, b)} for common
+  \code{(x + a) / b} scaling, a named list for predictor-specific scaling,
+  or \code{NULL} to disable scaling. FP terms are centered at the scaled mean.}
   \item{level}{Confidence level, in percent, passed to the selected regression fit.}
-  \item{method}{Unweighted likelihood model: \code{regress()},
+  \item{method}{Likelihood model: \code{regress()},
   \code{logistic()}, \code{poisson_reg()}, or \code{nbreg()}.}
+  \item{weight}{Optional frequency-weight column.}
 }
 \value{
 An \code{mstats_mfp} report. \code{report_table()} gives the selected form and closed-test p-values for each predictor; \code{fit} is the final model fit, and \code{report_stats()} gives the final deviance, sample size, cycle count, and convergence flag.
@@ -32,9 +37,10 @@ The default maximum FP degree follows the number of distinct nonmissing values: 
 Gaussian models use F tests based on normal deviance; logistic, Poisson, and
 negative-binomial models use likelihood-ratio chi-squared tests. Other formula
 terms remain fixed and linear. Predictors with four or more distinct
-values must be positive unless \code{scale} is supplied. Automatic Stata
-automatic Stata scaling/centering, predictor-specific df/power/selection
-lists, sequential selection, and other model families are not implemented.
+values must be positive unless \code{scale} is supplied. Frequency weights
+are supported; analytic and sampling weights, predictor-specific
+df/power/selection lists, sequential selection, and other model families are
+not implemented.
 }
 \examples{
 set.seed(4)

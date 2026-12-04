@@ -65,8 +65,8 @@ block("mfp-gaussian-1", "mfp", "[R] mfp, closed-test procedure; base R reference
   d$y <- 2 * log(d$x) + rnorm(80, sd = .1)
   x <- mfp(d, y ~ x + z, c(x, z))
   reference <- stats::lm(y ~ log(x), data = d)
-  against("selected log-term coefficients", stats::coef(reference),
-          stats::coef(x$fit))
+  against("selected log-term fitted values", stats::fitted(reference),
+          stats::predict(x$fit, type = "xb"))
   against("selected model residual sum of squares",
           sum(stats::residuals(reference)^2), x$fit$stats$rss)
   same_as("selected predictor status", c("x:in", "z:out"),
@@ -88,6 +88,25 @@ block("fp-search-logistic-1", "fp_search", "base R binomial glm reference", {
           stats::coef(x$fit))
   against("fractional logit likelihood", as.numeric(stats::logLik(reference)),
           x$fit$stats$ll)
+})
+
+block("fp-frequency-1", "fp_search and mfp", "base R frequency expansion reference", {
+  d <- data.frame(x = c(1, 2, 3, 4, 5), y = c(1, 2, 4, 3, 6),
+                  w = c(1, 2, 1, 3, 1))
+  expanded <- d[rep(seq_len(nrow(d)), d$w), ]
+  weighted <- fp_search(d, y ~ x, x, powers = c(0, 1), dimension = 1,
+                        weight = w)
+  unweighted <- fp_search(expanded, y ~ x, x, powers = c(0, 1), dimension = 1)
+  against("weighted FP coefficients", stats::coef(unweighted$fit),
+          stats::coef(weighted$fit))
+  against("weighted FP residual sum of squares", unweighted$fit$stats$rss,
+          weighted$fit$stats$rss)
+  selected <- mfp(d, y ~ x, x, powers = c(0, 1), select = 1, weight = w)
+  expanded_fit <- mfp(expanded, y ~ x, x, powers = c(0, 1), select = 1)
+  against("weighted MFP coefficients", stats::coef(expanded_fit$fit),
+          stats::coef(selected$fit))
+  against("weighted MFP deviance", expanded_fit$stats$deviance,
+          selected$stats$deviance)
 })
 
 block("pwmean-1", "pwmean", "[R] pwmean, example 1", {

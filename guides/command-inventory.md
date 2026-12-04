@@ -250,7 +250,7 @@ the meta-analysis command family.
 | `exlogistic postestimation` | later |  |
 | `expoisson` | later |  |
 | `expoisson postestimation` | later |  |
-| `fp` | partial | `fp_generate()` and `fp_search()` (specified terms and univariate FP1/FP2 likelihood search) |
+| `fp` | partial | `fp_generate()` and `fp_search()` (likelihood search, automatic scaling, frequency weights) |
 | `fp postestimation` | later |  |
 | `fracreg` | out of scope |  |
 | `fracreg postestimation` | later |  |
@@ -324,7 +324,7 @@ the meta-analysis command family.
 | `marginsplot` | mStats | `marginsplot` |
 | `mean` | R | `summ()` |
 | `mean postestimation` | later |  |
-| `mfp` | partial | `mfp()` (iterative closed-test selection for unweighted likelihood models) |
+| `mfp` | partial | `mfp()` (iterative closed tests, automatic scaling/centering, frequency weights) |
 | `mfp postestimation` | later |  |
 | `misstable` | R | `naniar` |
 | `ml` | out of scope |  |
