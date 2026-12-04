@@ -377,7 +377,7 @@ the meta-analysis command family.
 | `prtest` | mStats | `prtest, prtesti` |
 | `pwcompare` | next |  |
 | `pwcompare postestimation` | later |  |
-| `pwmean` | partial | `pwmean()` (raw means; selected adjustments only) |
+| `pwmean` | partial | `pwmean()` (raw means; adjustments include Tukey, Scheffe, SNK, Duncan, and Dunnett; reporting views remain open) |
 | `pwmean postestimation` | later |  |
 | `qreg` | R | `quantreg` |
 | `qreg postestimation` | later |  |

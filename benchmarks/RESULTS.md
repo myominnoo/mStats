@@ -11,7 +11,7 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1724 | 1698 | 26 | 0 |
+| Stata manual | 1728 | 1700 | 28 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
 | R package or base R | 44 | 44 | 0 | 0 |
 
@@ -20,7 +20,7 @@ examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1769 | 1745 | 24 | 0 |
+| Development cases | 1773 | 1747 | 26 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -84,7 +84,7 @@ examples not used to build them.
 | `predict` | Stata manual; R package or base R | 13 | 13 | 0 | 0 |
 | `proportion` | Stata manual | 40 | 40 | 0 | 0 |
 | `prtest`, `prtesti` | Stata manual | 23 | 23 | 0 | 0 |
-| `pwmean` | Stata manual | 11 | 11 | 0 | 0 |
+| `pwmean` | Stata manual | 15 | 13 | 2 | 0 |
 | `ranksum` | Stata manual | 9 | 9 | 0 | 0 |
 | `ratio` | Stata manual | 4 | 4 | 0 | 0 |
 | `recode_vars` | Stata manual | 1 | 1 | 0 | 0 |
@@ -124,6 +124,8 @@ Commands checked, but not against Stata output:
 |---|---|---|---|
 | hold-poisson | owned [1] | .6840667 | 0.684066753852 |
 | hold-poisson | lnN [4] | 2.154285 | 2.15428550035 |
+| pwmean-dunnett-1 | Dunnett first lower confidence limit | -.2918331 | -0.291769352988 |
+| pwmean-dunnett-1 | Dunnett first upper confidence limit | 7.537273 | 7.53720907314 |
 | cci-1 | OR exact [2] | .7698467 | 0.769844286662 |
 | cci-1 | OR exact [3] | 13.59664 | 13.5979379715 |
 | cci-1 | AFE [2] | -.2989599 | -0.29896398184 |
@@ -150,6 +152,7 @@ Commands checked, but not against Stata output:
 | linktest-1 | std. err. [1] | .6577736 | 0.657773548523 |
 
 - **hold-poisson**: Found by the held-out run. The two agree to about 7 significant digits and differ only in the last digit printed.
+- **pwmean-dunnett-1**: Dunnett adjusted p-values agree at the precision printed in the manual. Confidence limits use mvtnorm's multivariate-t integration and differ from Stata by less than 0.00007 for this example.
 - **cci-1**: Exact odds-ratio limits: mStats solves the defining equations to full precision (tail probability 0.05 at its limits, 0.0500004 and 0.050013 at Stata's), so printed digits differ from the 4th-6th.
 - **cc-1**: Exact odds-ratio limits: mStats solves the defining equations to full precision (tail probability 0.025 at its limits, 0.025005 and 0.024852 at Stata's).
 - **anova-1**: With an empty cell, partial sums of squares for main effects depend on how the design is coded; mStats warns. The model, residual, total and interaction values agree.
@@ -207,52 +210,52 @@ which usually computes less than the mStats command.
 |---|---|---|---|
 | describe | 1000 | 0.000 |  |
 | codebook | 1000 | 0.030 |  |
-| summ, detail | 1000 | 0.010 | 0.000 |
+| summ, detail | 1000 | 0.000 | 0.000 |
 | tab | 1000 | 0.000 | 0.000 |
 | tabstat | 1000 | 0.000 |  |
-| collapse_data | 1000 | 0.020 | 0.000 |
-| merge_data | 1000 | 0.000 | 0.000 |
-| cc | 1000 | 0.020 | 0.000 |
+| collapse_data | 1000 | 0.000 | 0.000 |
+| merge_data | 1000 | 0.010 | 0.000 |
+| cc | 1000 | 0.010 | 0.000 |
 | ttest | 1000 | 0.000 | 0.000 |
 | ranksum | 1000 | 0.000 | 0.000 |
-| anova_model | 1000 | 0.000 | 0.000 |
+| anova_model | 1000 | 0.000 | 0.010 |
 | pwcorr | 1000 | 0.000 | 0.000 |
 | regress | 1000 | 0.000 | 0.000 |
-| logit | 1000 | 0.000 | 0.010 |
+| logit | 1000 | 0.000 | 0.000 |
 | poisson_reg | 1000 | 0.000 | 0.000 |
-| nbreg | 1000 | 0.010 | 0.030 |
-| ologit | 1000 | 0.020 | 0.010 |
-| mlogit | 1000 | 0.020 | 0.000 |
-| clogit_reg | 1000 | 0.010 |  |
-| margins, dydx | 1000 | 0.010 |  |
-| stcox | 1000 | 0.010 | 0.000 |
+| nbreg | 1000 | 0.010 | 0.010 |
+| ologit | 1000 | 0.010 | 0.010 |
+| mlogit | 1000 | 0.000 | 0.000 |
+| clogit_reg | 1000 | 0.000 |  |
+| margins, dydx | 1000 | 0.000 |  |
+| stcox | 1000 | 0.000 | 0.010 |
 | streg | 1000 | 0.020 | 0.000 |
 | sts_test | 1000 | 0.000 | 0.000 |
-| sts_list | 1000 | 0.000 | 0.000 |
+| sts_list | 1000 | 0.000 | 0.010 |
 | describe | 100000 | 0.000 |  |
-| codebook | 100000 | 0.130 |  |
+| codebook | 100000 | 0.140 |  |
 | summ, detail | 100000 | 0.030 | 0.000 |
-| tab | 100000 | 0.020 | 0.000 |
-| tabstat | 100000 | 0.020 |  |
+| tab | 100000 | 0.010 | 0.020 |
+| tabstat | 100000 | 0.030 |  |
 | collapse_data | 100000 | 0.010 | 0.020 |
 | merge_data | 100000 | 0.060 | 0.170 |
-| cc | 100000 | 0.140 | 0.000 |
-| ttest | 100000 | 0.020 | 0.000 |
-| ranksum | 100000 | 0.010 | 0.140 |
+| cc | 100000 | 0.150 | 0.000 |
+| ttest | 100000 | 0.000 | 0.000 |
+| ranksum | 100000 | 0.010 | 0.150 |
 | anova_model | 100000 | 0.110 | 0.010 |
-| pwcorr | 100000 | 0.020 | 0.000 |
+| pwcorr | 100000 | 0.010 | 0.000 |
 | regress | 100000 | 0.030 | 0.020 |
-| logit | 100000 | 0.090 | 0.110 |
-| poisson_reg | 100000 | 0.120 | 0.120 |
+| logit | 100000 | 0.100 | 0.110 |
+| poisson_reg | 100000 | 0.140 | 0.130 |
 | nbreg | 100000 | 0.750 | 1.420 |
-| ologit | 100000 | 1.120 | 1.300 |
-| mlogit | 100000 | 0.230 | 0.690 |
+| ologit | 100000 | 1.110 | 1.280 |
+| mlogit | 100000 | 0.250 | 0.700 |
 | clogit_reg | 100000 | 0.580 |  |
-| margins, dydx | 100000 | 0.060 |  |
-| stcox | 100000 | 0.310 | 0.180 |
-| streg | 100000 | 0.420 | 0.360 |
-| sts_test | 100000 | 0.020 | 0.130 |
-| sts_list | 100000 | 0.020 | 0.140 |
+| margins, dydx | 100000 | 0.050 |  |
+| stcox | 100000 | 0.310 | 0.200 |
+| streg | 100000 | 0.440 | 0.360 |
+| sts_test | 100000 | 0.030 | 0.130 |
+| sts_list | 100000 | 0.040 | 0.140 |
 
 ## Cases and their sources
 
@@ -316,6 +319,7 @@ which usually computes less than the mStats command.
 | makespline-linear-1 | makespline | [R] makespline, example 4 |
 | fp-generate-1 | fp_generate | [R] fp, example 1 |
 | pwmean-1 | pwmean | [R] pwmean, example 1 |
+| pwmean-dunnett-1 | pwmean | [R] pwmean, Dunnett example |
 | duplicates-1 | duplicates | [D] duplicates, example 1 |
 | collapse-1 | collapse_data | [D] collapse, examples |
 | egen-1 | egen | [D] egen, examples |

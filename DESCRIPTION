@@ -43,6 +43,7 @@ Suggests:
     MASS,
     metafor,
     mice,
+    mvtnorm,
     officer,
     outbreaks,
     patchwork,

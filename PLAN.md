@@ -204,9 +204,13 @@ Several models in the original candidate list are now implemented.
 The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
-1. Complete remaining `pwmean` adjustment/display options, then implement
-   `pwcompare` for fitted models. `pwmean()` now covers pooled raw means and
-   noadjust, Bonferroni, Sidak, Tukey, and Scheffe methods.
+1. Complete `pwmean()` against [R] pwmean: add Student–Newman–Keuls, Duncan,
+   and Dunnett adjustments; support choosing the Dunnett control; add the
+   `cimeans`, `pveffects`, `effects`, and compact-letter `groups` views, plus
+   sorting. Keep these as data in the report object. Then implement
+   `pwcompare()` for fitted models, starting with `lm`/`aov` and documented
+   contrasts. `pwmean()` currently covers pooled raw means and noadjust,
+   Bonferroni, Sidak, Tukey, and Scheffe methods.
 2. Automatic `fp` power search and `mfp` model selection, building on
    `fp_generate()`.
 3. `stepwise` with explicit selection criteria and reproducible retained terms.

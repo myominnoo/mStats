@@ -59,3 +59,12 @@ block("pwmean-1", "pwmean", "[R] pwmean, example 1", {
   stata("Tukey lower confidence limit", "-.7552913", tukey$lower[1])
   stata("Tukey upper confidence limit", "8.000731", tukey$upper[1])
 })
+
+block("pwmean-dunnett-1", "pwmean", "[R] pwmean, Dunnett example", {
+  d <- stata_data("yield")
+  x <- pwmean(d, yield, fertilizer, mcompare = "dunnett")$table
+  stata("Dunnett first adjusted p-value", ".079", x$p[1])
+  stata("Dunnett first lower confidence limit", "-.2918331", x$lower[1])
+  stata("Dunnett first upper confidence limit", "7.537273", x$upper[1])
+  stata("Dunnett treatment count", "4", nrow(x))
+})

@@ -10,3 +10,4 @@
 "stcox-1","coefficients \[3\]","The two agree to about 7 significant digits and differ only in the last digit printed (a rounding tie)."
 "hold-poisson","owned \[1\]|lnN \[4\]","Found by the held-out run. The two agree to about 7 significant digits and differ only in the last digit printed."
 "linktest-1","coefficients|std. err.","_hat and _hatsq are nearly collinear (correlation above 0.99), so the regression is ill-conditioned: the _hat coefficient and its standard error agree to 6 significant digits, differing in the 7th."
+"pwmean-dunnett-1","Dunnett first lower confidence limit|Dunnett first upper confidence limit","Dunnett adjusted p-values agree at the precision printed in the manual. Confidence limits use mvtnorm's multivariate-t integration and differ from Stata by less than 0.00007 for this example."

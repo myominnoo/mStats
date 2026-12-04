@@ -1,12 +1,21 @@
 # Equal-variance pairwise comparisons of group means, modelled on Stata pwmean.
 
-pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95) {
+pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95,
+                   control = NULL) {
   check_data(data)
   z_value(level)
-  methods <- c("noadjust", "bonferroni", "sidak", "tukey", "scheffe")
+  methods <- c("noadjust", "bonferroni", "sidak", "tukey", "scheffe",
+               "snk", "duncan", "dunnett")
   if (!is.character(mcompare) || length(mcompare) != 1L || is.na(mcompare) ||
       !mcompare %in% methods) {
     stop("'mcompare' must be one of: ", paste(methods, collapse = ", "),
+         call. = FALSE)
+  }
+  if (!is.null(control) && (length(control) != 1L || is.na(control))) {
+    stop("'control' must be one non-missing group label", call. = FALSE)
+  }
+  if (mcompare == "dunnett" && !requireNamespace("mvtnorm", quietly = TRUE)) {
+    stop("mcompare = 'dunnett' requires the optional 'mvtnorm' package",
          call. = FALSE)
   }
   y_pos <- some_columns(data, rlang::enquo(outcome))
@@ -62,14 +71,36 @@ pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95) {
       sum((y[members[[j]]] - means[j])^2)
     }, numeric(1)))
     mse <- rss / df
-    pairs <- utils::combn(seq_len(k), 2L)
-    first <- pairs[1, ]
-    second <- pairs[2, ]
+    if (mcompare == "dunnett") {
+      if (length(over_pos) != 1L) {
+        stop("Dunnett comparisons require exactly one comparison variable",
+             call. = FALSE)
+      }
+      control_index <- if (is.null(control)) 1L else {
+        raw_levels <- vapply(members, function(m) {
+          value_label_text(data[[over_pos]], data[[over_pos]][m[1]])
+        }, character(1))
+        which(labels == as.character(control) |
+                raw_levels == as.character(control))
+      }
+      if (length(control_index) != 1L) {
+        stop("'control' must match exactly one displayed group label",
+             call. = FALSE)
+      }
+      first <- rep(control_index, k - 1L)
+      second <- setdiff(seq_len(k), control_index)
+    } else {
+      pairs <- utils::combn(seq_len(k), 2L)
+      first <- pairs[1, ]
+      second <- pairs[2, ]
+    }
     estimate <- means[second] - means[first]
     se <- sqrt(mse * (1 / n[first] + 1 / n[second]))
     statistic <- estimate / se
     raw_p <- 2 * stats::pt(-abs(statistic), df = df)
     comparisons <- length(raw_p)
+    rank <- rank(means, ties.method = "first")
+    span <- abs(rank[second] - rank[first]) + 1L
     p <- switch(mcompare,
       noadjust = raw_p,
       bonferroni = pmin(1, raw_p * comparisons),
@@ -77,7 +108,13 @@ pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95) {
       tukey = stats::ptukey(abs(statistic) * sqrt(2), nmeans = k,
                             df = df, lower.tail = FALSE),
       scheffe = stats::pf(statistic^2 / (k - 1), df1 = k - 1, df2 = df,
-                          lower.tail = FALSE)
+                          lower.tail = FALSE),
+      snk = stats::ptukey(abs(statistic) * sqrt(2), nmeans = span, df = df,
+                          lower.tail = FALSE),
+      duncan = 1 - (1 - stats::ptukey(abs(statistic) * sqrt(2),
+                                      nmeans = span, df = df,
+                                      lower.tail = FALSE))^(1 / (span - 1)),
+      dunnett = dunnett_p(statistic, first, second, n, df)
     )
     alpha <- 1 - level / 100
     critical <- switch(mcompare,
@@ -85,7 +122,11 @@ pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95) {
       bonferroni = stats::qt(1 - alpha / (2 * comparisons), df),
       sidak = stats::qt((1 + (1 - alpha)^(1 / comparisons)) / 2, df),
       tukey = stats::qtukey(1 - alpha, nmeans = k, df = df) / sqrt(2),
-      scheffe = sqrt((k - 1) * stats::qf(1 - alpha, k - 1, df))
+      scheffe = sqrt((k - 1) * stats::qf(1 - alpha, k - 1, df)),
+      snk = stats::qtukey(1 - alpha, nmeans = span, df = df) / sqrt(2),
+      duncan = stats::qtukey(1 - (1 - alpha)^(span - 1),
+                              nmeans = span, df = df) / sqrt(2),
+      dunnett = dunnett_critical(first, second, n, df, alpha)
     )
     tab <- data.frame(
       contrast = paste(labels[second], "vs", labels[first]),
@@ -116,6 +157,37 @@ pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95) {
   new_report("mstats_pwmean",
              list(table = result$table, means = means, stats = stats,
                   mcompare = mcompare, level = level), result$reports)
+}
+
+dunnett_correlation <- function(first, second, n) {
+  treatment <- n[second]
+  control <- n[first[1]]
+  cov <- control^-1
+  se <- sqrt(1 / control + 1 / treatment)
+  out <- matrix(cov, length(second), length(second)) / outer(se, se)
+  diag(out) <- 1
+  out
+}
+
+dunnett_probability <- function(bound, first, second, n, df) {
+  corr <- dunnett_correlation(first, second, n)
+  mvtnorm::pmvt(lower = rep(-bound, length(second)),
+                upper = rep(bound, length(second)), df = df,
+                corr = corr, algorithm = mvtnorm::GenzBretz(maxpts = 200000,
+                                                             abseps = 1e-8),
+                seed = 104729)
+}
+
+dunnett_p <- function(statistic, first, second, n, df) {
+  vapply(abs(statistic), function(x) {
+    1 - as.numeric(dunnett_probability(x, first, second, n, df))
+  }, numeric(1))
+}
+
+dunnett_critical <- function(first, second, n, df, alpha) {
+  stats::uniroot(function(x) {
+    as.numeric(dunnett_probability(x, first, second, n, df)) - (1 - alpha)
+  }, c(0, 12), tol = 1e-7)$root
 }
 
 print.mstats_pwmean <- function(x, ...) {
