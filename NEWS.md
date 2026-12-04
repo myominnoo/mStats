@@ -22,8 +22,9 @@
   piecewise-polynomial, and restricted-cubic basis terms at specified or
   empirical-quantile knots, including Harrell's restricted-cubic knot
   placement, range rescaling, saved rescaled inputs, explicit output names,
-  optional replacement, uniform knot placement, and Stata's default minimum
-  of 10 distinct input values (customizable with `distinct`).
+  optional replacement, uniform knot placement, Stata's default minimum of 10
+  distinct input values (customizable with `distinct`), and B-spline boundary
+  adjustment through `bsepsilon`.
 - `fp_generate()`: create specified fractional-polynomial power terms with
   optional explicit scaling, centering, and nonpositive-value handling.
 - `fp_search()`: search standard univariate FP1/FP2 forms for Gaussian,

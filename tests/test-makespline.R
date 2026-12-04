@@ -88,13 +88,25 @@ test("makespline supports B-spline and restricted cubic bases", {
   d <- data.frame(x = seq(1, 20), y = 1:20)
   bs <- makespline(d, x, knots = c(7, 13), type = "bspline", order = 3,
                    basis = "bs")
-  expected_bs <- splines::bs(d$x, knots = c(7, 13), degree = 3,
-                             Boundary.knots = range(d$x), intercept = TRUE)
+  expected_bs <- suppressWarnings(splines::bs(
+    d$x, knots = c(7, 13), degree = 3,
+    Boundary.knots = c(1.19, 19.81), intercept = TRUE))
   stopifnot(near(as.matrix(bs[paste0("bs_", 1:6)]), unclass(expected_bs)))
+  exact_boundary <- makespline(d, x, knots = c(7, 13), type = "bspline",
+                               order = 3, basis = "exact", bsepsilon = 0)
+  expected_exact <- splines::bs(d$x, knots = c(7, 13), degree = 3,
+                                Boundary.knots = range(d$x), intercept = TRUE)
+  stopifnot(near(as.matrix(exact_boundary[paste0("exact_", 1:6)]),
+                 unclass(expected_exact)),
+            attr(bs, "spline_bsepsilon") == .01,
+            attr(exact_boundary, "spline_bsepsilon") == 0)
   rcs <- makespline(d, x, knots = c(7, 13), type = "rcs", basis = "rcs")
   expected_rcs <- splines::ns(d$x, knots = c(7, 13),
                               Boundary.knots = range(d$x))
   stopifnot(near(as.matrix(rcs[paste0("rcs_", 1:3)]), unclass(expected_rcs)))
+  expect_error_like(makespline(d, x, type = "bspline", bsepsilon = .5),
+                    "bsepsilon.*finite")
+  expect_error_like(makespline(d, x, bsepsilon = 0), "only to B-spline")
 })
 
 test("makespline supports quadratic and cubic piecewise polynomials", {

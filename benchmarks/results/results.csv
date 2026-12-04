@@ -466,6 +466,8 @@
 "makespline-uniform-knots","makespline","package","[R] makespline, uniformly spaced knots","uniform knots across observed range","2 values within 1e-06","largest relative difference 0",TRUE,"match",""
 "makespline-distinct","makespline","package","[R] makespline distinct() threshold","default minimum distinct values","'x' must have at least 10 distinct observed values; reduce 'distinct' to allow this variable","'x' must have at least 10 distinct observed values; reduce 'distinct' to allow this variable",TRUE,"match",""
 "makespline-distinct","makespline","package","[R] makespline distinct() threshold","lower threshold accepts variable","9","9",TRUE,"match",""
+"makespline-bspline-boundary","makespline","package","[R] makespline bsepsilon() and base R splines::bs()","default adjusted B-spline boundaries","370 values within 1e-06","largest relative difference 0",TRUE,"match",""
+"makespline-bspline-boundary","makespline","package","[R] makespline bsepsilon() and base R splines::bs()","zero-adjustment B-spline boundaries","370 values within 1e-06","largest relative difference 0",TRUE,"match",""
 "fp-generate-1","fp_generate","stata","[R] fp, example 1","fractional-power coefficient","66.89665","66.8966542785",TRUE,"match",""
 "fp-generate-1","fp_generate","stata","[R] fp, example 1","foreign coefficient","-2.095622","-2.09562244408",TRUE,"match",""
 "fp-generate-1","fp_generate","stata","[R] fp, example 1","intercept","-17.58651","-17.586513952",TRUE,"match",""

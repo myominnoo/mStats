@@ -100,6 +100,27 @@ block("makespline-distinct", "makespline",
           length(unique(reduced$x)), kind = "package")
 })
 
+block("makespline-bspline-boundary", "makespline",
+      "[R] makespline bsepsilon() and base R splines::bs()", {
+  d <- stata_data("auto")
+  fit <- makespline(d, weight, knots = stats::median(d$weight),
+                    type = "bspline", basis = "boundary")
+  x <- (d$weight - min(d$weight)) / diff(range(d$weight))
+  knot <- stats::quantile(x, probs = .5, type = 2, names = FALSE)
+  reference <- suppressWarnings(splines::bs(
+    x, knots = knot, degree = 3, Boundary.knots = c(.01, .99),
+    intercept = TRUE))
+  against("default adjusted B-spline boundaries", reference,
+          as.matrix(fit[paste0("boundary_", 1:5)]))
+  exact <- makespline(d, weight, knots = stats::median(d$weight),
+                      type = "bspline", basis = "exact",
+                      bsepsilon = 0)
+  reference_exact <- splines::bs(
+    x, knots = knot, degree = 3, Boundary.knots = c(0, 1), intercept = TRUE)
+  against("zero-adjustment B-spline boundaries", reference_exact,
+          as.matrix(exact[paste0("exact_", 1:5)]))
+})
+
 block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
   d <- stata_data("auto")
   d$weight <- d$weight / 1000

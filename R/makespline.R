@@ -4,7 +4,7 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
                        type = c("linear", "bspline", "piecewise", "rcs"),
                        order = NULL, local = FALSE, harrell = FALSE,
                        replace = FALSE, rescale = NULL, rescaled = NULL,
-                       uniform = FALSE, distinct = 10) {
+                       uniform = FALSE, distinct = 10, bsepsilon = 0.01) {
   check_data(data)
   check_flags(list(local = local, harrell = harrell, replace = replace,
                    uniform = uniform))
@@ -52,6 +52,13 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
   if (!is.numeric(distinct) || length(distinct) != 1L || is.na(distinct) ||
       !is.finite(distinct) || distinct < 1 || distinct != floor(distinct)) {
     stop("'distinct' must be a positive integer", call. = FALSE)
+  }
+  if (!is.numeric(bsepsilon) || length(bsepsilon) != 1L || is.na(bsepsilon) ||
+      !is.finite(bsepsilon) || bsepsilon < 0 || bsepsilon >= 0.5) {
+    stop("'bsepsilon' must be one finite value in [0, 0.5)", call. = FALSE)
+  }
+  if (type != "bspline" && bsepsilon != 0.01) {
+    stop("'bsepsilon' applies only to B-spline bases", call. = FALSE)
   }
   if (is.null(rescale)) rescale <- type != "linear" || local
   if (!is.logical(rescale) || length(rescale) != 1L || is.na(rescale)) {
@@ -146,6 +153,16 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
     basis_knots <- if (rescale) (current_knots - min(values)) / x_range else {
       current_knots
     }
+    bs_boundary <- if (rescale) c(bsepsilon, 1 - bsepsilon) else {
+      range(values) + c(1, -1) * bsepsilon * x_range
+    }
+    if (type == "bspline" && length(basis_knots) &&
+        any(basis_knots <= bs_boundary[1] |
+            basis_knots >= bs_boundary[2])) {
+      stop("B-spline knots must lie inside the boundaries set by ",
+           "'bsepsilon'; reduce 'bsepsilon' or change the knot locations",
+           call. = FALSE)
+    }
     prefix <- if (is.null(basis)) names(data)[i] else if (length(basis) == 1L) {
       if (length(selected) == 1L) basis else paste(basis, names(data)[i],
                                                    sep = "_")
@@ -179,10 +196,9 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
           do.call(cbind, c(base, hinge))
         }
       },
-      bspline = splines::bs(basis_x, knots = basis_knots, degree = order,
-                            Boundary.knots = if (rescale) c(0, 1) else {
-                              range(values)
-                            }, intercept = TRUE),
+      bspline = suppressWarnings(splines::bs(
+        basis_x, knots = basis_knots, degree = order,
+        Boundary.knots = bs_boundary, intercept = TRUE)),
       rcs = splines::ns(basis_x, knots = basis_knots,
                         Boundary.knots = if (rescale) c(0, 1) else {
                           range(values)
@@ -236,5 +252,6 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
   attr(result, "spline_knots") <- knot_map
   attr(result, "spline_local") <- local
   attr(result, "spline_rescale") <- rescale
+  attr(result, "spline_bsepsilon") <- bsepsilon
   result
 }
