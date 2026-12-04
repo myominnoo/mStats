@@ -133,7 +133,7 @@ test("stvary reports within-subject change and missingness", {
 })
 
 test("stcurve agrees with model-based survival predictions", {
-  cox <- stcox(s, age, sex)
+  cox <- stcox(s, age, sex, ties = "breslow")
   profile <- data.frame(age = 74, sex = 1)
   times <- c(100, 300, 500)
   png(tempfile())
@@ -175,6 +175,28 @@ test("stcurve agrees with model-based survival predictions", {
     ok(near(actual, reference))
   }
   ok(nrow(stratified_curve) == 2L * length(times))
+  png(tempfile())
+  hazard <- stcurve(cox, at = profile, times = times, type = "hazard",
+                    bandwidth = 10)
+  dev.off()
+  baseline <- survival::basehaz(cox$cox, centered = FALSE)
+  increments <- diff(c(0, baseline$hazard))
+  multiplier <- exp(sum(as.numeric(profile) * coef(cox)))
+  u <- outer(times, baseline$time, "-") / 10
+  reflected <- outer(times, -baseline$time, "+") / 10
+  epan <- function(z) .75 * pmax(1 - z^2, 0) * (abs(z) <= 1)
+  manual <- drop(epan(u) %*% (increments * multiplier)) / 10 +
+    drop(epan(reflected) %*% (increments * multiplier)) / 10
+  ok(near(hazard$estimate, manual), all(hazard$estimate >= 0))
+  png(tempfile())
+  two_hazards <- stcurve(cox, at = list(sex = c(1, 2)), times = times,
+                         type = "hazard", bandwidth = 10,
+                         kernel = "gaussian")
+  dev.off()
+  ratio <- two_hazards$estimate[1:3] / two_hazards$estimate[4:6]
+  ok(max(ratio) - min(ratio) < 1e-10)
+  expect_error_like(stcurve(cox, type = "hazard", bandwidth = 0),
+                    "positive finite")
 })
 
 test("no failures, one group and empty data do not crash", {

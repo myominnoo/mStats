@@ -487,7 +487,7 @@ the meta-analysis command family.
 | `stcox postestimation` | mStats | `predict, estat_phtest` |
 | `stcrreg` | mStats | `stcrreg` |
 | `stcrreg postestimation` | later |  |
-| `stcurve` | partial | `stcurve` after `stcox`/`streg` |
+| `stcurve` | partial | `stcurve` after `stcox`/`streg`, including smoothed Cox hazards |
 | `stdescribe` | mStats | `stdescribe` |
 | `stfill` | later |  |
 | `stgen` | later |  |

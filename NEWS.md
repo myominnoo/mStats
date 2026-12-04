@@ -4,8 +4,8 @@
   loglogistic regression, with robust or clustered errors and PH/AFT output.
 - `stintcox()`: single-record semiparametric interval-censored Cox regression
   through optional `icenReg`, with bootstrap standard errors.
-- `stcurve()`: survival, failure, and cumulative-hazard curves after stratified
-  Cox regression, with a separate baseline curve for each stratum.
+- `stcurve()`: survival, failure, cumulative-hazard, and smoothed hazard curves
+  after Cox regression, with separate curves for strata and covariate profiles.
 - `symmetry()`: Bowker's test of paired-table symmetry and Stuart-Maxwell's
   test of marginal homogeneity for matched categorical responses.
 - `proportion()`: category proportions, standard errors, confidence intervals,

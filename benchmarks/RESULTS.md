@@ -13,14 +13,14 @@ See [README.md](README.md) for the pass rules and what they do not show.
 |---|---|---|---|---|
 | Stata manual | 1794 | 1758 | 36 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 84 | 84 | 0 | 0 |
+| R package or base R | 85 | 85 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1879 | 1845 | 34 | 0 |
+| Development cases | 1880 | 1846 | 34 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -101,7 +101,7 @@ examples not used to build them.
 | `stci` | Stata manual | 25 | 25 | 0 | 0 |
 | `stcox` | Stata manual | 35 | 34 | 1 | 0 |
 | `stcrreg` | Stata manual | 9 | 9 | 0 | 0 |
-| `stcurve` | R package or base R | 2 | 2 | 0 | 0 |
+| `stcurve` | R package or base R | 3 | 3 | 0 | 0 |
 | `stdescribe/stsum/stir/stptime` | Stata manual | 28 | 28 | 0 | 0 |
 | `stepwise` | R package or base R | 3 | 3 | 0 | 0 |
 | `stintcox` | Stata manual | 10 | 4 | 6 | 0 |
@@ -362,6 +362,7 @@ Commands checked, but not against Stata output:
 | sts-test-1 | sts_test | [ST] sts test, examples 1-5 |
 | stcox-1 | stcox | [ST] stcox, examples 1-3 |
 | stcurve-strata-1 | stcurve | survival::survfit stratified Cox reference |
+| stcurve-hazard-kernel | stcurve | independent weighted kernel calculation |
 | streg-1 | streg | [ST] streg, examples 1-4 |
 | streg-2 | streg | survival::survreg and flexsurv |
 | sts-2 | sts_list | survival::survfit and survdiff |

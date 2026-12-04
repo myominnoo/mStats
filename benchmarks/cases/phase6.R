@@ -133,6 +133,27 @@ block("stcurve-strata-1", "stcurve", "survival::survfit stratified Cox reference
           curve$profile, kind = "package")
 })
 
+block("stcurve-hazard-kernel", "stcurve",
+      "independent weighted kernel calculation", {
+  d <- transform(survival::lung, dead = status - 1)
+  s <- stset(d, time, failure = dead)
+  fit <- stcox(s, age, sex, ties = "breslow")
+  at <- data.frame(age = 65, sex = 1)
+  times <- c(100, 300, 500)
+  bandwidth <- 100
+  curve <- stcurve(fit, at = at, times = times, type = "hazard",
+                   bandwidth = bandwidth)
+  baseline <- survival::basehaz(fit$cox, centered = FALSE)
+  increment <- diff(c(0, baseline$hazard))
+  multiplier <- exp(sum(as.numeric(at) * coef(fit)))
+  epan <- function(u) .75 * pmax(1 - u^2, 0) * (abs(u) <= 1)
+  direct <- drop(epan(outer(times, baseline$time, "-") / bandwidth) %*%
+                   (increment * multiplier)) / bandwidth +
+    drop(epan(outer(times, -baseline$time, "+") / bandwidth) %*%
+           (increment * multiplier)) / bandwidth
+  against("smoothed Cox hazard", direct, curve$estimate)
+})
+
 block("streg-1", "streg", "[ST] streg, examples 1-4", {
   d <- stset(stata_data("kva"), failtime)
   x <- streg(d, load, bearings)

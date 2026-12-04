@@ -131,6 +131,36 @@ stcox_baseline <- function(fit, stratum = NULL) {
   data.frame(time = times, hazard = cumsum(increment))
 }
 
+cox_hazard_kernel <- function(u, kernel) {
+  switch(kernel,
+    gaussian = stats::dnorm(u),
+    epanechnikov = .75 * pmax(1 - u^2, 0) * (abs(u) <= 1),
+    rectangular = .5 * (abs(u) <= 1),
+    triangular = pmax(1 - abs(u), 0),
+    biweight = 15 / 16 * pmax(1 - u^2, 0)^2 * (abs(u) <= 1),
+    cosine = pi / 4 * cos(pi * u / 2) * (abs(u) <= 1),
+    optcosine = 1 / (2 * sqrt(2)) * cos(pi * u / (2 * sqrt(2))) *
+      (abs(u) <= sqrt(2)))
+}
+
+stcox_smoothed_hazard <- function(fit, profile, times, bandwidth, kernel,
+                                  boundary) {
+  x <- design_matrix(fit, profile)
+  multiplier <- exp(sum(drop(x) * fit$coefficients))
+  stratum <- if (".stratum" %in% names(profile)) profile$.stratum else NULL
+  baseline <- stcox_baseline(fit, stratum)
+  increment <- diff(c(0, baseline$hazard))
+  u <- outer(times, baseline$time, "-") / bandwidth
+  values <- drop(cox_hazard_kernel(u, kernel) %*%
+                   (increment * multiplier)) / bandwidth
+  if (boundary) {
+    reflected <- outer(times, -baseline$time, "+") / bandwidth
+    values <- values + drop(cox_hazard_kernel(reflected, kernel) %*%
+                              (increment * multiplier)) / bandwidth
+  }
+  values
+}
+
 #' Plot survival curves after Cox or parametric survival regression
 #'
 #' @param fit A fit from [stcox()] or [streg()].
@@ -139,20 +169,38 @@ stcox_baseline <- function(fit, stratum = NULL) {
 #'   covariates are set to their means (numeric) or modes (categorical).
 #' @param times Optional nonnegative analysis times. By default the observed
 #'   failure times are used.
+#' @param bandwidth Positive bandwidth for the smoothed Cox hazard. The
+#'   default is selected using base R's normal-reference rule.
+#' @param kernel Kernel for smoothing Cox hazard contributions.
+#' @param boundary Reflect hazard contributions around time zero for boundary
+#'   correction.
 #' @param ... Plot settings passed to [graphics::plot()].
 #'
 #' @return The plotted values, invisibly, as a data frame with profile, time,
 #'   and estimate columns.
 #' @export
 stcurve <- function(fit, type = c("survival", "failure", "cumhaz", "hazard"),
-                    at = NULL, times = NULL, ...) {
+                    at = NULL, times = NULL, bandwidth = NULL,
+                    kernel = c("epanechnikov", "gaussian", "rectangular",
+                               "triangular", "biweight", "cosine",
+                               "optcosine"), boundary = TRUE, ...) {
   if (!inherits(fit, "mstats_fit") ||
       !fit$command %in% c("stcox", "streg")) {
     stop("'fit' must be an stcox() or streg() result", call. = FALSE)
   }
   type <- match.arg(type)
-  if (fit$command == "stcox" && type == "hazard") {
-    stop("smoothed Cox hazard curves are not supported", call. = FALSE)
+  check_flags(list(boundary = boundary))
+  kernel <- match.arg(kernel)
+  if (!is.null(bandwidth) &&
+      (!is.numeric(bandwidth) || length(bandwidth) != 1L ||
+       !is.finite(bandwidth) || bandwidth <= 0)) {
+    stop("'bandwidth' must be NULL or one positive finite number",
+         call. = FALSE)
+  }
+  if (fit$command != "stcox" && type == "hazard" &&
+      (!is.null(bandwidth) || !missing(kernel) || !boundary)) {
+    stop("kernel smoothing options apply only to Cox hazard curves",
+         call. = FALSE)
   }
   if (fit$command == "stcox" && fit$ties == "exactp") {
     stop("curves after exact partial-likelihood fits are not supported",
@@ -168,9 +216,26 @@ stcurve <- function(fit, type = c("survival", "failure", "cumhaz", "hazard"),
     stop("'times' must be finite nonnegative analysis times", call. = FALSE)
   }
   times <- sort(unique(times))
+  if (fit$command == "stcox" && type == "hazard") {
+    event_times <- fit$cox_frame$t[fit$cox_frame$d == 1]
+    if (is.null(bandwidth)) {
+      bandwidth <- if (length(unique(event_times)) > 1L) {
+        stats::bw.nrd0(event_times)
+      } else max(event_times, 1) / 4
+    }
+    if (!is.finite(bandwidth) || bandwidth <= 0) {
+      bandwidth <- max(diff(range(event_times)), 1) / 4
+    }
+  } else {
+    bandwidth <- NULL
+  }
   curves <- lapply(seq_len(nrow(profile)), function(i) {
     one <- profile[i, , drop = FALSE]
     if (fit$command == "stcox") {
+      if (type == "hazard") {
+        return(data.frame(time = times, estimate = stcox_smoothed_hazard(
+          fit, one, times, bandwidth, kernel, boundary)))
+      }
       x <- design_matrix(fit, one)
       lp <- sum(drop(x) * fit$coefficients)
       stratum <- if (".stratum" %in% names(one)) one$.stratum else NULL
@@ -204,7 +269,9 @@ stcurve <- function(fit, type = c("survival", "failure", "cumhaz", "hazard"),
   for (i in seq_along(labels)) {
     curve <- values[values$profile == labels[i], , drop = FALSE]
     graphics::lines(curve$time, curve$estimate,
-                    type = if (fit$command == "stcox") "s" else "l",
+                    type = if (fit$command == "stcox" && type != "hazard") {
+                      "s"
+                    } else "l",
                     col = i, lwd = 2)
   }
   if (length(labels) > 1L) {
