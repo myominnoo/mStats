@@ -318,7 +318,7 @@ the meta-analysis command family.
 | `lrtest` | R | `stats::anova()` |
 | `lsens` | mStats | `lsens` |
 | `lv` | later |  |
-| `makespline` | partial | `makespline()` (linear, B-spline, piecewise, restricted cubic, `distinct`, `bsepsilon`) |
+| `makespline` | partial | `makespline()` covers spline families, order, local/Harrell placement, shared knots, uniform knots, `distinct`, `replace`, basis/rescaled-column names, rescaling, and `bsepsilon`; Stata weights, per-variable `knotslist()`/`knotsmat()`, and float storage remain unsupported. |
 | `margins` | mStats | `margins` |
 | `margins postestimation` | later |  |
 | `marginsplot` | mStats | `marginsplot` |

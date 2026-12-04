@@ -255,9 +255,14 @@ Bonferroni/Sidak `adjustall` corrections across requested terms. The remaining
 [R] pwcompare gaps are multiequation/survey fits and posting the margins as
 estimation results.
 
-Remaining `makespline()` options should be checked against Stata's manual;
-the implemented B-spline and restricted-cubic columns are checked against
-`splines::bs()` and `splines::ns()`.
+The Stata 19 `[R] makespline` option review is complete. mStats covers basis
+families, order, local and Harrell placement, knot counts and shared explicit
+knots, uniform placement, the distinct-value threshold, replacement, optional
+rescaled columns, basis naming, and B-spline boundary epsilon. Remaining gaps
+are Stata weights (frequency, analytic, and importance), per-variable
+`knotslist()`/`knotsmat()` inputs, and float storage. These need separate specs
+and independent checks; do not treat a shared `knots` vector as equivalent to
+Stata's per-variable knot syntax.
 
 For this work queue, each independently verifiable feature is a separate task
 with its tests, help page, benchmark or explicit documented limitation, NEWS
