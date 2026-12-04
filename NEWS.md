@@ -34,6 +34,9 @@
 - `stepwise()`: select terms with explicit entry and removal criteria for
   linear, logistic, Poisson, and negative-binomial models; retain the final
   fit, selected terms, and a reproducible selection history.
+- `tpoisson()`: fit left-truncated Poisson models with scalar or row-specific
+  lower limits, offsets/exposure, frequency weights, and robust or clustered
+  standard errors. Right truncation is not implemented.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools

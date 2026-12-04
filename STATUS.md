@@ -294,9 +294,10 @@ without its speed section; run the full form before committing results.
    the `mfp()` default. `pwmean()` compares raw group means
    with pooled-variance inference and selected adjustments. `stepwise()` now
    performs forward, backward, and bidirectional term selection with explicit
-   criteria for linear, logistic, Poisson, and negative-binomial models. The
-   benchmark suite now has 1,959 checks: 1,931 matches, 28 documented differences, and
-   no unexplained differences. Ten `next` commands and six partially
+   criteria for linear, logistic, Poisson, and negative-binomial models.
+   `tpoisson()` fits left-truncated Poisson models with fixed or row-specific
+   lower limits. The benchmark suite now has 1,975 checks: 1,947 matches, 28 documented differences, and
+   no unexplained differences. Nine `next` commands and six partially
    supported commands remain; their order
    is in `PLAN.md`.
 5. **Versioning rule**: bump only the patch number from here (4.3.1, 4.3.2 ...).

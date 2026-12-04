@@ -386,6 +386,13 @@ stopifnot(identical(stepwise_fit$selected, "x"),
           inherits(stepwise_fit$fit, "mstats_fit"),
           nrow(stepwise_fit$history) == 1L)
 
+# left-truncated count model --------------------------------------------------
+tpoisson_data <- data.frame(y = c(1, 1, 2, 2, 3, 4), x = c(-1, -.5, 0, .3, .6, 1))
+tpoisson_fit <- journey("tpoisson", tpoisson(tpoisson_data, y ~ x))
+tpoisson_n <- predict(tpoisson_fit, type = "n")
+stopifnot(length(tpoisson_n) == nrow(tpoisson_data), all(tpoisson_n > 0),
+          tpoisson_fit$command == "tpoisson")
+
 # pairwise group means -------------------------------------------------------
 pw_data <- data.frame(y = c(1, 2, 2, 4, 5, 7),
                       g = factor(c("a", "a", "b", "b", "c", "c")))

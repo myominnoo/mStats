@@ -214,7 +214,7 @@ tested and benchmarked task:
    checks.
 2. `stepwise` with explicit selection criteria and reproducible retained terms. **Implemented:** forward, backward, and bidirectional selection for linear, logistic, Poisson, and negative-binomial models; tests, documentation, journey, and independent benchmark are included.
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
-   standard errors against Stata and an independent implementation.
+   standard errors against Stata and an independent implementation. **In progress:** `tpoisson` supports scalar and row-specific lower truncation, offsets/exposure, frequency weights, and robust/clustered variance; right truncation remains open. `tnbreg` is pending.
 4. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
 5. Interval-censored survival models: `stintreg` and `stintcox`.
 6. Specialized methods `exlogistic` and `stmc`, only after the exact conditional
