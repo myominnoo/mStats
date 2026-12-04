@@ -289,6 +289,23 @@ journey("meta-regress", meta_regress(
 ))
 journey("meta-bias-egger", meta_bias(meta_set(meta_moderators, yi, sei, study),
                                      test = "egger", model = "common"))
+
+# paired-category symmetry ---------------------------------------------------
+symmetry_pairs <- data.frame(
+  before = rep(c("Agree", "Disagree", "Unsure"), each = 3),
+  after = rep(c("Agree", "Disagree", "Unsure"), times = 3),
+  count = c(47, 56, 38, 28, 61, 31, 26, 47, 10)
+)
+symmetry_data <- symmetry_pairs[rep(seq_len(nrow(symmetry_pairs)),
+                                     symmetry_pairs$count), 1:2]
+symmetry_fit <- journey("symmetry", symmetry(symmetry_data, before, after))
+symmetry_table <- report_table(symmetry_fit)
+bowker_reference <- (56 - 28)^2 / 84 + (38 - 26)^2 / 64 + (31 - 47)^2 / 78
+stopifnot(isTRUE(all.equal(symmetry_table$chi2[1], bowker_reference)),
+          symmetry_table$df[1] == 3L,
+          symmetry_table$df[2] == 2L,
+          report_stats(symmetry_fit)$pairs == 344L)
+
 if (requireNamespace("metafor", quietly = TRUE)) {
   journey("meta-trimfill", meta_trimfill(
     meta_set(meta_moderators, yi, sei, study), model = "random",

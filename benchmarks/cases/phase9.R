@@ -63,3 +63,18 @@ block("lrtest-1", "lrtest", "[R] lrtest, example 1", {
   stata("p-value", "0.0061", x$table$p)
   stata("degrees of freedom", "4", x$table$df)
 })
+
+block("symmetry-1", "symmetry", "[R] symmetry, example 1", {
+  tab <- matrix(c(47, 56, 38, 28, 61, 31, 26, 47, 10), nrow = 3,
+                byrow = TRUE,
+                dimnames = list(c("Agree", "Disagree", "Unsure"),
+                                c("Agree", "Disagree", "Unsure")))
+  cells <- as.data.frame(as.table(tab), stringsAsFactors = FALSE)
+  d <- cells[rep(seq_len(nrow(cells)), cells$Freq), 1:2]
+  names(d) <- c("before", "after")
+  x <- symmetry(d, before, after)
+  stata("symmetry chi2", "14.87", x$table$chi2[1])
+  stata("symmetry df", "3", x$table$df[1])
+  stata("Stuart-Maxwell chi2", "14.78", x$table$chi2[2])
+  stata("Stuart-Maxwell df", "2", x$table$df[2])
+})

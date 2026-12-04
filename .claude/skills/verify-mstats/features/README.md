@@ -31,3 +31,4 @@ verifying a command.
 - [phase 5](./phase5.md): regression and post-estimation.
 - [phase 6](./phase6.md): survival analysis.
 - [meta-analysis](./meta-analysis.md): study-level effect preparation.
+- [symmetry](./symmetry.md): paired-category symmetry and marginal homogeneity.

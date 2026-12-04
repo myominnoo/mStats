@@ -178,9 +178,11 @@ and `over` in `margins`. All are benchmarked against the manuals
 
 The original candidate set was reduced during 4.3.0 development. Use the
 [command inventory](guides/command-inventory.md) as the current status source;
-the still-open `next` entries include `stcurve`, `stmc`, `stvary`, `symmetry`,
-`sts generate`, and other remaining commands. Several models in the original
-candidate list are now implemented.
+the still-open `next` entries include `stcurve`, `stmc`, `stvary`, `sts generate`
+and other remaining commands. `symmetry()` now covers Bowker's table-symmetry
+and Stuart-Maxwell marginal-homogeneity tests; Stata's exact, alternative
+marginal-homogeneity and trend options remain unsupported. Several models in
+the original candidate list are now implemented.
 
 ## Future vignette series: Acock, the R way
 

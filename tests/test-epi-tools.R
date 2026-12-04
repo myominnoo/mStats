@@ -39,6 +39,40 @@ test("epi_curve counts onsets per interval and fills empty ones", {
   expect_error_like(epi_curve(data.frame(x = 1:3), x), "date")
 })
 
+test("symmetry matches Stata's Bowker and Stuart-Maxwell tests", {
+  tab <- matrix(c(47, 56, 38, 28, 61, 31, 26, 47, 10), nrow = 3,
+                byrow = TRUE,
+                dimnames = list(c("Agree", "Disagree", "Unsure"),
+                                c("Agree", "Disagree", "Unsure")))
+  pairs <- as.data.frame(as.table(tab), stringsAsFactors = FALSE)
+  d <- pairs[rep(seq_len(nrow(pairs)), pairs$Freq), 1:2]
+  names(d) <- c("before", "after")
+  fit <- symmetry(d, before, after)
+  x <- report_table(fit)
+  bowker <- (56 - 28)^2 / 84 + (38 - 26)^2 / 64 + (31 - 47)^2 / 78
+  d_marginal <- c(40, -44)
+  v_marginal <- matrix(c(148, -84, -84, 162), nrow = 2)
+  stuart_maxwell <- drop(t(d_marginal) %*% solve(v_marginal) %*% d_marginal)
+  stopifnot(near(x$chi2[1], bowker), x$df[1] == 3L,
+            near(x$chi2[2], stuart_maxwell), x$df[2] == 2L,
+            near(as.numeric(fit$contingency), as.numeric(tab)),
+            has(shown(fit), "Stuart-Maxwell"))
+  fits(fit)
+})
+
+test("symmetry drops incomplete pairs and handles factor order", {
+  d <- data.frame(before = factor(c("low", "high", NA),
+                                  levels = c("low", "high")),
+                  after = factor(c("high", "low", "low"),
+                                 levels = c("low", "high")))
+  fit <- symmetry(d, before, after)
+  stopifnot(identical(rownames(fit$contingency), c("low", "high")),
+            report_stats(fit)$pairs == 2L,
+            report_stats(fit)$excluded == 1L)
+  expect_error_like(symmetry(data.frame(x = c("a", "a"), y = c("a", "a")),
+                             x, y), "two observed categories")
+})
+
 test("estat_brant matches the brant package", {
   d <- MASS::birthwt
   d$o <- as.integer(cut(d$bwt, c(0, 2500, 3000, 3500, 9999)))

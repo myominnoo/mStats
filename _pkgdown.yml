@@ -73,6 +73,7 @@ reference:
       - oneway
       - ci
       - kap
+      - symmetry
       - roc
   - title: Power and sample size
     desc: Stata's [PSS] commands for planning a study.

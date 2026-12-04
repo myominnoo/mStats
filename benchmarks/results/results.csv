@@ -1834,3 +1834,7 @@
 "lrtest-1","lrtest","stata","[R] lrtest, example 1","LR chi2","14.42","14.4200821987",TRUE,"match",""
 "lrtest-1","lrtest","stata","[R] lrtest, example 1","p-value","0.0061","0.0060682612184",TRUE,"match",""
 "lrtest-1","lrtest","stata","[R] lrtest, example 1","degrees of freedom","4","4",TRUE,"match",""
+"symmetry-1","symmetry","stata","[R] symmetry, example 1","symmetry chi2","14.87","14.8653846154",TRUE,"match",""
+"symmetry-1","symmetry","stata","[R] symmetry, example 1","symmetry df","3","3",TRUE,"match",""
+"symmetry-1","symmetry","stata","[R] symmetry, example 1","Stuart-Maxwell chi2","14.78","14.778250591",TRUE,"match",""
+"symmetry-1","symmetry","stata","[R] symmetry, example 1","Stuart-Maxwell df","2","2",TRUE,"match",""

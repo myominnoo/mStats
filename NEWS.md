@@ -1,5 +1,7 @@
 # mStats (development version)
 
+- `symmetry()`: Bowker's test of paired-table symmetry and Stuart-Maxwell's
+  test of marginal homogeneity for matched categorical responses.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools
