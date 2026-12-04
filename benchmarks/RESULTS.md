@@ -13,14 +13,14 @@ See [README.md](README.md) for the pass rules and what they do not show.
 |---|---|---|---|---|
 | Stata manual | 1794 | 1758 | 36 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 66 | 66 | 0 | 0 |
+| R package or base R | 68 | 68 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1861 | 1827 | 34 | 0 |
+| Development cases | 1863 | 1829 | 34 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -56,7 +56,7 @@ examples not used to build them.
 | `estat_vif` | Stata manual | 18 | 18 | 0 | 0 |
 | `expandcl` | Stata manual | 2 | 2 | 0 | 0 |
 | `fp_generate` | Stata manual | 3 | 3 | 0 | 0 |
-| `fp_search` | Stata manual; R package or base R | 10 | 10 | 0 | 0 |
+| `fp_search` | Stata manual; R package or base R | 12 | 12 | 0 | 0 |
 | `fp_search and mfp` | R package or base R | 6 | 6 | 0 | 0 |
 | `fp_search zero/catzero` | R package or base R | 2 | 2 | 0 | 0 |
 | `glm_reg` | Stata manual; R package or base R | 40 | 39 | 1 | 0 |
@@ -220,63 +220,6 @@ Commands checked, but not against Stata output:
 | SmLs08 | oneway | 3.3 | 3 |
 | SmLs09 | oneway | 3.3 | 3 |
 
-## Speed
-
-Median elapsed time of three runs on the machine above; timings depend
-on the computer. `reference` is the closest base R or package call,
-which usually computes less than the mStats command.
-
-| command | rows | seconds | reference |
-|---|---|---|---|
-| describe | 1000 | 0.000 |  |
-| codebook | 1000 | 0.030 |  |
-| summ, detail | 1000 | 0.000 | 0.000 |
-| tab | 1000 | 0.000 | 0.000 |
-| tabstat | 1000 | 0.000 |  |
-| collapse_data | 1000 | 0.000 | 0.000 |
-| merge_data | 1000 | 0.000 | 0.000 |
-| cc | 1000 | 0.000 | 0.000 |
-| ttest | 1000 | 0.000 | 0.000 |
-| ranksum | 1000 | 0.000 | 0.000 |
-| anova_model | 1000 | 0.000 | 0.000 |
-| pwcorr | 1000 | 0.000 | 0.000 |
-| regress | 1000 | 0.000 | 0.000 |
-| logit | 1000 | 0.000 | 0.000 |
-| poisson_reg | 1000 | 0.010 | 0.000 |
-| nbreg | 1000 | 0.010 | 0.020 |
-| ologit | 1000 | 0.020 | 0.020 |
-| mlogit | 1000 | 0.000 | 0.000 |
-| clogit_reg | 1000 | 0.020 |  |
-| margins, dydx | 1000 | 0.000 |  |
-| stcox | 1000 | 0.010 | 0.000 |
-| streg | 1000 | 0.020 | 0.010 |
-| sts_test | 1000 | 0.000 | 0.000 |
-| sts_list | 1000 | 0.000 | 0.000 |
-| describe | 100000 | 0.000 |  |
-| codebook | 100000 | 0.140 |  |
-| summ, detail | 100000 | 0.030 | 0.000 |
-| tab | 100000 | 0.010 | 0.000 |
-| tabstat | 100000 | 0.010 |  |
-| collapse_data | 100000 | 0.010 | 0.010 |
-| merge_data | 100000 | 0.060 | 0.170 |
-| cc | 100000 | 0.170 | 0.010 |
-| ttest | 100000 | 0.000 | 0.000 |
-| ranksum | 100000 | 0.020 | 0.140 |
-| anova_model | 100000 | 0.090 | 0.030 |
-| pwcorr | 100000 | 0.010 | 0.000 |
-| regress | 100000 | 0.030 | 0.020 |
-| logit | 100000 | 0.090 | 0.110 |
-| poisson_reg | 100000 | 0.130 | 0.140 |
-| nbreg | 100000 | 0.770 | 1.420 |
-| ologit | 100000 | 1.110 | 1.340 |
-| mlogit | 100000 | 0.250 | 0.690 |
-| clogit_reg | 100000 | 0.610 |  |
-| margins, dydx | 100000 | 0.080 |  |
-| stcox | 100000 | 0.310 | 0.200 |
-| streg | 100000 | 0.440 | 0.360 |
-| sts_test | 100000 | 0.030 | 0.110 |
-| sts_list | 100000 | 0.030 | 0.130 |
-
 ## Cases and their sources
 
 | Case | Command | Source |
@@ -342,6 +285,7 @@ which usually computes less than the mStats command.
 | mfp-gaussian-1 | mfp | [R] mfp, closed-test procedure; base R reference |
 | fp-search-logistic-1 | fp_search | base R binomial glm reference |
 | fp-search-probit-1 | fp_search and mfp | base R probit glm reference |
+| fp-search-cloglog-1 | fp_search | base R complementary log-log glm reference |
 | fp-frequency-1 | fp_search and mfp | base R frequency expansion reference |
 | fp-zero-catzero-1 | fp_search zero/catzero | base R regression using explicit transformed terms |
 | pwmean-1 | pwmean | [R] pwmean, example 1 |

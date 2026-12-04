@@ -134,6 +134,21 @@ test("FP searches and selection support probit models", {
   fits(selected)
 })
 
+test("FP searches support complementary log-log models", {
+  set.seed(25)
+  d <- data.frame(x = seq(1, 9, length.out = 180))
+  d$y <- rbinom(180, 1, 1 - exp(-exp(-1.5 + 1.2 * log(d$x))))
+  fit <- fp_search(d, y ~ x, x, powers = 0, dimension = 1,
+                   method = "cloglog")
+  reference <- glm(y ~ log(x), data = d,
+                   family = binomial(link = "cloglog"))
+  stopifnot(fit$method == "cloglog", identical(fit$powers, 0),
+            isTRUE(all.equal(fit$fit$coefficients, coef(reference),
+                             tolerance = 5e-6, check.attributes = FALSE)),
+            near(fit$fit$stats$ll, as.numeric(logLik(reference))))
+  fits(fit)
+})
+
 test("FP commands support automatic scaling and frequency weights", {
   d <- data.frame(x = c(1, 2, 3, 4, 5), y = c(1, 2, 4, 3, 6),
                   w = c(1, 2, 1, 3, 1))

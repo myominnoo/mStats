@@ -8,7 +8,7 @@ Select fractional-polynomial forms for multiple numeric predictors using a close
 \usage{
 mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
   select = 0.05, alpha = 0.05, cycles = 5, scale = "auto", level = 95,
-  method = c("regress", "logistic", "probit", "poisson_reg", "nbreg"),
+  method = c("regress", "logistic", "probit", "cloglog", "poisson_reg", "nbreg"),
   weight = NULL, zero = FALSE, catzero = FALSE)
 }
 \arguments{
@@ -25,7 +25,8 @@ mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
   or \code{NULL} to disable scaling. FP terms are centered at the scaled mean.}
   \item{level}{Confidence level, in percent, passed to the selected regression fit.}
   \item{method}{Likelihood model: \code{regress()},
-  \code{logistic()}, \code{probit()}, \code{poisson_reg()}, or
+  \code{logistic()}, \code{probit()}, \code{cloglog()},
+  \code{poisson_reg()}, or
   \code{nbreg()}.}
   \item{weight}{Optional frequency-weight column.}
   \item{zero, catzero}{Set fractional-polynomial terms to zero for nonpositive
@@ -37,8 +38,9 @@ An \code{mstats_mfp} report. \code{report_table()} gives the selected form and c
 \details{
 The default maximum FP degree follows the number of distinct nonmissing values: up to three values are treated as linear, four or five allow FP1, and six or more allow FP2. The algorithm starts with linear terms, processes selected predictors in the supplied order, and repeats until the selected forms stop changing or \code{cycles} is reached. It tests inclusion at \code{select} and model degree at \code{alpha}.
 
-Gaussian models use F tests based on normal deviance; logistic, probit, Poisson, and
-negative-binomial models use likelihood-ratio chi-squared tests. Other formula
+Gaussian models use F tests based on normal deviance; logistic, probit,
+complementary log-log, Poisson, and negative-binomial models use
+likelihood-ratio chi-squared tests. Other formula
 terms remain fixed and linear. Predictors with four or more distinct
 values must be positive unless \code{scale} is supplied. Frequency weights
 are supported, as are \code{zero} and \code{catzero}; analytic and sampling weights, predictor-specific

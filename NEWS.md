@@ -21,8 +21,9 @@
 - `fp_generate()`: create specified fractional-polynomial power terms with
   optional explicit scaling, centering, and nonpositive-value handling.
 - `fp_search()`: search standard univariate FP1/FP2 forms for unweighted
-  Gaussian, logistic, probit, Poisson, or negative-binomial models, with
-  optional automatic Stata-style scaling and frequency weights.
+  Gaussian, logistic, probit, complementary log-log, Poisson, or
+  negative-binomial models, with automatic Stata-style scaling and frequency
+  weights.
 - `mfp()`: select multivariable fractional-polynomial forms by closed tests
   for supported likelihood models, with iterative backfitting, automatic
   scaling/centering, and frequency weights.
