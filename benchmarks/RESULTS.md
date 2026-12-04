@@ -11,7 +11,7 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1710 | 1684 | 26 | 0 |
+| Stata manual | 1713 | 1687 | 26 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
 | R package or base R | 44 | 44 | 0 | 0 |
 
@@ -20,7 +20,7 @@ examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1755 | 1731 | 24 | 0 |
+| Development cases | 1758 | 1734 | 24 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -55,6 +55,7 @@ examples not used to build them.
 | `estat_phtest` | Stata manual | 22 | 22 | 0 | 0 |
 | `estat_vif` | Stata manual | 18 | 18 | 0 | 0 |
 | `expandcl` | Stata manual | 2 | 2 | 0 | 0 |
+| `fp_generate` | Stata manual | 3 | 3 | 0 | 0 |
 | `glm_reg` | Stata manual; R package or base R | 40 | 39 | 1 | 0 |
 | `inspect` | Stata manual | 3 | 3 | 0 | 0 |
 | `ir` | Stata manual | 50 | 50 | 0 | 0 |
@@ -204,8 +205,8 @@ which usually computes less than the mStats command.
 | command | rows | seconds | reference |
 |---|---|---|---|
 | describe | 1000 | 0.000 |  |
-| codebook | 1000 | 0.030 |  |
-| summ, detail | 1000 | 0.020 | 0.000 |
+| codebook | 1000 | 0.040 |  |
+| summ, detail | 1000 | 0.000 | 0.000 |
 | tab | 1000 | 0.000 | 0.000 |
 | tabstat | 1000 | 0.000 |  |
 | collapse_data | 1000 | 0.000 | 0.000 |
@@ -218,39 +219,39 @@ which usually computes less than the mStats command.
 | regress | 1000 | 0.000 | 0.000 |
 | logit | 1000 | 0.000 | 0.000 |
 | poisson_reg | 1000 | 0.000 | 0.000 |
-| nbreg | 1000 | 0.000 | 0.020 |
-| ologit | 1000 | 0.010 | 0.010 |
-| mlogit | 1000 | 0.010 | 0.020 |
-| clogit_reg | 1000 | 0.010 |  |
+| nbreg | 1000 | 0.010 | 0.020 |
+| ologit | 1000 | 0.020 | 0.010 |
+| mlogit | 1000 | 0.000 | 0.000 |
+| clogit_reg | 1000 | 0.000 |  |
 | margins, dydx | 1000 | 0.000 |  |
 | stcox | 1000 | 0.000 | 0.000 |
-| streg | 1000 | 0.010 | 0.000 |
-| sts_test | 1000 | 0.010 | 0.000 |
+| streg | 1000 | 0.010 | 0.020 |
+| sts_test | 1000 | 0.000 | 0.000 |
 | sts_list | 1000 | 0.000 | 0.000 |
 | describe | 100000 | 0.000 |  |
 | codebook | 100000 | 0.140 |  |
 | summ, detail | 100000 | 0.030 | 0.010 |
-| tab | 100000 | 0.020 | 0.000 |
-| tabstat | 100000 | 0.010 |  |
-| collapse_data | 100000 | 0.010 | 0.020 |
-| merge_data | 100000 | 0.060 | 0.180 |
-| cc | 100000 | 0.160 | 0.000 |
-| ttest | 100000 | 0.020 | 0.000 |
+| tab | 100000 | 0.010 | 0.000 |
+| tabstat | 100000 | 0.020 |  |
+| collapse_data | 100000 | 0.020 | 0.010 |
+| merge_data | 100000 | 0.060 | 0.170 |
+| cc | 100000 | 0.140 | 0.020 |
+| ttest | 100000 | 0.000 | 0.010 |
 | ranksum | 100000 | 0.010 | 0.150 |
-| anova_model | 100000 | 0.100 | 0.030 |
-| pwcorr | 100000 | 0.010 | 0.000 |
-| regress | 100000 | 0.050 | 0.050 |
-| logit | 100000 | 0.080 | 0.120 |
-| poisson_reg | 100000 | 0.140 | 0.140 |
-| nbreg | 100000 | 0.750 | 1.420 |
-| ologit | 100000 | 1.110 | 1.300 |
+| anova_model | 100000 | 0.090 | 0.030 |
+| pwcorr | 100000 | 0.020 | 0.000 |
+| regress | 100000 | 0.030 | 0.020 |
+| logit | 100000 | 0.090 | 0.130 |
+| poisson_reg | 100000 | 0.130 | 0.120 |
+| nbreg | 100000 | 0.750 | 1.440 |
+| ologit | 100000 | 1.130 | 1.290 |
 | mlogit | 100000 | 0.250 | 0.700 |
-| clogit_reg | 100000 | 0.580 |  |
-| margins, dydx | 100000 | 0.060 |  |
-| stcox | 100000 | 0.310 | 0.180 |
-| streg | 100000 | 0.440 | 0.360 |
-| sts_test | 100000 | 0.020 | 0.120 |
-| sts_list | 100000 | 0.030 | 0.140 |
+| clogit_reg | 100000 | 0.570 |  |
+| margins, dydx | 100000 | 0.070 |  |
+| stcox | 100000 | 0.300 | 0.190 |
+| streg | 100000 | 0.420 | 0.350 |
+| sts_test | 100000 | 0.030 | 0.130 |
+| sts_list | 100000 | 0.040 | 0.140 |
 
 ## Cases and their sources
 
@@ -312,6 +313,7 @@ which usually computes less than the mStats command.
 | tabstat-1 | tabstat | [R] tabstat, examples |
 | brier-1 | brier | [R] brier, example 1 |
 | makespline-linear-1 | makespline | [R] makespline, example 4 |
+| fp-generate-1 | fp_generate | [R] fp, example 1 |
 | duplicates-1 | duplicates | [D] duplicates, example 1 |
 | collapse-1 | collapse_data | [D] collapse, examples |
 | egen-1 | egen | [D] egen, examples |

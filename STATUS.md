@@ -285,11 +285,12 @@ without its speed section; run the full form before committing results.
    tests; `proportion()` reports unweighted categorical estimates and grouped
    confidence intervals; `total()` estimates unweighted totals with analytic
    uncertainty; `ratio()` estimates a single ratio of totals; `expandcl()`
-   duplicates whole clusters; `brier()` scores binary forecasts; and
-   `makespline()` generates linear spline terms. The audit
+   duplicates whole clusters; `brier()` scores binary forecasts;
+   `makespline()` generates linear spline terms; and `fp_generate()` creates
+   specified fractional-polynomial terms. The audit
    confirmed all 26 benchmark differences still match the 11 documented rules;
-   none is stale or unexplained. The full suite now has 1,912 checks: 1,886
-   matches, 26 documented differences, and no unexplained differences. Fourteen
+   none is stale or unexplained. The full suite now has 1,915 checks: 1,889
+   matches, 26 documented differences, and no unexplained differences. Thirteen
    `next` commands remain; their implementation order is in `PLAN.md`.
 5. **Versioning rule**: bump only the patch number from here (4.3.1, 4.3.2 ...).
 

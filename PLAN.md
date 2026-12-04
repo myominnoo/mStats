@@ -194,6 +194,9 @@ components, ROC discrimination, and Spiegelhalter's test.
 `makespline()` now generates the unscaled linear hinge basis. B-spline and
 restricted-cubic bases remain open; the rest of the open command inventory is
 to be addressed in bounded tasks with manual benchmarks.
+`fp_generate()` now handles specified power-term generation, explicit
+scaling/centering, and zero/catzero values; automatic model search and `mfp`
+model selection remain open.
 Several models in the original candidate list are now implemented.
 
 ### Remaining command queue
@@ -201,7 +204,8 @@ Several models in the original candidate list are now implemented.
 The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
-1. `fp` power-term generation, then the model-selection work shared with `mfp`.
+1. Automatic `fp` power search and `mfp` model selection, building on
+   `fp_generate()`.
 2. `pwmean` and `pwcompare` for adjusted pairwise comparisons.
 3. `stepwise` with explicit selection criteria and reproducible retained terms.
 4. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and

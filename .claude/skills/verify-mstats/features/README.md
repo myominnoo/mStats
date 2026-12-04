@@ -38,3 +38,4 @@ verifying a command.
 - [expandcl](./expandcl.md): duplicate whole clusters with unique copy IDs.
 - [brier](./brier.md): Brier score and calibration decomposition.
 - [makespline](./makespline.md): generate linear spline hinge terms.
+- [fp_generate](./fp_generate.md): create fractional-polynomial power terms.

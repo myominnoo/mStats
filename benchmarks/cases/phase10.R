@@ -32,3 +32,14 @@ block("makespline-linear-1", "makespline", "[R] makespline, example 4", {
   against("second linear hinge", pmax(d$mpg - 20, 0), x$mpg_1_2)
   against("third linear hinge", pmax(d$mpg - 25, 0), x$mpg_1_3)
 })
+
+block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
+  d <- stata_data("auto")
+  d$weight <- d$weight / 1000
+  x <- fp_generate(d, weight, powers = -.5, prefix = "wgt_nsqrt")
+  fit <- stats::lm(mpg ~ wgt_nsqrt_1 + foreign, data = x)
+  stata("fractional-power coefficient", "66.89665",
+        stats::coef(fit)["wgt_nsqrt_1"])
+  stata("foreign coefficient", "-2.095622", stats::coef(fit)["foreign"])
+  stata("intercept", "-17.58651", stats::coef(fit)["(Intercept)"])
+})

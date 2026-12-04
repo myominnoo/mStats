@@ -359,6 +359,12 @@ spline_fit <- journey("makespline", makespline(spline_data, x, knots = c(2, 4)))
 stopifnot(identical(spline_fit$x_1_1, pmax(spline_data$x - 2, 0)),
           identical(spline_fit$x_1_2, pmax(spline_data$x - 4, 0)))
 
+# fractional-polynomial transformations ------------------------------------
+fp_data <- data.frame(x = c(1, 2, 4, 8))
+fp_fit <- journey("fp-generate", fp_generate(fp_data, x, powers = c(0, 0)))
+stopifnot(isTRUE(all.equal(fp_fit$x_1, log(fp_data$x))),
+          isTRUE(all.equal(fp_fit$x_2, log(fp_data$x)^2)))
+
 # binary forecast evaluation -------------------------------------------------
 brier_data <- data.frame(
   outcome = c(0, 0, 1, 1, 0, 1),
