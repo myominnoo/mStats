@@ -95,14 +95,20 @@ test("makespline supports B-spline and restricted cubic bases", {
 
 test("makespline supports quadratic and cubic piecewise polynomials", {
   d <- data.frame(x = 1:6)
+  z <- (d$x - min(d$x)) / diff(range(d$x))
   quadratic <- makespline(d, x, knots = 3, type = "piecewise", order = 2)
   stopifnot(identical(names(quadratic)[-1], paste0("x_", 1:4)),
-            near(quadratic$x_1, d$x), near(quadratic$x_2, d$x^2),
-            near(quadratic$x_3, pmax(d$x - 3, 0)),
-            near(quadratic$x_4, pmax(d$x - 3, 0)^2))
+            near(quadratic$x_1, z), near(quadratic$x_2, z^2),
+            near(quadratic$x_3, pmax(z - .4, 0)),
+            near(quadratic$x_4, pmax(z - .4, 0)^2),
+            isTRUE(attr(quadratic, "spline_rescale")))
   cubic <- makespline(d, x, knots = 3, type = "piecewise", order = 3)
   stopifnot(ncol(cubic) == 7,
-            near(cubic$x_6, pmax(d$x - 3, 0)^3))
+            near(cubic$x_6, pmax(z - .4, 0)^3))
+  raw <- makespline(d, x, knots = 3, type = "piecewise", order = 2,
+                    rescale = FALSE)
+  stopifnot(near(raw$x_1, d$x), near(raw$x_3, pmax(d$x - 3, 0)),
+            identical(attr(raw, "spline_rescale"), FALSE))
 })
 
 finish()

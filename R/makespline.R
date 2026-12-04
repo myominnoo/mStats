@@ -3,7 +3,7 @@
 makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
                        type = c("linear", "bspline", "piecewise", "rcs"),
                        order = NULL, local = FALSE, harrell = FALSE,
-                       replace = FALSE) {
+                       replace = FALSE, rescale = NULL) {
   check_data(data)
   check_flags(list(local = local, harrell = harrell, replace = replace))
   type <- match.arg(type)
@@ -39,6 +39,20 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
   }
   if (harrell && !as.character(nknots) %in% names(harrell_probs)) {
     stop("'harrell' requires 3 to 7 knots", call. = FALSE)
+  }
+  if (is.null(rescale)) rescale <- type != "linear" || local
+  if (!is.logical(rescale) || length(rescale) != 1L || is.na(rescale)) {
+    stop("'rescale' must be TRUE or FALSE", call. = FALSE)
+  }
+  if (type == "linear" && rescale && !local) {
+    stop("the linear basis always uses the original variable scale",
+         call. = FALSE)
+  }
+  if (type == "bspline" && !rescale) {
+    stop("B-splines always use range-rescaled variables", call. = FALSE)
+  }
+  if (local && !rescale) {
+    stop("the local basis requires range-rescaled variables", call. = FALSE)
   }
   selected <- select_columns(data, ...)
   if (!length(selected)) stop("select at least one variable", call. = FALSE)
@@ -85,6 +99,11 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
            names(data)[i], "'", call. = FALSE)
     }
     knot_map[[names(data)[i]]] <- current_knots
+    x_range <- diff(range(values))
+    basis_x <- if (rescale) (x - min(values)) / x_range else x
+    basis_knots <- if (rescale) (current_knots - min(values)) / x_range else {
+      current_knots
+    }
     prefix <- if (is.null(basis)) names(data)[i] else if (length(basis) == 1L) {
       if (length(selected) == 1L) basis else paste(basis, names(data)[i],
                                                    sep = "_")
@@ -111,17 +130,21 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
       },
       piecewise = {
         if (local) local_basis(x, current_knots) else {
-          base <- lapply(seq_len(order), function(power) x^power)
-          hinge <- unlist(lapply(current_knots, function(k) {
-            lapply(seq_len(order), function(power) pmax(x - k, 0)^power)
+          base <- lapply(seq_len(order), function(power) basis_x^power)
+          hinge <- unlist(lapply(basis_knots, function(k) {
+            lapply(seq_len(order), function(power) pmax(basis_x - k, 0)^power)
           }), recursive = FALSE)
           do.call(cbind, c(base, hinge))
         }
       },
-      bspline = splines::bs(x, knots = current_knots, degree = order,
-                            Boundary.knots = range(values), intercept = TRUE),
-      rcs = splines::ns(x, knots = current_knots,
-                        Boundary.knots = range(values), intercept = FALSE)
+      bspline = splines::bs(basis_x, knots = basis_knots, degree = order,
+                            Boundary.knots = if (rescale) c(0, 1) else {
+                              range(values)
+                            }, intercept = TRUE),
+      rcs = splines::ns(basis_x, knots = basis_knots,
+                        Boundary.knots = if (rescale) c(0, 1) else {
+                          range(values)
+                        }, intercept = FALSE)
     )
     matrix <- as.matrix(matrix)
     columns <- lapply(seq_len(ncol(matrix)), function(k) matrix[, k])
@@ -154,5 +177,6 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
   }
   attr(result, "spline_knots") <- knot_map
   attr(result, "spline_local") <- local
+  attr(result, "spline_rescale") <- rescale
   result
 }

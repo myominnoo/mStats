@@ -65,6 +65,18 @@ block("makespline-names-1", "makespline",
           kind = "package")
 })
 
+block("makespline-rescale-1", "makespline",
+      "[R] makespline, rescaled piecewise basis", {
+  d <- stata_data("auto")
+  x <- makespline(d, mpg, nknots = 3, type = "piecewise", order = 2)
+  scaled <- (d$mpg - min(d$mpg)) / diff(range(d$mpg))
+  knots <- (c(18, 20, 25) - min(d$mpg)) / diff(range(d$mpg))
+  against("rescaled linear term", scaled, x$mpg_1)
+  against("rescaled quadratic term", scaled^2, x$mpg_2)
+  against("rescaled first quadratic hinge", pmax(scaled - knots[1], 0)^2,
+          x$mpg_4)
+})
+
 block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
   d <- stata_data("auto")
   d$weight <- d$weight / 1000
