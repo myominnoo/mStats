@@ -27,8 +27,10 @@ The original data frame with one column per power, named \code{<x>_1},
 }
 \details{
 This implements the variable-generation portion of Stata's \code{fp generate}.
-Automatic scaling and model search/selection are not implemented. Without
-\code{zero = TRUE}, nonpositive scaled values are rejected.
+Automatic scaling is not implemented. \code{fp_search()} searches the
+standard univariate FP1/FP2 forms for unweighted Gaussian regression; the
+multivariable closed-test selection in \code{mfp()} remains unsupported.
+Without \code{zero = TRUE}, nonpositive scaled values are rejected.
 }
 \examples{
 d <- data.frame(age = c(20, 30, 40, 50))

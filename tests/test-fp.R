@@ -37,4 +37,28 @@ test("fp_generate validates powers, scaling, and output names", {
                     "already exists")
 })
 
+test("fp_search compares omitted, linear, FP1, and FP2 models", {
+  set.seed(13)
+  d <- data.frame(x = seq(1, 12, length.out = 90), z = rnorm(90))
+  d$y <- 2 + 1.4 * log(d$x) - .3 * d$z + rnorm(90, sd = .15)
+  fit <- fp_search(d, y ~ x + z, x)
+  tab <- report_table(fit)
+  stopifnot(inherits(fit, "mstats_fp_search"), inherits(fit$fit, "mstats_fit"),
+            nrow(tab) == 4L,
+            identical(tab$model[1:3], c("omitted", "linear", "FP1 0")),
+            startsWith(tab$model[4], "FP2 "),
+            identical(tab$powers[4], paste(as.character(fit$powers),
+                                            collapse = ", ")),
+            is.finite(tab$p[2]), is.na(tab$p[4]))
+  fits(fit)
+})
+
+test("fp_search validates its model and predictor", {
+  d <- data.frame(y = 1:8, x = 1:8, z = 8:1)
+  expect_error_like(fp_search(d, y ~ x + z, missing), "doesn't exist")
+  expect_error_like(fp_search(d, y ~ log(x) + z, x), "untransformed main effect")
+  expect_error_like(fp_search(d, y ~ x + z, x, dimension = 3), "must be 1 or 2")
+  expect_error_like(fp_search(d, y ~ x + z, x, powers = c(0, 0)), "unique")
+})
+
 finish()

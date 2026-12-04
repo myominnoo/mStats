@@ -250,7 +250,7 @@ the meta-analysis command family.
 | `exlogistic postestimation` | later |  |
 | `expoisson` | later |  |
 | `expoisson postestimation` | later |  |
-| `fp` | partial | `fp_generate()` (specified power terms; no model search) |
+| `fp` | partial | `fp_generate()` and `fp_search()` (specified terms and univariate Gaussian FP1/FP2 search) |
 | `fp postestimation` | later |  |
 | `fracreg` | out of scope |  |
 | `fracreg postestimation` | later |  |

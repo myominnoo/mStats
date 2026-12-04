@@ -11,7 +11,7 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1736 | 1708 | 28 | 0 |
+| Stata manual | 1744 | 1716 | 28 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
 | R package or base R | 44 | 44 | 0 | 0 |
 
@@ -20,7 +20,7 @@ examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1781 | 1755 | 26 | 0 |
+| Development cases | 1789 | 1763 | 26 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -56,6 +56,7 @@ examples not used to build them.
 | `estat_vif` | Stata manual | 18 | 18 | 0 | 0 |
 | `expandcl` | Stata manual | 2 | 2 | 0 | 0 |
 | `fp_generate` | Stata manual | 3 | 3 | 0 | 0 |
+| `fp_search` | Stata manual | 8 | 8 | 0 | 0 |
 | `glm_reg` | Stata manual; R package or base R | 40 | 39 | 1 | 0 |
 | `inspect` | Stata manual | 3 | 3 | 0 | 0 |
 | `ir` | Stata manual | 50 | 50 | 0 | 0 |
@@ -211,52 +212,52 @@ which usually computes less than the mStats command.
 |---|---|---|---|
 | describe | 1000 | 0.000 |  |
 | codebook | 1000 | 0.030 |  |
-| summ, detail | 1000 | 0.000 | 0.000 |
+| summ, detail | 1000 | 0.000 | 0.020 |
 | tab | 1000 | 0.000 | 0.000 |
-| tabstat | 1000 | 0.020 |  |
-| collapse_data | 1000 | 0.000 | 0.000 |
+| tabstat | 1000 | 0.000 |  |
+| collapse_data | 1000 | 0.010 | 0.000 |
 | merge_data | 1000 | 0.000 | 0.000 |
 | cc | 1000 | 0.000 | 0.000 |
 | ttest | 1000 | 0.000 | 0.000 |
-| ranksum | 1000 | 0.000 | 0.020 |
-| anova_model | 1000 | 0.000 | 0.000 |
+| ranksum | 1000 | 0.000 | 0.000 |
+| anova_model | 1000 | 0.010 | 0.000 |
 | pwcorr | 1000 | 0.000 | 0.000 |
 | regress | 1000 | 0.000 | 0.000 |
-| logit | 1000 | 0.020 | 0.020 |
-| poisson_reg | 1000 | 0.000 | 0.010 |
-| nbreg | 1000 | 0.000 | 0.020 |
-| ologit | 1000 | 0.010 | 0.010 |
-| mlogit | 1000 | 0.000 | 0.020 |
-| clogit_reg | 1000 | 0.020 |  |
+| logit | 1000 | 0.000 | 0.000 |
+| poisson_reg | 1000 | 0.000 | 0.000 |
+| nbreg | 1000 | 0.010 | 0.020 |
+| ologit | 1000 | 0.020 | 0.010 |
+| mlogit | 1000 | 0.020 | 0.000 |
+| clogit_reg | 1000 | 0.010 |  |
 | margins, dydx | 1000 | 0.000 |  |
 | stcox | 1000 | 0.000 | 0.000 |
 | streg | 1000 | 0.000 | 0.000 |
 | sts_test | 1000 | 0.000 | 0.000 |
-| sts_list | 1000 | 0.000 | 0.020 |
+| sts_list | 1000 | 0.000 | 0.000 |
 | describe | 100000 | 0.000 |  |
-| codebook | 100000 | 0.130 |  |
-| summ, detail | 100000 | 0.030 | 0.000 |
+| codebook | 100000 | 0.120 |  |
+| summ, detail | 100000 | 0.030 | 0.020 |
 | tab | 100000 | 0.020 | 0.000 |
 | tabstat | 100000 | 0.020 |  |
-| collapse_data | 100000 | 0.020 | 0.020 |
-| merge_data | 100000 | 0.070 | 0.170 |
-| cc | 100000 | 0.140 | 0.000 |
+| collapse_data | 100000 | 0.020 | 0.010 |
+| merge_data | 100000 | 0.050 | 0.180 |
+| cc | 100000 | 0.140 | 0.010 |
 | ttest | 100000 | 0.000 | 0.000 |
-| ranksum | 100000 | 0.010 | 0.160 |
-| anova_model | 100000 | 0.090 | 0.050 |
-| pwcorr | 100000 | 0.010 | 0.020 |
-| regress | 100000 | 0.030 | 0.030 |
-| logit | 100000 | 0.090 | 0.110 |
+| ranksum | 100000 | 0.020 | 0.140 |
+| anova_model | 100000 | 0.100 | 0.010 |
+| pwcorr | 100000 | 0.020 | 0.000 |
+| regress | 100000 | 0.030 | 0.020 |
+| logit | 100000 | 0.090 | 0.120 |
 | poisson_reg | 100000 | 0.120 | 0.120 |
 | nbreg | 100000 | 0.750 | 1.420 |
-| ologit | 100000 | 1.110 | 1.280 |
+| ologit | 100000 | 1.160 | 1.280 |
 | mlogit | 100000 | 0.250 | 0.690 |
-| clogit_reg | 100000 | 0.600 |  |
-| margins, dydx | 100000 | 0.060 |  |
-| stcox | 100000 | 0.300 | 0.190 |
-| streg | 100000 | 0.420 | 0.360 |
-| sts_test | 100000 | 0.010 | 0.120 |
-| sts_list | 100000 | 0.050 | 0.140 |
+| clogit_reg | 100000 | 0.560 |  |
+| margins, dydx | 100000 | 0.050 |  |
+| stcox | 100000 | 0.320 | 0.190 |
+| streg | 100000 | 0.430 | 0.360 |
+| sts_test | 100000 | 0.030 | 0.140 |
+| sts_list | 100000 | 0.030 | 0.140 |
 
 ## Cases and their sources
 
@@ -319,6 +320,7 @@ which usually computes less than the mStats command.
 | brier-1 | brier | [R] brier, example 1 |
 | makespline-linear-1 | makespline | [R] makespline, example 4 |
 | fp-generate-1 | fp_generate | [R] fp, example 1 |
+| fp-search-1 | fp_search | [R] fp, example 1 |
 | pwmean-1 | pwmean | [R] pwmean, example 1 |
 | pwmean-dunnett-1 | pwmean | [R] pwmean, Dunnett example |
 | pwmean-views-1 | pwmean | [R] pwmean, views and sorting |

@@ -286,13 +286,13 @@ without its speed section; run the full form before committing results.
    confidence intervals; `total()` estimates unweighted totals with analytic
    uncertainty; `ratio()` estimates a single ratio of totals; `expandcl()`
    duplicates whole clusters; `brier()` scores binary forecasts;
-   `makespline()` generates linear spline terms; and `fp_generate()` creates
-   specified fractional-polynomial terms. `pwmean()` compares raw group means
-   with pooled-variance inference and selected adjustments. The audit
-   confirmed all 26 benchmark differences still match the 11 documented rules;
-   none is stale or unexplained. The full suite now has 1,926 checks: 1,900
-   matches, 26 documented differences, and no unexplained differences. Twelve
-   `next` commands and three partially supported commands remain; their order
+   `makespline()` generates linear spline terms; `fp_generate()` creates
+   specified fractional-polynomial terms; and `fp_search()` searches univariate
+   Gaussian FP1/FP2 forms. `pwmean()` compares raw group means
+   with pooled-variance inference and selected adjustments. The benchmark
+   suite now has 1,946 checks: 1,918 matches, 28 documented differences, and
+   no unexplained differences. Twelve `next` commands and three partially
+   supported commands remain; their order
    is in `PLAN.md`.
 5. **Versioning rule**: bump only the patch number from here (4.3.1, 4.3.2 ...).
 

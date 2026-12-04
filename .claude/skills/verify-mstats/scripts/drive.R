@@ -364,6 +364,12 @@ fp_data <- data.frame(x = c(1, 2, 4, 8))
 fp_fit <- journey("fp-generate", fp_generate(fp_data, x, powers = c(0, 0)))
 stopifnot(isTRUE(all.equal(fp_fit$x_1, log(fp_data$x))),
           isTRUE(all.equal(fp_fit$x_2, log(fp_data$x)^2)))
+fp_search_data <- data.frame(x = seq(1, 20, length.out = 20))
+fp_search_data$y <- log(fp_search_data$x)^2 +
+  sin(seq_len(nrow(fp_search_data))) * 0.01
+fp_search_fit <- journey("fp-search", fp_search(fp_search_data, y ~ x, x))
+stopifnot(nrow(report_table(fp_search_fit)) == 4L,
+          inherits(fp_search_fit$fit, "mstats_fit"))
 
 # pairwise group means -------------------------------------------------------
 pw_data <- data.frame(y = c(1, 2, 2, 4, 5, 7),

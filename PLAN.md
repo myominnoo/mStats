@@ -194,9 +194,11 @@ components, ROC discrimination, and Spiegelhalter's test.
 `makespline()` now generates the unscaled linear hinge basis. B-spline and
 restricted-cubic bases remain open; the rest of the open command inventory is
 to be addressed in bounded tasks with manual benchmarks.
-`fp_generate()` now handles specified power-term generation, explicit
-scaling/centering, and zero/catzero values; automatic model search and `mfp`
-model selection remain open.
+`fp_generate()` handles specified power-term generation, explicit
+scaling/centering, and zero/catzero values. `fp_search()` now searches the
+standard univariate FP1/FP2 power forms for Gaussian regression; multivariable
+`mfp` selection and the documented non-Gaussian/weighted FP behavior remain
+open.
 Several models in the original candidate list are now implemented.
 
 ### Remaining command queue
@@ -204,8 +206,9 @@ Several models in the original candidate list are now implemented.
 The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
-1. Automatic univariate `fp` power search, followed by multivariable `mfp`
-   model selection, building on `fp_generate()`.
+1. Multivariable `mfp` closed-test model selection, building on
+   `fp_generate()` and `fp_search()`; broaden `fp_search()` beyond unweighted
+   Gaussian models where the Stata manual and benchmarks support it.
 2. `stepwise` with explicit selection criteria and reproducible retained terms.
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation.

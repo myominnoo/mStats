@@ -44,6 +44,20 @@ block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
   stata("intercept", "-17.58651", stats::coef(fit)["(Intercept)"])
 })
 
+block("fp-search-1", "fp_search", "[R] fp, example 1", {
+  d <- stata_data("auto")
+  d$weight <- d$weight / 1000
+  x <- fp_search(d, mpg ~ weight + foreign, weight)
+  row <- x$table
+  stata("selected FP2 powers", c("-2", "-2"), x$powers)
+  stata("omitted-model deviance", "456.347", row$deviance[1])
+  stata("linear-model deviance", "388.366", row$deviance[2])
+  stata("best FP1 deviance", "381.806", row$deviance[3])
+  stata("best FP2 deviance", "381.131", row$deviance[4])
+  stata("linear comparison p-value", ".082", row$p[2])
+  stata("FP1 comparison p-value", ".733", row$p[3])
+})
+
 block("pwmean-1", "pwmean", "[R] pwmean, example 1", {
   d <- stata_data("yield")
   x <- pwmean(d, yield, fertilizer)
