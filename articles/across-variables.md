@@ -215,4 +215,4 @@ Before you report anything, run the
 
 Next: [Summarising groups into one row
 each](https://myominnoo.github.io/mStats/articles/collapsing.md). [All
-lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+lessons](https://myominnoo.github.io/mStats/articles/learn.html).

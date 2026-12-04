@@ -229,4 +229,4 @@ Before you report anything, run the
 
 Next: [Reshaping data from wide to
 long](https://myominnoo.github.io/mStats/articles/reshaping-wide-to-long.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

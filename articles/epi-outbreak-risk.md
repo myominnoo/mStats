@@ -211,4 +211,4 @@ some is by far the largest.
 
 Next: [Odds ratios, confounding and effect
 modification](https://myominnoo.github.io/mStats/articles/epi-confounding.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

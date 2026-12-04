@@ -167,4 +167,4 @@ Before you report anything, run the
 
 Next: [Reading text data
 files](https://myominnoo.github.io/mStats/articles/importing-text-data.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

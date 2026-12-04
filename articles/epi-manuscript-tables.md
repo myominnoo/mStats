@@ -241,4 +241,4 @@ you format the table in a spreadsheet.
 
 Next: [Sample size and
 power](https://myominnoo.github.io/mStats/articles/epi-sample-size.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

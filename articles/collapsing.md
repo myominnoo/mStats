@@ -177,4 +177,4 @@ Before you report anything, run the
 
 Next: [Combining data: appending and
 merging](https://myominnoo.github.io/mStats/articles/combining-data.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

@@ -174,4 +174,4 @@ Before you report anything, run the
 
 Next: [Working across many
 variables](https://myominnoo.github.io/mStats/articles/across-variables.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

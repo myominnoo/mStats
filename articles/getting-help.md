@@ -155,4 +155,4 @@ command. Other vignettes link here.
 
 Next: [How mStats commands are
 written](https://myominnoo.github.io/mStats/articles/syntax.md). [All
-lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+lessons](https://myominnoo.github.io/mStats/articles/learn.html).

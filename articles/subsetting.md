@@ -304,4 +304,4 @@ before reporting.
 
 Next: [Missing
 values](https://myominnoo.github.io/mStats/articles/missing-values.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

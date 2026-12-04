@@ -227,4 +227,4 @@ cannot say which agent; that needs laboratory results.
 
 Next: [Outbreak investigation: comparing
 risk](https://myominnoo.github.io/mStats/articles/epi-outbreak-risk.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

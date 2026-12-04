@@ -222,4 +222,4 @@ events in the same people.
 | Events for a hazard ratio | `power_cox(hr, power = 0.8, prob_event = 0.4)` |
 | One-sided test            | add `sided = 1`                                |
 
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

@@ -190,4 +190,4 @@ Before you report anything, run the
 
 Next: [Regression diagnostics, interactions and
 curves](https://myominnoo.github.io/mStats/articles/regression-diagnostics-and-interactions.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

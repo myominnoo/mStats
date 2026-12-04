@@ -339,4 +339,4 @@ supports the main result.
 
 Next: [Stratified and curvilinear linear
 regression](https://myominnoo.github.io/mStats/articles/epi-linear-regression.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

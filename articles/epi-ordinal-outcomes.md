@@ -222,4 +222,4 @@ Intervals are wider, but the urban effect remains clear of 1.
 
 Next: [Survival: from Kaplan-Meier to Cox
 regression](https://myominnoo.github.io/mStats/articles/epi-survival.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

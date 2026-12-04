@@ -227,4 +227,4 @@ thin to say whether the effect differs by sex.
 
 Next: [Matched case-control
 studies](https://myominnoo.github.io/mStats/articles/epi-matched-case-control.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

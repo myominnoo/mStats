@@ -46,7 +46,7 @@
 
 <div id="mstats-status-and-handoff" class="section level1">
 
-<p>Where the project stands, what changed, and where it goes next. Read this first when you pick up work. Last updated 3 December 2026, at release candidate 4.3.0 (<code>main</code>, commit <code>57b5317</code> plus this handoff; tag <code>v4.3.0</code> not yet created).</p>
+<p>Where the project stands, what changed, and where it goes next. Read this first when you pick up work. Last updated 3 December 2026, at release candidate 4.3.0 on <code>main</code>; tag <code>v4.3.0</code> not yet created.</p>
 <p>Related documents:</p>
 <ul><li>
 <a href="PLAN.html">PLAN.md</a>: design rules, phases and release specs.</li>
@@ -64,6 +64,7 @@
 <p>The original mStats logo was restored from the historical <code>gh-pages</code> branch in the documentation-assets directory; pkgdown uses it for the site’s social preview image. Legacy <code>NEWS.html</code>, command-inventory and benchmark-method URLs redirect to their current locations.</p>
 <p>Explicit <code>Author</code> and <code>Maintainer</code> fields supplement <code>Authors@R</code> so current R CMD check versions accept the package metadata on every CI platform. The measurement help page has one argument entry per documented interface, so R CMD check no longer reports an Rd usage warning. The Acock questionnaire vignette calls <code><a href="reference/measurement.html">mStats::alpha()</a></code> explicitly, avoiding a conflicting <code><a href="reference/measurement.html">alpha()</a></code> brought in by the vignette-rendering environment. GitHub Actions cancels superseded same-branch package-check and pkgdown runs, so the latest commit reaches the CI matrix without waiting behind older pushes. The survival help pages document every formal argument, and <code>cran-comments.md</code> is excluded from the source package, preventing the R CMD check warnings identified by the 3 December CI run.</p>
 <p>Every vignette now uses a small public package dataset (see <a href="guides/vignette-datasets.html">guides/vignette-datasets.md</a>); none downloads data at build time. <code>AGENTS.md</code> now says to commit and push after a major change, not after small tasks.</p>
+<p>The meta-analysis vignette sequence is recorded in PLAN.md for later work. It is gated on reviewing Stata 19’s [META] manual and implementing and validating the corresponding study-level methods; this task added no analysis code.</p>
 <p>The website’s navigation: <code>vignettes/articles/learn.Rmd</code> is a pkgdown-only index of all lessons (excluded from the package build), the navbar has a “Learn” item, and each lesson ends with a “Next” link along the main path. Add a new lesson to <code>learn.Rmd</code> and to the path.</p>
 <p>Four helpers for the Epicalc-based lesson series are in: <code><a href="reference/lrtest.html">lrtest()</a></code>, <code><a href="reference/estat.html">estat_brant()</a></code>, <code><a href="reference/epi_curve.html">epi_curve()</a></code> and <code><a href="reference/power.html">power_twomeans()</a></code>/<code><a href="reference/power.html">power_twoproportions()</a></code>/ <code><a href="reference/power.html">power_cox()</a></code> (see PLAN.md, “Command work for the Epicalc series”). Tests are in <code>tests/test-epi-tools.R</code>. <code><a href="reference/lrtest.html">lrtest()</a></code> and the power commands agree with base R (<code>anova</code>, <code>power.t.test</code>, <code>power.prop.test</code>); no Stata-manual benchmark exists for them yet. <code><a href="reference/regress.html">nbreg()</a></code> already reports the LR test of <code>alpha = 0</code>. Lessons must call epiDisplay data with <code>data(x, package = "epiDisplay")</code>, never attach it; a test enforces this. <code>nlcom</code> is deferred.</p>
 <p>The 13 “Epidemiology, the R way” lessons (<code>vignettes/epi-*.Rmd</code>) are written and render; they follow the PLAN.md structure (data box, method, annotated output, interpretation, caveats) and use epiDisplay data via <code>data(x, package =)</code>. They are listed on the Learn page and in <code>_pkgdown.yml</code>. The standard structure has not yet been applied to the older vignettes (PLAN.md, “Vignette revision”).</p>
@@ -170,11 +171,7 @@
 <div class="section level2">
 <h2 id="where-we-go-next">Where we go next<a class="anchor" aria-label="anchor" href="#where-we-go-next"></a></h2>
 <ol style="list-style-type: decimal"><li>
-<strong>Release 4.3.0 (in progress).</strong> Code, docs, NEWS, <code>cran-comments.md</code> and the version are done; R-CMD-check (all platforms) and pkgdown passed on <code>57b5317</code>; local <code>R CMD check --as-cran</code> has 0 errors and 0 warnings. Remaining, in order:
-<ol style="list-style-type: decimal"><li>Read the win-builder R-devel result (resubmitted 3 December 2026 at about 5:15 PM; it goes to the maintainer address). If it was not received, check Spam, or resubmit with <code>devtools::check_win_devel()</code>.</li>
-<li>Tag and push: <code>git tag v4.3.0 &amp;&amp; git push origin v4.3.0</code>, then create the GitHub release from the NEWS.md 4.3.0 section.</li>
-<li>CRAN submission is the owner’s decision (it publishes under their name). The only expected NOTE is “possibly invalid ORCID”: the ID is valid (checksum X), so ignore it.</li>
-</ol></li>
+<strong>Release 4.3.0 (in progress).</strong> Code, docs, NEWS, <code>cran-comments.md</code> and the version are done. GitHub CI and pkgdown passed. The 3 December win-builder result had two NOTEs: spelling/link checks and <code>cran-comments.md</code> in the source archive. Added <code>Stata</code> and <code>StataCorp</code> to <code>inst/WORDLIST</code>, changed all 44 lesson-index links to the published Learn page, and confirmed a fresh <code>R CMD build</code> omits <code>cran-comments.md</code>. A local <code>R CMD check --as-cran --no-manual</code> now reports <code>Status: OK</code>; <code>--no-manual</code> was needed because this machine has no <code>pdflatex</code>. Re-run win-builder on the final source before tagging and pushing <code>v4.3.0</code>; create the GitHub release from the NEWS.md 4.3.0 section. CRAN submission is the owner’s decision.</li>
 <li>
 <strong>Human review of vignettes (owner).</strong> All 44 vignettes are AI-checked and await review. Mark approved ones with <code>python3 guides/update-learn-status.py --human-ok SLUG ...</code>.</li>
 <li>
@@ -187,15 +184,15 @@
 <div class="section level2">
 <h2 id="work-in-progress-handoff-for-the-next-session-written-3-december-2026">Work in progress (handoff for the next session, written 3 December 2026)<a class="anchor" aria-label="anchor" href="#work-in-progress-handoff-for-the-next-session-written-3-december-2026"></a></h2>
 <ul><li>
-<strong>Doing:</strong> release 4.3.0. Nothing is half-edited; the working tree was clean after <code>57b5317</code>. Only this STATUS.md edit was added after it.</li>
+<strong>Doing:</strong> release 4.3.0 follow-up. The win-builder notes are resolved in a fresh local source build. The updated source was submitted to win-builder’s R-devel service on 3 December; its report is pending in the maintainer inbox.</li>
 <li>
-<strong>Verified:</strong> <code>verify.R full</code> ALL PASSED before the badge and figure-size changes; after them, a built-tarball <code>R CMD check --as-cran</code> (with <code>_R_CHECK_FORCE_SUGGESTS_=false</code>) gave Status 1 NOTE (ORCID), tests OK, <code>test-epi-tools.R</code> 9 passed, <code>check_pkgdown()</code> clean, GitHub CI green. Not re-run after the changes: <code>verify.R full</code>; run it on the new machine.</li>
+<strong>Verified:</strong> <code>R CMD build .</code> completed with all vignettes. The built archive excludes <code>cran-comments.md</code> and <code>guides/</code>, packages <code>inst/WORDLIST</code>, and has absolute Learn-page links. MiKTeX 25.12 is installed per-user and its <code>pdflatex</code> is on <code>PATH</code>. A full <code>R CMD check --as-cran</code> completed with the manual PDF check OK, all tests OK and all vignettes rebuilt; it has two local NOTES: HTML manual validation skipped because <code>tidy</code> is unavailable, and a MiKTeX exception file was left in R’s temporary directory. This machine needed the suggested packages installed and Pandoc 3.10 on <code>PATH</code> to build vignettes.</li>
 <li>
-<strong>Not verified:</strong> the win-builder result; how the new pill badges look in a browser (check the Learn page on the website once pkgdown deploys).</li>
+<strong>Not verified:</strong> the updated source’s win-builder result; the report is due by email. The current Computer Use session could not determine Chrome’s URL, so the inbox was not inspected.</li>
 <li>
-<strong>New-machine setup:</strong> <code>git pull</code>; install the Suggests packages (Epi, MASS, outbreaks, mice, irr, pROC, ISwR, epiDisplay, brant, pscl, survival …) and run <code>R CMD INSTALL --no-docs .</code> before rendering vignettes, otherwise the old installed mStats is used.</li>
+<strong>Reference conversion:</strong> <code>guides/stata-users-guide-r19.md</code> contains searchable text extracted from all 404 pages of the local Stata 19 User’s Guide PDF. The original PDF was moved to the user’s Downloads folder and is no longer in the repository.</li>
 <li>
-<strong>Left out of commits:</strong> nothing.</li>
+<strong>Left out of commit:</strong> the original PDF and generated check/build artifacts.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="review-status-of-vignettes">Review status of vignettes<a class="anchor" aria-label="anchor" href="#review-status-of-vignettes"></a></h2>

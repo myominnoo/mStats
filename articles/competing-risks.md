@@ -156,4 +156,4 @@ Before you report anything, run the
 
 Next: [Graphics: an
 introduction](https://myominnoo.github.io/mStats/articles/graphics-introduction.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

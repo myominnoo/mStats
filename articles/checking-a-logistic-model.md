@@ -291,4 +291,4 @@ Before you report anything, run the
 
 Next: [Agreement and diagnostic
 accuracy](https://myominnoo.github.io/mStats/articles/agreement-and-roc.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

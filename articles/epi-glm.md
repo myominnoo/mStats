@@ -227,4 +227,4 @@ exaggerates the risk ratio. The risk difference says that decay is about
 
 Next: [Attitudes and scales for
 surveys](https://myominnoo.github.io/mStats/articles/epi-attitudes-scales.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

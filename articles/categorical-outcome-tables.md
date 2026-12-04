@@ -228,4 +228,4 @@ Before you report anything, run the
 
 Next: [Comparing groups, with and without
 adjustment](https://myominnoo.github.io/mStats/articles/adjusted-group-comparisons.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

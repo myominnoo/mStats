@@ -259,4 +259,4 @@ is an option with its default value.
 
 Next: [Working with subsets of
 data](https://myominnoo.github.io/mStats/articles/subsetting.md). [All
-lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+lessons](https://myominnoo.github.io/mStats/articles/learn.html).

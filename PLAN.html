@@ -293,6 +293,22 @@
 </ol><p><code><a href="reference/measurement.html">alpha()</a></code>, <code><a href="reference/measurement.html">icc()</a></code> and <code><a href="reference/measurement.html">esize()</a></code> now support the opening lesson. Assess repeated-measures ANOVA before lessons that need it. Multiple imputation and SEM are useful but are separate, substantial projects rather than prerequisites for the initial series.</p>
 </div>
 <div class="section level2">
+<h2 id="future-vignette-series-meta-analysis">Future vignette series: meta-analysis<a class="anchor" aria-label="anchor" href="#future-vignette-series-meta-analysis"></a></h2>
+<p>Use Chen and Peace’s <em>Applied Meta-Analysis with R and Stata</em> as a topic map, not as code to copy: write current, original R examples and verify package APIs and methods before teaching them. Before these lessons, review Stata 19’s dedicated [META] reference manual and define the mStats command scope; the current package has no study-level pooling commands.</p>
+<p>Build the series in this order, after the matching analysis functionality is available and tested:</p>
+<ol style="list-style-type: decimal"><li>
+<strong>Pairwise meta-analysis of binary outcomes</strong>: risk ratios, odds ratios and risk differences; fixed-effect and random-effects models; forest plots.</li>
+<li>
+<strong>Meta-analysis of continuous outcomes</strong>: mean differences and standardized mean differences, with interpretation of pooled effects.</li>
+<li>
+<strong>Heterogeneity and meta-regression</strong>: Q, I-squared and tau-squared, then study-level moderators and their limits.</li>
+<li>
+<strong>Publication bias and sensitivity analysis</strong>: funnel plots, asymmetry tests and sensitivity checks, with careful interpretation.</li>
+<li>
+<strong>Specialist methods</strong>: separate later lessons for diagnostic-accuracy meta-analysis, rare events, network meta-analysis and individual-participant data, each only after its method and supported command interface are set.</li>
+</ol><p>Keep protocol and extraction advice brief and link to the data-preparation lessons. An interoperability lesson using specialist R packages can supplement the series, but must clearly distinguish those packages’ results from mStats commands.</p>
+</div>
+<div class="section level2">
 <h2 id="vignette-revision-datasets-methods-annotated-output-caveats">Vignette revision: datasets, methods, annotated output, caveats<a class="anchor" aria-label="anchor" href="#vignette-revision-datasets-methods-annotated-output-caveats"></a></h2>
 <p>Every vignette gets one standard structure, applied in batches (agreed 3 December 2026). Cap the added text at about 25% per vignette.</p>
 <ol style="list-style-type: decimal"><li>

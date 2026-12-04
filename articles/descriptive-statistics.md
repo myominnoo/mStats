@@ -602,4 +602,4 @@ births |>
 
 Next: [Getting
 help](https://myominnoo.github.io/mStats/articles/getting-help.md). [All
-lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+lessons](https://myominnoo.github.io/mStats/articles/learn.html).

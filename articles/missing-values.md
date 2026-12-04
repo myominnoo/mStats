@@ -272,4 +272,4 @@ before reporting.
 
 Next: [Reading and saving data
 files](https://myominnoo.github.io/mStats/articles/reading-and-saving.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

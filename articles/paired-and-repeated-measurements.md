@@ -151,4 +151,4 @@ Before you report anything, run the
 
 Next: [Tables for categorical
 outcomes](https://myominnoo.github.io/mStats/articles/categorical-outcome-tables.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

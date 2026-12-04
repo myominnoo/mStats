@@ -256,4 +256,4 @@ real difference of moderate size could be missed.
 
 Next: [Tables for a
 manuscript](https://myominnoo.github.io/mStats/articles/epi-manuscript-tables.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

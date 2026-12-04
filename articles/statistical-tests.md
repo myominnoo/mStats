@@ -320,4 +320,4 @@ Before you report anything, run the
 
 Next: [Paired and repeated
 measurements](https://myominnoo.github.io/mStats/articles/paired-and-repeated-measurements.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

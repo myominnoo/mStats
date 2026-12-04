@@ -276,4 +276,4 @@ only to salt.
 
 Next: [Generalized linear models: choosing a
 link](https://myominnoo.github.io/mStats/articles/epi-glm.md). [All
-lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+lessons](https://myominnoo.github.io/mStats/articles/learn.html).

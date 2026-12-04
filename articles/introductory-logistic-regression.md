@@ -174,4 +174,4 @@ Before you report anything, run the
 
 Next: [Checking a logistic
 model](https://myominnoo.github.io/mStats/articles/checking-a-logistic-model.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

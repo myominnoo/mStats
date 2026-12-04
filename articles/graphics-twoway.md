@@ -278,4 +278,4 @@ Before you report anything, run the
 
 Next: [Graphics: scatter
 plots](https://myominnoo.github.io/mStats/articles/graphics-scatter.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

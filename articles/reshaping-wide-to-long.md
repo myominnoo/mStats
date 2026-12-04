@@ -287,4 +287,4 @@ Before you report anything, run the
 
 Next: [Reshaping data from long to
 wide](https://myominnoo.github.io/mStats/articles/reshaping-long-to-wide.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

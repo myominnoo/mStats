@@ -268,4 +268,4 @@ start do not.
 
 Next: [Categorical and ordinal
 outcomes](https://myominnoo.github.io/mStats/articles/epi-ordinal-outcomes.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

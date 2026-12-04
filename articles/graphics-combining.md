@@ -209,4 +209,4 @@ Before you report anything, run the
 
 Next: [Graphics: titles, labels and
 appearance](https://myominnoo.github.io/mStats/articles/graphics-options.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

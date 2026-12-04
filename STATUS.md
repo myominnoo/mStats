@@ -2,8 +2,7 @@
 
 Where the project stands, what changed, and where it goes next. Read
 this first when you pick up work. Last updated 3 December 2026, at
-release candidate 4.3.0 (`main`, commit `57b5317` plus this handoff; tag
-`v4.3.0` not yet created).
+release candidate 4.3.0 on `main`; tag `v4.3.0` not yet created.
 
 Related documents:
 
@@ -49,6 +48,11 @@ Every vignette now uses a small public package dataset (see
 [guides/vignette-datasets.md](https://myominnoo.github.io/mStats/guides/vignette-datasets.md));
 none downloads data at build time. `AGENTS.md` now says to commit and
 push after a major change, not after small tasks.
+
+The meta-analysis vignette sequence is recorded in PLAN.md for later
+work. It is gated on reviewing Stata 19’s \[META\] manual and
+implementing and validating the corresponding study-level methods; this
+task added no analysis code.
 
 The website’s navigation: `vignettes/articles/learn.Rmd` is a
 pkgdown-only index of all lessons (excluded from the package build), the
@@ -264,19 +268,17 @@ without its speed section; run the full form before committing results.
 ## Where we go next
 
 1.  **Release 4.3.0 (in progress).** Code, docs, NEWS,
-    `cran-comments.md` and the version are done; R-CMD-check (all
-    platforms) and pkgdown passed on `57b5317`; local
-    `R CMD check --as-cran` has 0 errors and 0 warnings. Remaining, in
-    order:
-    1.  Read the win-builder R-devel result (resubmitted 3 December 2026
-        at about 5:15 PM; it goes to the maintainer address). If it was
-        not received, check Spam, or resubmit with
-        `devtools::check_win_devel()`.
-    2.  Tag and push: `git tag v4.3.0 && git push origin v4.3.0`, then
-        create the GitHub release from the NEWS.md 4.3.0 section.
-    3.  CRAN submission is the owner’s decision (it publishes under
-        their name). The only expected NOTE is “possibly invalid ORCID”:
-        the ID is valid (checksum X), so ignore it.
+    `cran-comments.md` and the version are done. GitHub CI and pkgdown
+    passed. The 3 December win-builder result had two NOTEs:
+    spelling/link checks and `cran-comments.md` in the source archive.
+    Added `Stata` and `StataCorp` to `inst/WORDLIST`, changed all 44
+    lesson-index links to the published Learn page, and confirmed a
+    fresh `R CMD build` omits `cran-comments.md`. A local
+    `R CMD check --as-cran --no-manual` now reports `Status: OK`;
+    `--no-manual` was needed because this machine has no `pdflatex`.
+    Re-run win-builder on the final source before tagging and pushing
+    `v4.3.0`; create the GitHub release from the NEWS.md 4.3.0 section.
+    CRAN submission is the owner’s decision.
 2.  **Human review of vignettes (owner).** All 44 vignettes are
     AI-checked and await review. Mark approved ones with
     `python3 guides/update-learn-status.py --human-ok SLUG ...`.
@@ -291,22 +293,29 @@ without its speed section; run the full form before committing results.
 
 ## Work in progress (handoff for the next session, written 3 December 2026)
 
-- **Doing:** release 4.3.0. Nothing is half-edited; the working tree was
-  clean after `57b5317`. Only this STATUS.md edit was added after it.
-- **Verified:** `verify.R full` ALL PASSED before the badge and
-  figure-size changes; after them, a built-tarball
-  `R CMD check --as-cran` (with `_R_CHECK_FORCE_SUGGESTS_=false`) gave
-  Status 1 NOTE (ORCID), tests OK, `test-epi-tools.R` 9 passed,
-  `check_pkgdown()` clean, GitHub CI green. Not re-run after the
-  changes: `verify.R full`; run it on the new machine.
-- **Not verified:** the win-builder result; how the new pill badges look
-  in a browser (check the Learn page on the website once pkgdown
-  deploys).
-- **New-machine setup:** `git pull`; install the Suggests packages (Epi,
-  MASS, outbreaks, mice, irr, pROC, ISwR, epiDisplay, brant, pscl,
-  survival …) and run `R CMD INSTALL --no-docs .` before rendering
-  vignettes, otherwise the old installed mStats is used.
-- **Left out of commits:** nothing.
+- **Doing:** release 4.3.0 follow-up. The win-builder notes are resolved
+  in a fresh local source build. The updated source was submitted to
+  win-builder’s R-devel service on 3 December; its report is pending in
+  the maintainer inbox.
+- **Verified:** `R CMD build .` completed with all vignettes. The built
+  archive excludes `cran-comments.md` and `guides/`, packages
+  `inst/WORDLIST`, and has absolute Learn-page links. MiKTeX 25.12 is
+  installed per-user and its `pdflatex` is on `PATH`. A full
+  `R CMD check --as-cran` completed with the manual PDF check OK, all
+  tests OK and all vignettes rebuilt; it has two local NOTES: HTML
+  manual validation skipped because `tidy` is unavailable, and a MiKTeX
+  exception file was left in R’s temporary directory. This machine
+  needed the suggested packages installed and Pandoc 3.10 on `PATH` to
+  build vignettes.
+- **Not verified:** the updated source’s win-builder result; the report
+  is due by email. The current Computer Use session could not determine
+  Chrome’s URL, so the inbox was not inspected.
+- **Reference conversion:** `guides/stata-users-guide-r19.md` contains
+  searchable text extracted from all 404 pages of the local Stata 19
+  User’s Guide PDF. The original PDF was moved to the user’s Downloads
+  folder and is no longer in the repository.
+- **Left out of commit:** the original PDF and generated check/build
+  artifacts.
 
 ## Review status of vignettes
 

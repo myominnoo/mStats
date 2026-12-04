@@ -173,4 +173,4 @@ Before you report anything, run the
 ------------------------------------------------------------------------
 
 That is the last lesson in the main path. [All
-lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+lessons](https://myominnoo.github.io/mStats/articles/learn.html).

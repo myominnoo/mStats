@@ -189,4 +189,4 @@ meaning here.
 
 Next: [Case-control study with a risk
 factor](https://myominnoo.github.io/mStats/articles/epi-case-control-logistic.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

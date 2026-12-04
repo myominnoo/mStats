@@ -219,4 +219,4 @@ Before you report anything, run the
 
 Next: [Working with
 dates](https://myominnoo.github.io/mStats/articles/dates.md). [All
-lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+lessons](https://myominnoo.github.io/mStats/articles/learn.html).

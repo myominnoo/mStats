@@ -220,4 +220,4 @@ Before you report anything, run the
 
 ------------------------------------------------------------------------
 
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

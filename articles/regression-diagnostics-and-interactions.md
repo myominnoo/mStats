@@ -260,4 +260,4 @@ Before you report anything, run the
 
 Next: [Introductory logistic
 regression](https://myominnoo.github.io/mStats/articles/introductory-logistic-regression.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

@@ -264,4 +264,4 @@ Before you report anything, run the
 
 Next: [Labelling data, variables and
 values](https://myominnoo.github.io/mStats/articles/labelling.md). [All
-lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+lessons](https://myominnoo.github.io/mStats/articles/learn.html).

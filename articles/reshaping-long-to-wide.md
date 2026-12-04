@@ -218,4 +218,4 @@ Before you report anything, run the
 
 Next: [An overview of statistical
 tests](https://myominnoo.github.io/mStats/articles/statistical-tests.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

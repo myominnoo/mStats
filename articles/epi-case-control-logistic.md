@@ -229,4 +229,4 @@ is preferred.
 
 Next: [Counts and rates: Poisson and negative binomial
 regression](https://myominnoo.github.io/mStats/articles/epi-counts-and-rates.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).

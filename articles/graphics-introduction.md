@@ -243,4 +243,4 @@ Before you report anything, run the
 
 Next: [Graphics: kinds of two-way
 plots](https://myominnoo.github.io/mStats/articles/graphics-twoway.md).
-[All lessons](https://myominnoo.github.io/mStats/articles/learn.md).
+[All lessons](https://myominnoo.github.io/mStats/articles/learn.html).
