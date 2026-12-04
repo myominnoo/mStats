@@ -65,6 +65,11 @@ Hedges correction and sampling-variance formula. `metafor` defaults to an
 exact correction, so its SMD values can differ slightly unless configured to
 use the same convention; direct formula tests cover the Stata default.
 
+Random-effects `meta_bias(test = "egger")` now fits standard error as a
+moderator and re-estimates residual heterogeneity in that model, matching the
+Stata regression workflow. Its estimates, standard errors, and p-value are
+checked against `metafor::regtest()`; direct Stata execution remains pending.
+
 The manuscript-tables vignette now demonstrates `gt`, `gtsummary`,
 `flextable`/`officer` and a ggplot2 ROC figure from model predictions. The four
 rendering packages and `broom.helpers` are in `Suggests`; the full `verify.R`

@@ -159,6 +159,17 @@ if (requireNamespace("metafor", quietly = TRUE)) {
        near_reference(report_table(regression)$estimate,
                       as.numeric(coef(reference_reg))),
        near_reference(report_table(regression)$se, reference_reg$se))
+
+    egger <- meta_bias(x, test = "egger")
+    reference_egger <- metafor::regtest(reference, predictor = "sei",
+                                        model = "rma")
+    ok(near_reference(report_stats(egger)$tau2,
+                      as.numeric(reference_egger$fit$tau2)),
+       near_reference(report_stats(egger)$estimate,
+                      as.numeric(reference_egger$fit$beta[2])),
+       near_reference(report_stats(egger)$se,
+                      as.numeric(reference_egger$fit$se[2])),
+       near_reference(report_stats(egger)$p, reference_egger$pval))
   })
 
   test("meta_trimfill labels augmented studies", {

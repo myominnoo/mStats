@@ -715,33 +715,32 @@ meta_bias <- function(x, test = c("egger", "begg"),
   if (k < 3L) stop("at least three studies are required", call. = FALSE)
 
   if (test == "egger") {
-    tau2 <- if (model == "random") {
-      meta_summarize(x, model = "random", method = tau_method)$stats$tau2
-    } else 0
-    design <- cbind(`(Intercept)` = 1, sei = x$table$sei)
-    w <- 1 / (vi + tau2)
-    xtwx <- crossprod(design, design * w)
-    if (qr(xtwx)$rank < ncol(design)) {
+    if (length(unique(x$table$sei)) < 2L) {
       stop("Egger regression requires variation in standard errors",
            call. = FALSE)
     }
-    beta <- drop(solve(xtwx, crossprod(design, w * yi)))
-    residual <- yi - drop(design %*% beta)
-    se <- sqrt(diag(solve(xtwx)))
+    regression_data <- data.frame(yi = yi, sei = x$table$sei)
+    regression_input <- meta_set(regression_data, yi, sei)
+    regression <- meta_regress(
+      regression_input, ~ sei, model = model,
+      method = if (model == "random") tau_method else NULL
+    )
+    beta <- regression$table$estimate
+    se <- regression$table$se
     statistic <- beta[2] / se[2]
-    p_value <- 2 * stats::pnorm(abs(statistic), lower.tail = FALSE)
+    p_value <- regression$table$p[2]
     z <- stats::qnorm(.975)
     table <- data.frame(
-      term = c("(Intercept)", "sei"), estimate = beta, se = se,
-      statistic = beta / se,
-      p = 2 * stats::pnorm(abs(beta / se), lower.tail = FALSE),
+      term = regression$table$term, estimate = beta, se = se,
+      statistic = regression$table$statistic, p = regression$table$p,
       lower = beta - z * se, upper = beta + z * se,
       stringsAsFactors = FALSE
     )
     stats <- data.frame(
       test = "Egger", model = model,
       method = if (model == "random") tau_method else "inverse-variance",
-      studies = k, tau2 = tau2, estimate = beta[2], se = se[2],
+      studies = k, tau2 = regression$stats$tau2,
+      estimate = beta[2], se = se[2],
       statistic = statistic, p = p_value, stringsAsFactors = FALSE
     )
   } else {

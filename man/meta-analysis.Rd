@@ -72,7 +72,7 @@ meta_subgroup(x, subgroup, model = NULL, method = NULL, level = NULL)
   \item{formula}{A one-sided formula specifying study-level moderators, such as \code{~ age + region}.}
   \item{subgroup}{Column defining the study subgroups.}
   \item{test}{Small-study-effect test: Egger weighted regression or Begg rank correlation.}
-  \item{tau_method}{Estimator of between-study variance for random-effects Egger regression.}
+  \item{tau_method}{Estimator of between-study variance in the random-effects Egger meta-regression.}
   \item{estimator}{Trim-and-fill estimator of the number of missing studies, passed to \pkg{metafor}.}
   \item{side}{Optional funnel-plot side on which studies are imputed: \code{"left"} or \code{"right"}.}
   \item{maxiter}{Maximum iterations for the trim-and-fill algorithm.}
@@ -105,7 +105,9 @@ uses normal critical values. Moderators must be complete and finite for all
 included studies, and the model must have more studies than coefficients.
 \code{meta_bias()} implements Egger's inverse-variance weighted regression of
 study effects on their standard errors and Begg's rank correlation test of
-standardized effects against sampling variances. These tests can be misleading
+standardized effects against sampling variances. In the random-effects Egger
+test, between-study variance is re-estimated in the meta-regression that
+includes standard error as a moderator. These tests can be misleading
 when study effects are heterogeneous and have low power when few studies are
 available. A significant result does not establish publication bias.
 \code{meta_trimfill()} requires the optional \pkg{metafor} package and delegates
