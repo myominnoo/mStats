@@ -33,3 +33,4 @@ verifying a command.
 - [meta-analysis](./meta-analysis.md): study-level effect preparation.
 - [symmetry](./symmetry.md): paired-category symmetry and marginal homogeneity.
 - [proportion](./proportion.md): category proportions and confidence intervals.
+- [total](./total.md): unweighted totals and analytic confidence intervals.

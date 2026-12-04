@@ -11,16 +11,6 @@ proportion_categories <- function(x) {
   sort(observed)
 }
 
-proportion_value_label <- function(x, value) {
-  labels <- attr(x, "labels", exact = TRUE)
-  if (!is.null(labels) && length(labels) && !is.null(names(labels))) {
-    label <- names(labels)[match(as.character(value),
-                                 as.character(unname(labels)))]
-    if (length(label) && !is.na(label) && nzchar(label)) return(label)
-  }
-  as.character(value)
-}
-
 proportion_logit_interval <- function(p, se, df, level) {
   if (df < 1L || p <= 0 || p >= 1 || !is.finite(se)) {
     return(c(lower = NA_real_, upper = NA_real_))
@@ -90,8 +80,7 @@ proportion <- function(data, ..., by = NULL, missing = FALSE,
           first <- group_rows[1]
           paste(paste0(names(data)[by_at], " = ",
                        vapply(by_at, function(j) {
-                         proportion_value_label(data[[j]],
-                                                data[[j]][first])
+                         value_label_text(data[[j]], data[[j]][first])
                        }, character(1))), collapse = ", ")
         }, character(1))
       } else {
@@ -117,7 +106,7 @@ proportion <- function(data, ..., by = NULL, missing = FALSE,
         if (!is.null(missing_label) && category == missing_label) {
           category
         } else {
-          proportion_value_label(values, category)
+          value_label_text(values, category)
         }
       }, character(1))
       do.call(rbind, lapply(seq_along(over_groups), function(g) {

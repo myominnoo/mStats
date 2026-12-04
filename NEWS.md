@@ -4,6 +4,8 @@
   test of marginal homogeneity for matched categorical responses.
 - `proportion()`: category proportions, standard errors, confidence intervals,
   and grouped estimates with Stata's logit interval as the default.
+- `total()`: unweighted totals with analytic standard errors and grouped
+  estimates; survey weights and design-based standard errors are not included.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools

@@ -50,6 +50,16 @@ text_label <- function(x) {
   if (is.character(label) && length(label) == 1L && !is.na(label)) label else ""
 }
 
+value_label_text <- function(x, value) {
+  labels <- attr(x, "labels", exact = TRUE)
+  if (!is.null(labels) && length(labels) && !is.null(names(labels))) {
+    label <- names(labels)[match(as.character(value),
+                                 as.character(unname(labels)))]
+    if (length(label) && !is.na(label) && nzchar(label)) return(label)
+  }
+  as.character(value)
+}
+
 # text layout ------------------------------------------------------------------
 
 # Stata's abbreviation: keep the start and the last character around a "~".

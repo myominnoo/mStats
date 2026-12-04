@@ -1878,3 +1878,6 @@
 "proportion-1","proportion","stata","[R] proportion, examples 1-2","domestic upper CI [3]",".6967587","0.696758733946",TRUE,"match",""
 "proportion-1","proportion","stata","[R] proportion, examples 1-2","domestic upper CI [4]",".3255432","0.325543212627",TRUE,"match",""
 "proportion-1","proportion","stata","[R] proportion, examples 1-2","domestic upper CI [5]",".1552326","0.155232580031",TRUE,"match",""
+"total-analytic-1","total","package","base R analytic total formula","unweighted total","1 values within 1e-06","largest relative difference 0",TRUE,"match",""
+"total-analytic-1","total","package","base R analytic total formula","analytic standard error","1 values within 1e-06","largest relative difference 0",TRUE,"match",""
+"total-analytic-1","total","package","base R analytic total formula","t-based confidence limits","2 values within 1e-06","largest relative difference 0",TRUE,"match",""

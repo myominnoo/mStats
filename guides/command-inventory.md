@@ -17,7 +17,7 @@ the meta-analysis command family.
 | Manual | mStats | R | next | later | out of scope |
 |---|---|---|---|---|---|
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
-| [R] Base reference | 53 | 32 | 25 | 144 | 46 |
+| [R] Base reference | 54 | 32 | 24 | 144 | 46 |
 | [ST] Survival analysis | 16 | 0 | 9 | 13 | 0 |
 | [META] Meta-analysis | 11 | 0 | 0 | 15 | 0 |
 
@@ -449,7 +449,7 @@ the meta-analysis command family.
 | `tnbreg postestimation` | later |  |
 | `tobit` | mStats | `tobit` |
 | `tobit postestimation` | later |  |
-| `total` | next |  |
+| `total` | mStats | `total()` (unweighted; no survey weights/design) |
 | `total postestimation` | later |  |
 | `tpoisson` | next |  |
 | `tpoisson postestimation` | later |  |

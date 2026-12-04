@@ -184,8 +184,9 @@ and Stuart-Maxwell marginal-homogeneity tests; Stata's exact, alternative
 marginal-homogeneity and trend options remain unsupported. `proportion()` now
 reports category estimates, standard errors, and supported confidence
 intervals, including grouped results. Survey weights and standardization
-remain unsupported. Several models in the original candidate list are now
-implemented.
+remain unsupported. `total()` now returns unweighted totals with analytic
+uncertainty; survey design and weights remain unsupported. Several models in
+the original candidate list are now implemented.
 
 ## Future vignette series: Acock, the R way
 

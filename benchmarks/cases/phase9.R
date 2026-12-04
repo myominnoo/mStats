@@ -108,3 +108,17 @@ block("proportion-1", "proportion", "[R] proportion, examples 1-2", {
   stata("domestic upper CI", c(".1552326", ".3022522", ".6967587",
                                 ".3255432", ".1552326"), domestic$upper)
 })
+
+block("total-analytic-1", "total", "base R analytic total formula", {
+  d <- stata_data("auto2")
+  x <- total(d, price)$table
+  values <- d$price[!is.na(d$price)]
+  against("unweighted total", sum(values), x$total)
+  against("analytic standard error", sqrt(length(values)) * sd(values),
+          x$se)
+  critical <- qt(.975, length(values) - 1)
+  against("t-based confidence limits",
+          sum(values) + c(-1, 1) * critical *
+            sqrt(length(values)) * sd(values),
+          c(x$lower, x$upper))
+})

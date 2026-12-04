@@ -22,6 +22,17 @@ x <- journey("describe-varlist", describe(iris, Species, Sepal.Length))
 stopifnot(identical(x$variables$name, c("Species", "Sepal.Length")),
           x$variables$value_labels[1] == nlevels(iris$Species))
 
+# unweighted totals ----------------------------------------------------------
+total_fit <- journey("total", total(airquality, Ozone))
+total_values <- airquality$Ozone[!is.na(airquality$Ozone)]
+total_result <- report_table(total_fit)
+total_se <- sqrt(length(total_values)) * sd(total_values)
+stopifnot(total_result$obs == length(total_values),
+          total_result$total == sum(total_values),
+          isTRUE(all.equal(total_result$se, total_se)))
+total_by_month <- journey("total-by-month", total(airquality, Ozone, by = Month))
+stopifnot(sum(total_by_month$table$total) == sum(total_values))
+
 journey("describe-short", describe(mtcars, short = TRUE))
 journey("describe-simple", describe(mtcars, simple = TRUE))
 journey("describe-numbers", describe(CO2, numbers = TRUE))

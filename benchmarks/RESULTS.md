@@ -13,14 +13,14 @@ See [README.md](README.md) for the pass rules and what they do not show.
 |---|---|---|---|---|
 | Stata manual | 1683 | 1657 | 26 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 38 | 38 | 0 | 0 |
+| R package or base R | 41 | 41 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1722 | 1698 | 24 | 0 |
+| Development cases | 1725 | 1701 | 24 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -103,13 +103,14 @@ examples not used to build them.
 | `tabodds` | Stata manual | 61 | 61 | 0 | 0 |
 | `tabstat` | Stata manual | 8 | 8 | 0 | 0 |
 | `test_parm` | Stata manual | 14 | 14 | 0 | 0 |
+| `total` | R package or base R | 3 | 3 | 0 | 0 |
 | `ttest`, `ttesti` | Stata manual | 62 | 62 | 0 | 0 |
 
 Commands with no check against an external reference:
 `alpha`, `binreg`, `cloglog`, `decode`, `epi_curve`, `esize`, `estat_brant`, `estat_hettest`, `icc`, `intreg`, `label_data`, `label_define`, `label_values`, `label_variable`, `list_obs`, `lsens`, `ltable`, `marginsplot`, `mcc`, `meta_bias`, `meta_esize`, `meta_forestplot`, `meta_funnelplot`, `meta_query`, `meta_regress`, `meta_set`, `meta_subgroup`, `meta_summarize`, `meta_trimfill`, `meta_update`, `nptrend`, `oprobit`, `probit`, `report_stats`, `report_table`, `reri`, `stdescribe`, `stir`, `stmh`, `stptime`, `sts_generate`, `sts_graph`, `stsum`, `tobit`, `zinb`, `zip`.
 
 Commands checked, but not against Stata output:
-none.
+`total`.
 
 ## Known differences from Stata
 
@@ -200,10 +201,10 @@ which usually computes less than the mStats command.
 |---|---|---|---|
 | describe | 1000 | 0.000 |  |
 | codebook | 1000 | 0.030 |  |
-| summ, detail | 1000 | 0.020 | 0.000 |
+| summ, detail | 1000 | 0.000 | 0.000 |
 | tab | 1000 | 0.000 | 0.000 |
-| tabstat | 1000 | 0.000 |  |
-| collapse_data | 1000 | 0.010 | 0.000 |
+| tabstat | 1000 | 0.020 |  |
+| collapse_data | 1000 | 0.000 | 0.000 |
 | merge_data | 1000 | 0.000 | 0.000 |
 | cc | 1000 | 0.000 | 0.000 |
 | ttest | 1000 | 0.000 | 0.000 |
@@ -212,39 +213,39 @@ which usually computes less than the mStats command.
 | pwcorr | 1000 | 0.000 | 0.000 |
 | regress | 1000 | 0.000 | 0.000 |
 | logit | 1000 | 0.000 | 0.000 |
-| poisson_reg | 1000 | 0.020 | 0.000 |
-| nbreg | 1000 | 0.000 | 0.040 |
-| ologit | 1000 | 0.010 | 0.020 |
-| mlogit | 1000 | 0.020 | 0.020 |
-| clogit_reg | 1000 | 0.000 |  |
+| poisson_reg | 1000 | 0.000 | 0.000 |
+| nbreg | 1000 | 0.020 | 0.030 |
+| ologit | 1000 | 0.020 | 0.010 |
+| mlogit | 1000 | 0.000 | 0.000 |
+| clogit_reg | 1000 | 0.010 |  |
 | margins, dydx | 1000 | 0.000 |  |
-| stcox | 1000 | 0.000 | 0.000 |
-| streg | 1000 | 0.000 | 0.010 |
-| sts_test | 1000 | 0.000 | 0.000 |
-| sts_list | 1000 | 0.000 | 0.000 |
+| stcox | 1000 | 0.010 | 0.000 |
+| streg | 1000 | 0.000 | 0.000 |
+| sts_test | 1000 | 0.000 | 0.020 |
+| sts_list | 1000 | 0.010 | 0.000 |
 | describe | 100000 | 0.000 |  |
-| codebook | 100000 | 0.110 |  |
+| codebook | 100000 | 0.130 |  |
 | summ, detail | 100000 | 0.030 | 0.000 |
 | tab | 100000 | 0.010 | 0.000 |
-| tabstat | 100000 | 0.020 |  |
-| collapse_data | 100000 | 0.010 | 0.000 |
-| merge_data | 100000 | 0.060 | 0.170 |
+| tabstat | 100000 | 0.010 |  |
+| collapse_data | 100000 | 0.010 | 0.010 |
+| merge_data | 100000 | 0.050 | 0.180 |
 | cc | 100000 | 0.150 | 0.020 |
-| ttest | 100000 | 0.000 | 0.020 |
+| ttest | 100000 | 0.000 | 0.010 |
 | ranksum | 100000 | 0.020 | 0.140 |
 | anova_model | 100000 | 0.110 | 0.020 |
-| pwcorr | 100000 | 0.000 | 0.000 |
-| regress | 100000 | 0.030 | 0.020 |
+| pwcorr | 100000 | 0.010 | 0.000 |
+| regress | 100000 | 0.040 | 0.030 |
 | logit | 100000 | 0.090 | 0.110 |
-| poisson_reg | 100000 | 0.140 | 0.120 |
-| nbreg | 100000 | 0.750 | 1.420 |
-| ologit | 100000 | 1.110 | 1.300 |
+| poisson_reg | 100000 | 0.130 | 0.130 |
+| nbreg | 100000 | 0.750 | 1.430 |
+| ologit | 100000 | 1.090 | 1.300 |
 | mlogit | 100000 | 0.250 | 0.690 |
 | clogit_reg | 100000 | 0.580 |  |
-| margins, dydx | 100000 | 0.050 |  |
-| stcox | 100000 | 0.300 | 0.190 |
-| streg | 100000 | 0.420 | 0.360 |
-| sts_test | 100000 | 0.020 | 0.130 |
+| margins, dydx | 100000 | 0.060 |  |
+| stcox | 100000 | 0.310 | 0.170 |
+| streg | 100000 | 0.440 | 0.360 |
+| sts_test | 100000 | 0.030 | 0.110 |
 | sts_list | 100000 | 0.030 | 0.140 |
 
 ## Cases and their sources
@@ -389,6 +390,7 @@ which usually computes less than the mStats command.
 | lrtest-1 | lrtest | [R] lrtest, example 1 |
 | symmetry-1 | symmetry | [R] symmetry, example 1 |
 | proportion-1 | proportion | [R] proportion, examples 1-2 |
+| total-analytic-1 | total | base R analytic total formula |
 
 ## Package versions
 

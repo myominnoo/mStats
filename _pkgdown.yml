@@ -52,6 +52,7 @@ reference:
       - tabstat
       - table_stat
       - dtable
+      - total
       - count_obs
       - list_obs
       - correlate
