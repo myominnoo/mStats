@@ -237,6 +237,46 @@ lessons. An interoperability lesson using specialist R packages can supplement
 the series, but must clearly distinguish those packages' results from mStats
 commands.
 
+### Proposed command interface
+
+Use explicit, pipe-friendly objects instead of Stata's hidden current-analysis
+state. `meta_set(data, yi, sei, study = NULL, measure = "generic")` declares
+precomputed effects; `meta_esize(data, ...)` computes effects from study-level
+counts or summaries. Both return an `mstats_meta_data` object that carries the
+study rows and settings.
+
+The first implementation should provide `meta_summarize()` and
+`meta_forestplot()`. Follow with `meta_regress()`, `meta_funnelplot()`,
+`meta_bias()`, `meta_trimfill()` and explicit sensitivity analyses. Reports
+should retain the per-study table, pooled estimate, uncertainty and
+heterogeneity statistics. Plot commands should make plot data reusable; use
+optional ggplot2 support where it fits without adding a core dependency.
+
+Before implementation, inventory the Stata 19 [META] manual and choose the
+supported effect measures, common/fixed/random model meanings, estimators,
+variance conventions and edge-case behavior. Benchmark against printed Stata
+results where available and an established R package. Add specialist methods
+only as separate, validated work.
+
+## Reporting interoperability
+
+Keep mStats focused on analysis results. Reports already expose `table` and
+`stats`, and `as.data.frame()` returns the table; formal accessors should make
+those parts stable for downstream tools. Add broom-compatible
+`tidy.mstats_fit()` and `glance.mstats_fit()` methods so model terms and
+model-level statistics can feed `gtsummary` and other table packages; consider
+`augment.mstats_fit()` after defining observation-level outputs. Keep broom and
+rendering packages optional rather than adding them to `Imports`.
+
+Do not add mStats-specific wrappers for `gt`, `flextable` or `officer`. Extend
+`epi-manuscript-tables.Rmd` into a runnable reporting workflow that starts with
+`dtable()` and model results, shapes the returned data with tidyverse tools,
+then demonstrates `gtsummary`/`gt` and `flextable`/`officer` outputs. Add a
+Quarto or R Markdown example with reusable figures, captions and table/figure
+references. Where possible, plotting commands should expose reusable plot data
+so users can style figures with ggplot2. All these tools belong in `Suggests`
+only when vignettes need them.
+
 ## Vignette revision: datasets, methods, annotated output, caveats
 
 Every vignette gets one standard structure, applied in batches (agreed 3
