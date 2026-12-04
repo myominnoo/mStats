@@ -60,6 +60,11 @@ against `metafor::rma.uni()` within a `1e-5` numerical tolerance. The stricter
 optimizer setting reduces the remaining numerical difference; quick
 verification passes. Direct Stata output comparisons remain future work.
 
+`meta_esize(..., measure = "SMD")` now uses Stata 19's default approximate
+Hedges correction and sampling-variance formula. `metafor` defaults to an
+exact correction, so its SMD values can differ slightly unless configured to
+use the same convention; direct formula tests cover the Stata default.
+
 The manuscript-tables vignette now demonstrates `gt`, `gtsummary`,
 `flextable`/`officer` and a ggplot2 ROC figure from model predictions. The four
 rendering packages and `broom.helpers` are in `Suggests`; the full `verify.R`

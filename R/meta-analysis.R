@@ -327,7 +327,7 @@ meta_esize <- function(data, measure = c("RR", "OR", "RD", "MD", "SMD"),
       correction_j <- 1 - 3 / (4 * df - 1)
       yi <- correction_j * d
       variance <- correction_j^2 * ((n_t + n_c) / (n_t * n_c) +
-                                      d^2 / (2 * df))
+                                      d^2 / (2 * (n_t + n_c)))
       sei <- sqrt(variance)
     }
     sei[sei == 0] <- NA_real_

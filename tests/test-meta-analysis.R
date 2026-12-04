@@ -41,8 +41,13 @@ test("meta_esize computes continuous effects", {
                     n0 = n0, mean0 = m0, sd0 = s0)
   df <- 30 + 28 - 2
   pooled <- sqrt((29 * 9 + 27 * 16) / df)
+  d <- 2 / pooled
+  correction_j <- 1 - 3 / (4 * df - 1)
   g <- (1 - 3 / (4 * df - 1)) * 2 / pooled
-  ok(near(report_table(smd)$yi, g), report_stats(smd)$measure == "SMD")
+  variance_g <- correction_j^2 * (1 / 30 + 1 / 28 + d^2 / (2 * (30 + 28)))
+  ok(near(report_table(smd)$yi, g),
+     near(report_table(smd)$sei, sqrt(variance_g)),
+     report_stats(smd)$measure == "SMD")
 })
 
 test("meta_summarize pools effects and reports heterogeneity", {
