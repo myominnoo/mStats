@@ -6,6 +6,7 @@ the statuses are ours. The [META] inventory was added 3 December 2026 to scope
 the meta-analysis command family.
 
 - **mStats**: an mStats command covers it.
+- **partial**: an mStats command covers a documented subset; open parts remain.
 - **R**: base R or a widely used package already does it; *In R* names it.
 - **next** / **later**: not covered. *next* marks commands common in
   applied epidemiology and biostatistics.
@@ -14,12 +15,12 @@ the meta-analysis command family.
 
 ## Summary
 
-| Manual | mStats | R | next | later | out of scope |
+| Manual | mStats | partial | R | next | later | out of scope |
 |---|---|---|---|---|---|
-| [D] Data management | 15 | 46 | 0 | 2 | 77 |
-| [R] Base reference | 55 | 32 | 23 | 144 | 46 |
-| [ST] Survival analysis | 16 | 0 | 9 | 13 | 0 |
-| [META] Meta-analysis | 11 | 0 | 0 | 15 | 0 |
+| [D] Data management | 15 | 0 | 46 | 0 | 2 | 77 |
+| [R] Base reference | 53 | 2 | 32 | 13 | 144 | 46 |
+| [ST] Survival analysis | 16 | 0 | 0 | 9 | 13 | 0 |
+| [META] Meta-analysis | 11 | 0 | 0 | 0 | 15 | 0 |
 
 ## [D] Data management
 
@@ -249,7 +250,7 @@ the meta-analysis command family.
 | `exlogistic postestimation` | later |  |
 | `expoisson` | later |  |
 | `expoisson postestimation` | later |  |
-| `fp` | mStats | `fp_generate()` (specified power terms; no model search) |
+| `fp` | partial | `fp_generate()` (specified power terms; no model search) |
 | `fp postestimation` | later |  |
 | `fracreg` | out of scope |  |
 | `fracreg postestimation` | later |  |
@@ -317,7 +318,7 @@ the meta-analysis command family.
 | `lrtest` | R | `stats::anova()` |
 | `lsens` | mStats | `lsens` |
 | `lv` | later |  |
-| `makespline` | mStats | `makespline()` (unscaled linear spline basis) |
+| `makespline` | partial | `makespline()` (unscaled linear spline basis only) |
 | `margins` | mStats | `margins` |
 | `margins postestimation` | later |  |
 | `marginsplot` | mStats | `marginsplot` |

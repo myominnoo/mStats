@@ -291,7 +291,8 @@ without its speed section; run the full form before committing results.
    confirmed all 26 benchmark differences still match the 11 documented rules;
    none is stale or unexplained. The full suite now has 1,915 checks: 1,889
    matches, 26 documented differences, and no unexplained differences. Thirteen
-   `next` commands remain; their implementation order is in `PLAN.md`.
+   `next` commands and two partially supported commands remain; their order is
+   in `PLAN.md`.
 5. **Versioning rule**: bump only the patch number from here (4.3.1, 4.3.2 ...).
 
 6. **Meta-analysis (in progress).** Study-level effect preparation is
