@@ -176,11 +176,11 @@ and `over` in `margins`. All are benchmarked against the manuals
 (`benchmarks/cases/phase8.R`). `stcrreg` standard errors agree with Stata to
 3-4 significant digits (see `benchmarks/known-differences.csv`).
 
-The original candidate set was reduced during 4.3.0 development. Remaining
-high-priority commands are `intreg`, `reri`, `symmetry`, `tobit`, `zinb`,
-`zip`, `stcurve`, `stdescribe`, `stir`, `stmc`, `stmh`, `stptime`,
-`sts generate`, `stsum`, and `stvary`; the [command inventory](guides/command-inventory.md)
-is the current status source for every Stata command.
+The original candidate set was reduced during 4.3.0 development. Use the
+[command inventory](guides/command-inventory.md) as the current status source;
+the still-open `next` entries include `stcurve`, `stmc`, `stvary`, `symmetry`,
+`sts generate`, and other remaining commands. Several models in the original
+candidate list are now implemented.
 
 ## Future vignette series: Acock, the R way
 

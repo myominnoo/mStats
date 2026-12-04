@@ -17,8 +17,8 @@ the meta-analysis command family.
 | Manual | mStats | R | next | later | out of scope |
 |---|---|---|---|---|---|
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
-| [R] Base reference | 46 | 32 | 32 | 144 | 46 |
-| [ST] Survival analysis | 11 | 0 | 14 | 13 | 0 |
+| [R] Base reference | 51 | 32 | 27 | 144 | 46 |
+| [ST] Survival analysis | 16 | 0 | 9 | 13 | 0 |
 | [META] Meta-analysis | 11 | 0 | 0 | 15 | 0 |
 
 ## [D] Data management
@@ -280,7 +280,7 @@ the meta-analysis command family.
 | `hetregress postestimation` | later |  |
 | `histogram` | R | `ggplot2::geom_histogram()` |
 | `icc` | mStats | `icc` |
-| `intreg` | next |  |
+| `intreg` | mStats | `intreg` |
 | `intreg postestimation` | later |  |
 | `ivfprobit` | later |  |
 | `ivfprobit postestimation` | later |  |
@@ -387,7 +387,7 @@ the meta-analysis command family.
 | `reg3` | later |  |
 | `regress` | mStats | `regress` |
 | `regress postestimation` | mStats | `predict, estat_vif` |
-| `reri` | next |  |
+| `reri` | mStats | `reri` |
 | `roc` | later |  |
 | `roccomp` | mStats | `roccomp` |
 | `rocfit` | later |  |
@@ -447,7 +447,7 @@ the meta-analysis command family.
 | `tetrachoric` | later |  |
 | `tnbreg` | next |  |
 | `tnbreg postestimation` | later |  |
-| `tobit` | next |  |
+| `tobit` | mStats | `tobit` |
 | `tobit postestimation` | later |  |
 | `total` | next |  |
 | `total postestimation` | later |  |
@@ -462,13 +462,13 @@ the meta-analysis command family.
 | `vwls postestimation` | later |  |
 | `which` | out of scope |  |
 | `wildbootstrap` | later |  |
-| `zinb` | next |  |
+| `zinb` | mStats | `zinb` |
 | `zinb postestimation` | later |  |
 | `ziologit` | later |  |
 | `ziologit postestimation` | later |  |
 | `zioprobit` | later |  |
 | `zioprobit postestimation` | later |  |
-| `zip` | next |  |
+| `zip` | mStats | `zip` |
 | `zip postestimation` | later |  |
 
 ## [ST] Survival analysis
@@ -487,19 +487,19 @@ the meta-analysis command family.
 | `stcrreg` | mStats | `stcrreg` |
 | `stcrreg postestimation` | later |  |
 | `stcurve` | next |  |
-| `stdescribe` | next |  |
+| `stdescribe` | mStats | `stdescribe` |
 | `stfill` | later |  |
 | `stgen` | later |  |
 | `stintcox` | next |  |
 | `stintcox postestimation` | later |  |
 | `stintreg` | next |  |
 | `stintreg postestimation` | later |  |
-| `stir` | next |  |
+| `stir` | mStats | `stir` |
 | `stmc` | next |  |
 | `stmgintcox` | later |  |
 | `stmgintcox postestimation` | later |  |
-| `stmh` | next |  |
-| `stptime` | next |  |
+| `stmh` | mStats | `stmh` |
+| `stptime` | mStats | `stptime` |
 | `strate` | mStats | `strate` |
 | `streg` | mStats | `streg` |
 | `streg postestimation` | mStats | `predict` |
@@ -510,7 +510,7 @@ the meta-analysis command family.
 | `sts test` | mStats | `sts_test` |
 | `stset` | mStats | `stset` |
 | `stsplit` | mStats | `stsplit` |
-| `stsum` | next |  |
+| `stsum` | mStats | `stsum` |
 | `sttocc` | later |  |
 | `stvary` | next |  |
 
