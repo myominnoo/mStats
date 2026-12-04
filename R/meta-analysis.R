@@ -362,7 +362,7 @@ meta_reml_tau2 <- function(yi, vi) {
   }
   upper <- max(1, stats::var(yi, na.rm = TRUE) * 10,
                max(yi^2, na.rm = TRUE) * 10)
-  fit <- stats::optimize(reml, c(0, upper))
+  fit <- stats::optimize(reml, c(0, upper), tol = 1e-12)
   candidates <- c(0, fit$minimum, upper)
   candidates[which.min(vapply(candidates, reml, numeric(1)))]
 }
@@ -643,7 +643,7 @@ meta_regress <- function(x, formula, model = NULL,
       }
       upper <- max(1, stats::var(y, na.rm = TRUE) * 10,
                    max(y^2, na.rm = TRUE) * 10)
-      opt <- stats::optimize(reml, c(0, upper))
+      opt <- stats::optimize(reml, c(0, upper), tol = 1e-12)
       candidates <- c(0, opt$minimum, upper)
       tau2 <- candidates[which.min(vapply(candidates, reml, numeric(1)))]
     }

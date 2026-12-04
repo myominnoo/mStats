@@ -127,6 +127,35 @@ test("meta_bias returns Egger and Begg small-study tests", {
 })
 
 if (requireNamespace("metafor", quietly = TRUE)) {
+  test("pooling and meta-regression agree with metafor", {
+    d <- data.frame(study = paste0("S", 1:8),
+                    yi = c(.05, .1, .18, .25, .4, .5, .75, .9),
+                    sei = c(.08, .1, .12, .14, .18, .2, .22, .25),
+                    moderator = c(0, 0, 1, 1, 1, 2, 2, 2))
+    x <- meta_set(d, yi, sei, study)
+    near_reference <- function(a, b) {
+      isTRUE(all.equal(a, b, tolerance = 1e-5, check.attributes = FALSE))
+    }
+    pooled <- meta_summarize(x, model = "random", method = "REML")
+    reference <- metafor::rma.uni(yi = d$yi, vi = d$sei^2, method = "REML")
+    ok(near_reference(report_stats(pooled)$tau2, reference$tau2),
+       near_reference(report_table(pooled)$estimate,
+                      as.numeric(coef(reference))),
+       near_reference(report_table(pooled)$se, reference$se),
+       near_reference(report_table(pooled)$lower, reference$ci.lb),
+       near_reference(report_table(pooled)$upper, reference$ci.ub))
+
+    regression <- meta_regress(x, ~ moderator, model = "random",
+                              method = "REML")
+    reference_reg <- metafor::rma.uni(
+      yi = d$yi, vi = d$sei^2, mods = ~ moderator, data = d, method = "REML"
+    )
+    ok(near_reference(report_stats(regression)$tau2, reference_reg$tau2),
+       near_reference(report_table(regression)$estimate,
+                      as.numeric(coef(reference_reg))),
+       near_reference(report_table(regression)$se, reference_reg$se))
+  })
+
   test("meta_trimfill labels augmented studies", {
     d <- data.frame(study = paste0("S", 1:8),
                     yi = c(.05, .1, .18, .25, .4, .5, .75, .9),

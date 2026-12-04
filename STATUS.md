@@ -55,6 +55,11 @@ coefficient and model-level summaries. Full `verify.R` passed after clearing
 unsupported `C.UTF-8` locale variables and adding Positron's bundled Pandoc to
 `PATH`. No console output or document-rendering dependency changed.
 
+The REML pooling and meta-regression estimates are now regression-tested
+against `metafor::rma.uni()` within a `1e-5` numerical tolerance. The stricter
+optimizer setting reduces the remaining numerical difference; quick
+verification passes. Direct Stata output comparisons remain future work.
+
 The manuscript-tables vignette now demonstrates `gt`, `gtsummary`,
 `flextable`/`officer` and a ggplot2 ROC figure from model predictions. The four
 rendering packages and `broom.helpers` are in `Suggests`; the full `verify.R`
