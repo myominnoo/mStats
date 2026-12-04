@@ -33,7 +33,9 @@ marginsplot(x, ...)
     \code{glm_reg}, \code{"pearson"} and \code{"deviance"}; after
     \code{stcox}, \code{"csnell"}, \code{"mgale"} and \code{"schoenfeld"}
     (a data frame, one column per covariate, \code{NA} for censored rows).
-    These residual types are for the estimation data only.}
+    After \code{stintreg}, \code{"time"} gives median event time and
+    \code{"xb"} gives the log-time location. These residual types are for the
+    estimation data only.}
   \item{outcome}{Outcome category of \code{ologit} or \code{mlogit}.}
   \item{...}{For \code{test_parm}, coefficient names, a term, or equalities as
     text. For \code{margins}, variables whose levels get predictive margins.

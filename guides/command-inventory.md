@@ -493,8 +493,8 @@ the meta-analysis command family.
 | `stgen` | later |  |
 | `stintcox` | next |  |
 | `stintcox postestimation` | later |  |
-| `stintreg` | next |  |
-| `stintreg postestimation` | later |  |
+| `stintreg` | partial | `stintreg()` (exponential, Weibull, lognormal, loglogistic; no strata/ancillary covariates) |
+| `stintreg postestimation` | partial | `predict.mstats_fit` (`time`, `xb`) |
 | `stir` | mStats | `stir` |
 | `stmc` | partial | `stmc()` (binary rate ratios, numeric trends, controls, `by`; missing categories not yet supported) |
 | `stmgintcox` | later |  |

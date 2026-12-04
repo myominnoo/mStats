@@ -426,6 +426,22 @@ stopifnot(isTRUE(all.equal(brier_table$brier,
                            mean(brier_data$outcome) *
                              (1 - mean(brier_data$outcome)))))
 
+# interval-censored survival regression ------------------------------------
+set.seed(714)
+stintreg_data <- data.frame(x = stats::rnorm(90))
+stintreg_event <- stats::rweibull(
+  90, shape = 1.3, scale = exp(2 + .35 * stintreg_data$x)
+)
+stintreg_data$lower <- stintreg_event
+stintreg_data$upper <- stintreg_event
+stintreg_data$upper[stintreg_data$x > .5] <- NA_real_
+stintreg_fit <- journey("stintreg", stintreg(
+  stintreg_data, lower, upper, x, distribution = "weibull"
+))
+stopifnot(stintreg_fit$command == "stintreg",
+          length(predict(stintreg_fit)) == nrow(stintreg_data),
+          stintreg_fit$stats$right_censored == sum(stintreg_data$x > .5))
+
 if (requireNamespace("metafor", quietly = TRUE)) {
   journey("meta-trimfill", meta_trimfill(
     meta_set(meta_moderators, yi, sei, study), model = "random",

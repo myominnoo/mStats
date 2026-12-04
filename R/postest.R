@@ -98,7 +98,8 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
                     logistic = "pr", ologit = "pr", oprobit = "pr", mlogit = "pr",
                     poisson_reg = "n", tpoisson = "n", tnbreg = "n",
                     nbreg = "n", glm_reg = "mu",
-                    clogit_reg = "xb", stcox = "hr", streg = "time")
+                    clogit_reg = "xb", stcox = "hr", streg = "time",
+                    stintreg = "time")
   if (is.null(type)) type <- default
   allowed <- switch(fit$command,
     regress = c("xb", "stdp", "stdf", "residuals", "rstandard", "rstudent",
@@ -115,7 +116,8 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
     glm_reg = c("mu", "xb", "stdp", "pearson", "deviance"),
     clogit_reg = c("xb", "stdp"),
     stcox = c("hr", "xb", "stdp", "csnell", "mgale", "schoenfeld"),
-    streg = c("time", "surv", "hr", "xb", "stdp"))
+    streg = c("time", "surv", "hr", "xb", "stdp"),
+    stintreg = c("time", "xb"))
   if (!type %in% allowed) {
     stop("'type' must be one of ", paste(allowed, collapse = ", "),
          call. = FALSE)
@@ -136,6 +138,9 @@ predict.mstats_fit <- function(object, newdata = NULL, type = NULL,
   check_data(data)
   x <- design_matrix(fit, data)
   b <- fit$coefficients
+  if (fit$command == "stintreg") {
+    return(predict_stintreg(fit, data, type, x, b))
+  }
   if (fit$command %in% c("stcox", "streg")) {
     return(predict_survival(fit, data, type, x, b))
   }

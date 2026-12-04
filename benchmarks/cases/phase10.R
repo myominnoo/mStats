@@ -174,3 +174,23 @@ block("pwcompare-1", "pwcompare", "[R] pwcompare, one-way regression", {
   stata("first contrast upper limit", "6.758518", x$table$upper[1])
   stata("first margin", "41.36243", x$means$estimate[1])
 })
+
+block("stintreg-1", "stintreg Weibull PH", "[ST] stintreg, cosmesis", {
+  d <- stata_data("cosmesis")
+  fit <- stintreg(d, ltime, rtime, factor(treat))
+  term <- match("factor(treat)1", fit$table$term)
+  stata("observations", "94", fit$stats$n)
+  stata("left/right/interval censoring", c("5", "38", "51"),
+        unlist(fit$stats[c("left_censored", "right_censored",
+                           "interval_censored")]))
+  stata("log likelihood and LR chi2", c("-143.19228", "10.93"),
+        c(fit$stats$ll, fit$stats$chi2))
+  stata("treatment hazard ratio, SE, and CI",
+        c("2.498526", ".7069467", "1.434961", "4.350383"),
+        c(fit$table$estimate[term], fit$table$se[term],
+          fit$table$lower[term], fit$table$upper[term]))
+  stata("ancillary and shape", c(".4785787", ".1198973", ".6196635"),
+        c(fit$table$estimate[fit$table$term == "/ln_p"],
+          fit$table$se[fit$table$term == "/ln_p"],
+          fit$table$estimate[fit$table$term == "1/p"]))
+})

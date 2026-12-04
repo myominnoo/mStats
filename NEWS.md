@@ -1,5 +1,7 @@
 # mStats (development version)
 
+- `stintreg()`: interval-censored exponential, Weibull, lognormal and
+  loglogistic regression, with robust or clustered errors and PH/AFT output.
 - `symmetry()`: Bowker's test of paired-table symmetry and Stuart-Maxwell's
   test of marginal homogeneity for matched categorical responses.
 - `proportion()`: category proportions, standard errors, confidence intervals,
@@ -63,6 +65,10 @@
   from model predictions. These packages remain optional.
 
 # mStats 4.3.0
+
+- `stintreg()` fits interval-censored parametric survival models for
+  exponential, Weibull, lognormal and loglogistic distributions, with robust
+  or clustered standard errors and PH/AFT reporting.
 
 - All 31 older vignettes now have a data box, a one-line method summary, a
   "How to read these results, and caveats" section with limits and fixes, and

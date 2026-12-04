@@ -223,9 +223,13 @@ tested and benchmarked task:
    `stcurve()` draws survival, failure, and cumulative-hazard curves after
    `stcox()` and `streg()`. Remaining work is Cox hazard smoothing, stratified
    curves, and Cox-adjusted generated functions.
-5. Interval-censored survival models: `stintreg` and `stintcox`. Implement
-   parametric `stintreg` families with reference checks first; assess
-   `stintcox` feasibility separately against supported survival packages.
+5. Interval-censored survival models: `stintreg` and `stintcox`.
+   **Partly implemented:** `stintreg()` fits exponential, Weibull, lognormal,
+   and loglogistic models, supports PH/AFT reporting for exponential and
+   Weibull, and matches Stata's `cosmesis` example. Remaining `stintreg`
+   options include Gompertz/generalized gamma, strata, offsets, ancillary
+   covariates, and survey weights. Assess `stintcox` feasibility separately
+   against supported survival packages.
 6. Specialized methods. `stmc()` now supports Mantel-Cox binary rate ratios,
    numeric trends, categorical control strata, and `by` groups, checked against
    direct score calculations. `exlogistic` remains gated on independent exact

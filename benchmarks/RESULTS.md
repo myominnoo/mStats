@@ -11,7 +11,7 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1771 | 1743 | 28 | 0 |
+| Stata manual | 1784 | 1754 | 30 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
 | R package or base R | 64 | 64 | 0 | 0 |
 
@@ -20,7 +20,7 @@ examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1836 | 1810 | 26 | 0 |
+| Development cases | 1849 | 1821 | 28 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -103,6 +103,7 @@ examples not used to build them.
 | `stcrreg` | Stata manual | 9 | 9 | 0 | 0 |
 | `stdescribe/stsum/stir/stptime` | Stata manual | 28 | 28 | 0 | 0 |
 | `stepwise` | R package or base R | 3 | 3 | 0 | 0 |
+| `stintreg Weibull PH` | Stata manual | 13 | 11 | 2 | 0 |
 | `strate` | Stata manual | 16 | 16 | 0 | 0 |
 | `streg` | Stata manual; R package or base R | 65 | 65 | 0 | 0 |
 | `sts_list` | Stata manual; R package or base R | 45 | 45 | 0 | 0 |
@@ -121,7 +122,7 @@ examples not used to build them.
 | `ttest`, `ttesti` | Stata manual | 62 | 62 | 0 | 0 |
 
 Commands with no check against an external reference:
-`alpha`, `binreg`, `cloglog`, `decode`, `epi_curve`, `esize`, `estat_brant`, `estat_hettest`, `icc`, `intreg`, `label_data`, `label_define`, `label_values`, `label_variable`, `list_obs`, `lsens`, `ltable`, `marginsplot`, `mcc`, `meta_bias`, `meta_esize`, `meta_forestplot`, `meta_funnelplot`, `meta_query`, `meta_regress`, `meta_set`, `meta_subgroup`, `meta_summarize`, `meta_trimfill`, `meta_update`, `nptrend`, `oprobit`, `probit`, `report_stats`, `report_table`, `reri`, `stcurve`, `stdescribe`, `stir`, `stmh`, `stptime`, `sts_generate`, `sts_graph`, `stsum`, `stvary`, `tobit`, `zinb`, `zip`.
+`alpha`, `binreg`, `cloglog`, `decode`, `epi_curve`, `esize`, `estat_brant`, `estat_hettest`, `icc`, `intreg`, `label_data`, `label_define`, `label_values`, `label_variable`, `list_obs`, `lsens`, `ltable`, `marginsplot`, `mcc`, `meta_bias`, `meta_esize`, `meta_forestplot`, `meta_funnelplot`, `meta_query`, `meta_regress`, `meta_set`, `meta_subgroup`, `meta_summarize`, `meta_trimfill`, `meta_update`, `nptrend`, `oprobit`, `probit`, `report_stats`, `report_table`, `reri`, `stcurve`, `stdescribe`, `stintreg`, `stir`, `stmc`, `stmh`, `stptime`, `sts_generate`, `sts_graph`, `stsum`, `stvary`, `tobit`, `zinb`, `zip`.
 
 Commands checked, but not against Stata output:
 `fp_search and mfp`, `fp_search zero/catzero`, `mfp`, `stepwise`, `total`.
@@ -134,6 +135,8 @@ Commands checked, but not against Stata output:
 | hold-poisson | lnN [4] | 2.154285 | 2.15428550035 |
 | pwmean-dunnett-1 | Dunnett first lower confidence limit | -.2918331 | -0.291769352988 |
 | pwmean-dunnett-1 | Dunnett first upper confidence limit | 7.537273 | 7.53720907314 |
+| stintreg-1 | ancillary and shape [1] | .4785787 | 0.478578753134 |
+| stintreg-1 | ancillary and shape [2] | .1198973 | 0.119897005976 |
 | cci-1 | OR exact [2] | .7698467 | 0.769844286662 |
 | cci-1 | OR exact [3] | 13.59664 | 13.5979379715 |
 | cci-1 | AFE [2] | -.2989599 | -0.29896398184 |
@@ -161,6 +164,7 @@ Commands checked, but not against Stata output:
 
 - **hold-poisson**: Found by the held-out run. The two agree to about 7 significant digits and differ only in the last digit printed.
 - **pwmean-dunnett-1**: Dunnett adjusted p-values agree at the precision printed in the manual. Confidence limits use mvtnorm's multivariate-t integration and differ from Stata by less than 0.00007 for this example.
+- **stintreg-1**: The Weibull shape ancillary and its standard error differ from the printed Stata reference by a few units in the final displayed decimal. The treatment estimate, uncertainty, likelihood and censoring counts match; survreg provides the independent parametric likelihood implementation.
 - **cci-1**: Exact odds-ratio limits: mStats solves the defining equations to full precision (tail probability 0.05 at its limits, 0.0500004 and 0.050013 at Stata's), so printed digits differ from the 4th-6th.
 - **cc-1**: Exact odds-ratio limits: mStats solves the defining equations to full precision (tail probability 0.025 at its limits, 0.025005 and 0.024852 at Stata's).
 - **anova-1**: With an empty cell, partial sums of squares for main effects depend on how the design is coded; mStats warns. The model, residual, total and interaction values agree.
@@ -218,23 +222,23 @@ which usually computes less than the mStats command.
 |---|---|---|---|
 | describe | 1000 | 0.000 |  |
 | codebook | 1000 | 0.030 |  |
-| summ, detail | 1000 | 0.010 | 0.000 |
+| summ, detail | 1000 | 0.000 | 0.000 |
 | tab | 1000 | 0.000 | 0.000 |
 | tabstat | 1000 | 0.000 |  |
 | collapse_data | 1000 | 0.000 | 0.000 |
 | merge_data | 1000 | 0.000 | 0.000 |
-| cc | 1000 | 0.000 | 0.000 |
+| cc | 1000 | 0.010 | 0.000 |
 | ttest | 1000 | 0.000 | 0.000 |
-| ranksum | 1000 | 0.000 | 0.000 |
-| anova_model | 1000 | 0.010 | 0.000 |
+| ranksum | 1000 | 0.000 | 0.020 |
+| anova_model | 1000 | 0.000 | 0.000 |
 | pwcorr | 1000 | 0.000 | 0.000 |
 | regress | 1000 | 0.000 | 0.000 |
 | logit | 1000 | 0.000 | 0.000 |
 | poisson_reg | 1000 | 0.000 | 0.000 |
 | nbreg | 1000 | 0.010 | 0.030 |
-| ologit | 1000 | 0.010 | 0.020 |
+| ologit | 1000 | 0.020 | 0.020 |
 | mlogit | 1000 | 0.000 | 0.000 |
-| clogit_reg | 1000 | 0.010 |  |
+| clogit_reg | 1000 | 0.000 |  |
 | margins, dydx | 1000 | 0.000 |  |
 | stcox | 1000 | 0.000 | 0.000 |
 | streg | 1000 | 0.010 | 0.000 |
@@ -242,28 +246,28 @@ which usually computes less than the mStats command.
 | sts_list | 1000 | 0.000 | 0.000 |
 | describe | 100000 | 0.000 |  |
 | codebook | 100000 | 0.130 |  |
-| summ, detail | 100000 | 0.040 | 0.000 |
-| tab | 100000 | 0.020 | 0.000 |
-| tabstat | 100000 | 0.020 |  |
-| collapse_data | 100000 | 0.010 | 0.030 |
+| summ, detail | 100000 | 0.030 | 0.000 |
+| tab | 100000 | 0.010 | 0.000 |
+| tabstat | 100000 | 0.030 |  |
+| collapse_data | 100000 | 0.020 | 0.030 |
 | merge_data | 100000 | 0.050 | 0.170 |
-| cc | 100000 | 0.150 | 0.000 |
-| ttest | 100000 | 0.000 | 0.000 |
-| ranksum | 100000 | 0.020 | 0.160 |
+| cc | 100000 | 0.160 | 0.000 |
+| ttest | 100000 | 0.010 | 0.000 |
+| ranksum | 100000 | 0.010 | 0.160 |
 | anova_model | 100000 | 0.110 | 0.020 |
 | pwcorr | 100000 | 0.020 | 0.000 |
-| regress | 100000 | 0.030 | 0.010 |
-| logit | 100000 | 0.090 | 0.110 |
-| poisson_reg | 100000 | 0.130 | 0.130 |
-| nbreg | 100000 | 0.750 | 1.640 |
-| ologit | 100000 | 1.140 | 1.280 |
-| mlogit | 100000 | 0.250 | 0.680 |
-| clogit_reg | 100000 | 0.580 |  |
+| regress | 100000 | 0.030 | 0.020 |
+| logit | 100000 | 0.100 | 0.110 |
+| poisson_reg | 100000 | 0.120 | 0.120 |
+| nbreg | 100000 | 0.750 | 1.620 |
+| ologit | 100000 | 1.120 | 1.260 |
+| mlogit | 100000 | 0.250 | 0.670 |
+| clogit_reg | 100000 | 0.610 |  |
 | margins, dydx | 100000 | 0.060 |  |
-| stcox | 100000 | 0.330 | 0.180 |
-| streg | 100000 | 0.470 | 0.360 |
-| sts_test | 100000 | 0.010 | 0.120 |
-| sts_list | 100000 | 0.030 | 0.130 |
+| stcox | 100000 | 0.320 | 0.190 |
+| streg | 100000 | 0.430 | 0.370 |
+| sts_test | 100000 | 0.030 | 0.120 |
+| sts_list | 100000 | 0.040 | 0.140 |
 
 ## Cases and their sources
 
@@ -335,6 +339,7 @@ which usually computes less than the mStats command.
 | pwmean-dunnett-1 | pwmean | [R] pwmean, Dunnett example |
 | pwmean-views-1 | pwmean | [R] pwmean, views and sorting |
 | pwcompare-1 | pwcompare | [R] pwcompare, one-way regression |
+| stintreg-1 | stintreg Weibull PH | [ST] stintreg, cosmesis |
 | stepwise-forward-1 | stepwise | base R linear-model reference |
 | tpoisson-runshoes-1 | tpoisson | [R] tpoisson, example 1 |
 | tnbreg-medpar-1 | tnbreg | [R] tnbreg, example 1 |
