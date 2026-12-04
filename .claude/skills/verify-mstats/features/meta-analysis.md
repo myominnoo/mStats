@@ -6,6 +6,7 @@ calculates RR, OR, RD, MD, or Hedges' g from study summary data.
 models (REML or DerSimonian-Laird) and reports heterogeneity.
 `meta_forestplot()` and `meta_funnelplot()` return customizable ggplot2 plots.
 `meta_regress()` estimates study-level moderator associations.
+`meta_bias()` offers Egger and Begg small-study-effect tests with cautions.
 
 ## User journey
 
@@ -15,6 +16,7 @@ models (REML or DerSimonian-Laird) and reports heterogeneity.
 - Check common-effect pooled estimates and random-effects heterogeneity.
 - Check forest and funnel plots expose the expected study rows and layers.
 - Check weighted moderator estimates against base R weighted least squares.
+- Check Egger and Begg test outputs and sample-size validation.
 
 ## Scope
 

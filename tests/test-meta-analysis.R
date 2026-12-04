@@ -106,6 +106,26 @@ test("meta_regress matches inverse-variance weighted least squares", {
      nrow(report_table(random)) == 2L)
 })
 
+test("meta_bias returns Egger and Begg small-study tests", {
+  d <- data.frame(study = paste0("S", 1:8),
+                  yi = c(.05, .1, .18, .25, .4, .5, .75, .9),
+                  sei = c(.08, .1, .12, .14, .18, .2, .22, .25))
+  x <- meta_set(d, yi, sei, study)
+  egger <- meta_bias(x, test = "egger", model = "common")
+  w <- 1 / d$sei^2
+  design <- cbind(1, d$sei)
+  beta <- solve(crossprod(design, design * w),
+                crossprod(design, w * d$yi))
+  ok(near(report_table(egger)$estimate[2], beta[2]),
+     is.finite(report_stats(egger)$p),
+     report_stats(egger)$test == "Egger")
+  begg <- meta_bias(x, test = "begg")
+  ok(is.finite(report_stats(begg)$estimate),
+     is.finite(report_stats(begg)$p), report_stats(begg)$test == "Begg")
+  expect_error_like(meta_bias(meta_set(d[1:2, ], yi, sei, study),
+                              test = "begg"), "at least three studies")
+})
+
 test("meta-analysis validates effect inputs", {
   d <- data.frame(yi = 1, sei = 0)
   expect_error_like(meta_set(d, yi, sei), "greater than zero")

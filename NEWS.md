@@ -7,7 +7,8 @@
   effects and reports heterogeneity and optional prediction intervals.
   `meta_forestplot()` and `meta_funnelplot()` create customizable ggplot2 plots;
   ggplot2 remains optional. `meta_regress()` fits study-level moderator models
-  using common/fixed or random effects.
+  using common/fixed or random effects. `meta_bias()` provides Egger and Begg
+  small-study-effect tests with interpretation cautions.
 - `report_table()` and `report_stats()` expose the data components of an mStats
   report. Optional broom methods tidy model coefficients and model-level
   statistics for downstream reporting packages.

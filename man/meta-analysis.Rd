@@ -5,6 +5,7 @@
 \alias{meta_forestplot}
 \alias{meta_funnelplot}
 \alias{meta_regress}
+\alias{meta_bias}
 \alias{print.mstats_meta_data}
 \alias{print.mstats_meta_summary}
 \title{Prepare effect sizes for meta-analysis}
@@ -32,6 +33,10 @@ meta_funnelplot(x, contours = FALSE)
 
 meta_regress(x, formula, model = c("random", "common", "fixed"),
   method = c("REML", "DL"), level = NULL)
+
+meta_bias(x, test = c("egger", "begg"),
+  model = c("random", "common", "fixed"),
+  tau_method = c("REML", "DL"))
 }
 \arguments{
   \item{data}{A data frame with one row per study.}
@@ -52,6 +57,8 @@ meta_regress(x, formula, model = c("random", "common", "fixed"),
   \item{show_overall}{Add the pooled estimate and confidence interval to the forest plot.}
   \item{contours}{Add 90\%, 95\%, and 99\% significance contours to the funnel plot.}
   \item{formula}{A one-sided formula specifying study-level moderators, such as \code{~ age + region}.}
+  \item{test}{Small-study-effect test: Egger weighted regression or Begg rank correlation.}
+  \item{tau_method}{Estimator of between-study variance for random-effects Egger regression.}
 }
 \details{
 Missing study identifiers or incomplete effect estimates are excluded. The
@@ -79,6 +86,11 @@ bias.
 effects use REML or a generalized DerSimonian-Laird moment estimator. Inference
 uses normal critical values. Moderators must be complete and finite for all
 included studies, and the model must have more studies than coefficients.
+\code{meta_bias()} implements Egger's inverse-variance weighted regression of
+study effects on their standard errors and Begg's rank correlation test of
+standardized effects against sampling variances. These tests can be misleading
+when study effects are heterogeneous and have low power when few studies are
+available. A significant result does not establish publication bias.
 }
 \value{
 An \code{mstats_meta_data} report with a \code{table} containing study,
@@ -90,7 +102,8 @@ and per-study estimates, intervals and relative weights in \code{studies}.
 The plot functions return ggplot objects.
 \code{meta_regress()} returns an \code{mstats_meta_regression} report with
 coefficient estimates in \code{table} and residual heterogeneity statistics
-in \code{stats}.
+in \code{stats}. \code{meta_bias()} returns an \code{mstats_meta_bias} report
+with the test result in \code{table} and \code{stats}.
 }
 \examples{
 studies <- data.frame(study = c("A", "B", "C"),

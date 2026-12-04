@@ -532,3 +532,92 @@ print.mstats_meta_regression <- function(x, ...) {
                   getOption("width")), sep = "\n")
   invisible(x)
 }
+
+meta_bias <- function(x, test = c("egger", "begg"),
+                      model = c("random", "common", "fixed"),
+                      tau_method = c("REML", "DL")) {
+  if (!inherits(x, "mstats_meta_data")) {
+    stop("`x` must be created by `meta_set()` or `meta_esize()`",
+         call. = FALSE)
+  }
+  test <- match.arg(test)
+  model <- match.arg(model)
+  tau_method <- match.arg(tau_method)
+  yi <- x$table$yi
+  vi <- x$table$sei^2
+  k <- length(yi)
+  if (k < 3L) stop("at least three studies are required", call. = FALSE)
+
+  if (test == "egger") {
+    tau2 <- if (model == "random") {
+      meta_summarize(x, model = "random", method = tau_method)$stats$tau2
+    } else 0
+    design <- cbind(`(Intercept)` = 1, sei = x$table$sei)
+    w <- 1 / (vi + tau2)
+    xtwx <- crossprod(design, design * w)
+    if (qr(xtwx)$rank < ncol(design)) {
+      stop("Egger regression requires variation in standard errors",
+           call. = FALSE)
+    }
+    beta <- drop(solve(xtwx, crossprod(design, w * yi)))
+    residual <- yi - drop(design %*% beta)
+    se <- sqrt(diag(solve(xtwx)))
+    statistic <- beta[2] / se[2]
+    p_value <- 2 * stats::pnorm(abs(statistic), lower.tail = FALSE)
+    z <- stats::qnorm(.975)
+    table <- data.frame(
+      term = c("(Intercept)", "sei"), estimate = beta, se = se,
+      statistic = beta / se,
+      p = 2 * stats::pnorm(abs(beta / se), lower.tail = FALSE),
+      lower = beta - z * se, upper = beta + z * se,
+      stringsAsFactors = FALSE
+    )
+    stats <- data.frame(
+      test = "Egger", model = model,
+      method = if (model == "random") tau_method else "inverse-variance",
+      studies = k, tau2 = tau2, estimate = beta[2], se = se[2],
+      statistic = statistic, p = p_value, stringsAsFactors = FALSE
+    )
+  } else {
+    pooled <- sum(yi / vi) / sum(1 / vi)
+    variance <- vi - 1 / sum(1 / vi)
+    if (any(variance <= 0)) {
+      stop("Begg's test requires at least three studies with positive variances",
+           call. = FALSE)
+    }
+    standardized <- (yi - pooled) / sqrt(variance)
+    rank_test <- stats::cor.test(standardized, vi, method = "kendall",
+                                 exact = FALSE, continuity = TRUE)
+    tau <- unname(rank_test$estimate)
+    z <- stats::qnorm(1 - rank_test$p.value / 2) * sign(tau)
+    table <- data.frame(test = "Begg", estimate = tau, statistic = z,
+                        p = rank_test$p.value, stringsAsFactors = FALSE)
+    stats <- data.frame(test = "Begg", model = "rank-correlation",
+                        method = "Kendall", studies = k, tau2 = NA_real_,
+                        estimate = tau, se = NA_real_, statistic = z,
+                        p = rank_test$p.value, stringsAsFactors = FALSE)
+  }
+  structure(list(table = table, stats = stats, data = x$data,
+                 studies = x$table, measure = x$measure, scale = x$scale,
+                 effect_label = x$effect_label, call = match.call()),
+            class = c("mstats_meta_bias", "mstats_report"))
+}
+
+print.mstats_meta_bias <- function(x, ...) {
+  s <- x$stats
+  cat("Test for small-study effects: ", s$test, "\n", sep = "")
+  cat("Number of studies = ", s$studies, "\n", sep = "")
+  if (s$test == "Egger") {
+    cat("Model: ", s$model, " (", s$method, ")\n", sep = "")
+    cat("Slope = ", format_values(s$estimate),
+        "; SE = ", format_values(s$se),
+        "; z = ", format_values(s$statistic),
+        "; p = ", format_values(s$p), "\n", sep = "")
+  } else {
+    cat("Kendall's tau = ", format_values(s$estimate),
+        "; z = ", format_values(s$statistic),
+        "; p = ", format_values(s$p), "\n", sep = "")
+  }
+  cat("Interpret cautiously: asymmetry can have causes other than publication bias, and these tests have low power.\n")
+  invisible(x)
+}

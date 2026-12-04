@@ -90,6 +90,7 @@ reference:
       - meta_forestplot
       - meta_funnelplot
       - meta_regress
+      - meta_bias
   - title: Epidemiology
     desc: Stata's [Epi] tables.
     contents:

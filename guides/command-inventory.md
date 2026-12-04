@@ -537,7 +537,7 @@ in [PLAN.md](../PLAN.md).
 | `meta regress postestimation` | later |  |
 | `estat bubbleplot` | later |  |
 | `meta funnelplot` | mStats | `meta_funnelplot()` |
-| `meta bias` | next | `meta_bias()` (planned) |
+| `meta bias` | mStats | `meta_bias()` |
 | `meta trimfill` | next | `meta_trimfill()` (planned) |
 | `meta meregress` | later | `metafor` |
 | `meta multilevel` | later | `metafor` |

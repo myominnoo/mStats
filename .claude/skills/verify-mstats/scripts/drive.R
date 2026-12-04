@@ -277,5 +277,7 @@ meta_moderators <- data.frame(study = paste0("S", 1:6),
 journey("meta-regress", meta_regress(
   meta_set(meta_moderators, yi, sei, study), ~ moderator, model = "common"
 ))
+journey("meta-bias-egger", meta_bias(meta_set(meta_moderators, yi, sei, study),
+                                     test = "egger", model = "common"))
 
 cat("\nAll journeys completed\n")
