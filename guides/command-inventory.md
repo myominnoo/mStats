@@ -189,7 +189,7 @@ the meta-analysis command family.
 | `bootstrap postestimation` | later |  |
 | `boxcox` | later |  |
 | `boxcox postestimation` | later |  |
-| `brier` | next |  |
+| `brier` | mStats | `brier()` |
 | `bsample` | R | `rsample` |
 | `bstat` | later |  |
 | `centile` | R | `stats::quantile()` |

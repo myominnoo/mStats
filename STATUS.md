@@ -284,10 +284,11 @@ without its speed section; run the full form before committing results.
    commands in the inventory. `symmetry()` implements Bowker and Stuart-Maxwell
    tests; `proportion()` reports unweighted categorical estimates and grouped
    confidence intervals; `total()` estimates unweighted totals with analytic
-   uncertainty; `ratio()` estimates a single ratio of totals; and `expandcl()`
-   duplicates whole clusters. The audit confirmed all 26 benchmark differences
-   still match the 11 documented rules; none is stale or unexplained. The full
-   suite now has 1,888 checks: 1,862 matches and no unexplained differences.
+   uncertainty; `ratio()` estimates a single ratio of totals; `expandcl()`
+   duplicates whole clusters; and `brier()` scores binary forecasts. The audit
+   confirmed all 26 benchmark differences still match the 11 documented rules;
+   none is stale or unexplained. The full suite now has 1,906 checks: 1,880
+   matches, 26 documented differences, and no unexplained differences.
 5. **Versioning rule**: bump only the patch number from here (4.3.1, 4.3.2 ...).
 
 6. **Meta-analysis (in progress).** Study-level effect preparation is

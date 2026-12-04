@@ -36,3 +36,4 @@ verifying a command.
 - [total](./total.md): unweighted totals and analytic confidence intervals.
 - [ratio](./ratio.md): ratios of sample totals and linearized uncertainty.
 - [expandcl](./expandcl.md): duplicate whole clusters with unique copy IDs.
+- [brier](./brier.md): Brier score and calibration decomposition.

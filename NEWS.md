@@ -10,6 +10,8 @@
   and optional subgroup estimates.
 - `expandcl()`: expand whole clusters by a count and assign a unique identifier
   to every resulting cluster copy.
+- `brier()`: score binary forecasts and report the Yates, Sanders, and Murphy
+  decompositions, ROC area, and Spiegelhalter test.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools

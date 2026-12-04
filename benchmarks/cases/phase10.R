@@ -1,0 +1,24 @@
+# Brier score decomposition, against the example in Stata's [R] brier manual.
+
+block("brier-1", "brier", "[R] brier, example 1", {
+  d <- stata_data("bball")
+  x <- brier(d, win, `for`, group = 5)$table
+  stata("mean outcome", ".6500", x$mean_outcome)
+  stata("mean forecast", ".4785", x$mean_forecast)
+  stata("correlation", ".5907", x$correlation)
+  stata("ROC area", ".8791", x$roc_area)
+  stata("ROC p-value", ".0030", x$roc_p)
+  stata("Brier score", ".1828", x$brier)
+  stata("Spiegelhalter z", "-.6339", x$spiegelhalter_z)
+  stata("Spiegelhalter p-value", ".7369", x$spiegelhalter_p)
+  stata("Sanders-modified Brier", ".1861", x$brier_s)
+  stata("Sanders resolution", ".1400", x$sanders)
+  stata("Outcome index variance", ".2275", x$oiv)
+  stata("Murphy resolution", ".0875", x$murphy)
+  stata("Reliability in the small", ".0461", x$relinsm)
+  stata("Forecast variance", ".0438", x$var_f)
+  stata("Excess forecast variance", ".0285", x$var_fex)
+  stata("Minimum forecast variance", ".0153", x$var_fmin)
+  stata("Reliability in the large", ".0294", x$relinla)
+  stata("Twice forecast-outcome covariance", ".1179", x$cov_2f)
+})

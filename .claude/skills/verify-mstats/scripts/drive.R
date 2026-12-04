@@ -353,6 +353,19 @@ stopifnot(isTRUE(all.equal(symmetry_table$chi2[1], bowker_reference)),
           symmetry_table$df[2] == 2L,
           report_stats(symmetry_fit)$pairs == 344L)
 
+# binary forecast evaluation -------------------------------------------------
+brier_data <- data.frame(
+  outcome = c(0, 0, 1, 1, 0, 1),
+  forecast = c(.1, .2, .7, .8, .4, .6)
+)
+brier_fit <- journey("brier", brier(brier_data, outcome, forecast, group = 3))
+brier_table <- report_table(brier_fit)
+stopifnot(isTRUE(all.equal(brier_table$brier,
+                           mean((brier_data$outcome - brier_data$forecast)^2))),
+          isTRUE(all.equal(brier_table$oiv,
+                           mean(brier_data$outcome) *
+                             (1 - mean(brier_data$outcome)))))
+
 if (requireNamespace("metafor", quietly = TRUE)) {
   journey("meta-trimfill", meta_trimfill(
     meta_set(meta_moderators, yi, sei, study), model = "random",
