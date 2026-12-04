@@ -290,6 +290,21 @@ journey("meta-regress", meta_regress(
 journey("meta-bias-egger", meta_bias(meta_set(meta_moderators, yi, sei, study),
                                      test = "egger", model = "common"))
 
+# categorical proportions ----------------------------------------------------
+proportion_data <- data.frame(
+  rating = factor(c("fair", "good", "good", "fair", "excellent", "good"),
+                  levels = c("poor", "fair", "good", "excellent")),
+  group = c("a", "a", "b", "b", "b", "b")
+)
+proportion_fit <- journey("proportion", proportion(
+  proportion_data, rating, by = group
+))
+proportion_table <- report_table(proportion_fit)
+group_a <- subset(proportion_table, over == "group = a" & category == "good")
+stopifnot(group_a$obs == 2L, group_a$proportion == 0.5,
+          isTRUE(all.equal(group_a$proportion,
+                           mean(proportion_data$rating[1:2] == "good"))))
+
 # paired-category symmetry ---------------------------------------------------
 symmetry_pairs <- data.frame(
   before = rep(c("Agree", "Disagree", "Unsure"), each = 3),

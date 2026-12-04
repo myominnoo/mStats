@@ -73,6 +73,52 @@ test("symmetry drops incomplete pairs and handles factor order", {
                              x, y), "two observed categories")
 })
 
+test("proportion matches Stata's logit interval and category ordering", {
+  d <- data.frame(rating = factor(c("fair", "good", "good", NA),
+                                  levels = c("poor", "fair", "good")))
+  fit <- proportion(d, rating)
+  x <- report_table(fit)
+  p <- 1 / 3
+  se <- sqrt(p * (1 - p) / 3)
+  critical <- qt(.975, 2)
+  expected <- plogis(qlogis(p) + c(-1, 1) * critical * se / (p * (1 - p)))
+  stopifnot(identical(x$category, c("fair", "good")),
+            identical(x$obs, c(3L, 3L)),
+            near(x$proportion, c(1 / 3, 2 / 3)),
+            near(x$se, rep(se, 2)), near(x$lower[1], expected[1]),
+            near(x$upper[1], expected[2]))
+  fits(fit)
+  exact <- report_table(proportion(d, rating, citype = "exact"))
+  stopifnot(near(c(exact$lower[1], exact$upper[1]),
+                 binom.test(1, 3)$conf.int))
+})
+
+test("proportion supports groups, missing categories, and alternative CIs", {
+  d <- data.frame(rating = c(1, 2, 1, NA), group = c("a", "a", "b", "b"))
+  fit <- proportion(d, rating, by = group, missing = TRUE, citype = "exact")
+  x <- report_table(fit)
+  stopifnot(nrow(x) == 6L, sum(x$category == "(Missing)") == 2L,
+            all(x$obs == 2L), x$proportion[x$over == "group = a" &
+              x$category == "1"] == 0.5,
+            x$lower[x$over == "group = b" & x$category == "2"] == 0,
+            !is.na(x$upper[x$over == "group = a" &
+              x$category == "(Missing)"]))
+  expect_error_like(proportion(data.frame(x = c(1.2, 2.4)), x),
+                    "categorical variable")
+})
+
+test("proportion uses the full estimation sample degrees of freedom", {
+  d <- data.frame(rating = factor(c(rep("yes", 2), rep("no", 46),
+                                    rep("yes", 3), rep("no", 18))),
+                  group = c(rep("a", 48), rep("b", 21)))
+  fit <- proportion(d, rating, by = group)
+  row <- subset(report_table(fit), over == "group = a" & category == "yes")
+  p <- 2 / 48
+  se <- sqrt(p * (1 - p) / 48)
+  expected <- plogis(qlogis(p) + qt(.975, 68) * se / (p * (1 - p)))
+  stopifnot(near(row$upper, expected))
+})
+
 test("estat_brant matches the brant package", {
   d <- MASS::birthwt
   d$o <- as.integer(cut(d$bwt, c(0, 2500, 3000, 3500, 9999)))

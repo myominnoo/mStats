@@ -69,6 +69,7 @@ reference:
   - title: Statistical tests and intervals
     contents:
       - ttest
+      - proportion
       - ranksum
       - oneway
       - ci

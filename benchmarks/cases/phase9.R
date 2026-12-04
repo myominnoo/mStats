@@ -78,3 +78,33 @@ block("symmetry-1", "symmetry", "[R] symmetry, example 1", {
   stata("Stuart-Maxwell chi2", "14.78", x$table$chi2[2])
   stata("Stuart-Maxwell df", "2", x$table$df[2])
 })
+
+block("proportion-1", "proportion", "[R] proportion, examples 1-2", {
+  d <- stata_data("auto2")
+  overall <- proportion(d, rep78)$table
+  category <- c("Poor", "Fair", "Average", "Good", "Excellent")
+  overall <- overall[match(category, overall$category), ]
+  stata("overall proportion", c(".0289855", ".115942", ".4347826",
+                                 ".2608696", ".1594203"),
+        overall$proportion)
+  stata("overall standard error", c(".0201966", ".0385422", ".0596787",
+                                      ".0528625", ".0440694"), overall$se)
+  stata("overall lower CI", c(".0070794", ".058317", ".3214848",
+                               ".1695907", ".0895793"), overall$lower)
+  stata("overall upper CI", c(".1110924", ".2173648", ".5553295",
+                               ".3788629", ".267702"), overall$upper)
+
+  grouped <- proportion(d, rep78, by = foreign)$table
+  domestic <- grouped[grouped$over == "foreign = Domestic", ]
+  domestic <- domestic[match(category, domestic$category), ]
+  stata("domestic proportion", c(".0416667", ".1666667", ".5625",
+                                  ".1875", ".0416667"),
+        domestic$proportion)
+  stata("domestic standard error", c(".0288424", ".0537914", ".0716027",
+                                       ".0563367", ".0288424"),
+        domestic$se)
+  stata("domestic lower CI", c(".0101825", ".084534", ".4184154",
+                                ".0993684", ".0101825"), domestic$lower)
+  stata("domestic upper CI", c(".1552326", ".3022522", ".6967587",
+                                ".3255432", ".1552326"), domestic$upper)
+})

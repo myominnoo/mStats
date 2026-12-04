@@ -17,7 +17,7 @@ the meta-analysis command family.
 | Manual | mStats | R | next | later | out of scope |
 |---|---|---|---|---|---|
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
-| [R] Base reference | 52 | 32 | 26 | 144 | 46 |
+| [R] Base reference | 53 | 32 | 25 | 144 | 46 |
 | [ST] Survival analysis | 16 | 0 | 9 | 13 | 0 |
 | [META] Meta-analysis | 11 | 0 | 0 | 15 | 0 |
 
@@ -371,7 +371,7 @@ the meta-analysis command family.
 | `predictnl` | later |  |
 | `probit` | mStats | `probit` |
 | `probit postestimation` | later |  |
-| `proportion` | next |  |
+| `proportion` | mStats | `proportion()` (category estimates; no survey weights/standardization) |
 | `proportion postestimation` | later |  |
 | `prtest` | mStats | `prtest, prtesti` |
 | `pwcompare` | next |  |

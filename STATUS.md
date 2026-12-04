@@ -281,10 +281,11 @@ without its speed section; run the full form before committing results.
    convert to inline `r` code if they drift. Power and `lrtest` now have
    printed-output checks in `benchmarks/cases/phase9.R`.
 4. **More models and benchmark follow-up**: work through remaining `next`
-   commands in the inventory. `symmetry()` now implements Bowker and
-   Stuart-Maxwell tests. The audit confirmed all 26 benchmark differences still
-   match the 11 documented rules; none is stale or unexplained. The full suite
-   now has 1,839 checks: 1,813 matches and no unexplained differences.
+   commands in the inventory. `symmetry()` implements Bowker and Stuart-Maxwell
+   tests; `proportion()` reports unweighted categorical estimates and grouped
+   confidence intervals. The audit confirmed all 26 benchmark differences
+   still match the 11 documented rules; none is stale or unexplained. The full
+   suite now has 1,879 checks: 1,853 matches and no unexplained differences.
 5. **Versioning rule**: bump only the patch number from here (4.3.1, 4.3.2 ...).
 
 6. **Meta-analysis (in progress).** Study-level effect preparation is

@@ -181,8 +181,11 @@ The original candidate set was reduced during 4.3.0 development. Use the
 the still-open `next` entries include `stcurve`, `stmc`, `stvary`, `sts generate`
 and other remaining commands. `symmetry()` now covers Bowker's table-symmetry
 and Stuart-Maxwell marginal-homogeneity tests; Stata's exact, alternative
-marginal-homogeneity and trend options remain unsupported. Several models in
-the original candidate list are now implemented.
+marginal-homogeneity and trend options remain unsupported. `proportion()` now
+reports category estimates, standard errors, and supported confidence
+intervals, including grouped results. Survey weights and standardization
+remain unsupported. Several models in the original candidate list are now
+implemented.
 
 ## Future vignette series: Acock, the R way
 
