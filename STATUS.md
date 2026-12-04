@@ -287,12 +287,13 @@ without its speed section; run the full form before committing results.
    uncertainty; `ratio()` estimates a single ratio of totals; `expandcl()`
    duplicates whole clusters; `brier()` scores binary forecasts;
    `makespline()` generates linear spline terms; and `fp_generate()` creates
-   specified fractional-polynomial terms. The audit
+   specified fractional-polynomial terms. `pwmean()` compares raw group means
+   with pooled-variance inference and selected adjustments. The audit
    confirmed all 26 benchmark differences still match the 11 documented rules;
-   none is stale or unexplained. The full suite now has 1,915 checks: 1,889
-   matches, 26 documented differences, and no unexplained differences. Thirteen
-   `next` commands and two partially supported commands remain; their order is
-   in `PLAN.md`.
+   none is stale or unexplained. The full suite now has 1,926 checks: 1,900
+   matches, 26 documented differences, and no unexplained differences. Twelve
+   `next` commands and three partially supported commands remain; their order
+   is in `PLAN.md`.
 5. **Versioning rule**: bump only the patch number from here (4.3.1, 4.3.2 ...).
 
 6. **Meta-analysis (in progress).** Study-level effect preparation is

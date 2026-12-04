@@ -204,9 +204,11 @@ Several models in the original candidate list are now implemented.
 The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
-1. Automatic `fp` power search and `mfp` model selection, building on
+1. Complete remaining `pwmean` adjustment/display options, then implement
+   `pwcompare` for fitted models. `pwmean()` now covers pooled raw means and
+   noadjust, Bonferroni, Sidak, Tukey, and Scheffe methods.
+2. Automatic `fp` power search and `mfp` model selection, building on
    `fp_generate()`.
-2. `pwmean` and `pwcompare` for adjusted pairwise comparisons.
 3. `stepwise` with explicit selection criteria and reproducible retained terms.
 4. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation.

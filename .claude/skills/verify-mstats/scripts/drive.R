@@ -365,6 +365,14 @@ fp_fit <- journey("fp-generate", fp_generate(fp_data, x, powers = c(0, 0)))
 stopifnot(isTRUE(all.equal(fp_fit$x_1, log(fp_data$x))),
           isTRUE(all.equal(fp_fit$x_2, log(fp_data$x)^2)))
 
+# pairwise group means -------------------------------------------------------
+pw_data <- data.frame(y = c(1, 2, 2, 4, 5, 7),
+                      g = factor(c("a", "a", "b", "b", "c", "c")))
+pw_fit <- journey("pwmean", pwmean(pw_data, y, g, mcompare = "bonferroni"))
+pw_tab <- report_table(pw_fit)
+stopifnot(nrow(pw_tab) == 3L,
+          isTRUE(all.equal(pw_tab$estimate[1], 1.5)))
+
 # binary forecast evaluation -------------------------------------------------
 brier_data <- data.frame(
   outcome = c(0, 0, 1, 1, 0, 1),

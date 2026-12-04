@@ -16,6 +16,8 @@
   empirical-quantile knots.
 - `fp_generate()`: create specified fractional-polynomial power terms with
   optional explicit scaling, centering, and nonpositive-value handling.
+- `pwmean()`: compare raw group means with pooled-variance standard errors and
+  no-adjustment, Bonferroni, Sidak, Tukey, or Scheffe inference.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools

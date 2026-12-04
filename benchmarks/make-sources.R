@@ -11,7 +11,7 @@ stata <- c(
   "birthcat",
   "irxmpl", "irxmpl2", "irxmpl3", "rm", "dollhill3", "csxmpl", "ugdp",
   "ccxmpl", "downs", "bdesop", "bdendo11", "bdendo", "mortality", "1962",
-  "hbp", "popkahn", "kahn",
+  "hbp", "popkahn", "kahn", "bball", "yield",
   "apple", "systolic", "manuf", "byssin", "census2", "machine", "sewage",
   "reading", "latinsq", "t43", "t77", "t713", "census8", "petri", "petrinone",
   "promo", "promonone", "peas_normdist", "peas_tdist", "census13", "auto1",

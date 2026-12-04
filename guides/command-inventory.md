@@ -18,8 +18,8 @@ the meta-analysis command family.
 | Manual | mStats | partial | R | next | later | out of scope |
 |---|---|---|---|---|---|
 | [D] Data management | 15 | 0 | 46 | 0 | 2 | 77 |
-| [R] Base reference | 53 | 2 | 32 | 13 | 144 | 46 |
-| [ST] Survival analysis | 16 | 0 | 0 | 9 | 13 | 0 |
+| [R] Base reference | 69 | 3 | 32 | 6 | 144 | 46 |
+| [ST] Survival analysis | 19 | 0 | 0 | 6 | 13 | 0 |
 | [META] Meta-analysis | 11 | 0 | 0 | 0 | 15 | 0 |
 
 ## [D] Data management
@@ -377,7 +377,7 @@ the meta-analysis command family.
 | `prtest` | mStats | `prtest, prtesti` |
 | `pwcompare` | next |  |
 | `pwcompare postestimation` | later |  |
-| `pwmean` | next |  |
+| `pwmean` | partial | `pwmean()` (raw means; selected adjustments only) |
 | `pwmean postestimation` | later |  |
 | `qreg` | R | `quantreg` |
 | `qreg postestimation` | later |  |

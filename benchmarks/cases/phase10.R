@@ -43,3 +43,19 @@ block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
   stata("foreign coefficient", "-2.095622", stats::coef(fit)["foreign"])
   stata("intercept", "-17.58651", stats::coef(fit)["(Intercept)"])
 })
+
+block("pwmean-1", "pwmean", "[R] pwmean, example 1", {
+  d <- stata_data("yield")
+  x <- pwmean(d, yield, fertilizer)
+  means <- x$means
+  stata("group means", c("41.36243", "44.98515", "41.85306",
+                         "46.28523", "40.1241"), means$mean)
+  contrast <- x$table
+  stata("first contrast", "3.62272", contrast$estimate[1])
+  stata("common standard error", "1.589997", contrast$se[1])
+  stata("first unadjusted p-value", ".024", contrast$p[1])
+  tukey <- pwmean(d, yield, fertilizer, mcompare = "tukey")$table
+  stata("Tukey adjusted p-value", ".156", tukey$p[1])
+  stata("Tukey lower confidence limit", "-.7552913", tukey$lower[1])
+  stata("Tukey upper confidence limit", "8.000731", tukey$upper[1])
+})

@@ -63,6 +63,8 @@
 "stata/hbp.dta","https://www.stata-press.com/data/r19/hbp.dta","7340aa9fa3e4ed9171677798b860bee00bcf55e19ff8051b5ea4e5b159427b00"
 "stata/popkahn.dta","https://www.stata-press.com/data/r19/popkahn.dta","bf37adbb1bd8a105e4d117f640312f962ba93b357a9f052de6fe3fc6ef94cc31"
 "stata/kahn.dta","https://www.stata-press.com/data/r19/kahn.dta","cda37177aaf96d9f309a0b803bdf502057a9e7ab4133351778f523006e376a54"
+"stata/bball.dta","https://www.stata-press.com/data/r19/bball.dta","6e46e5ca1a83b42d204d3d07a9e2b8e5cd00aff17bf4b31c7d6f6a1c65091b4e"
+"stata/yield.dta","https://www.stata-press.com/data/r19/yield.dta","aa97255d8e288630c36da1609a7c23efba09442bb18def1c3bf25f0b8b04448f"
 "stata/apple.dta","https://www.stata-press.com/data/r19/apple.dta","24ff2af31ad001a355cd647965014641cea301d43e38595465b933b750aae05b"
 "stata/systolic.dta","https://www.stata-press.com/data/r19/systolic.dta","5caabf6c2494a88ff33f819b1589f774948f1a6a9f5e2c5eab7ded40c3e6f0fc"
 "stata/manuf.dta","https://www.stata-press.com/data/r19/manuf.dta","35cd658b8a4346cd2790f2b5c5ae3b81aadaaa06b29417fe1bae475df6badef9"
@@ -172,4 +174,3 @@
 "nist/SmLs07.dat","https://www.itl.nist.gov/div898/strd/anova/SmLs07.dat","fd95c510aa8b3ce7f67ddd32846ccead7d9abae441790336c6fb0fcb0ae3558f"
 "nist/SmLs08.dat","https://www.itl.nist.gov/div898/strd/anova/SmLs08.dat","87dd38dfffeb65d39dbe3e8ba73bd16644fc396c1aad03fc0295225f3ba6aef9"
 "nist/SmLs09.dat","https://www.itl.nist.gov/div898/strd/anova/SmLs09.dat","f4688c5a0d5690fc86fa27e0c5a265eef0b24641e74af27aa72d9615084dd13f"
-"stata/bball.dta","https://www.stata-press.com/data/r19/bball.dta","6e46e5ca1a83b42d204d3d07a9e2b8e5cd00aff17bf4b31c7d6f6a1c65091b4e"

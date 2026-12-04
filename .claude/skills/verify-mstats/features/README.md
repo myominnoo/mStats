@@ -39,3 +39,4 @@ verifying a command.
 - [brier](./brier.md): Brier score and calibration decomposition.
 - [makespline](./makespline.md): generate linear spline hinge terms.
 - [fp_generate](./fp_generate.md): create fractional-polynomial power terms.
+- [pwmean](./pwmean.md): equal-variance pairwise mean comparisons.
