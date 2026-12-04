@@ -372,6 +372,8 @@ pw_fit <- journey("pwmean", pwmean(pw_data, y, g, mcompare = "bonferroni"))
 pw_tab <- report_table(pw_fit)
 stopifnot(nrow(pw_tab) == 3L,
           isTRUE(all.equal(pw_tab$estimate[1], 1.5)))
+pw_groups <- pwmean(pw_data, y, g, display = "groups", sort = TRUE)
+stopifnot(all(nzchar(pw_groups$means$groups)))
 
 # binary forecast evaluation -------------------------------------------------
 brier_data <- data.frame(

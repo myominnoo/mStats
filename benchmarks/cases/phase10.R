@@ -68,3 +68,14 @@ block("pwmean-dunnett-1", "pwmean", "[R] pwmean, Dunnett example", {
   stata("Dunnett first upper confidence limit", "7.537273", x$upper[1])
   stata("Dunnett treatment count", "4", nrow(x))
 })
+
+block("pwmean-views-1", "pwmean", "[R] pwmean, views and sorting", {
+  d <- stata_data("yield")
+  means <- pwmean(d, yield, fertilizer, display = "cimeans")$means
+  stata("first mean in cimeans view", "41.36243", means$mean[1])
+  effects <- pwmean(d, yield, fertilizer, display = "effects", sort = TRUE)$table
+  stata("smallest sorted effect", "-6.161132", effects$estimate[1])
+  grouped <- pwmean(d, yield, fertilizer, display = "groups", sort = TRUE)$means
+  same_as("compact group letters", c("A", "A", "AB", "BC", "C"),
+          grouped$groups)
+})

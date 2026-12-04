@@ -1,7 +1,7 @@
 # Equal-variance pairwise comparisons of group means, modelled on Stata pwmean.
 
 pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95,
-                   control = NULL) {
+                   control = NULL, display = "cieffects", sort = FALSE) {
   check_data(data)
   z_value(level)
   methods <- c("noadjust", "bonferroni", "sidak", "tukey", "scheffe",
@@ -13,6 +13,17 @@ pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95,
   }
   if (!is.null(control) && (length(control) != 1L || is.na(control))) {
     stop("'control' must be one non-missing group label", call. = FALSE)
+  }
+  displays <- c("cieffects", "pveffects", "effects", "cimeans", "groups")
+  if (!is.character(display) || length(display) != 1L || is.na(display) ||
+      !display %in% displays) {
+    stop("'display' must be one of: ", paste(displays, collapse = ", "),
+         call. = FALSE)
+  }
+  check_flags(list(sort = sort))
+  if (display == "groups" && mcompare == "dunnett") {
+    stop("'groups' requires comparisons among every pair of means",
+         call. = FALSE)
   }
   if (mcompare == "dunnett" && !requireNamespace("mvtnorm", quietly = TRUE)) {
     stop("mcompare = 'dunnett' requires the optional 'mvtnorm' package",
@@ -141,6 +152,18 @@ pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95,
                              sqrt(mse / n),
                            upper = means + stats::qt(1 - alpha / 2, df) *
                              sqrt(mse / n), stringsAsFactors = FALSE)
+    if (display == "groups") {
+      mean_tab$groups <- compact_letters(k, first, second, p, alpha, means)
+    }
+    if (isTRUE(sort)) {
+      if (display %in% c("cimeans", "groups")) {
+        order_means <- order(mean_tab$mean)
+        mean_tab <- mean_tab[order_means, , drop = FALSE]
+      } else {
+        order_pairs <- order(tab$estimate)
+        tab <- tab[order_pairs, , drop = FALSE]
+      }
+    }
     list(table = tab, means = mean_tab,
          stats = data.frame(observations = N, levels = k, df = df,
                             mse = mse, comparisons = comparisons))
@@ -156,7 +179,52 @@ pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95,
                     df = integer(), mse = numeric(), comparisons = integer())
   new_report("mstats_pwmean",
              list(table = result$table, means = means, stats = stats,
-                  mcompare = mcompare, level = level), result$reports)
+                  mcompare = mcompare, level = level, display = display,
+                  sort = sort), result$reports)
+}
+
+compact_letters <- function(k, first, second, p, alpha, means) {
+  adjacent <- lapply(seq_len(k), function(i) integer())
+  keep <- p >= alpha
+  for (j in which(keep)) {
+    a <- first[j]
+    b <- second[j]
+    adjacent[[a]] <- c(adjacent[[a]], b)
+    adjacent[[b]] <- c(adjacent[[b]], a)
+  }
+  cliques <- list()
+  walk <- function(r, pset, xset) {
+    if (!length(pset) && !length(xset)) {
+      cliques[[length(cliques) + 1L]] <<- r
+      return(invisible())
+    }
+    while (length(pset)) {
+      v <- pset[1]
+      walk(c(r, v), intersect(pset, adjacent[[v]]),
+           intersect(xset, adjacent[[v]]))
+      pset <- pset[-1]
+      xset <- union(xset, v)
+    }
+    invisible()
+  }
+  walk(integer(), seq_len(k), integer())
+  first_mean <- vapply(cliques, function(z) min(means[z]), numeric(1))
+  cliques <- cliques[order(first_mean)]
+  letter <- function(i) {
+    alphabet <- LETTERS
+    out <- ""
+    while (i > 0L) {
+      digit <- (i - 1L) %% length(alphabet) + 1L
+      out <- paste0(alphabet[digit], out)
+      i <- (i - 1L) %/% length(alphabet)
+    }
+    out
+  }
+  codes <- rep("", k)
+  for (i in seq_along(cliques)) {
+    codes[cliques[[i]]] <- paste0(codes[cliques[[i]]], letter(i))
+  }
+  codes
 }
 
 dunnett_correlation <- function(first, second, n) {
@@ -193,14 +261,35 @@ dunnett_critical <- function(first, second, n, df, alpha) {
 print.mstats_pwmean <- function(x, ...) {
   print_report(x, function(report, width) {
     t <- report$table
-    lines <- c(paste("Pairwise means [", x$mcompare, "]", sep = ""),
-               table_lines(list(c("Contrast", t$contrast),
-                                c("Difference", format_values(t$estimate)),
-                                c("Std. err.", format_values(t$se)),
-                                c("t", format_values(t$statistic)),
-                                c("p", format_values(t$p)),
-                                c("Lower", format_values(t$lower)),
-                                c("Upper", format_values(t$upper))), width))
+    title <- paste("Pairwise means [", x$mcompare, "]", sep = "")
+    if (x$display %in% c("cimeans", "groups")) {
+      m <- report$means
+      fields <- list(c("Level", m$level), c("Mean", format_values(m$mean)),
+                     c("Std. err.", format_values(m$se)))
+      if (x$display == "groups") {
+        fields <- c(fields, list(c("Groups", m$groups)))
+      } else {
+        fields <- c(fields, list(c("Lower", format_values(m$lower)),
+                                 c("Upper", format_values(m$upper))))
+      }
+      lines <- c(title, table_lines(fields, width))
+      if (x$display == "groups") {
+        lines <- c(lines, "Means sharing a letter are not significantly different.")
+      }
+    } else {
+      fields <- list(c("Contrast", t$contrast),
+                     c("Difference", format_values(t$estimate)),
+                     c("Std. err.", format_values(t$se)))
+      if (x$display != "cieffects") {
+        fields <- c(fields, list(c("t", format_values(t$statistic)),
+                                 c("p", format_values(t$p))))
+      }
+      if (x$display != "pveffects") {
+        fields <- c(fields, list(c("Lower", format_values(t$lower)),
+                                 c("Upper", format_values(t$upper))))
+      }
+      lines <- c(title, table_lines(fields, width))
+    }
     lines
   })
   invisible(x)

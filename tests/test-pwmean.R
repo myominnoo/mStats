@@ -53,6 +53,31 @@ test("pwmean validates outcomes, comparison levels, and methods", {
                     "finite numeric")
   expect_error_like(pwmean(data.frame(y = 1:4, g = c("a", "a", "b", "b")),
                            y, g, mcompare = "unknown"), "mcompare")
+  expect_error_like(pwmean(data.frame(y = 1:4, g = c("a", "a", "b", "b")),
+                           y, g, display = "unknown"), "display")
+  expect_error_like(pwmean(data.frame(y = 1:4, g = c("a", "a", "b", "b")),
+                           y, g, mcompare = "dunnett", display = "groups"),
+                    "every pair")
+})
+
+test("pwmean result views and sorting expose their data", {
+  d <- data.frame(y = c(1, 2, 2, 4, 5, 7),
+                  g = factor(c("a", "a", "b", "b", "c", "c")))
+  ci <- pwmean(d, y, g, display = "cieffects")
+  pv <- pwmean(d, y, g, display = "pveffects")
+  effects <- pwmean(d, y, g, display = "effects", sort = TRUE)
+  means <- pwmean(d, y, g, display = "cimeans", sort = TRUE)
+  groups <- pwmean(d, y, g, display = "groups", sort = TRUE)
+  ci_text <- paste(capture.output(print(ci)), collapse = " ")
+  pv_text <- paste(capture.output(print(pv)), collapse = " ")
+  stopifnot(nrow(report_table(ci)) == 3L,
+            all(diff(report_table(effects)$estimate) >= 0),
+            all(diff(means$means$mean) >= 0),
+            all(nzchar(groups$means$groups)),
+            grepl("Lower", ci_text), !grepl("Lower", pv_text),
+            grepl(" p ", pv_text),
+            grepl("Groups", paste(capture.output(print(groups)),
+                                  collapse = " ")))
 })
 
 finish()

@@ -8,7 +8,7 @@ common-variance assumption.
 }
 \usage{
 pwmean(data, outcome, ..., mcompare = "noadjust", level = 95,
-  control = NULL)
+  control = NULL, display = "cieffects", sort = FALSE)
 }
 \arguments{
   \item{data}{A data frame, optionally grouped with dplyr.}
@@ -20,6 +20,10 @@ pwmean(data, outcome, ..., mcompare = "noadjust", level = 95,
   \item{level}{Confidence level as a percentage.}
   \item{control}{Optional displayed group label to use as the Dunnett
   reference group. Defaults to the first group.}
+  \item{display}{Result view: \code{cieffects} (default), \code{pveffects},
+  \code{effects}, \code{cimeans}, or compact-letter \code{groups}.}
+  \item{sort}{If \code{TRUE}, sort means or contrasts by their displayed
+  estimate.}
 }
 \value{
 An \code{mstats_pwmean} report. \code{report_table()} returns the pairwise
@@ -34,4 +38,5 @@ estimated marginal means after a regression model are outside its scope.
 \examples{
 pwmean(PlantGrowth, weight, group, mcompare = "tukey")
 pwmean(PlantGrowth, weight, group, mcompare = "dunnett", control = "ctrl")
+pwmean(PlantGrowth, weight, group, display = "groups", sort = TRUE)
 }

@@ -204,21 +204,20 @@ Several models in the original candidate list are now implemented.
 The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
-1. Complete `pwmean()` against [R] pwmean: add Student–Newman–Keuls, Duncan,
-   and Dunnett adjustments; support choosing the Dunnett control; add the
-   `cimeans`, `pveffects`, `effects`, and compact-letter `groups` views, plus
-   sorting. Keep these as data in the report object. Then implement
-   `pwcompare()` for fitted models, starting with `lm`/`aov` and documented
-   contrasts. `pwmean()` currently covers pooled raw means and noadjust,
-   Bonferroni, Sidak, Tukey, and Scheffe methods.
-2. Automatic `fp` power search and `mfp` model selection, building on
+1. Finish `pwmean()` reporting parity: add `cimeans`, `pveffects`, `effects`,
+   compact-letter `groups`, and sorting. The adjustment methods now include
+   noadjust, Bonferroni, Sidak, Tukey, Scheffe, SNK, Duncan, and Dunnett with
+   an optional control group. Keep views and group codes in the report object.
+2. Implement `pwcompare()` for fitted models, starting with `lm`/`aov` and
+   documented contrasts.
+3. Automatic `fp` power search and `mfp` model selection, building on
    `fp_generate()`.
-3. `stepwise` with explicit selection criteria and reproducible retained terms.
-4. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
+4. `stepwise` with explicit selection criteria and reproducible retained terms.
+5. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation.
-5. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
-6. Interval-censored survival models: `stintreg` and `stintcox`.
-7. Specialized methods `exlogistic` and `stmc`, only after the exact conditional
+6. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
+7. Interval-censored survival models: `stintreg` and `stintcox`.
+8. Specialized methods `exlogistic` and `stmc`, only after the exact conditional
    and Monte Carlo procedures have independent reference checks.
 
 Other spline bases (B-spline, quadratic/cubic piecewise, restricted cubic) are
