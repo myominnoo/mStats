@@ -96,11 +96,28 @@ fp_generate <- function(data, x, powers, scale = NULL, center = NULL,
   result
 }
 
+# Fit a model type supported by the FP search commands.
+fp_fit_model <- function(data, formula, method, level) {
+  fitter <- switch(method, regress = regress, logistic = logistic,
+                   poisson_reg = poisson_reg, nbreg = nbreg)
+  fitter(data, formula, level = level)
+}
+
+fp_deviance <- function(fit, method) {
+  if (method == "regress") {
+    fit$stats$n * (1 + log(2 * pi * fit$stats$rss / fit$stats$n))
+  } else {
+    -2 * fit$stats$ll
+  }
+}
+
 # Search the standard fractional-polynomial forms for one predictor.
 fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
-                      dimension = 2L, scale = NULL, level = 95) {
+                      dimension = 2L, scale = NULL, level = 95,
+                      method = c("regress", "logistic", "poisson_reg", "nbreg")) {
   check_data(data)
   z_value(level)
+  method <- match.arg(method)
   if (!is.numeric(dimension) || length(dimension) != 1L || is.na(dimension) ||
       !is.finite(dimension) || !dimension %in% 1:2) {
     stop("'dimension' must be 1 or 2", call. = FALSE)
@@ -170,15 +187,14 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
       generated <- eval(generate_call, envir = environment())
       generated_names <- paste0(prefix, "_", seq_along(candidate$powers))
       f <- make_formula(generated_names)
-      fit <- regress(generated, f, level = level)
+      fit <- fp_fit_model(generated, f, method, level)
     } else {
       f <- make_formula(candidate$terms)
-      fit <- regress(data, f, level = level)
+      fit <- fp_fit_model(data, f, method, level)
     }
     candidate$fit <- fit
-    candidate$deviance <- fit$stats$n *
-      (1 + log(2 * pi * fit$stats$rss / fit$stats$n))
-    candidate$resid_sd <- fit$stats$root_mse
+    candidate$deviance <- fp_deviance(fit, method)
+    candidate$resid_sd <- if (method == "regress") fit$stats$root_mse else NA_real_
     candidate$dimension <- length(candidate$powers)
     candidate
   }
@@ -213,10 +229,13 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
     ddf <- (length(full$fit$coefficients) - length(item$fit$coefficients)) +
       full_dimension - item_power_df
     difference <- item$deviance - full$deviance
-    p <- if (ddf <= 0L || df2 <= 0L || !is.finite(difference) ||
+    p <- if (ddf <= 0L || (method == "regress" && df2 <= 0L) ||
+             !is.finite(difference) ||
              difference < -sqrt(.Machine$double.eps)) NA_real_ else {
-      f <- df2 / ddf * (exp(max(0, difference) / n) - 1)
-      stats::pf(f, ddf, df2, lower.tail = FALSE)
+      if (method == "regress") {
+        f <- df2 / ddf * (exp(max(0, difference) / n) - 1)
+        stats::pf(f, ddf, df2, lower.tail = FALSE)
+      } else stats::pchisq(max(0, difference), ddf, lower.tail = FALSE)
     }
     data.frame(model = item$label, test_df = ddf,
                deviance = item$deviance, residual_sd = item$resid_sd,
@@ -228,7 +247,8 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
   rownames(tab) <- NULL
   new_report("mstats_fp_search",
              list(table = tab, fit = full$fit, powers = full$powers,
-                  predictor = variable, dimension = dimension, level = level),
+                  predictor = variable, dimension = dimension, level = level,
+                  method = method),
              list(list(title = "", table = tab)))
 }
 
@@ -247,9 +267,11 @@ print.mstats_fp_search <- function(x, ...) {
 # Closed-test multivariable fractional-polynomial selection for Gaussian models.
 mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                 select = 0.05, alpha = 0.05, cycles = 5L, scale = NULL,
-                level = 95) {
+                level = 95,
+                method = c("regress", "logistic", "poisson_reg", "nbreg")) {
   check_data(data)
   z_value(level)
+  method <- match.arg(method)
   if (!is.numeric(select) || length(select) != 1L || is.na(select) ||
       select <= 0 || select > 1) {
     stop("'select' must be greater than 0 and at most 1", call. = FALSE)
@@ -310,8 +332,7 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
     if (!intercept) text <- paste(text, "- 1")
     stats::as.formula(paste(response, "~", text), env = environment(formula))
   }
-  deviance <- function(fit) fit$stats$n *
-    (1 + log(2 * pi * fit$stats$rss / fit$stats$n))
+  deviance <- function(fit) fp_deviance(fit, method)
   initial_dimension <- vapply(variables, function(name) {
     distinct <- length(unique(data[[name]][!is.na(data[[name]])]))
     if (distinct <= 3L) 0L else if (distinct <= 5L) 1L else 2L
@@ -346,7 +367,7 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
       rhs <- c(rhs, paste0(prefix, "_", seq_along(form$powers)))
     }
     fit_formula <- make_formula(rhs)
-    regress(frame, fit_formula, level = level)
+    fp_fit_model(frame, fit_formula, method, level)
   }
   estimate_power_df <- function(form) {
     if (form$type != "fp") return(0L)
@@ -356,10 +377,13 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
     ddf <- length(full$coefficients) - length(reduced$coefficients) + extra_df
     df2 <- full$stats$df_residual - full_power_df
     difference <- deviance(reduced) - deviance(full)
-    if (ddf <= 0L || df2 <= 0L || !is.finite(difference) ||
+    if (ddf <= 0L || (method == "regress" && df2 <= 0L) ||
+        !is.finite(difference) ||
         difference < -sqrt(.Machine$double.eps)) return(NA_real_)
-    statistic <- df2 / ddf * (exp(max(0, difference) / full$stats$n) - 1)
-    stats::pf(statistic, ddf, df2, lower.tail = FALSE)
+    if (method == "regress") {
+      statistic <- df2 / ddf * (exp(max(0, difference) / full$stats$n) - 1)
+      stats::pf(statistic, ddf, df2, lower.tail = FALSE)
+    } else stats::pchisq(max(0, difference), ddf, lower.tail = FALSE)
   }
 
   forms <- stats::setNames(lapply(variables, function(name) {
@@ -465,6 +489,7 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                 cycles = cycle, converged = converged)
   new_report("mstats_mfp",
              list(table = table, fit = final_fit, stats = stats,
+                  method = method,
                   powers = lapply(forms, function(form) {
                     if (form$type == "fp") form$powers else NULL
                   }), converged = converged),

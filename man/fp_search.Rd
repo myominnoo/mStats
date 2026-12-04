@@ -4,12 +4,13 @@
 \title{Search Fractional-Polynomial Models}
 \description{
 Search the standard one- and two-term fractional-polynomial forms for one
-predictor in a Gaussian linear regression.
+predictor in a supported unweighted likelihood model.
 }
 \usage{
 fp_search(data, formula, x,
   powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3), dimension = 2,
-  scale = NULL, level = 95)
+  scale = NULL, level = 95,
+  method = c("regress", "logistic", "poisson_reg", "nbreg"))
 }
 \arguments{
   \item{data}{A data frame.}
@@ -21,6 +22,8 @@ fp_search(data, formula, x,
   \item{scale}{Optional \code{c(a, b)} transformation \code{(x + a) / b}
   passed to \code{fp_generate()}.}
   \item{level}{Confidence level, in percent, stored on the selected fit.}
+  \item{method}{Likelihood model: unweighted Gaussian \code{regress()},
+  \code{logistic()}, \code{poisson_reg()}, or \code{nbreg()}.}
 }
 \value{
 An \code{mstats_fp_search} report. \code{report_table()} returns the
@@ -29,13 +32,14 @@ The \code{fit} component is the selected maximum-dimension regression and
 \code{powers} gives its powers.
 }
 \details{
-The selected form minimizes the normal-model deviance over the requested
-candidate powers. The comparison table reports the deviance-based tests
-against that selected maximum-dimension model. This is the univariate
+The selected form maximizes the likelihood over the requested candidate
+powers. Gaussian regressions use the normal deviance and F comparisons;
+logistic, Poisson, and negative-binomial regressions use likelihood-ratio
+chi-squared comparisons. This is the univariate
 \code{fp} search, not the closed-test simplification or multivariable
 selection performed by \code{mfp()}. The current implementation supports
-unweighted Gaussian regression only; predictor transformations and
-interactions are not supported in the formula.
+these unweighted model classes; predictor transformations and interactions are
+not supported in the formula.
 }
 \examples{
 d <- data.frame(x = seq(1, 12, length.out = 80))

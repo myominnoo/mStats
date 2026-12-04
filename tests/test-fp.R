@@ -95,4 +95,22 @@ test("mfp honors forced binary terms and validates selection inputs", {
                     "cannot transform or interact")
 })
 
+test("fractional-polynomial search supports likelihood models", {
+  set.seed(22)
+  d <- data.frame(x = seq(1, 10, length.out = 200))
+  d$y <- rbinom(200, 1, plogis(-2 + 1.4 * log(d$x)))
+  fp <- fp_search(d, y ~ x, x, powers = 0, dimension = 1,
+                  method = "logistic")
+  reference <- glm(y ~ log(x), data = d, family = binomial())
+  stopifnot(fp$method == "logistic", identical(fp$powers, 0),
+            near(unname(fp$fit$coefficients), unname(coef(reference))),
+            all(is.na(fp$table$residual_sd)))
+  model <- mfp(d, y ~ x, x, method = "logistic")
+  stopifnot(model$method == "logistic", model$converged,
+            model$stats$n == nrow(d),
+            near(model$stats$deviance, -2 * as.numeric(logLik(model$fit))))
+  expect_error_like(fp_search(d, y ~ x, x, method = "bad"),
+                    "'arg' should be one of")
+})
+
 finish()

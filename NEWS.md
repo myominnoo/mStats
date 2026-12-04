@@ -16,10 +16,10 @@
   empirical-quantile knots.
 - `fp_generate()`: create specified fractional-polynomial power terms with
   optional explicit scaling, centering, and nonpositive-value handling.
-- `fp_search()`: search standard univariate FP1/FP2 forms for an unweighted
-  Gaussian regression and return the selected model with nested comparisons.
+- `fp_search()`: search standard univariate FP1/FP2 forms for unweighted
+  Gaussian, logistic, Poisson, or negative-binomial models.
 - `mfp()`: select multivariable fractional-polynomial forms by closed tests
-  for unweighted Gaussian regressions, with iterative backfitting.
+  for supported unweighted likelihood models, with iterative backfitting.
 - `pwmean()`: compare raw group means with pooled-variance standard errors and
   no-adjustment, Bonferroni, Sidak, Tukey, Scheffe, Student–Newman–Keuls,
   Duncan, or Dunnett inference. Dunnett uses the optional `mvtnorm` package;

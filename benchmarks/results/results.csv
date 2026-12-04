@@ -469,6 +469,8 @@
 "mfp-gaussian-1","mfp","package","[R] mfp, closed-test procedure; base R reference","selected model residual sum of squares","1 values within 1e-06","largest relative difference 3.08e-15",TRUE,"match",""
 "mfp-gaussian-1","mfp","package","[R] mfp, closed-test procedure; base R reference","selected predictor status","x:in z:out","x:in z:out",TRUE,"match",""
 "mfp-gaussian-1","mfp","package","[R] mfp, closed-test procedure; base R reference","selected FP1 power","0","0",TRUE,"match",""
+"fp-search-logistic-1","fp_search","package","base R binomial glm reference","fractional logit coefficients","2 values within 1e-06","largest relative difference 8.16e-14",TRUE,"match",""
+"fp-search-logistic-1","fp_search","package","base R binomial glm reference","fractional logit likelihood","1 values within 1e-06","largest relative difference 1.18e-16",TRUE,"match",""
 "pwmean-1","pwmean","stata","[R] pwmean, example 1","group means [1]","41.36243","41.3624294758",TRUE,"match",""
 "pwmean-1","pwmean","stata","[R] pwmean, example 1","group means [2]","44.98515","44.9851493359",TRUE,"match",""
 "pwmean-1","pwmean","stata","[R] pwmean, example 1","group means [3]","41.85306","41.8530593395",TRUE,"match",""

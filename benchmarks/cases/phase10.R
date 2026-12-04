@@ -77,6 +77,19 @@ block("mfp-gaussian-1", "mfp", "[R] mfp, closed-test procedure; base R reference
           kind = "package")
 })
 
+block("fp-search-logistic-1", "fp_search", "base R binomial glm reference", {
+  set.seed(22)
+  d <- data.frame(x = seq(1, 10, length.out = 200))
+  d$y <- stats::rbinom(200, 1, stats::plogis(-2 + 1.4 * log(d$x)))
+  x <- fp_search(d, y ~ x, x, powers = 0, dimension = 1,
+                 method = "logistic")
+  reference <- stats::glm(y ~ log(x), data = d, family = stats::binomial())
+  against("fractional logit coefficients", stats::coef(reference),
+          stats::coef(x$fit))
+  against("fractional logit likelihood", as.numeric(stats::logLik(reference)),
+          x$fit$stats$ll)
+})
+
 block("pwmean-1", "pwmean", "[R] pwmean, example 1", {
   d <- stata_data("yield")
   x <- pwmean(d, yield, fertilizer)

@@ -195,11 +195,11 @@ components, ROC discrimination, and Spiegelhalter's test.
 restricted-cubic bases remain open; the rest of the open command inventory is
 to be addressed in bounded tasks with manual benchmarks.
 `fp_generate()` handles specified power-term generation, explicit
-scaling/centering, and zero/catzero values. `fp_search()` now searches the
-standard univariate FP1/FP2 power forms for Gaussian regression; multivariable
-`mfp()` now applies closed-test selection to multiple numeric predictors in
-unweighted Gaussian regression. Automatic Stata scaling and non-Gaussian or
-weighted behavior remain open.
+scaling/centering, and zero/catzero values. `fp_search()` searches standard
+univariate FP1/FP2 forms for unweighted Gaussian, logistic, Poisson, and
+negative-binomial models. `mfp()` applies iterative closed-test selection to
+multiple numeric predictors for those model families. Automatic Stata
+scaling/centering and weighted behavior remain open.
 Several models in the original candidate list are now implemented.
 
 ### Remaining command queue
@@ -207,8 +207,9 @@ Several models in the original candidate list are now implemented.
 The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
-1. Broaden `fp_search()` and `mfp()` beyond unweighted Gaussian models, and add
-   automatic scale/centering behavior where manual examples support it.
+1. Add automatic Stata-compatible scale/centering and weighted FP behavior;
+   benchmark additional likelihood families against Stata where examples are
+   available.
 2. `stepwise` with explicit selection criteria and reproducible retained terms.
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation.
