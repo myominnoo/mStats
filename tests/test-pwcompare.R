@@ -1,0 +1,49 @@
+library(mStats)
+source("harness/helpers.R")
+
+test("pwcompare matches a one-way fitted model and Stata layout", {
+  d <- data.frame(y = c(1, 2, 2, 4, 5, 7),
+                  g = factor(c("a", "a", "b", "b", "c", "c")))
+  fit <- regress(d, y ~ g)
+  x <- pwcompare(fit, g)
+  raw <- report_table(x)
+  expected <- pwmean(d, y, g)$table
+  stopifnot(nrow(raw) == 3L,
+            near(raw$estimate, expected$estimate),
+            near(raw$se, expected$se),
+            near(raw$p, expected$p),
+            near(x$means$estimate, c(1.5, 3, 6)))
+  fits(x)
+})
+
+test("pwcompare supports adjustments, views, and control selection", {
+  fit <- regress(PlantGrowth, weight ~ group)
+  tukey <- report_table(pwcompare(fit, group, mcompare = "tukey"))
+  base <- TukeyHSD(aov(weight ~ group, PlantGrowth))$group
+  stopifnot(near(tukey$p, base[, "p adj"]),
+            near(tukey$lower, base[, "lwr"]),
+            near(tukey$upper, base[, "upr"]))
+  pvalues <- pwcompare(fit, group, display = "pveffects")
+  groups <- pwcompare(fit, group, display = "groups", sort = TRUE)
+  dunnett <- report_table(pwcompare(fit, group, mcompare = "dunnett"))
+  dunnett_ref <- report_table(pwcompare(fit, group, mcompare = "dunnett",
+                                        control = "trt1"))
+  stopifnot(pvalues$display == "pveffects",
+            all(nzchar(groups$means$groups)), nrow(dunnett) == 2L,
+            !identical(dunnett$mean1, dunnett_ref$mean1))
+})
+
+test("pwcompare rejects invalid predictors and interactions", {
+  fit <- regress(mtcars, mpg ~ wt + factor(cyl))
+  interaction <- regress(mtcars, mpg ~ factor(cyl) * factor(am))
+  expect_error_like(pwcompare(fit, wt), "factor predictor")
+  expect_error_like(pwcompare(interaction, cyl), "interaction terms")
+  expect_error_like(pwcompare(fit), "at least one factor")
+  robust <- regress(mtcars, mpg ~ factor(cyl), vce = "robust")
+  expect_error_like(pwcompare(robust, cyl, mcompare = "tukey"),
+                    "robust or clustered")
+  expect_error_like(pwcompare(fit, cyl, control = "6"),
+                    "only used with")
+})
+
+finish()

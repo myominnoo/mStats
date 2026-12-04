@@ -56,6 +56,8 @@ test("pwmean validates outcomes, comparison levels, and methods", {
   expect_error_like(pwmean(data.frame(y = 1:4, g = c("a", "a", "b", "b")),
                            y, g, display = "unknown"), "display")
   expect_error_like(pwmean(data.frame(y = 1:4, g = c("a", "a", "b", "b")),
+                           y, g, control = "a"), "only used with")
+  expect_error_like(pwmean(data.frame(y = 1:4, g = c("a", "a", "b", "b")),
                            y, g, mcompare = "dunnett", display = "groups"),
                     "every pair")
 })

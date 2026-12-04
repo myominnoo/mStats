@@ -574,7 +574,8 @@ margins <- function(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE,
   new_report("mstats_margins",
              list(table = table, level = level, df = fit$df,
                   derivative = length(dydx) > 0L, atmeans = atmeans,
-                  over = over),
+                  over = over, estimates = value, gradients = g,
+                  margins_vcov = v),
              list(list(title = "", table = table)))
 }
 

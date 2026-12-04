@@ -79,3 +79,14 @@ block("pwmean-views-1", "pwmean", "[R] pwmean, views and sorting", {
   same_as("compact group letters", c("A", "A", "AB", "BC", "C"),
           grouped$groups)
 })
+
+block("pwcompare-1", "pwcompare", "[R] pwcompare, one-way regression", {
+  d <- stata_data("yield")
+  fit <- regress(d, yield ~ factor(fertilizer))
+  x <- pwcompare(fit, fertilizer)
+  stata("first model-margin contrast", "3.62272", x$table$estimate[1])
+  stata("first contrast standard error", "1.589997", x$table$se[1])
+  stata("first contrast lower limit", ".4869212", x$table$lower[1])
+  stata("first contrast upper limit", "6.758518", x$table$upper[1])
+  stata("first margin", "41.36243", x$means$estimate[1])
+})

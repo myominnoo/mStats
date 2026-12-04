@@ -11,7 +11,7 @@ See [README.md](README.md) for the pass rules and what they do not show.
 
 | Reference | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Stata manual | 1731 | 1703 | 28 | 0 |
+| Stata manual | 1736 | 1708 | 28 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
 | R package or base R | 44 | 44 | 0 | 0 |
 
@@ -20,7 +20,7 @@ examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1776 | 1750 | 26 | 0 |
+| Development cases | 1781 | 1755 | 26 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -84,6 +84,7 @@ examples not used to build them.
 | `predict` | Stata manual; R package or base R | 13 | 13 | 0 | 0 |
 | `proportion` | Stata manual | 40 | 40 | 0 | 0 |
 | `prtest`, `prtesti` | Stata manual | 23 | 23 | 0 | 0 |
+| `pwcompare` | Stata manual | 5 | 5 | 0 | 0 |
 | `pwmean` | Stata manual | 18 | 16 | 2 | 0 |
 | `ranksum` | Stata manual | 9 | 9 | 0 | 0 |
 | `ratio` | Stata manual | 4 | 4 | 0 | 0 |
@@ -211,7 +212,7 @@ which usually computes less than the mStats command.
 | describe | 1000 | 0.000 |  |
 | codebook | 1000 | 0.030 |  |
 | summ, detail | 1000 | 0.000 | 0.000 |
-| tab | 1000 | 0.000 | 0.000 |
+| tab | 1000 | 0.020 | 0.000 |
 | tabstat | 1000 | 0.000 |  |
 | collapse_data | 1000 | 0.000 | 0.000 |
 | merge_data | 1000 | 0.000 | 0.000 |
@@ -220,41 +221,41 @@ which usually computes less than the mStats command.
 | ranksum | 1000 | 0.000 | 0.000 |
 | anova_model | 1000 | 0.000 | 0.000 |
 | pwcorr | 1000 | 0.000 | 0.000 |
-| regress | 1000 | 0.000 | 0.000 |
+| regress | 1000 | 0.010 | 0.000 |
 | logit | 1000 | 0.000 | 0.000 |
 | poisson_reg | 1000 | 0.000 | 0.000 |
-| nbreg | 1000 | 0.000 | 0.020 |
-| ologit | 1000 | 0.010 | 0.020 |
+| nbreg | 1000 | 0.020 | 0.020 |
+| ologit | 1000 | 0.010 | 0.000 |
 | mlogit | 1000 | 0.000 | 0.000 |
-| clogit_reg | 1000 | 0.000 |  |
+| clogit_reg | 1000 | 0.020 |  |
 | margins, dydx | 1000 | 0.000 |  |
 | stcox | 1000 | 0.010 | 0.000 |
-| streg | 1000 | 0.010 | 0.000 |
+| streg | 1000 | 0.020 | 0.000 |
 | sts_test | 1000 | 0.000 | 0.000 |
 | sts_list | 1000 | 0.000 | 0.000 |
 | describe | 100000 | 0.000 |  |
 | codebook | 100000 | 0.120 |  |
 | summ, detail | 100000 | 0.030 | 0.000 |
-| tab | 100000 | 0.000 | 0.000 |
-| tabstat | 100000 | 0.010 |  |
-| collapse_data | 100000 | 0.030 | 0.000 |
-| merge_data | 100000 | 0.050 | 0.170 |
+| tab | 100000 | 0.010 | 0.000 |
+| tabstat | 100000 | 0.020 |  |
+| collapse_data | 100000 | 0.030 | 0.020 |
+| merge_data | 100000 | 0.060 | 0.160 |
 | cc | 100000 | 0.140 | 0.010 |
-| ttest | 100000 | 0.020 | 0.000 |
-| ranksum | 100000 | 0.010 | 0.160 |
-| anova_model | 100000 | 0.100 | 0.030 |
+| ttest | 100000 | 0.000 | 0.000 |
+| ranksum | 100000 | 0.020 | 0.160 |
+| anova_model | 100000 | 0.110 | 0.020 |
 | pwcorr | 100000 | 0.020 | 0.000 |
-| regress | 100000 | 0.050 | 0.030 |
-| logit | 100000 | 0.090 | 0.120 |
-| poisson_reg | 100000 | 0.140 | 0.130 |
-| nbreg | 100000 | 0.750 | 1.440 |
-| ologit | 100000 | 1.110 | 1.300 |
-| mlogit | 100000 | 0.250 | 0.690 |
-| clogit_reg | 100000 | 0.580 |  |
-| margins, dydx | 100000 | 0.060 |  |
-| stcox | 100000 | 0.320 | 0.180 |
-| streg | 100000 | 0.420 | 0.360 |
-| sts_test | 100000 | 0.030 | 0.130 |
+| regress | 100000 | 0.030 | 0.010 |
+| logit | 100000 | 0.080 | 0.130 |
+| poisson_reg | 100000 | 0.140 | 0.120 |
+| nbreg | 100000 | 0.770 | 1.470 |
+| ologit | 100000 | 1.130 | 1.280 |
+| mlogit | 100000 | 0.240 | 0.700 |
+| clogit_reg | 100000 | 0.560 |  |
+| margins, dydx | 100000 | 0.050 |  |
+| stcox | 100000 | 0.300 | 0.190 |
+| streg | 100000 | 0.450 | 0.360 |
+| sts_test | 100000 | 0.030 | 0.120 |
 | sts_list | 100000 | 0.030 | 0.140 |
 
 ## Cases and their sources
@@ -321,6 +322,7 @@ which usually computes less than the mStats command.
 | pwmean-1 | pwmean | [R] pwmean, example 1 |
 | pwmean-dunnett-1 | pwmean | [R] pwmean, Dunnett example |
 | pwmean-views-1 | pwmean | [R] pwmean, views and sorting |
+| pwcompare-1 | pwcompare | [R] pwcompare, one-way regression |
 | duplicates-1 | duplicates | [D] duplicates, example 1 |
 | collapse-1 | collapse_data | [D] collapse, examples |
 | egen-1 | egen | [D] egen, examples |

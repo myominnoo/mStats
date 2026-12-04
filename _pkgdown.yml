@@ -111,6 +111,8 @@ reference:
   - title: Regression models
     contents:
       - regress
+      - pwmean
+      - pwcompare
       - probit
       - cloglog
       - oprobit

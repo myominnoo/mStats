@@ -374,6 +374,9 @@ stopifnot(nrow(pw_tab) == 3L,
           isTRUE(all.equal(pw_tab$estimate[1], 1.5)))
 pw_groups <- pwmean(pw_data, y, g, display = "groups", sort = TRUE)
 stopifnot(all(nzchar(pw_groups$means$groups)))
+pw_model <- regress(pw_data, y ~ g)
+pw_compare <- journey("pwcompare", pwcompare(pw_model, g, mcompare = "tukey"))
+stopifnot(nrow(report_table(pw_compare)) == 3L)
 
 # binary forecast evaluation -------------------------------------------------
 brier_data <- data.frame(

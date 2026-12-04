@@ -21,6 +21,9 @@
   Duncan, or Dunnett inference. Dunnett uses the optional `mvtnorm` package;
   confidence limits can differ slightly from Stata because of multivariate-t
   integration.
+- `pwcompare()`: compare factor-level margins after a fitted model, with
+  multiple-comparison adjustments and compact-letter groups. The initial
+  version supports main effects without interactions.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools

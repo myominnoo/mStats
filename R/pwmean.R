@@ -14,6 +14,9 @@ pwmean <- function(data, outcome, ..., mcompare = "noadjust", level = 95,
   if (!is.null(control) && (length(control) != 1L || is.na(control))) {
     stop("'control' must be one non-missing group label", call. = FALSE)
   }
+  if (!is.null(control) && mcompare != "dunnett") {
+    stop("'control' is only used with mcompare = 'dunnett'", call. = FALSE)
+  }
   displays <- c("cieffects", "pveffects", "effects", "cimeans", "groups")
   if (!is.character(display) || length(display) != 1L || is.na(display) ||
       !display %in% displays) {
@@ -237,10 +240,11 @@ dunnett_correlation <- function(first, second, n) {
   out
 }
 
-dunnett_probability <- function(bound, first, second, n, df) {
-  corr <- dunnett_correlation(first, second, n)
-  mvtnorm::pmvt(lower = rep(-bound, length(second)),
-                upper = rep(bound, length(second)), df = df,
+dunnett_probability <- function(bound, first = NULL, second = NULL, n = NULL,
+                                df, corr = NULL) {
+  if (is.null(corr)) corr <- dunnett_correlation(first, second, n)
+  k <- if (is.null(second)) nrow(corr) else length(second)
+  mvtnorm::pmvt(lower = rep(-bound, k), upper = rep(bound, k), df = df,
                 corr = corr, algorithm = mvtnorm::GenzBretz(maxpts = 200000,
                                                              abseps = 1e-8),
                 seed = 104729)
@@ -255,6 +259,33 @@ dunnett_p <- function(statistic, first, second, n, df) {
 dunnett_critical <- function(first, second, n, df, alpha) {
   stats::uniroot(function(x) {
     as.numeric(dunnett_probability(x, first, second, n, df)) - (1 - alpha)
+  }, c(0, 12), tol = 1e-7)$root
+}
+
+dunnett_covariance_correlation <- function(v) {
+  se <- sqrt(diag(v))
+  v / outer(se, se)
+}
+
+dunnett_p_cov <- function(statistic, v, df) {
+  corr <- dunnett_covariance_correlation(v)
+  vapply(abs(statistic), function(x) {
+    1 - as.numeric(mvtnorm::pmvt(
+      lower = rep(-x, length(statistic)), upper = rep(x, length(statistic)),
+      df = df, corr = corr,
+      algorithm = mvtnorm::GenzBretz(maxpts = 200000, abseps = 1e-8),
+      seed = 104729))
+  }, numeric(1))
+}
+
+dunnett_critical_cov <- function(v, df, alpha) {
+  corr <- dunnett_covariance_correlation(v)
+  stats::uniroot(function(x) {
+    as.numeric(mvtnorm::pmvt(
+      lower = rep(-x, nrow(v)), upper = rep(x, nrow(v)), df = df,
+      corr = corr,
+      algorithm = mvtnorm::GenzBretz(maxpts = 200000, abseps = 1e-8),
+      seed = 104729)) - (1 - alpha)
   }, c(0, 12), tol = 1e-7)$root
 }
 
