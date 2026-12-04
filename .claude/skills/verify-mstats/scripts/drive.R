@@ -22,6 +22,15 @@ x <- journey("describe-varlist", describe(iris, Species, Sepal.Length))
 stopifnot(identical(x$variables$name, c("Species", "Sepal.Length")),
           x$variables$value_labels[1] == nlevels(iris$Species))
 
+# whole-cluster expansion ----------------------------------------------------
+expand_data <- data.frame(cluster = rep(c(10L, 20L, 30L), each = 2),
+                          row = 1:6, copies = rep(c(2, 1, 3), each = 2))
+expanded <- journey("expandcl", expandcl(expand_data, copies, cluster,
+                                          generate = "copy_id"))
+stopifnot(nrow(expanded) == 12L, length(unique(expanded$copy_id)) == 6L,
+          all(vapply(split(expanded$row, expanded$copy_id), length, integer(1))
+              == 2L))
+
 # unweighted totals ----------------------------------------------------------
 total_fit <- journey("total", total(airquality, Ozone))
 total_values <- airquality$Ozone[!is.na(airquality$Ozone)]

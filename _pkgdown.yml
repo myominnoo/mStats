@@ -66,6 +66,7 @@ reference:
       - merge_data
       - append_data
       - collapse_data
+      - expandcl
       - reshape
   - title: Statistical tests and intervals
     contents:

@@ -1885,3 +1885,5 @@
 "ratio-1","ratio","stata","[R] ratio, example 1","linearized standard error",".032493","0.0324930241926",TRUE,"match",""
 "ratio-1","ratio","stata","[R] ratio, example 1","lower confidence limit",".8515603","0.851560259023",TRUE,"match",""
 "ratio-1","ratio","stata","[R] ratio, example 1","upper confidence limit",".9945936","0.994593587131",TRUE,"match",""
+"expandcl-1","expandcl","stata","[D] expandcl, example 1","observations created","8","8",TRUE,"match",""
+"expandcl-1","expandcl","stata","[D] expandcl, example 1","resulting cluster copies","10","10",TRUE,"match",""

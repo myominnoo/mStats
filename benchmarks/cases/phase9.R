@@ -131,3 +131,13 @@ block("ratio-1", "ratio", "[R] ratio, example 1", {
   stata("lower confidence limit", ".8515603", x$lower)
   stata("upper confidence limit", ".9945936", x$upper)
 })
+
+block("expandcl-1", "expandcl", "[D] expandcl, example 1", {
+  d <- data.frame(
+    cl = rep(c(10, 20, 30, 40, 50, 60), each = 2),
+    x = 1:12, n = rep(c(-1, 0, 1, 2.7, 3, NA), each = 2)
+  )
+  x <- expandcl(d, n, cl, generate = "newcl")
+  stata("observations created", "8", nrow(x) - nrow(d))
+  stata("resulting cluster copies", "10", length(unique(x$newcl)))
+})

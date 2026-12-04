@@ -16,7 +16,7 @@ the meta-analysis command family.
 
 | Manual | mStats | R | next | later | out of scope |
 |---|---|---|---|---|---|
-| [D] Data management | 14 | 46 | 1 | 2 | 77 |
+| [D] Data management | 15 | 46 | 0 | 2 | 77 |
 | [R] Base reference | 55 | 32 | 23 | 144 | 46 |
 | [ST] Survival analysis | 16 | 0 | 9 | 13 | 0 |
 | [META] Meta-analysis | 11 | 0 | 0 | 15 | 0 |
@@ -59,7 +59,7 @@ the meta-analysis command family.
 | `encode` | mStats | `encode, decode` |
 | `erase` | out of scope |  |
 | `expand` | R | `tidyr::uncount()` |
-| `expandcl` | next |  |
+| `expandcl` | mStats | `expandcl()` (duplicates whole clusters and assigns copy IDs) |
 | `export` | R | `readr, haven, writexl` |
 | `filefilter` | out of scope |  |
 | `fillin` | R | `tidyr::complete()` |
