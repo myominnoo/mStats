@@ -86,6 +86,26 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
   })
 }
 
+test("meta_regress matches inverse-variance weighted least squares", {
+  d <- data.frame(study = paste0("S", 1:6), yi = c(.1, .3, .5, .7, .8, 1),
+                  sei = c(.1, .2, .15, .18, .12, .2),
+                  moderator = c(0, 0, 1, 1, 2, 2))
+  x <- meta_set(d, yi, sei, study)
+  fit <- meta_regress(x, ~ moderator, model = "common")
+  expected <- stats::lm(yi ~ moderator, data = d, weights = 1 / sei^2)
+  design <- stats::model.matrix(~ moderator, data = d)
+  expected_se <- sqrt(diag(solve(crossprod(
+    design, design * (1 / d$sei^2)
+  ))))
+  actual <- report_table(fit)
+  ok(near(actual$estimate, stats::coef(expected)),
+     near(actual$se, expected_se),
+     report_stats(fit)$residual_Q_df == nrow(d) - length(stats::coef(expected)))
+  random <- meta_regress(x, ~ moderator)
+  ok(report_stats(random)$tau2 >= 0,
+     nrow(report_table(random)) == 2L)
+})
+
 test("meta-analysis validates effect inputs", {
   d <- data.frame(yi = 1, sei = 0)
   expect_error_like(meta_set(d, yi, sei), "greater than zero")

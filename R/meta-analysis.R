@@ -421,3 +421,114 @@ meta_funnelplot <- function(x, contours = FALSE) {
   }
   p
 }
+
+meta_regress <- function(x, formula, model = c("random", "common", "fixed"),
+                         method = c("REML", "DL"), level = NULL) {
+  if (!inherits(x, "mstats_meta_data")) {
+    stop("`x` must be created by `meta_set()` or `meta_esize()`",
+         call. = FALSE)
+  }
+  if (!inherits(formula, "formula") || length(formula) != 2L) {
+    stop("`formula` must be one-sided, for example `~ age + region`",
+         call. = FALSE)
+  }
+  model <- match.arg(model)
+  method <- match.arg(method)
+  if (model != "random" && !missing(method) && method != "REML") {
+    stop("`method` applies only to the random-effects model", call. = FALSE)
+  }
+  if (is.null(level)) level <- x$level
+  z <- z_value(level)
+  y <- x$table$yi
+  vi <- x$table$sei^2
+  X <- stats::model.matrix(formula, data = x$data)
+  k <- length(y)
+  p <- ncol(X)
+  if (nrow(X) != k || anyNA(X) || any(!is.finite(X))) {
+    stop("moderators must be complete and finite for every included study",
+         call. = FALSE)
+  }
+  if (k <= p) stop("more studies than moderator coefficients are required",
+                   call. = FALSE)
+  if (qr(X)$rank < p) stop("moderator design matrix is rank deficient",
+                           call. = FALSE)
+
+  fit_at <- function(tau2) {
+    w <- 1 / (vi + tau2)
+    xtwx <- crossprod(X, X * w)
+    beta <- solve(xtwx, crossprod(X, w * y))
+    residual <- y - drop(X %*% beta)
+    list(beta = drop(beta), residual = residual, w = w, xtwx = xtwx,
+         q = sum(w * residual^2))
+  }
+  tau2 <- 0
+  if (model == "random") {
+    if (method == "DL") {
+      fixed <- fit_at(0)
+      w <- fixed$w
+      p_matrix <- diag(w) - (X * w) %*% solve(fixed$xtwx,
+                                               t(X) * rep(w, each = p))
+      c_value <- sum(diag(p_matrix))
+      tau2 <- max(0, (fixed$q - (k - p)) / c_value)
+    } else {
+      reml <- function(value) {
+        fit <- fit_at(value)
+        determinant <- determinant(fit$xtwx, logarithm = TRUE)
+        sum(log(vi + value)) + as.numeric(determinant$modulus) + fit$q
+      }
+      upper <- max(1, stats::var(y, na.rm = TRUE) * 10,
+                   max(y^2, na.rm = TRUE) * 10)
+      opt <- stats::optimize(reml, c(0, upper))
+      candidates <- c(0, opt$minimum, upper)
+      tau2 <- candidates[which.min(vapply(candidates, reml, numeric(1)))]
+    }
+  }
+  fit <- fit_at(tau2)
+  covariance <- solve(fit$xtwx)
+  se <- sqrt(diag(covariance))
+  statistic <- fit$beta / se
+  p_value <- 2 * stats::pnorm(abs(statistic), lower.tail = FALSE)
+  q_df <- k - p
+  q_common <- fit_at(0)$q
+  table <- data.frame(
+    term = colnames(X), estimate = fit$beta, se = se,
+    statistic = statistic, p = p_value,
+    lower = fit$beta - z * se, upper = fit$beta + z * se,
+    stringsAsFactors = FALSE
+  )
+  stats <- data.frame(
+    studies = k, model = model,
+    method = if (model == "random") method else "inverse-variance",
+    tau2 = tau2, residual_Q = fit$q, residual_Q_df = q_df,
+    residual_Q_p = stats::pchisq(fit$q, q_df, lower.tail = FALSE),
+    level = level, stringsAsFactors = FALSE
+  )
+  structure(list(table = table, stats = stats, data = x$data,
+                 studies = x$table, formula = formula,
+                 measure = x$measure, scale = x$scale,
+                 effect_label = x$effect_label, level = level,
+                 model = model, method = method, call = match.call()),
+            class = c("mstats_meta_regression", "mstats_report"))
+}
+
+print.mstats_meta_regression <- function(x, ...) {
+  s <- x$stats
+  cat("Meta-regression\n")
+  cat("Model: ", s$model, " (", s$method, ")\n", sep = "")
+  cat("Number of studies = ", s$studies, "\n", sep = "")
+  cat("Residual heterogeneity: tau-squared = ", format_values(s$tau2),
+      "; Q(", s$residual_Q_df, ") = ",
+      format_values(s$residual_Q), "; p = ",
+      format_values(s$residual_Q_p), "\n", sep = "")
+  t <- x$table
+  cat(table_lines(list(c("Term", t$term),
+                       c("Estimate", format_values(t$estimate)),
+                       c("Std. err.", format_values(t$se)),
+                       c("z", format_values(t$statistic)),
+                       c("P>|z|", format_values(t$p)),
+                       c("[conf. interval]", paste0("[",
+                         format_values(t$lower), ", ",
+                         format_values(t$upper), "]"))),
+                  getOption("width")), sep = "\n")
+  invisible(x)
+}

@@ -271,5 +271,11 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
   stopifnot(file.size("meta-forestplot.png") > 0,
             file.size("meta-funnelplot.png") > 0)
 }
+meta_moderators <- data.frame(study = paste0("S", 1:6),
+  yi = c(.1, .3, .5, .7, .8, 1), sei = c(.1, .2, .15, .18, .12, .2),
+  moderator = c(0, 0, 1, 1, 2, 2))
+journey("meta-regress", meta_regress(
+  meta_set(meta_moderators, yi, sei, study), ~ moderator, model = "common"
+))
 
 cat("\nAll journeys completed\n")

@@ -19,7 +19,7 @@ the planned meta-analysis command family.
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
 | [R] Base reference | 46 | 32 | 32 | 144 | 46 |
 | [ST] Survival analysis | 11 | 0 | 14 | 13 | 0 |
-| [META] Meta-analysis | 7 | 0 | 3 | 15 | 0 |
+| [META] Meta-analysis | 8 | 0 | 2 | 15 | 0 |
 
 ## [D] Data management
 
@@ -533,7 +533,7 @@ in [PLAN.md](../PLAN.md).
 | `meta summarize` | mStats | `meta_summarize()` |
 | `meta galbraithplot` | later |  |
 | `meta labbeplot` | later | `meta` |
-| `meta regress` | next | `meta_regress()` (planned) |
+| `meta regress` | mStats | `meta_regress()` |
 | `meta regress postestimation` | later |  |
 | `estat bubbleplot` | later |  |
 | `meta funnelplot` | mStats | `meta_funnelplot()` |

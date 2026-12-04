@@ -89,6 +89,7 @@ reference:
       - meta_summarize
       - meta_forestplot
       - meta_funnelplot
+      - meta_regress
   - title: Epidemiology
     desc: Stata's [Epi] tables.
     contents:

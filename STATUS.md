@@ -270,7 +270,8 @@ without its speed section; run the full form before committing results.
    inverse-variance common/fixed or random effects (REML and DerSimonian-Laird)
    and reports heterogeneity, with optional prediction intervals. Forest and
    funnel plots are now implemented with optional ggplot2. Next:
-   subgroup/meta-regression and bias/sensitivity methods. Add the planned
+   subgroup analyses and bias/sensitivity methods. Meta-regression is available
+   through `meta_regress()` with common/fixed or random effects. Add the planned
    vignettes after the command workflows stabilize.
 
 ## Work in progress (handoff for the next session, written 3 December 2026)
