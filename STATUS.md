@@ -60,10 +60,10 @@ The manuscript-tables vignette now demonstrates `gt`, `gtsummary`,
 rendering packages and `broom.helpers` are in `Suggests`; the full `verify.R`
 workflow passes with these dependencies installed.
 
-The command inventory now includes Stata 19's [META] suite. Its core data,
-pairwise pooling, plotting, meta-regression and small-study-effect commands are
-marked as future mStats work; advanced multilevel and multivariate commands
-remain later scope.
+The command inventory now includes Stata 19's [META] suite. Data setup,
+effect-size calculation, pooling, plots, subgroup/meta-regression, settings,
+and small-study-effect workflows are implemented. Advanced multilevel,
+multivariate, psychometric, and diagnostic-accuracy commands remain later scope.
 
 The website's navigation: `vignettes/articles/learn.Rmd` is a pkgdown-only
 index of all lessons (excluded from the package build), the navbar has a
@@ -258,14 +258,16 @@ without its speed section; run the full form before committing results.
    was needed because this machine has no `pdflatex`. Re-run win-builder on the
    final source before tagging and pushing `v4.3.0`; create the GitHub release
    from the NEWS.md 4.3.0 section. CRAN submission is the owner's decision.
-2. **Human review of vignettes (owner).** All 48 vignettes are AI-checked and
-   await review. Mark approved ones with
+2. **Human review of vignettes (owner).** All 48 vignettes are AI-checked,
+   locally rendered, and await review. Mark approved ones with
    `python3 guides/update-learn-status.py --human-ok SLUG ...`.
 3. **Optional polish.** The new caveat sections quote numbers typed from output;
    convert to inline `r` code if they drift. Benchmark the power commands and
    `lrtest` against Stata's [PSS] and [R] manuals when a copy is available.
-4. **More models**: other count or censored models, then the 26 known
-   differences (most are Stata's looser stopping tolerance).
+4. **More models and benchmark follow-up**: work through remaining `next`
+   commands in the inventory, then audit the documented differences in
+   `benchmarks/known-differences.csv` (several are Stata's looser stopping
+   tolerance).
 5. **Versioning rule**: bump only the patch number from here (4.3.1, 4.3.2 ...).
 
 6. **Meta-analysis (in progress).** Study-level effect preparation is
@@ -277,8 +279,9 @@ without its speed section; run the full form before committing results.
    adds Egger and Begg small-study-effect tests; `meta_trimfill()` wraps
    `metafor`'s sensitivity analysis. `meta_update()` and `meta_query()` manage
    and inspect model defaults. `meta_subgroup()` reports group-specific pooled
-   estimates and a test of subgroup differences. Next: create the planned
-   meta-analysis vignettes and assess the remaining lower-priority scope.
+   estimates and a test of subgroup differences. Four planned vignettes are
+   now written and rendered; owner review is pending. Next: assess remaining
+   lower-priority methods and compare outputs with Stata and `metafor` examples.
 
 ## Work in progress (handoff for the next session, written 3 December 2026)
 

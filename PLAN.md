@@ -176,10 +176,11 @@ and `over` in `margins`. All are benchmarked against the manuals
 (`benchmarks/cases/phase8.R`). `stcrreg` standard errors agree with Stata to
 3-4 significant digits (see `benchmarks/known-differences.csv`).
 
-Still on the "next" list: `probit`, `oprobit`, `cloglog`, `binreg`, `zip`,
-`zinb`, `tobit`, `intreg`, `table`, `nptrend`, `symmetry`, `reri`,
-`stdescribe`, `stsum`, `stir`, `stptime`, `stmh`, `stmc`, `ltable`,
-`sts generate`, `stcurve` and `stvary`.
+The original candidate set was reduced during 4.3.0 development. Remaining
+high-priority commands are `intreg`, `reri`, `symmetry`, `tobit`, `zinb`,
+`zip`, `stcurve`, `stdescribe`, `stir`, `stmc`, `stmh`, `stptime`,
+`sts generate`, `stsum`, and `stvary`; the [command inventory](guides/command-inventory.md)
+is the current status source for every Stata command.
 
 ## Future vignette series: Acock, the R way
 
@@ -209,13 +210,17 @@ repeated-measures ANOVA before lessons that need it. Multiple imputation and
 SEM are useful but are separate, substantial projects rather than prerequisites
 for the initial series.
 
-## Future vignette series: meta-analysis
+## Meta-analysis vignette series
 
 Use Chen and Peace's *Applied Meta-Analysis with R and Stata* as a topic map,
 not as code to copy: write current, original R examples and verify package APIs
 and methods before teaching them. Before these lessons, review Stata 19's
 dedicated [META] reference manual and define the mStats command scope; that
 review and scope definition are now recorded in the command inventory.
+
+The first four workflows are implemented in `mStats`; their vignettes are
+written and rendered, with owner review pending. Specialist methods below
+remain deferred.
 
 Build the series in this order, after the matching analysis functionality is
 available and tested:
@@ -241,7 +246,7 @@ An interoperability lesson using specialist R packages can supplement the
 series, but must clearly distinguish those packages' results from mStats
 commands.
 
-### Proposed command interface
+### Implemented command interface and remaining methods
 
 Use explicit, pipe-friendly objects instead of Stata's hidden current-analysis
 state. The implemented interface includes `meta_set()` and `meta_esize()` for
