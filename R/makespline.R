@@ -3,7 +3,7 @@
 makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
                        type = c("linear", "bspline", "piecewise", "rcs"),
                        order = NULL, local = FALSE, harrell = FALSE,
-                       replace = FALSE, rescale = NULL) {
+                       replace = FALSE, rescale = NULL, rescaled = NULL) {
   check_data(data)
   check_flags(list(local = local, harrell = harrell, replace = replace))
   type <- match.arg(type)
@@ -54,8 +54,28 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
   if (local && !rescale) {
     stop("the local basis requires range-rescaled variables", call. = FALSE)
   }
+  if (!is.null(rescaled) && (type %in% c("linear", "bspline") || !rescale)) {
+    stop("'rescaled' names are supported for rescaled piecewise or ",
+         "restricted-cubic bases", call. = FALSE)
+  }
   selected <- select_columns(data, ...)
   if (!length(selected)) stop("select at least one variable", call. = FALSE)
+  if (!is.null(rescaled) &&
+      (!is.character(rescaled) || !length(rescaled) || anyNA(rescaled) ||
+       any(!nzchar(rescaled)) || anyDuplicated(rescaled))) {
+    stop("'rescaled' must be one prefix or one unique name per input variable",
+         call. = FALSE)
+  }
+  rescaled_names <- if (is.null(rescaled)) NULL else if (
+    length(rescaled) == 1L) {
+    paste0(rescaled, seq_along(selected))
+  } else {
+    if (length(rescaled) != length(selected)) {
+      stop("'rescaled' must provide one name per input variable",
+           call. = FALSE)
+    }
+    rescaled
+  }
   if (is.null(knots)) {
     if (!is.numeric(nknots) || length(nknots) != 1L || is.na(nknots) ||
         !is.finite(nknots) || nknots < 0 || nknots != floor(nknots)) {
@@ -171,6 +191,22 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
            call. = FALSE)
     }
     for (k in seq_along(columns)) result[[new_names[k]]] <- columns[[k]]
+    if (!is.null(rescaled_names)) {
+      rescaled_name <- rescaled_names[match(i, selected)]
+      if (rescaled_name %in% new_names) {
+        stop("a rescaled column name cannot match a basis column name",
+             call. = FALSE)
+      }
+      if (rescaled_name %in% names(result)) {
+        if (replace) {
+          result <- result[, names(result) != rescaled_name, drop = FALSE]
+        } else {
+          stop("rescaled column already exists: ", rescaled_name,
+               call. = FALSE)
+        }
+      }
+      result[[rescaled_name]] <- basis_x
+    }
   }
   if (!is.null(basis) && length(basis) > 1L && basis_index <= length(basis)) {
     stop("'basis' contains more names than the generated terms", call. = FALSE)

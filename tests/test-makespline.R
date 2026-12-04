@@ -111,4 +111,20 @@ test("makespline supports quadratic and cubic piecewise polynomials", {
             identical(attr(raw, "spline_rescale"), FALSE))
 })
 
+test("makespline stores rescaled inputs with stub or exact names", {
+  d <- data.frame(x = 1:6, z = c(2, 4, 6, 8, 10, 12))
+  stub <- makespline(d, x, knots = 3, type = "piecewise", order = 2,
+                     rescaled = "scaled")
+  stopifnot(near(stub$scaled1, (d$x - 1) / 5))
+  exact <- makespline(d, x, z, knots = 3, type = "rcs",
+                      rescaled = c("x01", "z01"))
+  stopifnot(near(exact$x01, (d$x - 1) / 5),
+            near(exact$z01, (d$z - 2) / 10))
+  expect_error_like(makespline(d, x, rescaled = "scaled"),
+                    "rescaled piecewise or restricted-cubic")
+  expect_error_like(makespline(d, x, z, type = "rcs",
+                               rescaled = c("onlyone", "second", "extra")),
+                    "one name per input variable")
+})
+
 finish()

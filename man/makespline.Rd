@@ -7,7 +7,8 @@ Add hinge basis columns for a continuous piecewise-linear relationship.
 \usage{
 makespline(data, ..., knots = NULL, nknots = 3, basis = NULL,
            type = c("linear", "bspline", "piecewise", "rcs"), order = NULL,
-           local = FALSE, harrell = FALSE, replace = FALSE, rescale = NULL)
+           local = FALSE, harrell = FALSE, replace = FALSE, rescale = NULL,
+           rescaled = NULL)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -30,6 +31,8 @@ makespline(data, ..., knots = NULL, nknots = 3, basis = NULL,
   generating piecewise-polynomial terms. The default is \code{TRUE} for
   piecewise, B-spline, and restricted-cubic bases, and \code{FALSE} for the
   linear hinge basis. Local bases always rescale.}
+  \item{rescaled}{Optional prefix or exact names for storing the rescaled
+    input columns. Applies to rescaled piecewise and restricted-cubic bases.}
 }
 \value{
 The input data frame with generated basis columns. The
@@ -42,7 +45,9 @@ polynomial bases are rescaled to \code{[0, 1]} by default; set
 \code{splines::bs()}, restricted cubic splines use \code{splines::ns()}, and
 piecewise polynomial columns use truncated-power terms. Knots are shared by
 the selected variables. Missing values propagate to generated columns.
-Additional Stata rescaling options are not implemented.
+Use \code{rescaled} to retain the transformed input variables, as Stata's
+\code{rescale(stub | newvarlist)} option does. Other Stata options such as
+uniform knot placement remain unsupported.
 }
 \examples{
 d <- data.frame(age = c(20, 30, 40, 50, 60), outcome = 1:5)
