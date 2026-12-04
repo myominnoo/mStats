@@ -4,7 +4,7 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
                        type = c("linear", "bspline", "piecewise", "rcs"),
                        order = NULL, local = FALSE, harrell = FALSE,
                        replace = FALSE, rescale = NULL, rescaled = NULL,
-                       uniform = FALSE) {
+                       uniform = FALSE, distinct = 10) {
   check_data(data)
   check_flags(list(local = local, harrell = harrell, replace = replace,
                    uniform = uniform))
@@ -48,6 +48,10 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
   }
   if (uniform && harrell) {
     stop("'uniform' and 'harrell' cannot be combined", call. = FALSE)
+  }
+  if (!is.numeric(distinct) || length(distinct) != 1L || is.na(distinct) ||
+      !is.finite(distinct) || distinct < 1 || distinct != floor(distinct)) {
+    stop("'distinct' must be a positive integer", call. = FALSE)
   }
   if (is.null(rescale)) rescale <- type != "linear" || local
   if (!is.logical(rescale) || length(rescale) != 1L || is.na(rescale)) {
@@ -114,6 +118,11 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
     values <- x[!is.na(x)]
     if (length(unique(values)) < 2L) {
       stop("'", names(data)[i], "' needs at least two distinct values",
+           call. = FALSE)
+    }
+    if (length(unique(values)) < distinct) {
+      stop("'", names(data)[i], "' must have at least ", distinct,
+           " distinct observed values; reduce 'distinct' to allow this variable",
            call. = FALSE)
     }
     current_knots <- if (is.null(knots)) {

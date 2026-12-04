@@ -196,7 +196,7 @@ quadratic/cubic piecewise bases, restricted cubic bases, and Harrell knot
 placement. Prefixes, exact generated names, and replacement of generated
 columns are implemented, as are Stata-style range rescaling and the
 `rescale(stub | newvarlist)` equivalent for retaining rescaled input columns.
-Uniform knot placement is also implemented.
+Uniform knot placement and the `distinct(#)` threshold are also implemented.
 `fp_generate()`, `fp_search()`, and `mfp()` handle zero/catzero values.
 `fp_generate()` also handles specified power-term generation and explicit
 scaling/centering. `fp_search()` searches standard
@@ -256,7 +256,7 @@ estimation results.
 
 Remaining `makespline()` options should be checked against Stata's manual;
 the implemented B-spline and restricted-cubic columns are checked against
-`splines::bs()` and `splines::ns()`.
+`splines::bs()` and `splines::ns()`. B-spline `bsepsilon()` remains open.
 
 For this work queue, each independently verifiable feature is a separate task
 with its tests, help page, benchmark or explicit documented limitation, NEWS

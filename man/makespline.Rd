@@ -8,7 +8,7 @@ Add hinge basis columns for a continuous piecewise-linear relationship.
 makespline(data, ..., knots = NULL, nknots = 3, basis = NULL,
            type = c("linear", "bspline", "piecewise", "rcs"), order = NULL,
            local = FALSE, harrell = FALSE, replace = FALSE, rescale = NULL,
-           rescaled = NULL, uniform = FALSE)
+           rescaled = NULL, uniform = FALSE, distinct = 10)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -28,6 +28,8 @@ makespline(data, ..., knots = NULL, nknots = 3, basis = NULL,
   recommended empirical percentiles.}
   \item{uniform}{Place generated knots evenly across the observed variable
     range instead of at empirical quantiles.}
+  \item{distinct}{Minimum number of distinct observed values required for
+    each selected variable; defaults to 10.}
   \item{replace}{Replace existing columns whose names match generated terms.}
   \item{rescale}{Whether to map the input range to \code{[0, 1]} before
   generating piecewise-polynomial terms. The default is \code{TRUE} for
@@ -48,10 +50,10 @@ polynomial bases are rescaled to \code{[0, 1]} by default; set
 piecewise polynomial columns use truncated-power terms. Knots are shared by
 the selected variables. Missing values propagate to generated columns.
 Use \code{rescaled} to retain the transformed input variables, as Stata's
-\code{rescale(stub | newvarlist)} option does. Other Stata options such as
-the B-spline boundary adjustment remain unsupported.
+\code{rescale(stub | newvarlist)} option does. B-spline boundary adjustment
+and other Stata options remain unsupported.
 }
 \examples{
 d <- data.frame(age = c(20, 30, 40, 50, 60), outcome = 1:5)
-makespline(d, age, knots = c(30, 50))
+makespline(d, age, knots = c(30, 50), distinct = 2)
 }

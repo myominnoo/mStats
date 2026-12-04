@@ -355,7 +355,8 @@ stopifnot(isTRUE(all.equal(symmetry_table$chi2[1], bowker_reference)),
 
 # piecewise-linear predictor basis ------------------------------------------
 spline_data <- data.frame(x = c(1, 2, 3, 4, 5), outcome = 5:1)
-spline_fit <- journey("makespline", makespline(spline_data, x, knots = c(2, 4)))
+spline_fit <- journey("makespline", makespline(
+  spline_data, x, knots = c(2, 4), distinct = 2))
 stopifnot(identical(spline_fit$x_1_1, pmax(spline_data$x - 2, 0)),
           identical(spline_fit$x_1_2, pmax(spline_data$x - 4, 0)))
 

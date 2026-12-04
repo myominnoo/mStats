@@ -36,7 +36,7 @@ block("makespline-linear-1", "makespline", "[R] makespline, example 4", {
 block("makespline-local-1", "makespline",
       "[R] makespline, local option formulas", {
   d <- data.frame(x = 1:6)
-  x <- makespline(d, x, knots = c(3, 4), local = TRUE)
+  x <- makespline(d, x, knots = c(3, 4), local = TRUE, distinct = 2)
   scaled <- (d$x - 1) / 5
   expected <- cbind(pmin(scaled, .4),
                     pmax(pmin(scaled, .6) - .4, 0),
@@ -58,7 +58,7 @@ block("makespline-names-1", "makespline",
       "[R] makespline, basis naming and replacement", {
   d <- data.frame(x = 1:5, first = rep(-1, 5), second = rep(-1, 5))
   x <- makespline(d, x, knots = c(2, 4), basis = c("first", "second"),
-                  replace = TRUE)
+                  replace = TRUE, distinct = 2)
   against("explicit first basis name", c(0, 0, 1, 2, 3), x$first)
   against("explicit second basis name", c(0, 0, 0, 0, 1), x$second)
   same_as("replaced original names", c("x", "first", "second"), names(x),
@@ -82,9 +82,22 @@ block("makespline-rescale-1", "makespline",
 block("makespline-uniform-knots", "makespline",
       "[R] makespline, uniformly spaced knots", {
   d <- data.frame(x = c(0, 1, 2, 3, 4, 10))
-  fit <- makespline(d, x, nknots = 2, type = "piecewise", uniform = TRUE)
+  fit <- makespline(d, x, nknots = 2, type = "piecewise", uniform = TRUE,
+                    distinct = 2)
   against("uniform knots across observed range", c(10 / 3, 20 / 3),
           attr(fit, "spline_knots")$x)
+})
+
+block("makespline-distinct", "makespline",
+      "[R] makespline distinct() threshold", {
+  d <- data.frame(x = rep(1:9, each = 2))
+  default_error <- tryCatch(makespline(d, x), error = conditionMessage)
+  same_as("default minimum distinct values",
+          "'x' must have at least 10 distinct observed values; reduce 'distinct' to allow this variable",
+          default_error, kind = "package")
+  reduced <- makespline(d, x, distinct = 9, nknots = 2)
+  same_as("lower threshold accepts variable", 9L,
+          length(unique(reduced$x)), kind = "package")
 })
 
 block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
