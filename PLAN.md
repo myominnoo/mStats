@@ -219,8 +219,10 @@ tested and benchmarked task:
    **Partly implemented:** `sts_generate()` creates basic survival and
    Nelson--Aalen values on each record; `stvary()` reports within-subject
    constancy and missingness; `stcurve()` draws survival, failure, and
-   cumulative-hazard curves after `stcox()` and `streg()`. Cox hazard smoothing,
-   stratified curves, and additional `sts_generate()` functions remain open.
+   cumulative-hazard curves after `stcox()` and `streg()`. `sts_generate()`
+   also supports the unadjusted survival-related functions, uncertainty bounds,
+   risk/event counts, and `by` groups. Cox hazard smoothing, stratified curves,
+   and Cox-adjusted generated functions remain open.
 5. Interval-censored survival models: `stintreg` and `stintcox`.
 6. Specialized methods `exlogistic` and `stmc`, only after the exact conditional
    and Monte Carlo procedures have independent reference checks.

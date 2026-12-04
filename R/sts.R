@@ -130,24 +130,82 @@ sts_list <- function(data, by = NULL, cumhaz = FALSE, failure = FALSE,
                   failure = failure, max_rows = max_rows), result$reports)
 }
 
-# Generate a survivor or cumulative-hazard estimate for each declared record.
-# The estimate at a record's analysis time is the step-function value in force
-# after events at that time, mirroring `sts generate`.
-sts_generate <- function(data, type = c("survival", "cumhaz"), name = NULL) {
+# Generate a survivor-related function at each declared record's analysis time.
+sts_generate <- function(data, type = c(
+    "survival", "se_survival", "hazard", "se_loglog_survival",
+    "lower_survival", "upper_survival", "failure", "se_failure",
+    "lower_failure", "upper_failure", "cumhaz", "se_cumhaz",
+    "lower_cumhaz", "upper_cumhaz", "risk", "failures", "s", "se(s)",
+    "h", "se(lls)", "lb(s)", "ub(s)", "f", "se(f)", "lb(f)",
+    "ub(f)", "na", "se(na)", "lb(na)", "ub(na)", "n", "d"),
+                        name = NULL, by = NULL, level = 95) {
   check_data(data)
   type <- match.arg(type)
+  aliases <- c(s = "survival", `se(s)` = "se_survival", h = "hazard",
+               `se(lls)` = "se_loglog_survival", `lb(s)` = "lower_survival",
+               `ub(s)` = "upper_survival", f = "failure",
+               `se(f)` = "se_failure", `lb(f)` = "lower_failure",
+               `ub(f)` = "upper_failure", na = "cumhaz",
+               `se(na)` = "se_cumhaz", `lb(na)` = "lower_cumhaz",
+               `ub(na)` = "upper_cumhaz", n = "risk", d = "failures")
+  if (type %in% names(aliases)) type <- unname(aliases[[type]])
+  z <- z_value(level)
   st <- st_data(data)
-  if (is.null(name)) name <- if (type == "survival") "_sts" else "_cumhaz"
+  defaults <- c(survival = "_sts", se_survival = "_se_sts",
+                hazard = "_hazard", se_loglog_survival = "_se_lls",
+                lower_survival = "_lb_sts", upper_survival = "_ub_sts",
+                failure = "_failure", se_failure = "_se_failure",
+                lower_failure = "_lb_failure", upper_failure = "_ub_failure",
+                cumhaz = "_cumhaz", se_cumhaz = "_se_cumhaz",
+                lower_cumhaz = "_lb_cumhaz", upper_cumhaz = "_ub_cumhaz",
+                risk = "_at_risk", failures = "_failures")
+  if (is.null(name)) name <- unname(defaults[[type]])
   if (!is.character(name) || length(name) != 1L || !nzchar(name)) {
     stop("'name' must be one non-empty column name", call. = FALSE)
   }
+  if (name %in% names(data)) {
+    stop("'name' must be a new column name", call. = FALSE)
+  }
   result <- rep(NA_real_, nrow(data))
   rows <- which(st$use)
-  table <- km_estimates(event_table(st$t0[rows], st$t[rows], st$d[rows],
-                                    st$id[rows]), type == "cumhaz", FALSE, 95)
-  at <- findInterval(st$t[rows], table$time)
-  result[rows] <- ifelse(at == 0, if (type == "survival") 1 else 0,
-                         table$estimate[pmax(at, 1L)])
+  by_at <- some_columns(data, rlang::enquo(by))
+  groups <- st_groups(data, by_at, rows)
+  for (group in groups) {
+    i <- group$rows
+    is_cumhaz <- type %in% c("cumhaz", "se_cumhaz", "lower_cumhaz",
+                             "upper_cumhaz")
+    is_failure <- type %in% c("failure", "se_failure", "lower_failure",
+                              "upper_failure")
+    table <- km_estimates(
+      event_table(st$t0[i], st$t[i], st$d[i], st$id[i]), is_cumhaz,
+      is_failure, level)
+    at <- findInterval(st$t[i], table$time)
+    estimate <- table$estimate[pmax(at, 1L)]
+    estimate[at == 0] <- if (is_cumhaz || is_failure) 0 else 1
+    value <- switch(type,
+      survival = estimate,
+      se_survival = table$se[pmax(at, 1L)],
+      hazard = table$fail[pmax(at, 1L)] / table$risk[pmax(at, 1L)],
+      se_loglog_survival = {
+        variance <- cumsum(ifelse(table$fail > 0, table$fail /
+          (table$risk * (table$risk - table$fail)), 0))
+        sqrt(variance[pmax(at, 1L)]) / abs(log(table$estimate[pmax(at, 1L)]))
+      },
+      lower_survival = table$lower[pmax(at, 1L)],
+      upper_survival = table$upper[pmax(at, 1L)],
+      failure = estimate,
+      se_failure = table$se[pmax(at, 1L)],
+      lower_failure = table$lower[pmax(at, 1L)],
+      upper_failure = table$upper[pmax(at, 1L)],
+      cumhaz = estimate,
+      se_cumhaz = table$se[pmax(at, 1L)],
+      lower_cumhaz = table$lower[pmax(at, 1L)],
+      upper_cumhaz = table$upper[pmax(at, 1L)],
+      risk = table$risk[pmax(at, 1L)],
+      failures = table$fail[pmax(at, 1L)])
+    if (type == "se_loglog_survival") value[at == 0] <- NA_real_
+    result[i] <- value
+  }
   data[[name]] <- result
   data
 }

@@ -12,12 +12,19 @@ sts_list(data, by = NULL, cumhaz = FALSE, failure = FALSE, at = NULL,
 sts_test(data, groups, test = "logrank", strata = NULL)
 sts_graph(data, by = NULL, cumhaz = FALSE, failure = FALSE, ci = FALSE,
           level = 95, ...)
-sts_generate(data, type = c("survival", "cumhaz"), name = NULL)
+sts_generate(data, type = c("survival", "se_survival", "hazard",
+  "se_loglog_survival", "lower_survival", "upper_survival", "failure",
+  "se_failure", "lower_failure", "upper_failure", "cumhaz", "se_cumhaz",
+  "lower_cumhaz", "upper_cumhaz", "risk", "failures", "s", "se(s)",
+  "h", "se(lls)", "lb(s)", "ub(s)", "f", "se(f)", "lb(f)", "ub(f)",
+  "na", "se(na)", "lb(na)", "ub(na)", "n", "d"), name = NULL,
+  by = NULL, level = 95)
 strate(data, ..., per = 1, smr = NULL, level = 95)
 }
 \arguments{
   \item{data}{Data declared with \code{\link{stset}}.}
-  \item{by, groups}{Grouping variables.}
+  \item{by, groups}{Grouping variables for separate summaries, tests, or
+  generated functions.}
   \item{cumhaz, failure}{Nelson-Aalen cumulative hazard, or the failure
     function.}
   \item{at}{Times at which to report.}
@@ -33,12 +40,15 @@ strate(data, ..., per = 1, smr = NULL, level = 95)
   \item{level}{Confidence level in percent.}
   \item{max_rows}{Rows to print.}
   \item{type}{For \code{sts_generate()}, whether to generate Kaplan--Meier
-    \code{"survival"} estimates or Nelson--Aalen \code{"cumhaz"} estimates.}
+    survival and failure estimates, related standard errors and confidence
+    limits, hazard increments, Nelson--Aalen cumulative hazard, risk counts,
+    or event counts. Stata function names such as \code{"s"}, \code{"lb(s)"},
+    and \code{"na"} are accepted as aliases.}
   \item{name}{For \code{sts_generate()}, the name of the generated numeric
     column.}
 }
-\details{Smoothed hazard curves and adjusted survivor functions are not
-supported.}
+\details{Smoothed hazard curves and Cox-adjusted or stratified generated
+functions are not supported.}
 \value{A report with a \code{table}; \code{sts_graph} returns the plotted
 values invisibly.}
 \examples{

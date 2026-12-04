@@ -91,6 +91,26 @@ test("sts_generate aligns step estimates with declared records", {
      all(generated_hazard$hazard >= 0))
 })
 
+test("sts_generate creates related functions and grouped values", {
+  surv <- sts_generate(s, type = "s")
+  fail <- sts_generate(s, type = "f")
+  se <- sts_generate(s, type = "se(s)")
+  se_fail <- sts_generate(s, type = "se(f)")
+  hazard <- sts_generate(s, type = "h")
+  cumhaz <- sts_generate(s, type = "na")
+  risk <- sts_generate(s, type = "n")
+  events <- sts_generate(s, type = "d")
+  grouped <- sts_generate(s, type = "s", by = sex)
+  ok(near(surv$`_sts` + fail$`_failure`, rep(1, nrow(s))),
+     near(se$`_se_sts`, se_fail$`_se_failure`),
+     all(hazard$`_hazard` >= 0, cumhaz$`_cumhaz` >= 0,
+         risk$`_at_risk` >= 0, events$`_failures` >= 0),
+     any(grouped$`_sts` != surv$`_sts`, na.rm = TRUE))
+  ci_lower <- sts_generate(s, type = "lb(s)")
+  ci_upper <- sts_generate(s, type = "ub(s)")
+  ok(all(ci_lower$`_lb_sts` <= ci_upper$`_ub_sts`, na.rm = TRUE))
+})
+
 test("stvary reports within-subject change and missingness", {
   d <- data.frame(
     id = c(1, 1, 2, 2, 3, 3), t = c(1, 2, 1, 2, 1, 2),
@@ -129,10 +149,14 @@ test("stcurve agrees with model-based survival predictions", {
   eta <- predict(reg, newdata = profile, type = "xb")
   shape <- exp(reg$coefficients[["/ln_p"]])
   expected <- exp(-exp(eta) * times^shape)
+  png(tempfile())
   got <- stcurve(reg, at = profile, times = times)
+  dev.off()
   ok(near(got$estimate, expected))
+  png(tempfile())
   two <- stcurve(cox, at = list(sex = c(1, 2)), times = times,
                  type = "failure")
+  dev.off()
   ok(length(unique(two$profile)) == 2,
      all(two$estimate >= 0 & two$estimate <= 1))
   expect_error_like(stcurve(stcox(s, age, strata = sex), times = times),
