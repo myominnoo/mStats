@@ -66,3 +66,33 @@ block("tnbreg-medpar-1", "tnbreg", "[R] tnbreg, example 1", {
         fit$table$estimate[fit$table$term == "/lnalpha"])
   stata("dispersion parameter", ".5325343", fit$stats$alpha)
 })
+
+block("tnbreg-constant-conditional", "tnbreg", "independent constant-dispersion likelihood", {
+  set.seed(515)
+  n <- 300L
+  d <- data.frame(x = stats::rnorm(n), ll = rep(0L, n))
+  mu <- exp(.3 + .4 * d$x)
+  delta <- .7
+  d$y <- stats::rnbinom(n, size = mu / delta, mu = mu)
+  while (any(d$y <= d$ll)) {
+    at <- d$y <= d$ll
+    d$y[at] <- stats::rnbinom(sum(at), size = mu[at] / delta,
+                              mu = mu[at])
+  }
+  fit <- tnbreg(d, y ~ x, ll = ll, dispersion = "constant")
+  design <- stats::model.matrix(y ~ x, d)
+  objective <- function(theta) {
+    mean <- exp(drop(design %*% theta[1:2]))
+    delta <- exp(theta[3])
+    size <- mean / delta
+    -sum(stats::dnbinom(d$y, size = size, mu = mean, log = TRUE) -
+      stats::pnbinom(d$ll, size = size, mu = mean,
+                     lower.tail = FALSE, log.p = TRUE))
+  }
+  reference <- stats::optim(c(0, 0, log(.5)), objective, method = "BFGS",
+                            control = list(reltol = 1e-11, maxit = 1000))
+  against("independent constant-dispersion coefficients",
+          reference$par, fit$coefficients, tolerance = 5e-6)
+  against("independent constant-dispersion log likelihood",
+          -reference$value, fit$stats$ll)
+})

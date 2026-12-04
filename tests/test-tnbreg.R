@@ -55,6 +55,41 @@ test("tnbreg supports row-specific limits, offsets, and predictions", {
                  exp(predict(fit, type = "xb") - log(d$exposure))))
 })
 
+test("tnbreg constant dispersion matches its conditional likelihood", {
+  set.seed(515)
+  n <- 300L
+  d <- data.frame(x = rnorm(n), ll = rep(0L, n))
+  mu <- exp(.3 + .4 * d$x)
+  delta <- .7
+  d$y <- stats::rnbinom(n, size = mu / delta, mu = mu)
+  while (any(d$y <= d$ll)) {
+    at <- d$y <= d$ll
+    d$y[at] <- stats::rnbinom(sum(at), size = mu[at] / delta,
+                              mu = mu[at])
+  }
+  fit <- tnbreg(d, y ~ x, ll = ll, dispersion = "constant")
+  design <- stats::model.matrix(y ~ x, d)
+  objective <- function(theta) {
+    mean <- exp(drop(design %*% theta[1:2]))
+    delta <- exp(theta[3])
+    size <- mean / delta
+    -sum(stats::dnbinom(d$y, size = size, mu = mean, log = TRUE) -
+      stats::pnbinom(d$ll, size = size, mu = mean,
+                     lower.tail = FALSE, log.p = TRUE))
+  }
+  reference <- stats::optim(c(0, 0, log(.5)), objective, method = "BFGS",
+                            hessian = TRUE,
+                            control = list(reltol = 1e-11, maxit = 1000))
+  stopifnot(isTRUE(all.equal(unname(fit$coefficients[1:2]),
+                             reference$par[1:2], tolerance = 2e-4)),
+            isTRUE(all.equal(fit$stats$delta, exp(reference$par[3]),
+                             tolerance = 2e-4)),
+            isTRUE(all.equal(fit$stats$ll, -reference$value,
+                             tolerance = 2e-7)),
+            fit$dispersion == "constant",
+            "delta" %in% fit$table$term)
+})
+
 test("tnbreg frequency weights match expanded observations", {
   set.seed(514)
   x <- rnorm(80)

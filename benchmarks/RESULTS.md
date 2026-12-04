@@ -13,14 +13,14 @@ See [README.md](README.md) for the pass rules and what they do not show.
 |---|---|---|---|---|
 | Stata manual | 1794 | 1758 | 36 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 80 | 80 | 0 | 0 |
+| R package or base R | 82 | 82 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1875 | 1841 | 34 | 0 |
+| Development cases | 1877 | 1843 | 34 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -118,7 +118,7 @@ examples not used to build them.
 | `tabodds` | Stata manual | 61 | 61 | 0 | 0 |
 | `tabstat` | Stata manual | 8 | 8 | 0 | 0 |
 | `test_parm` | Stata manual | 14 | 14 | 0 | 0 |
-| `tnbreg` | Stata manual; R package or base R | 16 | 16 | 0 | 0 |
+| `tnbreg` | Stata manual; R package or base R | 18 | 18 | 0 | 0 |
 | `total` | R package or base R | 3 | 3 | 0 | 0 |
 | `tpoisson` | Stata manual; R package or base R | 18 | 18 | 0 | 0 |
 | `ttest`, `ttesti` | Stata manual | 62 | 62 | 0 | 0 |
@@ -303,6 +303,7 @@ Commands checked, but not against Stata output:
 | tpoisson-runshoes-1 | tpoisson | [R] tpoisson, example 1 |
 | tpoisson-upper-conditional | tpoisson | independent interval-truncation likelihood |
 | tnbreg-medpar-1 | tnbreg | [R] tnbreg, example 1 |
+| tnbreg-constant-conditional | tnbreg | independent constant-dispersion likelihood |
 | duplicates-1 | duplicates | [D] duplicates, example 1 |
 | collapse-1 | collapse_data | [D] collapse, examples |
 | egen-1 | egen | [D] egen, examples |

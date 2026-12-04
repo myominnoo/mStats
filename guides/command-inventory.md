@@ -446,7 +446,7 @@ the meta-analysis command family.
 | `test` | mStats | `test_parm` |
 | `testnl` | later |  |
 | `tetrachoric` | later |  |
-| `tnbreg` | implemented | Mean-dispersion negative-binomial regression with scalar or row-specific lower truncation, offsets/exposure, frequency weights, robust/clustered variance, and basic prediction; constant dispersion and right truncation remain unsupported. |
+| `tnbreg` | implemented | Mean- or constant-dispersion negative-binomial regression with scalar or row-specific lower truncation, offsets/exposure, frequency weights, robust/clustered variance, and basic prediction. Stata does not provide an upper truncation option for `tnbreg`. |
 | `tnbreg postestimation` | later |  |
 | `tobit` | mStats | `tobit` |
 | `tobit postestimation` | later |  |

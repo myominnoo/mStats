@@ -572,6 +572,8 @@
 "tnbreg-medpar-1","tnbreg","package","[R] tnbreg, example 1","type3 robust standard error, Stata manual reference","1 values within 1e-06","largest relative difference 5.77e-07",TRUE,"match",""
 "tnbreg-medpar-1","tnbreg","stata","[R] tnbreg, example 1","log dispersion parameter","-.630108","-0.630107933743",TRUE,"match",""
 "tnbreg-medpar-1","tnbreg","stata","[R] tnbreg, example 1","dispersion parameter",".5325343","0.532534319482",TRUE,"match",""
+"tnbreg-constant-conditional","tnbreg","package","independent constant-dispersion likelihood","independent constant-dispersion coefficients","3 values within 5e-06","largest relative difference 2.14e-06",TRUE,"match",""
+"tnbreg-constant-conditional","tnbreg","package","independent constant-dispersion likelihood","independent constant-dispersion log likelihood","1 values within 1e-06","largest relative difference 9.23e-14",TRUE,"match",""
 "duplicates-1","duplicates","stata","[D] duplicates, example 1","copies [1]","1","1",TRUE,"match",""
 "duplicates-1","duplicates","stata","[D] duplicates, example 1","copies [2]","2","2",TRUE,"match",""
 "duplicates-1","duplicates","stata","[D] duplicates, example 1","observations [1]","198","198",TRUE,"match",""

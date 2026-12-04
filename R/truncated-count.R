@@ -107,8 +107,65 @@ tpoisson <- function(data, ..., irr = FALSE, ll = 0, exposure = NULL,
           lower_limit = lower, upper_limit = upper)
 }
 
-truncated_nb_fit <- function(y, x, w, offset, lower, alpha_start = 0.3) {
+truncated_nb_fit <- function(y, x, w, offset, lower,
+                             dispersion = c("mean", "constant"),
+                             alpha_start = 0.3) {
+  dispersion <- match.arg(dispersion)
   p <- ncol(x)
+  if (dispersion == "constant") {
+    loglik <- function(theta) {
+      delta <- exp(theta[p + 1L])
+      eta <- drop(x %*% theta[seq_len(p)]) + offset
+      mu <- exp(eta)
+      size <- mu / delta
+      stats::dnbinom(y, size = size, mu = mu, log = TRUE) -
+        stats::pnbinom(lower, size = size, mu = mu,
+                       lower.tail = FALSE, log.p = TRUE)
+    }
+    score <- function(theta) {
+      h <- 1e-5 * pmax(1, abs(theta))
+      result <- matrix(0, nrow = length(y), ncol = length(theta))
+      for (j in seq_along(theta)) {
+        step <- replace(numeric(length(theta)), j, h[j])
+        result[, j] <- (loglik(theta + step) - loglik(theta - step)) /
+          (2 * h[j])
+      }
+      colnames(result) <- c(colnames(x), "/lndelta")
+      result
+    }
+    initial <- stats::glm.fit(x, y, weights = w, offset = offset,
+                              family = stats::poisson())$coefficients
+    initial[!is.finite(initial)] <- 0
+    start <- c(initial, "/lndelta" = log(alpha_start))
+    objective <- function(theta) {
+      value <- -sum(w * loglik(theta))
+      if (is.finite(value)) value else .Machine$double.xmax / 100
+    }
+    optimized <- stats::optim(start, objective,
+      gr = function(theta) -colSums(w * score(theta)), method = "BFGS",
+      control = list(maxit = 1000, reltol = 1e-10))
+    information <- stats::optimHess(optimized$par, objective)
+    covariance <- scaled_inverse(information)
+    if (is.null(covariance)) {
+      stop("the truncated negative-binomial variance matrix is singular",
+           call. = FALSE)
+    }
+    names(optimized$par) <- names(start)
+    dimnames(covariance) <- list(names(start), names(start))
+    fit <- list(coefficients = optimized$par, vcov = covariance,
+                loglik = -optimized$value, iterations = optimized$counts[[1L]],
+                converged = optimized$convergence == 0L)
+    if (!fit$converged || any(diag(covariance) < 0)) {
+      warning("estimates may not have converged: check the truncated model",
+              call. = FALSE)
+    }
+    poisson <- truncated_poisson_pieces(y, x, offset, lower)
+    poisson_objective <- function(theta) -sum(w * poisson$loglik(theta))
+    poisson_fit <- stats::optim(initial, poisson_objective, method = "BFGS",
+      control = list(maxit = 1000, reltol = 1e-10))
+    return(list(fit = fit, score = score, loglik = loglik,
+                poisson = -poisson_fit$value))
+  }
   loglik <- function(theta) {
     alpha <- exp(theta[p + 1L])
     size <- 1 / alpha
@@ -182,8 +239,10 @@ truncated_nb_fit <- function(y, x, w, offset, lower, alpha_start = 0.3) {
 
 tnbreg <- function(data, ..., irr = FALSE, ll = 0, exposure = NULL,
                    offset = NULL, vce = "default", cluster = NULL,
-                   weight = NULL, noconstant = FALSE, level = 95) {
+                   weight = NULL, noconstant = FALSE, level = 95,
+                   dispersion = c("mean", "constant")) {
   check_flags(list(irr = irr, noconstant = noconstant))
+  dispersion <- match.arg(dispersion)
   z_value(level)
   check_data(data)
   formula <- model_formula(rlang::exprs(...), parent.frame())
@@ -203,7 +262,7 @@ tnbreg <- function(data, ..., irr = FALSE, ll = 0, exposure = NULL,
   x <- m$x
   w <- m$w
   fit_one <- function(design) {
-    truncated_nb_fit(y, design, w, m$offset, lower)
+    truncated_nb_fit(y, design, w, m$offset, lower, dispersion)
   }
   parts <- fit_one(x)
   fit <- parts$fit
@@ -219,26 +278,41 @@ tnbreg <- function(data, ..., irr = FALSE, ll = 0, exposure = NULL,
   main <- seq_len(p)
   table <- coefficient_table(fit$coefficients[main],
     fit$vcov[main, main, drop = FALSE], Inf, level, irr, m$omitted)
-  lnalpha <- fit$coefficients[[p + 1L]]
+  parameter <- if (dispersion == "mean") "alpha" else "delta"
+  log_parameter <- paste0("/ln", parameter)
+  log_value <- fit$coefficients[[p + 1L]]
   se <- sqrt(fit$vcov[p + 1L, p + 1L])
   half <- z_value(level) * se
   table <- rbind(table, data.frame(
-    term = c("/lnalpha", "alpha"), estimate = c(lnalpha, exp(lnalpha)),
-    se = c(se, exp(lnalpha) * se), statistic = NA_real_, p = NA_real_,
-    lower = c(lnalpha - half, exp(lnalpha - half)),
-    upper = c(lnalpha + half, exp(lnalpha + half))))
-  fit$stats$alpha <- alpha
+    term = c(log_parameter, parameter), estimate = c(log_value, exp(log_value)),
+    se = c(se, exp(log_value) * se), statistic = NA_real_, p = NA_real_,
+    lower = c(log_value - half, exp(log_value - half)),
+    upper = c(log_value + half, exp(log_value + half))))
+  estimate <- exp(log_value)
+  if (dispersion == "mean") fit$stats$alpha <- estimate
+  fit$stats$dispersion <- dispersion
+  if (dispersion == "constant") fit$stats$delta <- estimate
   fit$stats$chi2_alpha <- comparison
   fit$stats$p_alpha <- if (comparison > 0) {
     stats::pchisq(comparison, 1, lower.tail = FALSE) / 2
   } else 1
+  fit$stats$chi2_dispersion <- comparison
+  fit$stats$p_dispersion <- fit$stats$p_alpha
   shown_limit <- if (length(unique(lower)) == 1L) unique(lower) else "varying"
-  new_fit("tnbreg", "Truncated negative binomial regression (mean dispersion)",
+  title <- if (dispersion == "mean") {
+    "Truncated negative binomial regression (mean dispersion)"
+  } else {
+    "Truncated negative binomial regression (constant dispersion)"
+  }
+  new_fit("tnbreg", title,
     m, fit, table, fit$stats, Inf, level, irr,
     if (irr) "IRR" else "Coefficient",
     notes = c(vce_note(m$type), paste("Lower truncation point:", shown_limit),
-      paste("LR test of alpha = 0: chibar2(01) =",
+      paste("LR test of", parameter, "= 0: chibar2(01) =",
             format_fixed(comparison, 2), "Prob >= chibar2 =",
-            format_fixed(fit$stats$p_alpha, 3)), "No upper truncation"),
-    alpha = alpha, lower_limit = lower)
+            format_fixed(fit$stats$p_alpha, 3)),
+      paste("Dispersion:", dispersion)),
+    alpha = if (dispersion == "mean") estimate else NULL,
+    delta = if (dispersion == "constant") estimate else NULL,
+    lower_limit = lower, dispersion = dispersion)
 }

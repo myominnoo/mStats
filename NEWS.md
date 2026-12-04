@@ -46,10 +46,10 @@
 - `tpoisson()`: fit left-, right-, or interval-truncated Poisson models with
   scalar or row-specific limits, offsets/exposure, frequency weights, and
   robust or clustered standard errors.
-- `tnbreg()`: fit mean-dispersion negative-binomial models with scalar or
+- `tnbreg()`: fit mean- or constant-dispersion negative-binomial models with scalar or
   row-specific lower limits, offsets/exposure, frequency weights, and robust
-  or clustered standard errors. Constant dispersion and right truncation are
-  not implemented.
+  or clustered standard errors. Stata's `tnbreg` supports lower truncation;
+  right truncation is not a supported Stata option.
 - `meta_set()` accepts study-level effects and standard errors; `meta_esize()`
   calculates risk ratios, odds ratios, risk differences, mean differences and
   Hedges' g from study counts or summary statistics. `meta_summarize()` pools

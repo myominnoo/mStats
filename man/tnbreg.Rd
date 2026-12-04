@@ -7,7 +7,7 @@
 \usage{
 tnbreg(data, ..., irr = FALSE, ll = 0, exposure = NULL,
   offset = NULL, vce = "default", cluster = NULL, weight = NULL,
-  noconstant = FALSE, level = 95)
+  noconstant = FALSE, level = 95, dispersion = c("mean", "constant"))
 }
 \arguments{
   \item{data}{A data frame.}
@@ -26,15 +26,20 @@ tnbreg(data, ..., irr = FALSE, ll = 0, exposure = NULL,
     numbers.}
   \item{noconstant}{Omit the intercept.}
   \item{level}{Confidence level.}
+  \item{dispersion}{Dispersion parameterization: \code{"mean"} (Stata default)
+    or \code{"constant"}.}
 }
 \details{
-The model uses Stata's default mean-dispersion parameterization, with
-\eqn{\alpha > 0} and dispersion \eqn{1+\alpha\mu_j}. The conditional
+By default, the model uses Stata's mean-dispersion parameterization, with
+\eqn{\alpha > 0} and dispersion \eqn{1+\alpha\mu_j}. Set
+\code{dispersion = "constant"} for Stata's constant-dispersion model, where
+the negative-binomial size is \eqn{\mu_j/\delta} and \eqn{\delta > 0}. The conditional
 log likelihood subtracts \eqn{\log\Pr(Y_j > ll_j)} from the negative-binomial
 log probability at the observed count. The function supports left truncation,
 including row-specific lower limits, offsets/exposure, frequency weights, and
-robust or clustered standard errors. Constant-dispersion and right-truncated
-models and survey weights are not implemented. \code{predict()} supports
+robust or clustered standard errors. Right truncation is not an option in
+Stata's \code{tnbreg}; survey weights are not implemented.
+\code{predict()} supports
 \code{n}, \code{ir}, \code{xb}, and \code{stdp}; \code{n} is the
 unconditional negative-binomial mean.
 }
