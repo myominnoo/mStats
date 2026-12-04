@@ -247,15 +247,19 @@ without its speed section; run the full form before committing results.
 ## Work in progress (handoff for the next session, written 3 December 2026)
 
 - **Doing:** release 4.3.0 follow-up. The win-builder notes are resolved in a
-  fresh local source build; the updated source still needs a new win-builder run.
+   fresh local source build. The updated source was submitted to win-builder's
+   R-devel service on 3 December; its report is pending in the maintainer inbox.
 - **Verified:** `R CMD build .` completed with all vignettes. The built archive
   excludes `cran-comments.md` and `guides/`, packages `inst/WORDLIST`, and has
-  absolute Learn-page links. `R CMD check --as-cran --no-manual` completed with
-  `Status: OK`, including tests and vignette rebuild. The manual PDF check was
-  skipped because `pdflatex` is unavailable. This machine needed the suggested
-  packages installed and Pandoc 3.10 on `PATH` to build vignettes.
-- **Not verified:** the updated source on win-builder or the published Learn
-  page in a browser.
+  absolute Learn-page links. MiKTeX 25.12 is installed per-user and its
+  `pdflatex` is on `PATH`. A full `R CMD check --as-cran` completed with the
+  manual PDF check OK, all tests OK and all vignettes rebuilt; it has two local
+  NOTES: HTML manual validation skipped because `tidy` is unavailable, and a
+  MiKTeX exception file was left in R's temporary directory. This machine needed
+  the suggested packages installed and Pandoc 3.10 on `PATH` to build vignettes.
+- **Not verified:** the updated source's win-builder result; the report is due
+  by email. The current Computer Use session could not determine Chrome's URL,
+  so the inbox was not inspected.
 - **Reference conversion:** `guides/stata-users-guide-r19.md` contains searchable
   text extracted from all 404 pages of the local Stata 19 User's Guide PDF.
   The original `u.pdf` remains untracked and was not included in the commit.
