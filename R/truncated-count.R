@@ -185,20 +185,26 @@ truncated_nb_fit <- function(y, x, w, offset, lower,
     probability <- 1 / (1 + alpha * mu)
     log_tail <- stats::pnbinom(lower, size = size, mu = mu,
       lower.tail = FALSE, log.p = TRUE)
-    log_previous <- stats::pnbinom(lower - 1, size = size + 1, mu = mu,
-      lower.tail = FALSE, log.p = TRUE)
+    # E[Y; Y > k] = mu P(Y' > k - 1), where Y' has size + 1 and the same
+    # success probability, so its mean is mu (size + 1) / size
+    log_previous <- stats::pnbinom(lower - 1, size = size + 1,
+      mu = mu * (size + 1) / size, lower.tail = FALSE, log.p = TRUE)
     conditional_mean <- mu * exp(log_previous - log_tail)
     main <- x * (probability * (y - conditional_mean))
     by_size <- digamma(y + size) - digamma(size) - log1p(alpha * mu) + 1 -
       (y + size) / (size + mu)
-    step <- 1e-4
+    step <- 1e-3
     tail_at <- function(log_alpha) {
       a <- exp(log_alpha)
       stats::pnbinom(lower, size = 1 / a, mu = mu,
                      lower.tail = FALSE, log.p = TRUE)
     }
-    derivative_tail <- (tail_at(theta[p + 1L] + step) -
-                        tail_at(theta[p + 1L] - step)) / (2 * step)
+    # five-point central difference: accurate enough for the optimizer's
+    # gradient and the Hessian built from it
+    at <- theta[p + 1L]
+    derivative_tail <- (tail_at(at - 2 * step) - 8 * tail_at(at - step) +
+                          8 * tail_at(at + step) - tail_at(at + 2 * step)) /
+      (12 * step)
     cbind(main, "/lnalpha" = -size * by_size - derivative_tail)
   }
   initial <- stats::glm.fit(x, y, weights = w, offset = offset,
@@ -212,20 +218,15 @@ truncated_nb_fit <- function(y, x, w, offset, lower,
     value <- -sum(w * loglik(theta))
     if (is.finite(value)) value else .Machine$double.xmax / 100
   }
-  optimized <- stats::optim(start, objective, method = "BFGS", hessian = FALSE,
-    control = list(maxit = 1000, reltol = 1e-10))
-  information <- stats::optimHess(optimized$par, objective)
-  covariance <- scaled_inverse(information)
-  if (is.null(covariance)) {
-    stop("the truncated negative-binomial variance matrix is singular",
-         call. = FALSE)
-  }
+  # BFGS finds the region of the optimum; Newton steps on the analytic score
+  # then reach the optimum itself, so results agree across platforms
+  gradient <- function(theta) -colSums(w * score(theta))
+  optimized <- stats::optim(start, objective, gradient, method = "BFGS",
+    hessian = FALSE, control = list(maxit = 1000, reltol = 1e-12))
   names(optimized$par) <- names(start)
-  dimnames(covariance) <- list(names(start), names(start))
-  fit <- list(coefficients = optimized$par, vcov = covariance,
-              loglik = -optimized$value, iterations = optimized$counts[[1L]],
-              converged = optimized$convergence == 0L)
-  if (!fit$converged || any(diag(covariance) < 0)) {
+  fit <- ml_fit(optimized$par, loglik, score, w, c(column_scale(x), 1))
+  covariance <- fit$vcov
+  if (any(diag(covariance) < 0)) {
     warning("estimates may not have converged: check the truncated model",
             call. = FALSE)
   }

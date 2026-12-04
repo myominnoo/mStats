@@ -10,7 +10,8 @@ predictor in a supported likelihood model.
 fp_search(data, formula, x,
   powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3), dimension = 2,
   scale = NULL, level = 95,
-  method = c("regress", "logistic", "probit", "cloglog", "poisson_reg", "nbreg", "glm_reg"),
+  method = c("regress", "logistic", "probit", "cloglog", "poisson_reg",
+             "nbreg", "glm_reg"),
   weight = NULL, zero = FALSE, catzero = FALSE, family = NULL, link = NULL,
   weight_type = c("frequency", "analytic"))
 }

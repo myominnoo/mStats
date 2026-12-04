@@ -55,6 +55,42 @@ test("tnbreg supports row-specific limits, offsets, and predictions", {
                  exp(predict(fit, type = "xb") - log(d$exposure))))
 })
 
+test("tnbreg converges cleanly with truncation above zero", {
+  # the score for limits above zero once used the wrong mean, so the fit
+  # stopped short of the optimum and robust errors were wrong
+  set.seed(516)
+  n <- 400L
+  d <- data.frame(x = rnorm(n), ll = sample(0:2, n, TRUE))
+  mu <- exp(.8 + .3 * d$x)
+  d$y <- stats::rnbinom(n, size = 2, mu = mu)
+  while (any(d$y <= d$ll)) {
+    at <- d$y <= d$ll
+    d$y[at] <- stats::rnbinom(sum(at), size = 2, mu = mu[at])
+  }
+  warned <- character()
+  fit <- withCallingHandlers(tnbreg(d, y ~ x, ll = ll), warning = function(w) {
+    warned <<- c(warned, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  robust <- tnbreg(d, y ~ x, ll = ll, vce = "robust")
+  # an independent sandwich from numerical per-row derivatives
+  rows <- function(t) {
+    m <- exp(t[1] + t[2] * d$x)
+    s <- exp(-t[3])
+    stats::dnbinom(d$y, size = s, mu = m, log = TRUE) -
+      stats::pnbinom(d$ll, size = s, mu = m, lower.tail = FALSE, log.p = TRUE)
+  }
+  b <- fit$coefficients
+  g <- sapply(1:3, function(j) {
+    h <- replace(numeric(3), j, 1e-5)
+    (rows(b + h) - rows(b - h)) / 2e-5
+  })
+  sandwich <- fit$vcov %*% crossprod(g) %*% fit$vcov * n / (n - 1)
+  stopifnot(!length(warned), near(robust$coefficients, fit$coefficients),
+            isTRUE(all.equal(unname(robust$vcov), unname(sandwich),
+                             tolerance = 1e-6)))
+})
+
 test("tnbreg constant dispersion matches its conditional likelihood", {
   set.seed(515)
   n <- 300L
@@ -105,7 +141,10 @@ test("tnbreg frequency weights match expanded observations", {
   reference <- tnbreg(expanded, y ~ x)
   stopifnot(near(weighted$coefficients, reference$coefficients),
             near(weighted$stats$ll, reference$stats$ll),
-            near(weighted$vcov, reference$vcov))
+            # the variance is a numerical second derivative, so it agrees
+            # only to about 1e-8 and that varies by platform
+            isTRUE(all.equal(weighted$vcov, reference$vcov,
+                             tolerance = 1e-6, check.attributes = FALSE)))
 })
 
 test("tnbreg validates counts and lower truncation", {

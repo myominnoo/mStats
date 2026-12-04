@@ -1,7 +1,7 @@
 # mStats status and handoff
 
 Where the project stands, what changed, and where it goes next. Read this
-first when you pick up work. Last updated 3 December 2026, at release candidate 4.3.0
+first when you pick up work. Last updated 4 December 2026, at release candidate 4.3.0
 on `main`; tag `v4.3.0` not yet created.
 
 Related documents:
@@ -23,6 +23,22 @@ The original mStats logo was restored from the historical `gh-pages` branch in
 the documentation-assets directory; pkgdown uses it for the site's social
 preview image. Legacy `NEWS.html`, command-inventory and benchmark-method URLs
 redirect to their current locations.
+
+On 4 December the R-CMD-check run failed on macOS only, in
+`test-tnbreg.R`: weighted and expanded fits differed beyond `all.equal`'s
+default tolerance. BFGS on a numerical gradient stopped short of the optimum,
+and Windows and Linux passed by chance. Investigating found a real bug: the
+`tnbreg()` score used the wrong mean for truncation points above zero, so
+robust and clustered errors were wrong there. The score is fixed, its alpha
+term uses a five-point difference, and the fit finishes with `ml_fit()` Newton
+steps. A new test checks robust errors against an independent sandwich (it
+fails on the old code). The weighted-versus-expanded test compares variances
+at `1e-6`, because they are numerical second derivatives; coefficients and the
+log likelihood still use the default tolerance. Two `\usage` lines in
+`fp_search.Rd` and `mfp.Rd` were wrapped to clear the Rd line-width NOTE.
+Verified locally: `verify.R full` all passed with R CMD check Status OK, and
+`benchmarks/run.R accuracy` gave 2017 matches, 36 known differences and none
+unexplained; macOS is confirmed only once CI reruns.
 
 Explicit `Author` and `Maintainer` fields supplement `Authors@R` so current R
 CMD check versions accept the package metadata on every CI platform.
