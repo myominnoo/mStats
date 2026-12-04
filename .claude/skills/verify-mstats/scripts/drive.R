@@ -254,5 +254,9 @@ meta_input <- journey("meta-set", meta_set(
   generic, effect, standard_error, study
 ))
 stopifnot(nrow(report_table(meta_input)) == 2L)
+meta_pool <- journey("meta-summarize", meta_summarize(meta_rr, "random", "DL"))
+stopifnot(meta_pool$stats$studies == 3L,
+          meta_pool$stats$Q >= 0,
+          nrow(meta_pool$studies) == 3L)
 
 cat("\nAll journeys completed\n")

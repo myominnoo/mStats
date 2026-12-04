@@ -1,7 +1,9 @@
 \name{meta-analysis}
 \alias{meta_set}
 \alias{meta_esize}
+\alias{meta_summarize}
 \alias{print.mstats_meta_data}
+\alias{print.mstats_meta_summary}
 \title{Prepare effect sizes for meta-analysis}
 \description{
 Create a study-level effect-size data set from estimates and standard errors,
@@ -15,6 +17,9 @@ meta_esize(data, measure = c("RR", "OR", "RD", "MD", "SMD"),
   study = NULL, event1 = NULL, n1 = NULL, event0 = NULL, n0 = NULL,
   mean1 = NULL, sd1 = NULL, mean0 = NULL, sd0 = NULL,
   correction = 0.5, level = 95)
+
+meta_summarize(x, model = c("random", "common", "fixed"),
+  method = c("REML", "DL"), level = NULL, prediction = FALSE)
 }
 \arguments{
   \item{data}{A data frame with one row per study.}
@@ -27,6 +32,10 @@ meta_esize(data, measure = c("RR", "OR", "RD", "MD", "SMD"),
   \item{event1, n1, event0, n0}{Events and sample sizes for the two groups. Group 1 is the treatment/exposed group.}
   \item{mean1, sd1, mean0, sd0}{Means and standard deviations for the two groups.}
   \item{correction}{Continuity correction applied to all four cells in studies with a zero cell when calculating RR or OR. Set to zero to reject studies with zero cells.}
+  \item{x}{An effect data set returned by \code{meta_set()} or \code{meta_esize()}.}
+  \item{model}{Pooling model: random effects, common effect, or fixed effects. Common and fixed use inverse-variance weighting.}
+  \item{method}{Between-study variance estimator for the random-effects model: restricted maximum likelihood (REML) or DerSimonian-Laird (DL).}
+  \item{prediction}{Include a prediction interval when a random-effects model has at least three studies.}
 }
 \details{
 Missing study identifiers or incomplete effect estimates are excluded. The
@@ -36,14 +45,22 @@ stored on the log scale. Risk differences and continuous effects use the
 identity scale. Double-zero or double-all-event studies are omitted for RR and
 OR. The SMD estimator is Hedges' g.
 
-These functions prepare study-level inputs only. They do not pool effects or
-account for clustering, multi-arm dependence, or continuity-correction
-sensitivity.
+These functions do not account for clustering, multi-arm dependence, or
+continuity-correction sensitivity. \code{meta_summarize()} uses
+inverse-variance pooling and the
+normal approximation for pooled-effect confidence intervals. The Q statistic
+and I-squared are based on common-effect weights. Prediction intervals use a
+Student t critical value with \eqn{k-2} degrees of freedom and are unavailable
+for fewer than three studies. Results remain on the declared effect scale; for
+RR and OR this is the log scale.
 }
 \value{
 An \code{mstats_meta_data} report with a \code{table} containing study,
 effect size (\code{yi}) and standard error (\code{sei}) columns, and a
-\code{stats} summary with included and excluded study counts.
+\code{stats} summary with included and excluded study counts. For
+\code{meta_summarize()}, an \code{mstats_meta_summary} report with pooled
+estimates in \code{table}, model and heterogeneity statistics in \code{stats},
+and per-study estimates, intervals and relative weights in \code{studies}.
 }
 \examples{
 studies <- data.frame(study = c("A", "B", "C"),

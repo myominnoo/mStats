@@ -191,3 +191,114 @@ print.mstats_meta_data <- function(x, ...) {
                   getOption("width")), sep = "\n")
   invisible(x)
 }
+
+meta_reml_tau2 <- function(yi, vi) {
+  reml <- function(tau2) {
+    w <- 1 / (vi + tau2)
+    mu <- sum(w * yi) / sum(w)
+    sum(log(vi + tau2)) + log(sum(w)) + sum(w * (yi - mu)^2)
+  }
+  upper <- max(1, stats::var(yi, na.rm = TRUE) * 10,
+               max(yi^2, na.rm = TRUE) * 10)
+  fit <- stats::optimize(reml, c(0, upper))
+  candidates <- c(0, fit$minimum, upper)
+  candidates[which.min(vapply(candidates, reml, numeric(1)))]
+}
+
+meta_summarize <- function(x, model = c("random", "common", "fixed"),
+                           method = c("REML", "DL"), level = NULL,
+                           prediction = FALSE) {
+  if (!inherits(x, "mstats_meta_data")) {
+    stop("`x` must be created by `meta_set()` or `meta_esize()`",
+         call. = FALSE)
+  }
+  model <- match.arg(model)
+  method <- match.arg(method)
+  if (model != "random" && !missing(method) && method != "REML") {
+    stop("`method` applies only to the random-effects model", call. = FALSE)
+  }
+  if (is.null(level)) level <- x$level
+  z <- z_value(level)
+  if (!is.logical(prediction) || length(prediction) != 1L ||
+      is.na(prediction)) {
+    stop("`prediction` must be TRUE or FALSE", call. = FALSE)
+  }
+
+  studies <- x$table
+  yi <- studies$yi
+  vi <- studies$sei^2
+  k <- length(yi)
+  if (k < 2L) stop("at least two studies are required", call. = FALSE)
+  common_w <- 1 / vi
+  common_mean <- sum(common_w * yi) / sum(common_w)
+  q <- sum(common_w * (yi - common_mean)^2)
+  q_df <- k - 1L
+  c_value <- sum(common_w) - sum(common_w^2) / sum(common_w)
+  dl <- max(0, (q - q_df) / c_value)
+  tau2 <- if (model == "random") {
+    if (method == "DL") dl else meta_reml_tau2(yi, vi)
+  } else 0
+  w <- 1 / (vi + tau2)
+  estimate <- sum(w * yi) / sum(w)
+  se <- sqrt(1 / sum(w))
+  statistic <- estimate / se
+  p <- 2 * stats::pnorm(abs(statistic), lower.tail = FALSE)
+  lower <- estimate - z * se
+  upper <- estimate + z * se
+  i2 <- if (q > 0) 100 * max(0, (q - q_df) / q) else 0
+  h2 <- if (q_df > 0) max(1, q / q_df) else NA_real_
+  pi_lower <- pi_upper <- NA_real_
+  if (prediction && model == "random" && k > 2L) {
+    critical <- stats::qt(1 - (1 - level / 100) / 2, df = k - 2L)
+    spread <- critical * sqrt(se^2 + tau2)
+    pi_lower <- estimate - spread
+    pi_upper <- estimate + spread
+  }
+  table <- data.frame(
+    measure = x$effect_label, estimate = estimate, se = se,
+    statistic = statistic, p = p, lower = lower, upper = upper,
+    prediction_lower = pi_lower, prediction_upper = pi_upper,
+    stringsAsFactors = FALSE
+  )
+  stats <- data.frame(
+    studies = k, model = model,
+    method = if (model == "random") method else "inverse-variance",
+    tau2 = tau2, I2 = i2, H2 = h2, Q = q, Q_df = q_df,
+    Q_p = stats::pchisq(q, q_df, lower.tail = FALSE), level = level,
+    stringsAsFactors = FALSE
+  )
+  study_table <- studies
+  study_table$weight <- w / sum(w)
+  study_table$lower <- yi - z * studies$sei
+  study_table$upper <- yi + z * studies$sei
+  structure(list(table = table, stats = stats, studies = study_table,
+                 data = x$data, measure = x$measure, scale = x$scale,
+                 effect_label = x$effect_label, level = level,
+                 model = model, method = method, call = match.call()),
+            class = c("mstats_meta_summary", "mstats_report"))
+}
+
+print.mstats_meta_summary <- function(x, ...) {
+  s <- x$stats
+  cat("Meta-analysis summary\n")
+  cat("Model: ", s$model, " (", s$method, ")\n", sep = "")
+  cat("Number of studies = ", s$studies, "\n", sep = "")
+  cat("Heterogeneity: tau-squared = ", format_values(s$tau2),
+      "; I-squared = ", format_values(s$I2), "%\n", sep = "")
+  if (is.finite(x$table$prediction_lower)) {
+    cat("Prediction interval: [", format_values(x$table$prediction_lower),
+        ", ", format_values(x$table$prediction_upper), "]\n", sep = "")
+  }
+  t <- x$table
+  cat(table_lines(list(c("Effect", t$measure),
+                       c("Estimate", format_values(t$estimate)),
+                       c("Std. err.", format_values(t$se)),
+                       c("[conf. interval]", paste0("[",
+                         format_values(t$lower), ", ",
+                         format_values(t$upper), "]")),
+                       c("P>|z|", format_values(t$p))),
+                  getOption("width")), sep = "\n")
+  cat("Test of homogeneity: Q(", s$Q_df, ") = ", format_values(s$Q),
+      "; p = ", format_values(s$Q_p), "\n", sep = "")
+  invisible(x)
+}

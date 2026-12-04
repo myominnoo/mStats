@@ -45,6 +45,32 @@ test("meta_esize computes continuous effects", {
   ok(near(report_table(smd)$yi, g), report_stats(smd)$measure == "SMD")
 })
 
+test("meta_summarize pools effects and reports heterogeneity", {
+  d <- data.frame(study = c("A", "B", "C"), yi = c(0.2, 0.4, -0.1),
+                  sei = c(0.1, 0.2, 0.15))
+  x <- meta_set(d, yi, sei, study)
+  common <- meta_summarize(x, model = "common")
+  w <- 1 / d$sei^2
+  pooled <- sum(w * d$yi) / sum(w)
+  q <- sum(w * (d$yi - pooled)^2)
+  ok(near(report_table(common)$estimate, pooled),
+     near(report_table(common)$se, sqrt(1 / sum(w))),
+     near(report_stats(common)$Q, q),
+     near(report_stats(common)$I2, 100 * max(0, (q - 2) / q)),
+     nrow(common$studies) == 3L)
+  random <- meta_summarize(x, model = "random", method = "DL",
+                           prediction = TRUE)
+  tau2 <- max(0, (q - 2) / (sum(w) - sum(w^2) / sum(w)))
+  wr <- 1 / (d$sei^2 + tau2)
+  ok(near(report_stats(random)$tau2, tau2),
+     near(report_table(random)$estimate, sum(wr * d$yi) / sum(wr)),
+     is.finite(report_table(random)$prediction_lower),
+     is.finite(report_table(random)$prediction_upper))
+  reml <- meta_summarize(x)
+  ok(report_stats(reml)$tau2 >= 0,
+     report_stats(reml)$model == "random")
+})
+
 test("meta-analysis validates effect inputs", {
   d <- data.frame(yi = 1, sei = 0)
   expect_error_like(meta_set(d, yi, sei), "greater than zero")

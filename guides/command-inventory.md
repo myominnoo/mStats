@@ -19,7 +19,7 @@ the planned meta-analysis command family.
 | [D] Data management | 14 | 46 | 1 | 2 | 77 |
 | [R] Base reference | 46 | 32 | 32 | 144 | 46 |
 | [ST] Survival analysis | 11 | 0 | 14 | 13 | 0 |
-| [META] Meta-analysis | 0 | 0 | 10 | 15 | 0 |
+| [META] Meta-analysis | 5 | 0 | 5 | 15 | 0 |
 
 ## [D] Data management
 
@@ -524,13 +524,13 @@ in [PLAN.md](../PLAN.md).
 
 | Stata | Status | In R |
 |---|---|---|
-| `meta data` | next | `meta_set()` (planned) |
-| `meta esize` | next | `meta_esize()` (planned) |
-| `meta set` | next | `meta_set()` (planned) |
+| `meta data` | mStats | `meta_set()` |
+| `meta esize` | mStats | `meta_esize()` |
+| `meta set` | mStats | `meta_set()` |
 | `meta psycorr` | later | `metafor` |
 | `meta update` | next | Explicit settings on `mstats_meta_data` (planned) |
 | `meta forestplot` | next | `meta_forestplot()` (planned) |
-| `meta summarize` | next | `meta_summarize()` (planned) |
+| `meta summarize` | mStats | `meta_summarize()` |
 | `meta galbraithplot` | later |  |
 | `meta labbeplot` | later | `meta` |
 | `meta regress` | next | `meta_regress()` (planned) |
