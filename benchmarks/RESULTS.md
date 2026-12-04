@@ -13,14 +13,14 @@ See [README.md](README.md) for the pass rules and what they do not show.
 |---|---|---|---|---|
 | Stata manual | 1794 | 1758 | 36 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 88 | 88 | 0 | 0 |
+| R package or base R | 91 | 91 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1883 | 1849 | 34 | 0 |
+| Development cases | 1886 | 1852 | 34 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -57,7 +57,7 @@ examples not used to build them.
 | `expandcl` | Stata manual | 2 | 2 | 0 | 0 |
 | `fp_generate` | Stata manual | 3 | 3 | 0 | 0 |
 | `fp_search` | Stata manual; R package or base R | 12 | 12 | 0 | 0 |
-| `fp_search and mfp` | R package or base R | 6 | 6 | 0 | 0 |
+| `fp_search and mfp` | R package or base R | 9 | 9 | 0 | 0 |
 | `fp_search zero/catzero` | R package or base R | 2 | 2 | 0 | 0 |
 | `glm_reg` | Stata manual; R package or base R | 40 | 39 | 1 | 0 |
 | `inspect` | Stata manual | 3 | 3 | 0 | 0 |
@@ -293,6 +293,7 @@ Commands checked, but not against Stata output:
 | fp-search-logistic-1 | fp_search | base R binomial glm reference |
 | fp-search-probit-1 | fp_search and mfp | base R probit glm reference |
 | fp-search-cloglog-1 | fp_search | base R complementary log-log glm reference |
+| fp-search-glm-gamma-1 | fp_search and mfp | base R Gamma GLM reference |
 | fp-frequency-1 | fp_search and mfp | base R frequency expansion reference |
 | fp-zero-catzero-1 | fp_search zero/catzero | base R regression using explicit transformed terms |
 | pwmean-1 | pwmean | [R] pwmean, example 1 |

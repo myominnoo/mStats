@@ -200,9 +200,10 @@ Uniform knot placement is also implemented.
 `fp_generate()`, `fp_search()`, and `mfp()` handle zero/catzero values.
 `fp_generate()` also handles specified power-term generation and explicit
 scaling/centering. `fp_search()` searches standard
-univariate FP1/FP2 forms for unweighted Gaussian, logistic, Poisson, and
-negative-binomial models. `mfp()` applies iterative closed-test selection to
-multiple numeric predictors for those model families. Both accept frequency
+univariate FP1/FP2 forms for Gaussian, logistic, probit, complementary log-log,
+Poisson, negative-binomial, and non-Gaussian `glm_reg()` families. `mfp()`
+applies iterative closed-test selection to multiple numeric predictors for
+those model families. Both accept frequency
 weights; `fp_search(scale = "auto")` and the default `mfp()` apply Stata-style
 scaling, and `mfp()` centers transformed terms. Analytic/sampling weights and
 additional model families remain open; zero/catzero is implemented.
@@ -214,11 +215,10 @@ The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
 1. Add analytic/sampling weights and additional FP-supported Stata model
-   families where manual examples allow independent checks. `probit()` and
-   `cloglog()` are now supported by `fp_search()` and `mfp()` and checked
-   against base R GLMs. Zero/catzero is implemented for `fp_generate()`,
-   `fp_search()`, and `mfp()`; analytic/sampling weights and other model
-   families remain open.
+   families where manual examples allow independent checks. `probit()`,
+   `cloglog()`, and non-Gaussian `glm_reg()` families are now supported by
+   `fp_search()` and `mfp()` and checked against base R GLMs. Zero/catzero is implemented for `fp_generate()`,
+   `fp_search()`, and `mfp()`; analytic/sampling weights remain open.
 2. `stepwise` with explicit selection criteria and reproducible retained terms. **Implemented:** forward, backward, and bidirectional selection for linear, logistic, Poisson, and negative-binomial models; tests, documentation, journey, and independent benchmark are included.
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation. **Implemented:** both support scalar and row-specific lower truncation, offsets/exposure, frequency weights, and robust/clustered variance; `tnbreg` supports Stata's mean- and constant-dispersion models. `tpoisson` also supports scalar or row-specific upper limits, including interval truncation. Stata's `tnbreg` has no right-truncation option.

@@ -10,8 +10,8 @@ predictor in a supported likelihood model.
 fp_search(data, formula, x,
   powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3), dimension = 2,
   scale = NULL, level = 95,
-  method = c("regress", "logistic", "probit", "cloglog", "poisson_reg", "nbreg"),
-  weight = NULL, zero = FALSE, catzero = FALSE)
+  method = c("regress", "logistic", "probit", "cloglog", "poisson_reg", "nbreg", "glm_reg"),
+  weight = NULL, zero = FALSE, catzero = FALSE, family = NULL, link = NULL)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -26,9 +26,11 @@ fp_search(data, formula, x,
   \item{level}{Confidence level, in percent, stored on the selected fit.}
   \item{method}{Likelihood model: Gaussian \code{regress()},
   \code{logistic()}, \code{probit()}, \code{cloglog()},
-  \code{poisson_reg()}, or
-  \code{nbreg()}.}
+  \code{poisson_reg()}, \code{nbreg()}, or a non-Gaussian
+  \code{glm_reg()} family.}
   \item{weight}{Optional frequency-weight column.}
+  \item{family, link}{For \code{method = "glm_reg"}, a supported
+  non-Gaussian family and optional link, as in \code{glm_reg()}.}
   \item{zero, catzero}{Set fractional-polynomial terms to zero for nonpositive
   scaled values; \code{catzero} also includes a nonpositive-value indicator.}
 }
@@ -41,8 +43,9 @@ The \code{fit} component is the selected maximum-dimension regression and
 \details{
 The selected form maximizes the likelihood over the requested candidate
 powers. Gaussian regressions use the normal deviance and F comparisons;
-logistic, probit, complementary log-log, Poisson, and negative-binomial
-regressions use likelihood-ratio chi-squared comparisons. This is the univariate
+logistic, probit, complementary log-log, Poisson, negative-binomial, and other
+supported non-Gaussian generalized linear models use likelihood-ratio
+chi-squared comparisons. This is the univariate
 \code{fp} search, not the closed-test simplification or multivariable
 selection performed by \code{mfp()}. The current implementation supports
 these model classes; frequency weights and \code{zero}/\code{catzero} are

@@ -149,6 +149,41 @@ test("FP searches support complementary log-log models", {
   fits(fit)
 })
 
+test("FP commands support generalized gamma and inverse Gaussian models", {
+  set.seed(26)
+  d <- data.frame(x = seq(1, 8, length.out = 160))
+  mu <- exp(-.2 + .35 * log(d$x))
+  d$gamma_y <- stats::rgamma(nrow(d), shape = 25, scale = mu / 25)
+  gamma_fit <- fp_search(
+    d, gamma_y ~ x, x, powers = 0, dimension = 1,
+    method = "glm_reg", family = "gamma", link = "log")
+  gamma_reference <- stats::glm(
+    gamma_y ~ log(x), data = d,
+    family = stats::Gamma(link = "log"))
+  stopifnot(isTRUE(all.equal(gamma_fit$fit$coefficients,
+                             stats::coef(gamma_reference),
+                             tolerance = 1e-5, check.attributes = FALSE)),
+            gamma_fit$family == "gamma", gamma_fit$link == "log")
+  selected <- mfp(d, gamma_y ~ x, x, powers = c(-1, 0, 1), select = 1,
+                  method = "glm_reg", family = "gamma", link = "log")
+  stopifnot(selected$converged, selected$family == "gamma",
+            is.finite(selected$stats$deviance))
+
+  d$ig_y <- stats::rgamma(nrow(d), shape = 40, scale = mu / 40)^2 / mu
+  inverse_gaussian_fit <- fp_search(
+    d, ig_y ~ x, x, powers = 0, dimension = 1,
+    method = "glm_reg", family = "igaussian", link = "1/mu^2")
+  inverse_gaussian_reference <- stats::glm(
+    ig_y ~ log(x), data = d,
+    family = stats::inverse.gaussian(link = "1/mu^2"))
+  stopifnot(isTRUE(all.equal(inverse_gaussian_fit$fit$coefficients,
+                             stats::coef(inverse_gaussian_reference),
+                             tolerance = 1e-4, check.attributes = FALSE)),
+            inverse_gaussian_fit$family == "igaussian")
+  expect_error_like(fp_search(d, gamma_y ~ x, x, method = "glm_reg"),
+                    "non-Gaussian glm_reg family")
+})
+
 test("FP commands support automatic scaling and frequency weights", {
   d <- data.frame(x = c(1, 2, 3, 4, 5), y = c(1, 2, 4, 3, 6),
                   w = c(1, 2, 1, 3, 1))

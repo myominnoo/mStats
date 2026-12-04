@@ -175,6 +175,32 @@ block("fp-search-cloglog-1", "fp_search",
           x$fit$stats$ll)
 })
 
+block("fp-search-glm-gamma-1", "fp_search and mfp",
+      "base R Gamma GLM reference", {
+  set.seed(26)
+  d <- data.frame(x = seq(1, 8, length.out = 160))
+  mu <- exp(-.2 + .35 * log(d$x))
+  d$y <- stats::rgamma(nrow(d), shape = 25, scale = mu / 25)
+  fit <- fp_search(d, y ~ x, x, powers = 0, dimension = 1,
+                   method = "glm_reg", family = "gamma", link = "log")
+  reference <- stats::glm(y ~ log(x), data = d,
+                          family = stats::Gamma(link = "log"))
+  against("Gamma FP coefficients", stats::coef(reference),
+          stats::coef(fit$fit), tolerance = 1e-5)
+  against("Gamma FP fitted means", stats::fitted(reference),
+          predict(fit$fit, type = "mu"), tolerance = 1e-5)
+
+  d$ig_y <- stats::rgamma(nrow(d), shape = 40, scale = mu / 40)^2 / mu
+  fit_ig <- fp_search(d, ig_y ~ x, x, powers = 0, dimension = 1,
+                      method = "glm_reg", family = "igaussian",
+                      link = "1/mu^2")
+  reference_ig <- stats::glm(
+    ig_y ~ log(x), data = d,
+    family = stats::inverse.gaussian(link = "1/mu^2"))
+  against("inverse Gaussian FP coefficients", stats::coef(reference_ig),
+          stats::coef(fit_ig$fit), tolerance = 1e-4)
+})
+
 block("fp-frequency-1", "fp_search and mfp", "base R frequency expansion reference", {
   d <- data.frame(x = c(1, 2, 3, 4, 5), y = c(1, 2, 4, 3, 6),
                   w = c(1, 2, 1, 3, 1))

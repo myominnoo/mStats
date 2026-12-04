@@ -25,13 +25,13 @@
   optional replacement, and uniform knot placement.
 - `fp_generate()`: create specified fractional-polynomial power terms with
   optional explicit scaling, centering, and nonpositive-value handling.
-- `fp_search()`: search standard univariate FP1/FP2 forms for unweighted
-  Gaussian, logistic, probit, complementary log-log, Poisson, or
-  negative-binomial models, with automatic Stata-style scaling and frequency
-  weights.
+- `fp_search()`: search standard univariate FP1/FP2 forms for Gaussian,
+  logistic, probit, complementary log-log, Poisson, negative-binomial, and
+  generalized linear models, with automatic Stata-style scaling and frequency
+  weights. `glm_reg` families can be selected with an explicit link.
 - `mfp()`: select multivariable fractional-polynomial forms by closed tests
   for supported likelihood models, with iterative backfitting, automatic
-  scaling/centering, and frequency weights.
+  scaling/centering, generalized linear model families, and frequency weights.
 - `pwmean()`: compare raw group means with pooled-variance standard errors and
   no-adjustment, Bonferroni, Sidak, Tukey, Scheffe, Student–Newman–Keuls,
   Duncan, or Dunnett inference. Dunnett uses the optional `mvtnorm` package;

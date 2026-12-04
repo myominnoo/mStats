@@ -8,8 +8,8 @@ Select fractional-polynomial forms for multiple numeric predictors using a close
 \usage{
 mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
   select = 0.05, alpha = 0.05, cycles = 5, scale = "auto", level = 95,
-  method = c("regress", "logistic", "probit", "cloglog", "poisson_reg", "nbreg"),
-  weight = NULL, zero = FALSE, catzero = FALSE)
+  method = c("regress", "logistic", "probit", "cloglog", "poisson_reg", "nbreg", "glm_reg"),
+  weight = NULL, zero = FALSE, catzero = FALSE, family = NULL, link = NULL)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -26,9 +26,11 @@ mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
   \item{level}{Confidence level, in percent, passed to the selected regression fit.}
   \item{method}{Likelihood model: \code{regress()},
   \code{logistic()}, \code{probit()}, \code{cloglog()},
-  \code{poisson_reg()}, or
-  \code{nbreg()}.}
+  \code{poisson_reg()}, \code{nbreg()}, or a non-Gaussian
+  \code{glm_reg()} family.}
   \item{weight}{Optional frequency-weight column.}
+  \item{family, link}{For \code{method = "glm_reg"}, a supported
+  non-Gaussian family and optional link, as in \code{glm_reg()}.}
   \item{zero, catzero}{Set fractional-polynomial terms to zero for nonpositive
   scaled values; \code{catzero} also includes a nonpositive-value indicator.}
 }
@@ -39,13 +41,14 @@ An \code{mstats_mfp} report. \code{report_table()} gives the selected form and c
 The default maximum FP degree follows the number of distinct nonmissing values: up to three values are treated as linear, four or five allow FP1, and six or more allow FP2. The algorithm starts with linear terms, processes selected predictors in the supplied order, and repeats until the selected forms stop changing or \code{cycles} is reached. It tests inclusion at \code{select} and model degree at \code{alpha}.
 
 Gaussian models use F tests based on normal deviance; logistic, probit,
-complementary log-log, Poisson, and negative-binomial models use
-likelihood-ratio chi-squared tests. Other formula
+complementary log-log, Poisson, negative-binomial, and other supported
+non-Gaussian generalized linear models use likelihood-ratio chi-squared tests.
+Other formula
 terms remain fixed and linear. Predictors with four or more distinct
 values must be positive unless \code{scale} is supplied. Frequency weights
-are supported, as are \code{zero} and \code{catzero}; analytic and sampling weights, predictor-specific
-df/power/selection lists, sequential selection, and other model families are
-not implemented.
+are supported, as are \code{zero} and \code{catzero}; analytic and sampling
+weights, predictor-specific df/power/selection lists, and sequential
+selection are not implemented.
 }
 \examples{
 set.seed(4)

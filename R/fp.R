@@ -97,7 +97,15 @@ fp_generate <- function(data, x, powers, scale = NULL, center = NULL,
 }
 
 # Fit a model type supported by the FP search commands.
-fp_fit_model <- function(data, formula, method, level, weight = NULL) {
+fp_fit_model <- function(data, formula, method, level, weight = NULL,
+                         family = NULL, link = NULL) {
+  if (method == "glm_reg") {
+    fit_call <- rlang::call2("glm_reg", rlang::expr(data), formula,
+                             family = family, link = link,
+                             level = rlang::expr(level))
+    if (!is.null(weight)) fit_call$weight <- rlang::sym(weight)
+    return(eval(fit_call, envir = environment()))
+  }
   if (is.null(weight)) {
     fitter <- switch(method, regress = regress, logistic = logistic,
                      probit = probit, cloglog = cloglog,
@@ -122,6 +130,20 @@ fp_deviance <- function(fit, method) {
   }
 }
 
+fp_check_engine <- function(method, family, link) {
+  if (method == "glm_reg") {
+    if (is.null(family) || !is.character(family) || length(family) != 1L ||
+        family == "gaussian") {
+      stop("'family' must be a non-Gaussian glm_reg family", call. = FALSE)
+    }
+    glm_family(family, link, k = 1)
+  } else if (!is.null(family) || !is.null(link)) {
+    stop("'family' and 'link' are available only with method = 'glm_reg'",
+         call. = FALSE)
+  }
+  invisible(NULL)
+}
+
 fp_auto_scale <- function(x) {
   values <- sort(unique(x[!is.na(x)]))
   minimum <- values[1L]
@@ -137,11 +159,13 @@ fp_auto_scale <- function(x) {
 fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                       dimension = 2L, scale = NULL, level = 95,
                       method = c("regress", "logistic", "probit", "cloglog",
-                                 "poisson_reg", "nbreg"),
-                      weight = NULL, zero = FALSE, catzero = FALSE) {
+                                 "poisson_reg", "nbreg", "glm_reg"),
+                      weight = NULL, zero = FALSE, catzero = FALSE,
+                      family = NULL, link = NULL) {
   check_data(data)
   z_value(level)
   method <- match.arg(method)
+  fp_check_engine(method, family, link)
   check_flags(list(zero = zero, catzero = catzero))
   if (catzero) zero <- TRUE
   if (!is.numeric(dimension) || length(dimension) != 1L || is.na(dimension) ||
@@ -231,10 +255,11 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
       }
       extra <- if (catzero) paste0(prefix, "_0") else character()
       f <- make_formula(c(terms, extra))
-      fit <- fp_fit_model(generated, f, method, level, weight_name)
+      fit <- fp_fit_model(generated, f, method, level, weight_name,
+                          family, link)
     } else {
       f <- make_formula(candidate$terms)
-      fit <- fp_fit_model(data, f, method, level, weight_name)
+      fit <- fp_fit_model(data, f, method, level, weight_name, family, link)
     }
     candidate$fit <- fit
     candidate$deviance <- fp_deviance(fit, method)
@@ -292,7 +317,8 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
   new_report("mstats_fp_search",
              list(table = tab, fit = full$fit, powers = full$powers,
                   predictor = variable, dimension = dimension, level = level,
-                  method = method, scale = scale, weight = weight_name,
+                  method = method, family = family, link = link,
+                  scale = scale, weight = weight_name,
                   zero = zero, catzero = catzero),
              list(list(title = "", table = tab)))
 }
@@ -314,11 +340,13 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                 select = 0.05, alpha = 0.05, cycles = 5L, scale = "auto",
                 level = 95,
                 method = c("regress", "logistic", "probit", "cloglog",
-                           "poisson_reg", "nbreg"),
-                weight = NULL, zero = FALSE, catzero = FALSE) {
+                           "poisson_reg", "nbreg", "glm_reg"),
+                weight = NULL, zero = FALSE, catzero = FALSE,
+                family = NULL, link = NULL) {
   check_data(data)
   z_value(level)
   method <- match.arg(method)
+  fp_check_engine(method, family, link)
   check_flags(list(zero = zero, catzero = catzero))
   if (catzero) zero <- TRUE
   if (!is.numeric(select) || length(select) != 1L || is.na(select) ||
@@ -447,7 +475,7 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
       if (catzero) rhs <- c(rhs, paste0(prefix, "_0"))
     }
     fit_formula <- make_formula(rhs)
-    fp_fit_model(frame, fit_formula, method, level, weight_name)
+    fp_fit_model(frame, fit_formula, method, level, weight_name, family, link)
   }
   estimate_power_df <- function(form) {
     if (form$type != "fp") return(0L)
@@ -569,7 +597,7 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                 cycles = cycle, converged = converged)
   new_report("mstats_mfp",
              list(table = table, fit = final_fit, stats = stats,
-                  method = method,
+                  method = method, family = family, link = link,
                   scales = scales, weight = weight_name,
                   zero = zero, catzero = catzero,
                   powers = lapply(forms, function(form) {
