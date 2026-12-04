@@ -178,8 +178,8 @@ and `over` in `margins`. All are benchmarked against the manuals
 
 The original candidate set was reduced during 4.3.0 development. Use the
 [command inventory](guides/command-inventory.md) as the current status source;
-the still-open `next` entries include `stcurve`, `stmc`, `stvary`, `sts generate`
-and other remaining commands. `symmetry()` now covers Bowker's table-symmetry
+`stcurve`, `stmc`, `stvary`, and `sts generate` have since been implemented as
+described in the remaining-command queue below. `symmetry()` now covers Bowker's table-symmetry
 and Stuart-Maxwell marginal-homogeneity tests; Stata's exact, alternative
 marginal-homogeneity and trend options remain unsupported. `proportion()` now
 reports category estimates, standard errors, and supported confidence
@@ -201,8 +201,8 @@ univariate FP1/FP2 forms for unweighted Gaussian, logistic, Poisson, and
 negative-binomial models. `mfp()` applies iterative closed-test selection to
 multiple numeric predictors for those model families. Both accept frequency
 weights; `fp_search(scale = "auto")` and the default `mfp()` apply Stata-style
-scaling, and `mfp()` centers transformed terms. Analytic/sampling weights,
-zero/catzero, and additional model families remain open.
+scaling, and `mfp()` centers transformed terms. Analytic/sampling weights and
+additional model families remain open; zero/catzero is implemented.
 Several models in the original candidate list are now implemented.
 
 ### Remaining command queue
@@ -217,14 +217,15 @@ tested and benchmarked task:
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation. **Implemented:** both support scalar and row-specific lower truncation, offsets/exposure, frequency weights, and robust/clustered variance; `tnbreg` uses Stata's mean-dispersion model. Right truncation and constant-dispersion negative binomial remain open.
 4. Survival workflow additions: `sts generate`, `stcurve`, and `stvary`.
-   **Partly implemented:** `sts_generate()` creates basic survival and
-   Nelson--Aalen values on each record; `stvary()` reports within-subject
-   constancy and missingness; `stcurve()` draws survival, failure, and
-   cumulative-hazard curves after `stcox()` and `streg()`. `sts_generate()`
-   also supports the unadjusted survival-related functions, uncertainty bounds,
-   risk/event counts, and `by` groups. Cox hazard smoothing, stratified curves,
-   and Cox-adjusted generated functions remain open.
-5. Interval-censored survival models: `stintreg` and `stintcox`.
+   **Implemented with documented limits:** `sts_generate()` supports the
+   unadjusted survival-related functions, uncertainty bounds, risk/event counts,
+   and `by` groups; `stvary()` reports within-subject constancy and missingness;
+   `stcurve()` draws survival, failure, and cumulative-hazard curves after
+   `stcox()` and `streg()`. Remaining work is Cox hazard smoothing, stratified
+   curves, and Cox-adjusted generated functions.
+5. Interval-censored survival models: `stintreg` and `stintcox`. Implement
+   parametric `stintreg` families with reference checks first; assess
+   `stintcox` feasibility separately against supported survival packages.
 6. Specialized methods. `stmc()` now supports Mantel-Cox binary rate ratios,
    numeric trends, categorical control strata, and `by` groups, checked against
    direct score calculations. `exlogistic` remains gated on independent exact
@@ -240,6 +241,14 @@ estimation results.
 Remaining `makespline()` options should be checked against Stata's manual;
 the implemented B-spline and restricted-cubic columns are checked against
 `splines::bs()` and `splines::ns()`.
+
+For this work queue, each independently verifiable feature is a separate task
+with its tests, help page, benchmark or explicit documented limitation, NEWS
+entry, and clean full verification before commit. Do not push intermediate
+commits; push the accumulated branch only after all actionable implementation
+and documentation tasks are complete. Items explicitly awaiting maintainer
+review are human gates and should be listed as such rather than treated as
+implementation work.
 
 ## Future vignette series: Acock, the R way
 
