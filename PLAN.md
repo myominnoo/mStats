@@ -232,9 +232,10 @@ tested and benchmarked task:
 
 `pwcompare()` now supports factor main effects, joint cells with `a:b`, simple
 effects via `at`/`over`, balanced reference grids, all core comparison methods,
-robust covariance where Stata permits it, and exponentiated contrasts. The
-remaining [R] pwcompare gaps are multiequation/survey fits, `adjustall`, and
-posting the margins as estimation results.
+robust covariance where Stata permits it, exponentiated contrasts, and
+Bonferroni/Sidak `adjustall` corrections across requested terms. The remaining
+[R] pwcompare gaps are multiequation/survey fits and posting the margins as
+estimation results.
 
 Remaining `makespline()` options should be checked against Stata's manual;
 the implemented B-spline and restricted-cubic columns are checked against

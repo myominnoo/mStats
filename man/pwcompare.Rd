@@ -8,7 +8,7 @@ Compare margins of factor predictors from a fitted mStats model.
 \usage{
 pwcompare(fit, ..., mcompare = "noadjust", level = 95, control = NULL,
   display = "cieffects", sort = FALSE, at = NULL, over = NULL,
-  asbalanced = TRUE, eform = FALSE)
+  asbalanced = TRUE, eform = FALSE, adjustall = FALSE)
 }
 \arguments{
   \item{fit}{A fitted mStats model.}
@@ -30,6 +30,8 @@ pwcompare(fit, ..., mcompare = "noadjust", level = 95, control = NULL,
   \item{eform}{If \code{TRUE}, exponentiate contrast estimates, standard
   errors by the delta method, and confidence limits. Tests remain on the
   original contrast scale.}
+  \item{adjustall}{If \code{TRUE}, adjust Bonferroni or Sidak p-values and
+  confidence limits over all comparisons from the requested terms.}
 }
 \value{
 An \code{mstats_pwcompare} report. \code{report_table()} returns pairwise

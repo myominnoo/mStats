@@ -78,4 +78,21 @@ test("pwcompare exponentiates contrasts and confidence limits", {
   expect_error_like(pwcompare(fit, cyl, eform = 1), "TRUE or FALSE")
 })
 
+test("pwcompare adjustall corrects across requested terms", {
+  d <- transform(mtcars, small = factor(cyl == 4), topgear = factor(gear == 5))
+  fit <- regress(d, mpg ~ small + topgear)
+  within <- pwcompare(fit, small, topgear, mcompare = "bonferroni")$table
+  all <- pwcompare(fit, small, topgear, mcompare = "bonferroni",
+                   adjustall = TRUE)$table
+  sidak <- pwcompare(fit, small, topgear, mcompare = "sidak",
+                     adjustall = TRUE)$table
+  raw_sidak <- pwcompare(fit, small, topgear, mcompare = "sidak")$table
+  stopifnot(nrow(all) == 2L,
+            near(all$p, pmin(1, within$p * 2)),
+            near(sidak$p, 1 - (1 - raw_sidak$p)^2),
+            all(all$lower <= all$upper))
+  expect_error_like(pwcompare(fit, small, topgear, mcompare = "tukey",
+                              adjustall = TRUE), "requires mcompare")
+})
+
 finish()

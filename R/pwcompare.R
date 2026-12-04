@@ -3,7 +3,7 @@
 pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
                       control = NULL, display = "cieffects", sort = FALSE,
                       at = NULL, over = NULL, asbalanced = TRUE,
-                      eform = FALSE) {
+                      eform = FALSE, adjustall = FALSE) {
   check_fit(fit)
   z_value(level)
   methods <- c("noadjust", "bonferroni", "sidak", "tukey", "scheffe",
@@ -19,7 +19,12 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
     stop("'display' must be one of: ", paste(displays, collapse = ", "),
          call. = FALSE)
   }
-  check_flags(list(sort = sort, asbalanced = asbalanced, eform = eform))
+  check_flags(list(sort = sort, asbalanced = asbalanced, eform = eform,
+                   adjustall = adjustall))
+  if (adjustall && !mcompare %in% c("bonferroni", "sidak")) {
+    stop("'adjustall' requires mcompare = 'bonferroni' or 'sidak'",
+         call. = FALSE)
+  }
   if (display == "groups" && mcompare == "dunnett") {
     stop("'groups' requires comparisons among every pair of margins",
          call. = FALSE)
@@ -241,11 +246,35 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
         }
       }
       list(table = tab, means = means,
+           raw = list(estimate = estimate, se = se, p = raw_p, df = df),
            stats = data.frame(term = heading, levels = k,
                               comparisons = comparisons, df = df))
     })
   }
   result <- unlist(lapply(specifications, one_term), recursive = FALSE)
+  if (adjustall) {
+    total <- sum(vapply(result, function(x) length(x$raw$estimate), integer(1)))
+    alpha <- 1 - level / 100
+    for (i in seq_along(result)) {
+      x <- result[[i]]
+      p <- if (mcompare == "bonferroni") pmin(1, x$raw$p * total) else {
+        1 - (1 - x$raw$p)^total
+      }
+      critical <- if (mcompare == "bonferroni") {
+        stats::qt(1 - alpha / (2 * total), df = x$raw$df)
+      } else stats::qt((1 + (1 - alpha)^(1 / total)) / 2,
+                       df = x$raw$df)
+      lower <- x$raw$estimate - critical * x$raw$se
+      upper <- x$raw$estimate + critical * x$raw$se
+      if (eform) {
+        lower <- exp(lower)
+        upper <- exp(upper)
+      }
+      result[[i]]$table$p <- p
+      result[[i]]$table$lower <- lower
+      result[[i]]$table$upper <- upper
+    }
+  }
   table <- do.call(rbind, lapply(result, `[[`, "table"))
   means <- do.call(rbind, lapply(result, `[[`, "means"))
   stats <- do.call(rbind, lapply(result, `[[`, "stats"))
@@ -253,7 +282,8 @@ pwcompare <- function(fit, ..., mcompare = "noadjust", level = 95,
              list(table = table, means = means, stats = stats,
                   mcompare = mcompare, level = level, display = display,
                   sort = sort, at = at, over = over,
-                  asbalanced = asbalanced, eform = eform),
+                  asbalanced = asbalanced, eform = eform,
+                  adjustall = adjustall),
              lapply(result, function(x) list(title = x$stats$term,
                                              table = x$table,
                                              means = x$means)))
