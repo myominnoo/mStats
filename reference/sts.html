@@ -56,7 +56,13 @@
 <span><span class="fu">sts_test</span><span class="op">(</span><span class="va">data</span>, <span class="va">groups</span>, test <span class="op">=</span> <span class="st">"logrank"</span>, strata <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span><span class="fu">sts_graph</span><span class="op">(</span><span class="va">data</span>, by <span class="op">=</span> <span class="cn">NULL</span>, cumhaz <span class="op">=</span> <span class="cn">FALSE</span>, failure <span class="op">=</span> <span class="cn">FALSE</span>, ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>          level <span class="op">=</span> <span class="fl">95</span>, <span class="va">...</span><span class="op">)</span></span>
-<span><span class="fu">sts_generate</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"survival"</span>, <span class="st">"cumhaz"</span><span class="op">)</span>, name <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">sts_generate</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"survival"</span>, <span class="st">"se_survival"</span>, <span class="st">"hazard"</span>,</span>
+<span>  <span class="st">"se_loglog_survival"</span>, <span class="st">"lower_survival"</span>, <span class="st">"upper_survival"</span>, <span class="st">"failure"</span>,</span>
+<span>  <span class="st">"se_failure"</span>, <span class="st">"lower_failure"</span>, <span class="st">"upper_failure"</span>, <span class="st">"cumhaz"</span>, <span class="st">"se_cumhaz"</span>,</span>
+<span>  <span class="st">"lower_cumhaz"</span>, <span class="st">"upper_cumhaz"</span>, <span class="st">"risk"</span>, <span class="st">"failures"</span>, <span class="st">"s"</span>, <span class="st">"se(s)"</span>,</span>
+<span>  <span class="st">"h"</span>, <span class="st">"se(lls)"</span>, <span class="st">"lb(s)"</span>, <span class="st">"ub(s)"</span>, <span class="st">"f"</span>, <span class="st">"se(f)"</span>, <span class="st">"lb(f)"</span>, <span class="st">"ub(f)"</span>,</span>
+<span>  <span class="st">"na"</span>, <span class="st">"se(na)"</span>, <span class="st">"lb(na)"</span>, <span class="st">"ub(na)"</span>, <span class="st">"n"</span>, <span class="st">"d"</span><span class="op">)</span>, name <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="fl">95</span>, fit <span class="op">=</span> <span class="cn">NULL</span>, at <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span><span class="fu">strate</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, per <span class="op">=</span> <span class="fl">1</span>, smr <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -67,14 +73,17 @@
 <dd><p>Data declared with <code><a href="stset.html">stset</a></code>.</p></dd>
 
   <dt id="arg-by-groups">by, groups<a class="anchor" aria-label="anchor" href="#arg-by-groups"></a></dt>
-<dd><p>Grouping variables.</p></dd>
+<dd><p>Grouping variables for separate summaries, tests, or
+  generated functions.</p></dd>
 
   <dt id="arg-cumhaz-failure">cumhaz, failure<a class="anchor" aria-label="anchor" href="#arg-cumhaz-failure"></a></dt>
 <dd><p>Nelson-Aalen cumulative hazard, or the failure
     function.</p></dd>
 
   <dt id="arg-at">at<a class="anchor" aria-label="anchor" href="#arg-at"></a></dt>
-<dd><p>Times at which to report.</p></dd>
+<dd><p>For <code>sts_list()</code>, times at which to report; for
+  Cox-adjusted <code>sts_generate()</code>, one named covariate profile as a list or
+  one-row data frame.</p></dd>
 
   <dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
 <dd><p><code>"logrank"</code>, <code>"wilcoxon"</code>, <code>"tware"</code> or
@@ -105,17 +114,32 @@
 
   <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p>For <code>sts_generate()</code>, whether to generate Kaplan–Meier
-    <code>"survival"</code> estimates or Nelson–Aalen <code>"cumhaz"</code> estimates.</p></dd>
+    survival and failure estimates, related standard errors and confidence
+    limits, hazard increments, Nelson–Aalen cumulative hazard, risk counts,
+    or event counts. Stata function names such as <code>"s"</code>, <code>"lb(s)"</code>,
+    and <code>"na"</code> are accepted as aliases.</p></dd>
 
   <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
 <dd><p>For <code>sts_generate()</code>, the name of the generated numeric
     column.</p></dd>
 
+  <dt id="arg-fit">fit<a class="anchor" aria-label="anchor" href="#arg-fit"></a></dt>
+<dd><p>An <code><a href="stcox.html">stcox()</a></code> result for generating adjusted survival,
+    failure, or hazard values.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Smoothed hazard curves and adjusted survivor functions are not
-supported.</p>
+    <p>Without <code>fit</code>, <code>sts_generate()</code> calculates the
+Kaplan–Meier or Nelson–Aalen functions from the declared sample. With an
+<code><a href="stcox.html">stcox()</a></code> result, it generates adjusted survival, failure, or hazard
+values from that model's baseline hazard. By default, numeric covariates are
+set to zero and categorical covariates to their reference level (or level
+<code>"0"</code> when present); supply <code>at</code> to choose one profile. A stratified
+Cox fit uses a separate baseline for each stratum. Generated values are
+<code>NA</code> outside the fit's estimation sample. Adjusted standard errors,
+confidence limits, counts, and combinations with <code>by</code> are not supported.
+For smoothed Cox hazard curves, see <code>stcurve(type = "hazard")</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>

@@ -60,7 +60,7 @@ margins."><meta property="og:image" content="https://myominnoo.github.io/mStats/
 <span><span class="fu">test_parm</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span><span class="op">)</span></span>
 <span><span class="fu">lincom</span><span class="op">(</span><span class="va">fit</span>, <span class="va">expression</span>, eform <span class="op">=</span> <span class="cn">FALSE</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
 <span><span class="fu">margins</span><span class="op">(</span><span class="va">fit</span>, <span class="va">...</span>, dydx <span class="op">=</span> <span class="cn">NULL</span>, at <span class="op">=</span> <span class="cn">NULL</span>, atmeans <span class="op">=</span> <span class="cn">FALSE</span>, over <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>        contrast <span class="op">=</span> <span class="cn">FALSE</span>, outcome <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
+<span>        contrast <span class="op">=</span> <span class="cn">FALSE</span>, outcome <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="fl">95</span>, asbalanced <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu">marginsplot</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'mstats_margins_contrast'</span></span>
@@ -86,6 +86,9 @@ margins."><meta property="og:image" content="https://myominnoo.github.io/mStats/
     <code>glm_reg</code>, <code>"pearson"</code> and <code>"deviance"</code>; after
     <code>stcox</code>, <code>"csnell"</code>, <code>"mgale"</code> and <code>"schoenfeld"</code>
     (a data frame, one column per covariate, <code>NA</code> for censored rows).
+    After <code>stintreg</code>, <code>"time"</code> gives median event time and
+    <code>"xb"</code> gives the log-time location. After <code>stintcox</code>,
+    <code>"hr"</code> gives hazard ratios and <code>"xb"</code> gives log hazard ratios.
     These residual types are for the estimation data only.</p></dd>
 
   <dt id="arg-outcome">outcome<a class="anchor" aria-label="anchor" href="#arg-outcome"></a></dt>
@@ -111,6 +114,11 @@ margins."><meta property="og:image" content="https://myominnoo.github.io/mStats/
 
   <dt id="arg-atmeans">atmeans<a class="anchor" aria-label="anchor" href="#arg-atmeans"></a></dt>
 <dd><p>Evaluate at the means of the predictors.</p></dd>
+
+  <dt id="arg-asbalanced">asbalanced<a class="anchor" aria-label="anchor" href="#arg-asbalanced"></a></dt>
+<dd><p>Balance factor covariates by averaging equally across
+    their levels. Defaults to <code>FALSE</code> in <code>margins()</code>; Stata's
+    <code>pwcompare</code> default is balanced.</p></dd>
 
   <dt id="arg-over">over<a class="anchor" aria-label="anchor" href="#arg-over"></a></dt>
 <dd><p>Name of a variable in the model: margins are computed within

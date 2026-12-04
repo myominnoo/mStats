@@ -56,6 +56,7 @@ stsum, stir and stptime."><meta property="og:image" content="https://myominnoo.g
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">stdescribe</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
 <span><span class="fu">stsum</span><span class="op">(</span><span class="va">data</span>, by <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">stvary</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span><span class="op">)</span></span>
 <span><span class="fu">stir</span><span class="op">(</span><span class="va">data</span>, <span class="va">exposure</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
 <span><span class="fu">stmh</span><span class="op">(</span><span class="va">data</span>, <span class="va">exposure</span>, <span class="va">strata</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
 <span><span class="fu">ltable</span><span class="op">(</span><span class="va">data</span>, interval <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -70,6 +71,10 @@ stsum, stir and stptime."><meta property="og:image" content="https://myominnoo.g
 
   <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
 <dd><p>A grouping variable for separate summaries or person-time rates.</p></dd>
+
+  <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Variables to summarize with <code>stvary()</code>; when omitted, all
+  data variables except survival setup columns are summarized.</p></dd>
 
   <dt id="arg-exposure">exposure<a class="anchor" aria-label="anchor" href="#arg-exposure"></a></dt>
 <dd><p>A binary variable; its higher level is the exposed group.</p></dd>
@@ -103,7 +108,9 @@ unadjusted incidence rates in two exposure groups. <code>stptime()</code> partit
 each record's person-time across the requested intervals; an event belongs to
 the interval containing its exit time.
 <code>stmh()</code> combines stratum-specific incidence-rate comparisons as a
-Mantel–Haenszel rate ratio.</p>
+Mantel–Haenszel rate ratio. <code>stvary()</code> reports subject counts for
+within-subject constant and varying values, and for never, always, or
+sometimes missing values.</p>
     </div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>

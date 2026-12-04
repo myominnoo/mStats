@@ -11,7 +11,7 @@ predict(object, newdata = NULL, type = NULL,
 test_parm(fit, ...)
 lincom(fit, expression, eform = FALSE, level = 95)
 margins(fit, ..., dydx = NULL, at = NULL, atmeans = FALSE, over = NULL,
-        contrast = FALSE, outcome = NULL, level = 95)
+        contrast = FALSE, outcome = NULL, level = 95, asbalanced = FALSE)
 marginsplot(x, ...)
 
 # S3 method for class 'mstats_margins_contrast'
@@ -37,7 +37,10 @@ print(x, ...)
   per covariate pattern; after `poisson_reg` and `glm_reg`, `"pearson"`
   and `"deviance"`; after `stcox`, `"csnell"`, `"mgale"` and
   `"schoenfeld"` (a data frame, one column per covariate, `NA` for
-  censored rows). These residual types are for the estimation data only.
+  censored rows). After `stintreg`, `"time"` gives median event time and
+  `"xb"` gives the log-time location. After `stintcox`, `"hr"` gives
+  hazard ratios and `"xb"` gives log hazard ratios. These residual types
+  are for the estimation data only.
 
 - outcome:
 
@@ -69,6 +72,12 @@ print(x, ...)
 - atmeans:
 
   Evaluate at the means of the predictors.
+
+- asbalanced:
+
+  Balance factor covariates by averaging equally across their levels.
+  Defaults to `FALSE` in `margins()`; Stata's `pwcompare` default is
+  balanced.
 
 - over:
 

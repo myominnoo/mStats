@@ -61,7 +61,8 @@ models with their respective links.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">regress</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, vce <span class="op">=</span> <span class="st">"default"</span>, cluster <span class="op">=</span> <span class="cn">NULL</span>, weight <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>        noconstant <span class="op">=</span> <span class="cn">FALSE</span>, beta <span class="op">=</span> <span class="cn">FALSE</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
+<span>        noconstant <span class="op">=</span> <span class="cn">FALSE</span>, beta <span class="op">=</span> <span class="cn">FALSE</span>, level <span class="op">=</span> <span class="fl">95</span>,</span>
+<span>        weight_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"frequency"</span>, <span class="st">"analytic"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">logit</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, or <span class="op">=</span> <span class="cn">FALSE</span>, vce <span class="op">=</span> <span class="st">"default"</span>, cluster <span class="op">=</span> <span class="cn">NULL</span>, weight <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>      noconstant <span class="op">=</span> <span class="cn">FALSE</span>, level <span class="op">=</span> <span class="fl">95</span><span class="op">)</span></span>
 <span><span class="fu">logistic</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, vce <span class="op">=</span> <span class="st">"default"</span>, cluster <span class="op">=</span> <span class="cn">NULL</span>, weight <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -107,7 +108,12 @@ models with their respective links.</p>
 <dd><p>A cluster variable.</p></dd>
 
   <dt id="arg-weight">weight<a class="anchor" aria-label="anchor" href="#arg-weight"></a></dt>
-<dd><p>A frequency-weight variable.</p></dd>
+<dd><p>A frequency- or analytic-weight variable for <code>regress()</code>;
+  a frequency-weight variable for the other commands.</p></dd>
+
+  <dt id="arg-weight-type">weight_type<a class="anchor" aria-label="anchor" href="#arg-weight-type"></a></dt>
+<dd><p>For <code>regress()</code>, interpret <code>weight</code> as a
+  frequency or analytic weight.</p></dd>
 
   <dt id="arg-noconstant">noconstant<a class="anchor" aria-label="anchor" href="#arg-noconstant"></a></dt>
 <dd><p>Leave out the constant.</p></dd>
@@ -142,9 +148,10 @@ models with their respective links.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Value labels are ignored: a labelled number is continuous unless wrapped in
-<code><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor()</a></code>. Collinear predictors are omitted. Only frequency weights are
-supported; <code>clogit_reg</code> has neither weights nor robust errors. Grouped
-data are not accepted.</p>
+<code><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor()</a></code>. Collinear predictors are omitted. Analytic weights are
+supported by <code>regress()</code> and normalized to sum to the estimation sample
+size. Other commands support only frequency weights; <code>clogit_reg</code> has
+neither weights nor robust errors. Grouped data are not accepted.</p>
     </div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>

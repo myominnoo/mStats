@@ -99,6 +99,19 @@ teaching datasets.
 - [Sample size and
   power](https://myominnoo.github.io/mStats/articles/epi-sample-size.md):
 
+### Meta-analysis, the R way
+
+Study-level effects, pooling, heterogeneity, and sensitivity checks.
+
+- [Meta-analysis of binary
+  outcomes](https://myominnoo.github.io/mStats/articles/meta-binary.md):
+- [Meta-analysis of continuous
+  outcomes](https://myominnoo.github.io/mStats/articles/meta-continuous.md):
+- [Heterogeneity and
+  meta-regression](https://myominnoo.github.io/mStats/articles/meta-heterogeneity-meta-regression.md):
+- [Funnel plots and sensitivity to small-study
+  effects](https://myominnoo.github.io/mStats/articles/meta-publication-bias.md):
+
 ### Acock, the R way
 
 R-first research workflows inspired by A Gentle Introduction to Stata.

@@ -8,6 +8,7 @@ Survival-time summaries modelled on Stata's `stdescribe`, `stsum`,
 ``` r
 stdescribe(data)
 stsum(data, by = NULL)
+stvary(data, ...)
 stir(data, exposure, level = 95)
 stmh(data, exposure, strata, level = 95)
 ltable(data, interval = 1)
@@ -24,6 +25,11 @@ stptime(data, by = NULL, at = NULL, trim = FALSE, per = 1, level = 95)
 - by:
 
   A grouping variable for separate summaries or person-time rates.
+
+- ...:
+
+  Variables to summarize with `stvary()`; when omitted, all data
+  variables except survival setup columns are summarized.
 
 - exposure:
 
@@ -62,7 +68,9 @@ compares unadjusted incidence rates in two exposure groups. `stptime()`
 partitions each record's person-time across the requested intervals; an
 event belongs to the interval containing its exit time. `stmh()`
 combines stratum-specific incidence-rate comparisons as a
-Mantel–Haenszel rate ratio.
+Mantel–Haenszel rate ratio. `stvary()` reports subject counts for
+within-subject constant and varying values, and for never, always, or
+sometimes missing values.
 
 ## Value
 

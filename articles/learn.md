@@ -46,3 +46,11 @@ data, explains the method, annotates the output and lists caveats.
 
 [All articles, in one
 list](https://myominnoo.github.io/mStats/articles/index.md)
+
+## Meta-analysis, the R way
+
+These lessons use fictional study summaries to demonstrate the supported
+commands. They are not substitutes for protocol development or critical
+appraisal of the original studies.
+
+[TABLE]

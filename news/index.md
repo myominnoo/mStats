@@ -1,6 +1,130 @@
 # Changelog
 
+## mStats (development version)
+
+- [`stintreg()`](https://myominnoo.github.io/mStats/reference/stintreg.md):
+  interval-censored exponential, Weibull, lognormal and loglogistic
+  regression, with robust or clustered errors and PH/AFT output.
+- [`stintcox()`](https://myominnoo.github.io/mStats/reference/stintcox.md):
+  single-record semiparametric interval-censored Cox regression through
+  optional `icenReg`, with bootstrap standard errors.
+- [`stcurve()`](https://myominnoo.github.io/mStats/reference/stcurve.md):
+  survival, failure, cumulative-hazard, and smoothed hazard curves after
+  Cox regression, with separate curves for strata and covariate
+  profiles.
+- [`symmetry()`](https://myominnoo.github.io/mStats/reference/symmetry.md):
+  Bowker’s test of paired-table symmetry and Stuart-Maxwell’s test of
+  marginal homogeneity for matched categorical responses.
+- [`proportion()`](https://myominnoo.github.io/mStats/reference/proportion.md):
+  category proportions, standard errors, confidence intervals, and
+  grouped estimates with Stata’s logit interval as the default.
+- [`total()`](https://myominnoo.github.io/mStats/reference/total.md):
+  unweighted totals with analytic standard errors and grouped estimates;
+  survey weights and design-based standard errors are not included.
+- [`ratio()`](https://myominnoo.github.io/mStats/reference/ratio.md):
+  ratios of unweighted sample totals with linearized standard errors and
+  optional subgroup estimates.
+- [`regress()`](https://myominnoo.github.io/mStats/reference/regress.md):
+  analytic weights normalized to the estimation sample size, with
+  conventional, robust, and clustered variance estimates.
+- [`expandcl()`](https://myominnoo.github.io/mStats/reference/expandcl.md):
+  expand whole clusters by a count and assign a unique identifier to
+  every resulting cluster copy.
+- [`brier()`](https://myominnoo.github.io/mStats/reference/brier.md):
+  score binary forecasts and report the Yates, Sanders, and Murphy
+  decompositions, ROC area, and Spiegelhalter test.
+- [`makespline()`](https://myominnoo.github.io/mStats/reference/makespline.md):
+  add linear hinge, locally scaled linear, B-spline,
+  piecewise-polynomial, and restricted-cubic basis terms at specified or
+  empirical-quantile knots, including Harrell’s restricted-cubic knot
+  placement, range rescaling, saved rescaled inputs, explicit output
+  names, optional replacement, uniform knot placement, Stata’s default
+  minimum of 10 distinct input values (customizable with `distinct`),
+  per-variable knot locations, and B-spline boundary adjustment through
+  `bsepsilon`.
+- [`fp_generate()`](https://myominnoo.github.io/mStats/reference/fp_generate.md):
+  create specified fractional-polynomial power terms with optional
+  explicit scaling, centering, and nonpositive-value handling.
+- [`fp_search()`](https://myominnoo.github.io/mStats/reference/fp_search.md):
+  search standard univariate FP1/FP2 forms for Gaussian, logistic,
+  probit, complementary log-log, Poisson, negative-binomial, and
+  generalized linear models, with automatic Stata-style scaling and
+  frequency weights; Gaussian searches also support analytic weights.
+  `glm_reg` families can be selected with an explicit link.
+- [`mfp()`](https://myominnoo.github.io/mStats/reference/mfp.md): select
+  multivariable fractional-polynomial forms by closed tests for
+  supported likelihood models, with iterative backfitting, automatic
+  scaling/centering, generalized linear model families, and frequency
+  weights; Gaussian regression also supports analytic weights.
+- [`pwmean()`](https://myominnoo.github.io/mStats/reference/pwmean.md):
+  compare raw group means with pooled-variance standard errors and
+  no-adjustment, Bonferroni, Sidak, Tukey, Scheffe,
+  Student–Newman–Keuls, Duncan, or Dunnett inference. Dunnett uses the
+  optional `mvtnorm` package; confidence limits can differ slightly from
+  Stata because of multivariate-t integration.
+- [`pwcompare()`](https://myominnoo.github.io/mStats/reference/pwcompare.md):
+  compare factor-level margins after a fitted model, with
+  multiple-comparison adjustments, compact-letter groups, and
+  `at`/`over` simple effects. Use `a:b` to compare all cells in a factor
+  interaction; factor covariates use a balanced reference grid by
+  default.
+- [`stepwise()`](https://myominnoo.github.io/mStats/reference/stepwise.md):
+  select terms with explicit entry and removal criteria for linear,
+  logistic, Poisson, and negative-binomial models; retain the final fit,
+  selected terms, and a reproducible selection history.
+- [`tpoisson()`](https://myominnoo.github.io/mStats/reference/tpoisson.md):
+  fit left-, right-, or interval-truncated Poisson models with scalar or
+  row-specific limits, offsets/exposure, frequency weights, and robust
+  or clustered standard errors.
+- [`tnbreg()`](https://myominnoo.github.io/mStats/reference/tnbreg.md):
+  fit mean- or constant-dispersion negative-binomial models with scalar
+  or row-specific lower limits, offsets/exposure, frequency weights, and
+  robust or clustered standard errors. Stata’s `tnbreg` supports lower
+  truncation; right truncation is not a supported Stata option.
+- [`meta_set()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  accepts study-level effects and standard errors;
+  [`meta_esize()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  calculates risk ratios, odds ratios, risk differences, mean
+  differences and Hedges’ g from study counts or summary statistics.
+  [`meta_summarize()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  pools effects with inverse-variance common/fixed or
+  REML/DerSimonian-Laird random effects and reports heterogeneity and
+  optional prediction intervals.
+  [`meta_forestplot()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  and
+  [`meta_funnelplot()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  create customizable ggplot2 plots; ggplot2 remains optional.
+  [`meta_regress()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  fits study-level moderator models using common/fixed or random
+  effects.
+  [`meta_bias()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  provides Egger and Begg small-study-effect tests with interpretation
+  cautions.
+  [`meta_trimfill()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  wraps the optional `metafor` implementation and reports observed and
+  imputed studies as a sensitivity analysis.
+  [`meta_update()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  changes model defaults and
+  [`meta_query()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  displays the current study and analysis settings.
+  [`meta_subgroup()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  pools effects within groups and tests between-group heterogeneity.
+- [`report_table()`](https://myominnoo.github.io/mStats/reference/reporting.md)
+  and
+  [`report_stats()`](https://myominnoo.github.io/mStats/reference/reporting.md)
+  expose the data components of an mStats report. Optional broom methods
+  tidy model coefficients and model-level statistics for downstream
+  reporting packages.
+- The manuscript-tables vignette now shows `gt` and `gtsummary` tables,
+  editable Word output with `flextable` and `officer`, and an ROC figure
+  built from model predictions. These packages remain optional.
+
 ## mStats 4.3.0
+
+- [`stintreg()`](https://myominnoo.github.io/mStats/reference/stintreg.md)
+  fits interval-censored parametric survival models for exponential,
+  Weibull, lognormal and loglogistic distributions, with robust or
+  clustered standard errors and PH/AFT reporting.
 
 - All 31 older vignettes now have a data box, a one-line method summary,
   a “How to read these results, and caveats” section with limits and
@@ -111,7 +235,10 @@
 - [`sts_generate()`](https://myominnoo.github.io/mStats/reference/sts.md):
   record-aligned Kaplan–Meier survival or Nelson–Aalen cumulative-hazard
   estimates after
-  [`stset()`](https://myominnoo.github.io/mStats/reference/stset.md).
+  [`stset()`](https://myominnoo.github.io/mStats/reference/stset.md),
+  with optional Cox-adjusted survival, failure, or hazard values from an
+  [`stcox()`](https://myominnoo.github.io/mStats/reference/stcox.md)
+  fit, including stratified baselines.
 - [`ltable()`](https://myominnoo.github.io/mStats/reference/stsummary.md):
   interval-based actuarial life tables after
   [`stset()`](https://myominnoo.github.io/mStats/reference/stset.md).

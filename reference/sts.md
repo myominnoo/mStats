@@ -10,7 +10,13 @@ sts_list(data, by = NULL, cumhaz = FALSE, failure = FALSE, at = NULL,
 sts_test(data, groups, test = "logrank", strata = NULL)
 sts_graph(data, by = NULL, cumhaz = FALSE, failure = FALSE, ci = FALSE,
           level = 95, ...)
-sts_generate(data, type = c("survival", "cumhaz"), name = NULL)
+sts_generate(data, type = c("survival", "se_survival", "hazard",
+  "se_loglog_survival", "lower_survival", "upper_survival", "failure",
+  "se_failure", "lower_failure", "upper_failure", "cumhaz", "se_cumhaz",
+  "lower_cumhaz", "upper_cumhaz", "risk", "failures", "s", "se(s)",
+  "h", "se(lls)", "lb(s)", "ub(s)", "f", "se(f)", "lb(f)", "ub(f)",
+  "na", "se(na)", "lb(na)", "ub(na)", "n", "d"), name = NULL,
+  by = NULL, level = 95, fit = NULL, at = NULL)
 strate(data, ..., per = 1, smr = NULL, level = 95)
 ```
 
@@ -23,7 +29,8 @@ strate(data, ..., per = 1, smr = NULL, level = 95)
 
 - by, groups:
 
-  Grouping variables.
+  Grouping variables for separate summaries, tests, or generated
+  functions.
 
 - cumhaz, failure:
 
@@ -31,7 +38,9 @@ strate(data, ..., per = 1, smr = NULL, level = 95)
 
 - at:
 
-  Times at which to report.
+  For `sts_list()`, times at which to report; for Cox-adjusted
+  `sts_generate()`, one named covariate profile as a list or one-row
+  data frame.
 
 - test:
 
@@ -67,17 +76,34 @@ strate(data, ..., per = 1, smr = NULL, level = 95)
 
 - type:
 
-  For `sts_generate()`, whether to generate Kaplan–Meier `"survival"`
-  estimates or Nelson–Aalen `"cumhaz"` estimates.
+  For `sts_generate()`, whether to generate Kaplan–Meier survival and
+  failure estimates, related standard errors and confidence limits,
+  hazard increments, Nelson–Aalen cumulative hazard, risk counts, or
+  event counts. Stata function names such as `"s"`, `"lb(s)"`, and
+  `"na"` are accepted as aliases.
 
 - name:
 
   For `sts_generate()`, the name of the generated numeric column.
 
+- fit:
+
+  An [`stcox()`](https://myominnoo.github.io/mStats/reference/stcox.md)
+  result for generating adjusted survival, failure, or hazard values.
+
 ## Details
 
-Smoothed hazard curves and adjusted survivor functions are not
-supported.
+Without `fit`, `sts_generate()` calculates the Kaplan–Meier or
+Nelson–Aalen functions from the declared sample. With an
+[`stcox()`](https://myominnoo.github.io/mStats/reference/stcox.md)
+result, it generates adjusted survival, failure, or hazard values from
+that model's baseline hazard. By default, numeric covariates are set to
+zero and categorical covariates to their reference level (or level `"0"`
+when present); supply `at` to choose one profile. A stratified Cox fit
+uses a separate baseline for each stratum. Generated values are `NA`
+outside the fit's estimation sample. Adjusted standard errors,
+confidence limits, counts, and combinations with `by` are not supported.
+For smoothed Cox hazard curves, see `stcurve(type = "hazard")`.
 
 ## Value
 

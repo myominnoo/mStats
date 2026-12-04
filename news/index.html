@@ -45,8 +45,55 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="mstats-development-version">mStats (development version)<a class="anchor" aria-label="anchor" href="#mstats-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/stintreg.html">stintreg()</a></code>: interval-censored exponential, Weibull, lognormal and loglogistic regression, with robust or clustered errors and PH/AFT output.</li>
+<li>
+<code><a href="../reference/stintcox.html">stintcox()</a></code>: single-record semiparametric interval-censored Cox regression through optional <code>icenReg</code>, with bootstrap standard errors.</li>
+<li>
+<code><a href="../reference/stcurve.html">stcurve()</a></code>: survival, failure, cumulative-hazard, and smoothed hazard curves after Cox regression, with separate curves for strata and covariate profiles.</li>
+<li>
+<code><a href="../reference/symmetry.html">symmetry()</a></code>: Bowker’s test of paired-table symmetry and Stuart-Maxwell’s test of marginal homogeneity for matched categorical responses.</li>
+<li>
+<code><a href="../reference/proportion.html">proportion()</a></code>: category proportions, standard errors, confidence intervals, and grouped estimates with Stata’s logit interval as the default.</li>
+<li>
+<code><a href="../reference/total.html">total()</a></code>: unweighted totals with analytic standard errors and grouped estimates; survey weights and design-based standard errors are not included.</li>
+<li>
+<code><a href="../reference/ratio.html">ratio()</a></code>: ratios of unweighted sample totals with linearized standard errors and optional subgroup estimates.</li>
+<li>
+<code><a href="../reference/regress.html">regress()</a></code>: analytic weights normalized to the estimation sample size, with conventional, robust, and clustered variance estimates.</li>
+<li>
+<code><a href="../reference/expandcl.html">expandcl()</a></code>: expand whole clusters by a count and assign a unique identifier to every resulting cluster copy.</li>
+<li>
+<code><a href="../reference/brier.html">brier()</a></code>: score binary forecasts and report the Yates, Sanders, and Murphy decompositions, ROC area, and Spiegelhalter test.</li>
+<li>
+<code><a href="../reference/makespline.html">makespline()</a></code>: add linear hinge, locally scaled linear, B-spline, piecewise-polynomial, and restricted-cubic basis terms at specified or empirical-quantile knots, including Harrell’s restricted-cubic knot placement, range rescaling, saved rescaled inputs, explicit output names, optional replacement, uniform knot placement, Stata’s default minimum of 10 distinct input values (customizable with <code>distinct</code>), per-variable knot locations, and B-spline boundary adjustment through <code>bsepsilon</code>.</li>
+<li>
+<code><a href="../reference/fp_generate.html">fp_generate()</a></code>: create specified fractional-polynomial power terms with optional explicit scaling, centering, and nonpositive-value handling.</li>
+<li>
+<code><a href="../reference/fp_search.html">fp_search()</a></code>: search standard univariate FP1/FP2 forms for Gaussian, logistic, probit, complementary log-log, Poisson, negative-binomial, and generalized linear models, with automatic Stata-style scaling and frequency weights; Gaussian searches also support analytic weights. <code>glm_reg</code> families can be selected with an explicit link.</li>
+<li>
+<code><a href="../reference/mfp.html">mfp()</a></code>: select multivariable fractional-polynomial forms by closed tests for supported likelihood models, with iterative backfitting, automatic scaling/centering, generalized linear model families, and frequency weights; Gaussian regression also supports analytic weights.</li>
+<li>
+<code><a href="../reference/pwmean.html">pwmean()</a></code>: compare raw group means with pooled-variance standard errors and no-adjustment, Bonferroni, Sidak, Tukey, Scheffe, Student–Newman–Keuls, Duncan, or Dunnett inference. Dunnett uses the optional <code>mvtnorm</code> package; confidence limits can differ slightly from Stata because of multivariate-t integration.</li>
+<li>
+<code><a href="../reference/pwcompare.html">pwcompare()</a></code>: compare factor-level margins after a fitted model, with multiple-comparison adjustments, compact-letter groups, and <code>at</code>/<code>over</code> simple effects. Use <code>a:b</code> to compare all cells in a factor interaction; factor covariates use a balanced reference grid by default.</li>
+<li>
+<code><a href="../reference/stepwise.html">stepwise()</a></code>: select terms with explicit entry and removal criteria for linear, logistic, Poisson, and negative-binomial models; retain the final fit, selected terms, and a reproducible selection history.</li>
+<li>
+<code><a href="../reference/tpoisson.html">tpoisson()</a></code>: fit left-, right-, or interval-truncated Poisson models with scalar or row-specific limits, offsets/exposure, frequency weights, and robust or clustered standard errors.</li>
+<li>
+<code><a href="../reference/tnbreg.html">tnbreg()</a></code>: fit mean- or constant-dispersion negative-binomial models with scalar or row-specific lower limits, offsets/exposure, frequency weights, and robust or clustered standard errors. Stata’s <code>tnbreg</code> supports lower truncation; right truncation is not a supported Stata option.</li>
+<li>
+<code><a href="../reference/meta-analysis.html">meta_set()</a></code> accepts study-level effects and standard errors; <code><a href="../reference/meta-analysis.html">meta_esize()</a></code> calculates risk ratios, odds ratios, risk differences, mean differences and Hedges’ g from study counts or summary statistics. <code><a href="../reference/meta-analysis.html">meta_summarize()</a></code> pools effects with inverse-variance common/fixed or REML/DerSimonian-Laird random effects and reports heterogeneity and optional prediction intervals. <code><a href="../reference/meta-analysis.html">meta_forestplot()</a></code> and <code><a href="../reference/meta-analysis.html">meta_funnelplot()</a></code> create customizable ggplot2 plots; ggplot2 remains optional. <code><a href="../reference/meta-analysis.html">meta_regress()</a></code> fits study-level moderator models using common/fixed or random effects. <code><a href="../reference/meta-analysis.html">meta_bias()</a></code> provides Egger and Begg small-study-effect tests with interpretation cautions. <code><a href="../reference/meta-analysis.html">meta_trimfill()</a></code> wraps the optional <code>metafor</code> implementation and reports observed and imputed studies as a sensitivity analysis. <code><a href="../reference/meta-analysis.html">meta_update()</a></code> changes model defaults and <code><a href="../reference/meta-analysis.html">meta_query()</a></code> displays the current study and analysis settings. <code><a href="../reference/meta-analysis.html">meta_subgroup()</a></code> pools effects within groups and tests between-group heterogeneity.</li>
+<li>
+<code><a href="../reference/reporting.html">report_table()</a></code> and <code><a href="../reference/reporting.html">report_stats()</a></code> expose the data components of an mStats report. Optional broom methods tidy model coefficients and model-level statistics for downstream reporting packages.</li>
+<li>The manuscript-tables vignette now shows <code>gt</code> and <code>gtsummary</code> tables, editable Word output with <code>flextable</code> and <code>officer</code>, and an ROC figure built from model predictions. These packages remain optional.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="4.3.0" id="mstats-430">mStats 4.3.0<a class="anchor" aria-label="anchor" href="#mstats-430"></a></h2>
-<ul><li><p>All 31 older vignettes now have a data box, a one-line method summary, a “How to read these results, and caveats” section with limits and fixes, and a link to a new “Before you trust this result” checklist in the getting-help vignette. Interpretations were checked against the printed output; this corrected one wrong reading in the adjusted group comparisons lesson.</p></li>
+<ul><li><p><code><a href="../reference/stintreg.html">stintreg()</a></code> fits interval-censored parametric survival models for exponential, Weibull, lognormal and loglogistic distributions, with robust or clustered standard errors and PH/AFT reporting.</p></li>
+<li><p>All 31 older vignettes now have a data box, a one-line method summary, a “How to read these results, and caveats” section with limits and fixes, and a link to a new “Before you trust this result” checklist in the getting-help vignette. Interpretations were checked against the printed output; this corrected one wrong reading in the adjusted group comparisons lesson.</p></li>
 <li><p>Every vignette opens with two small badges for its review status (AI check and human review), repeated in a Review column on the Learn page. <code>guides/update-learn-status.py</code> regenerates the column.</p></li>
 <li><p>Thirteen new lessons in “Epidemiology, the R way”, based on the topics of Chongsuvivatwong’s Epicalc book with original text and code and the epiDisplay datasets: outbreak investigation (three lessons), matched and unmatched case-control studies, counts and rates, categorical and ordinal outcomes, survival, linear models, generalized linear models, attitude scales and manuscript tables and sample size. Each has a data box, annotated output and caveats.</p></li>
 <li><p><code><a href="../reference/lrtest.html">lrtest()</a></code>: likelihood-ratio test of nested models, with Stata’s layout.</p></li>
@@ -77,7 +124,7 @@
 <li>
 <code><a href="../reference/ranksum.html">nptrend()</a></code>: Cuzick-style nonparametric trend test across ordered groups.</li>
 <li>
-<code><a href="../reference/sts.html">sts_generate()</a></code>: record-aligned Kaplan–Meier survival or Nelson–Aalen cumulative-hazard estimates after <code><a href="../reference/stset.html">stset()</a></code>.</li>
+<code><a href="../reference/sts.html">sts_generate()</a></code>: record-aligned Kaplan–Meier survival or Nelson–Aalen cumulative-hazard estimates after <code><a href="../reference/stset.html">stset()</a></code>, with optional Cox-adjusted survival, failure, or hazard values from an <code><a href="../reference/stcox.html">stcox()</a></code> fit, including stratified baselines.</li>
 <li>
 <code><a href="../reference/stsummary.html">ltable()</a></code>: interval-based actuarial life tables after <code><a href="../reference/stset.html">stset()</a></code>.</li>
 <li>

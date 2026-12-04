@@ -327,6 +327,8 @@ Stata’s \[D\] and \[R\] commands for a first look at a dataset.
 - [`dtable()`](https://myominnoo.github.io/mStats/reference/dtable.md)
   [`print(`*`<mstats_dtable>`*`)`](https://myominnoo.github.io/mStats/reference/dtable.md)
   : Table of descriptive statistics (Table 1)
+- [`total()`](https://myominnoo.github.io/mStats/reference/total.md) :
+  Estimate Unweighted Totals
 - [`count_obs()`](https://myominnoo.github.io/mStats/reference/count_obs.md)
   [`print(`*`<mstats_count>`*`)`](https://myominnoo.github.io/mStats/reference/count_obs.md)
   : Count observations
@@ -360,6 +362,8 @@ Stata’s \[D\] and \[R\] commands for a first look at a dataset.
   : Append data frames
 - [`collapse_data()`](https://myominnoo.github.io/mStats/reference/collapse_data.md)
   : Make a dataset of summary statistics
+- [`expandcl()`](https://myominnoo.github.io/mStats/reference/expandcl.md)
+  : Expand Whole Clusters
 - [`reshape_long()`](https://myominnoo.github.io/mStats/reference/reshape.md)
   [`reshape_wide()`](https://myominnoo.github.io/mStats/reference/reshape.md)
   : Reshape between wide and long
@@ -371,6 +375,10 @@ Stata’s \[D\] and \[R\] commands for a first look at a dataset.
   [`prtest()`](https://myominnoo.github.io/mStats/reference/ttest.md)
   [`prtesti()`](https://myominnoo.github.io/mStats/reference/ttest.md) :
   Tests of means and proportions
+- [`proportion()`](https://myominnoo.github.io/mStats/reference/proportion.md)
+  : Estimate Category Proportions
+- [`ratio()`](https://myominnoo.github.io/mStats/reference/ratio.md) :
+  Estimate a Ratio of Sample Totals
 - [`ranksum()`](https://myominnoo.github.io/mStats/reference/ranksum.md)
   [`signrank()`](https://myominnoo.github.io/mStats/reference/ranksum.md)
   [`nptrend()`](https://myominnoo.github.io/mStats/reference/ranksum.md)
@@ -388,6 +396,8 @@ Stata’s \[D\] and \[R\] commands for a first look at a dataset.
 - [`kap()`](https://myominnoo.github.io/mStats/reference/kap.md)
   [`print(`*`<mstats_kap>`*`)`](https://myominnoo.github.io/mStats/reference/kap.md)
   : Interrater agreement
+- [`symmetry()`](https://myominnoo.github.io/mStats/reference/symmetry.md)
+  : Symmetry and Marginal Homogeneity Tests for Paired Categories
 - [`roctab()`](https://myominnoo.github.io/mStats/reference/roc.md)
   [`roccomp()`](https://myominnoo.github.io/mStats/reference/roc.md)
   [`print(`*`<mstats_roctab>`*`)`](https://myominnoo.github.io/mStats/reference/roc.md)
@@ -411,6 +421,23 @@ Stata’s \[PSS\] commands for planning a study.
   [`esize()`](https://myominnoo.github.io/mStats/reference/measurement.md)
   : Scale reliability, intraclass correlation, and standardized mean
   differences
+
+## Meta-analysis
+
+Prepare study-level effect sizes for meta-analysis.
+
+- [`meta_set()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  [`meta_esize()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  [`meta_summarize()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  [`meta_forestplot()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  [`meta_funnelplot()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  [`meta_regress()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  [`meta_bias()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  [`meta_trimfill()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  [`meta_update()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  [`meta_query()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  [`meta_subgroup()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+  : Prepare effect sizes for meta-analysis
 
 ## Epidemiology
 
@@ -466,6 +493,27 @@ Stata’s \[Epi\] tables.
   [`clogit_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
   [`glm_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
   : Regression models
+- [`stepwise()`](https://myominnoo.github.io/mStats/reference/stepwise.md)
+  [`print(`*`<mstats_stepwise>`*`)`](https://myominnoo.github.io/mStats/reference/stepwise.md)
+  : Stepwise model-term selection
+- [`brier()`](https://myominnoo.github.io/mStats/reference/brier.md) :
+  Brier Score Decomposition
+- [`fp_generate()`](https://myominnoo.github.io/mStats/reference/fp_generate.md)
+  : Generate Fractional-Polynomial Terms
+- [`fp_search()`](https://myominnoo.github.io/mStats/reference/fp_search.md)
+  : Search Fractional-Polynomial Models
+- [`mfp()`](https://myominnoo.github.io/mStats/reference/mfp.md) :
+  Multivariable Fractional-Polynomial Selection
+- [`makespline()`](https://myominnoo.github.io/mStats/reference/makespline.md)
+  : Generate Linear Spline Basis Columns
+- [`tpoisson()`](https://myominnoo.github.io/mStats/reference/tpoisson.md)
+  : Truncated Poisson regression
+- [`tnbreg()`](https://myominnoo.github.io/mStats/reference/tnbreg.md) :
+  Truncated negative-binomial regression
+- [`pwmean()`](https://myominnoo.github.io/mStats/reference/pwmean.md) :
+  Pairwise Comparisons of Means
+- [`pwcompare()`](https://myominnoo.github.io/mStats/reference/pwcompare.md)
+  : Pairwise Comparisons of Model Margins
 - [`zip()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
   [`zinb()`](https://myominnoo.github.io/mStats/reference/zero-inflated.md)
   : Zero-inflated count regression
@@ -515,6 +563,7 @@ Stata’s \[ST\] commands.
   Declare and split survival-time data
 - [`stdescribe()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`stsum()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+  [`stvary()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`stir()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`stmh()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
   [`ltable()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
@@ -533,6 +582,14 @@ Stata’s \[ST\] commands.
   [`streg()`](https://myominnoo.github.io/mStats/reference/stcox.md)
   [`stcrreg()`](https://myominnoo.github.io/mStats/reference/stcox.md) :
   Survival regression
+- [`stintreg()`](https://myominnoo.github.io/mStats/reference/stintreg.md)
+  : Parametric Regression for Interval-Censored Event Times
+- [`stintcox()`](https://myominnoo.github.io/mStats/reference/stintcox.md)
+  : Semiparametric Cox Regression for Interval-Censored Data
+- [`stcurve()`](https://myominnoo.github.io/mStats/reference/stcurve.md)
+  : Plot survival curves after survival regression
+- [`stmc()`](https://myominnoo.github.io/mStats/reference/stmc.md) :
+  Mantel-Cox Rate Ratios
 
 ## Helpers
 
@@ -548,6 +605,11 @@ Stata’s \[ST\] commands.
   [`starts_with`](https://myominnoo.github.io/mStats/reference/reexports.md)
   [`where`](https://myominnoo.github.io/mStats/reference/reexports.md) :
   Selection helpers
+- [`report_table()`](https://myominnoo.github.io/mStats/reference/reporting.md)
+  [`report_stats()`](https://myominnoo.github.io/mStats/reference/reporting.md)
+  [`tidy(`*`<mstats_fit>`*`)`](https://myominnoo.github.io/mStats/reference/reporting.md)
+  [`glance(`*`<mstats_fit>`*`)`](https://myominnoo.github.io/mStats/reference/reporting.md)
+  : Extract model and report data for downstream tools
 
 # Articles
 
@@ -649,6 +711,19 @@ teaching datasets.
   manuscript](https://myominnoo.github.io/mStats/articles/epi-manuscript-tables.md):
 - [Sample size and
   power](https://myominnoo.github.io/mStats/articles/epi-sample-size.md):
+
+### Meta-analysis, the R way
+
+Study-level effects, pooling, heterogeneity, and sensitivity checks.
+
+- [Meta-analysis of binary
+  outcomes](https://myominnoo.github.io/mStats/articles/meta-binary.md):
+- [Meta-analysis of continuous
+  outcomes](https://myominnoo.github.io/mStats/articles/meta-continuous.md):
+- [Heterogeneity and
+  meta-regression](https://myominnoo.github.io/mStats/articles/meta-heterogeneity-meta-regression.md):
+- [Funnel plots and sensitivity to small-study
+  effects](https://myominnoo.github.io/mStats/articles/meta-publication-bias.md):
 
 ### Acock, the R way
 

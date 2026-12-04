@@ -49,10 +49,56 @@ Every vignette now uses a small public package dataset (see
 none downloads data at build time. `AGENTS.md` now says to commit and
 push after a major change, not after small tasks.
 
-The meta-analysis vignette sequence is recorded in PLAN.md for later
-work. It is gated on reviewing Stata 19’s \[META\] manual and
-implementing and validating the corresponding study-level methods; this
-task added no analysis code.
+The Stata 19 \[META\] command scope and mStats interface are documented
+in
+[guides/command-inventory.md](https://myominnoo.github.io/mStats/guides/command-inventory.md).
+Core effect preparation, pooling, plots, subgroup/meta-regression, and
+sensitivity helpers are implemented. Four original meta-analysis
+vignettes now cover the supported workflows; local rendering and human
+review remain. Specialist methods and direct Stata output comparisons
+remain future work. Reporting uses optional ecosystem packages.
+
+The first reporting interoperability task is complete:
+[`report_table()`](https://myominnoo.github.io/mStats/reference/reporting.md)
+and
+[`report_stats()`](https://myominnoo.github.io/mStats/reference/reporting.md)
+expose report data, and optional broom methods provide tidy coefficient
+and model-level summaries. Full `verify.R` passed after clearing
+unsupported `C.UTF-8` locale variables and adding Positron’s bundled
+Pandoc to `PATH`. No console output or document-rendering dependency
+changed.
+
+The REML pooling and meta-regression estimates are now regression-tested
+against
+[`metafor::rma.uni()`](https://wviechtb.github.io/metafor/reference/rma.uni.html)
+within a `1e-5` numerical tolerance. The stricter optimizer setting
+reduces the remaining numerical difference; quick verification passes.
+Direct Stata output comparisons remain future work.
+
+`meta_esize(..., measure = "SMD")` now uses Stata 19’s default
+approximate Hedges correction and sampling-variance formula. `metafor`
+defaults to an exact correction, so its SMD values can differ slightly
+unless configured to use the same convention; direct formula tests cover
+the Stata default.
+
+Random-effects `meta_bias(test = "egger")` now fits standard error as a
+moderator and re-estimates residual heterogeneity in that model,
+matching the Stata regression workflow. Its estimates, standard errors,
+and p-value are checked against
+[`metafor::regtest()`](https://wviechtb.github.io/metafor/reference/regtest.html);
+direct Stata execution remains pending.
+
+The manuscript-tables vignette demonstrates `gt`, `gtsummary`,
+`flextable`/`officer` and a reusable ggplot2 ROC figure from model
+predictions. It captions and references two tables and the figure. The
+rendering packages and `broom.helpers` are in `Suggests`; the full
+`verify.R` workflow passes with these dependencies installed.
+
+The command inventory now includes Stata 19’s \[META\] suite. Data
+setup, effect-size calculation, pooling, plots,
+subgroup/meta-regression, settings, and small-study-effect workflows are
+implemented. Advanced multilevel, multivariate, psychometric, and
+diagnostic-accuracy commands remain later scope.
 
 The website’s navigation: `vignettes/articles/learn.Rmd` is a
 pkgdown-only index of all lessons (excluded from the package build), the
@@ -127,7 +173,7 @@ removed.
 | Branches | `main` only. `gh-pages` holds the built website; leave it to the pkgdown workflow |
 | Website | <https://myominnoo.github.io/mStats/>, rebuilt on every push to `main` |
 | CI | `R CMD check` on Windows, macOS and Ubuntu (release, devel, oldrel-1) |
-| Accuracy | 1827 benchmark checks: 1801 match, 26 known differences, 0 unexplained |
+| Accuracy | 1835 benchmark checks: 1809 match, 26 known differences, 0 unexplained |
 | CRAN | Not submitted. CRAN still has an old 3.x release |
 
 ## What has been done
@@ -279,17 +325,92 @@ without its speed section; run the full form before committing results.
     Re-run win-builder on the final source before tagging and pushing
     `v4.3.0`; create the GitHub release from the NEWS.md 4.3.0 section.
     CRAN submission is the owner’s decision.
-2.  **Human review of vignettes (owner).** All 44 vignettes are
-    AI-checked and await review. Mark approved ones with
-    `python3 guides/update-learn-status.py --human-ok SLUG ...`.
+
+2.  **Human review of vignettes (owner).** All 48 vignettes are
+    AI-checked, locally rendered, and await review. Mark approved ones
+    with `python3 guides/update-learn-status.py --human-ok SLUG ...`.
+
 3.  **Optional polish.** The new caveat sections quote numbers typed
-    from output; convert to inline `r` code if they drift. Benchmark the
-    power commands and `lrtest` against Stata’s \[PSS\] and \[R\]
-    manuals when a copy is available.
-4.  **More models**: other count or censored models, then the 26 known
-    differences (most are Stata’s looser stopping tolerance).
+    from output; convert to inline `r` code if they drift. Power and
+    `lrtest` now have printed-output checks in
+    `benchmarks/cases/phase9.R`.
+
+4.  **More models and benchmark follow-up**: work through remaining
+    [`next`](https://rdrr.io/r/base/Control.html) commands in the
+    inventory.
+    [`symmetry()`](https://myominnoo.github.io/mStats/reference/symmetry.md)
+    implements Bowker and Stuart-Maxwell tests;
+    [`proportion()`](https://myominnoo.github.io/mStats/reference/proportion.md)
+    reports unweighted categorical estimates and grouped confidence
+    intervals;
+    [`total()`](https://myominnoo.github.io/mStats/reference/total.md)
+    estimates unweighted totals with analytic uncertainty;
+    [`ratio()`](https://myominnoo.github.io/mStats/reference/ratio.md)
+    estimates a single ratio of totals;
+    [`expandcl()`](https://myominnoo.github.io/mStats/reference/expandcl.md)
+    duplicates whole clusters;
+    [`brier()`](https://myominnoo.github.io/mStats/reference/brier.md)
+    scores binary forecasts;
+    [`makespline()`](https://myominnoo.github.io/mStats/reference/makespline.md)
+    generates linear spline terms;
+    [`fp_generate()`](https://myominnoo.github.io/mStats/reference/fp_generate.md)
+    creates specified fractional-polynomial terms;
+    [`fp_search()`](https://myominnoo.github.io/mStats/reference/fp_search.md)
+    searches univariate FP1/FP2 likelihood forms; and
+    [`mfp()`](https://myominnoo.github.io/mStats/reference/mfp.md)
+    applies iterative closed-test selection for supported likelihood
+    models. Both support frequency weights; automatic scaling is
+    available in
+    [`fp_search()`](https://myominnoo.github.io/mStats/reference/fp_search.md)
+    and is the
+    [`mfp()`](https://myominnoo.github.io/mStats/reference/mfp.md)
+    default.
+    [`pwmean()`](https://myominnoo.github.io/mStats/reference/pwmean.md)
+    compares raw group means with pooled-variance inference and selected
+    adjustments.
+    [`stepwise()`](https://myominnoo.github.io/mStats/reference/stepwise.md)
+    now performs forward, backward, and bidirectional term selection
+    with explicit criteria for linear, logistic, Poisson, and
+    negative-binomial models.
+    [`tpoisson()`](https://myominnoo.github.io/mStats/reference/tpoisson.md)
+    fits left-truncated Poisson models with fixed or row-specific lower
+    limits.
+    [`tnbreg()`](https://myominnoo.github.io/mStats/reference/tnbreg.md)
+    fits the mean-dispersion truncated negative-binomial model with
+    fixed or row-specific lower limits. The benchmark suite now has
+    1,991 checks: 1,963 matches, 28 documented differences, and no
+    unexplained differences. Eight
+    [`next`](https://rdrr.io/r/base/Control.html) commands and six
+    partially supported commands remain; their order is in `PLAN.md`.
+
 5.  **Versioning rule**: bump only the patch number from here (4.3.1,
     4.3.2 …).
+
+6.  **Meta-analysis (in progress).** Study-level effect preparation is
+    implemented in
+    [`meta_set()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+    and
+    [`meta_esize()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md).
+    [`meta_summarize()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+    now pools inverse-variance common/fixed or random effects (REML and
+    DerSimonian-Laird) and reports heterogeneity, with optional
+    prediction intervals. Forest and funnel plots are now implemented
+    with optional ggplot2. Meta-regression is available through
+    [`meta_regress()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+    with common/fixed or random effects.
+    [`meta_bias()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+    adds Egger and Begg small-study-effect tests;
+    [`meta_trimfill()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+    wraps `metafor`’s sensitivity analysis.
+    [`meta_update()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+    and
+    [`meta_query()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+    manage and inspect model defaults.
+    [`meta_subgroup()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+    reports group-specific pooled estimates and a test of subgroup
+    differences. Four planned vignettes are now written and rendered;
+    owner review is pending. Next: assess remaining lower-priority
+    methods and compare outputs with Stata and `metafor` examples.
 
 ## Work in progress (handoff for the next session, written 3 December 2026)
 
@@ -332,7 +453,7 @@ the helper, then commit:
     python3 guides/update-learn-status.py                       # only refresh the Learn page
 
 A test in `tests/test-epi-tools.R` fails if a vignette lacks the line or
-the Learn page differs. As of 3 December 2026 all 44 vignettes are
+the Learn page differs. As of 3 December 2026 all 48 vignettes are
 AI-checked and awaiting human review.
 
 **Versioning:** from now on bump only the patch number (4.3.0, then

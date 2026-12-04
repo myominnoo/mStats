@@ -8,7 +8,8 @@ Modelled on Stata's `regress`, `logit`, `logistic`, `poisson`, `nbreg`,
 
 ``` r
 regress(data, ..., vce = "default", cluster = NULL, weight = NULL,
-        noconstant = FALSE, beta = FALSE, level = 95)
+        noconstant = FALSE, beta = FALSE, level = 95,
+        weight_type = c("frequency", "analytic"))
 logit(data, ..., or = FALSE, vce = "default", cluster = NULL, weight = NULL,
       noconstant = FALSE, level = 95)
 logistic(data, ..., vce = "default", cluster = NULL, weight = NULL,
@@ -59,7 +60,12 @@ glm_reg(data, ..., family = "gaussian", link = NULL, trials = NULL,
 
 - weight:
 
-  A frequency-weight variable.
+  A frequency- or analytic-weight variable for `regress()`; a
+  frequency-weight variable for the other commands.
+
+- weight_type:
+
+  For `regress()`, interpret `weight` as a frequency or analytic weight.
 
 - noconstant:
 
@@ -102,9 +108,10 @@ glm_reg(data, ..., family = "gaussian", link = NULL, trials = NULL,
 
 Value labels are ignored: a labelled number is continuous unless wrapped
 in [`factor()`](https://rdrr.io/r/base/factor.html). Collinear
-predictors are omitted. Only frequency weights are supported;
-`clogit_reg` has neither weights nor robust errors. Grouped data are not
-accepted.
+predictors are omitted. Analytic weights are supported by `regress()`
+and normalized to sum to the estimation sample size. Other commands
+support only frequency weights; `clogit_reg` has neither weights nor
+robust errors. Grouped data are not accepted.
 
 ## Value
 

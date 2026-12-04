@@ -8,8 +8,8 @@ groups side by side. This lesson builds that table with
 adds statistics with
 [`table_stat()`](https://myominnoo.github.io/mStats/reference/table_stat.md),
 reads it critically (a Table 1 often shows where a later analysis could
-go wrong), and turns the result into a data frame ready for a word
-processor. It follows chapter 27 of Chongsuvivatwong’s [*Analysis of
+go wrong), and takes the results into publication tables and a Word
+report. It follows chapter 27 of Chongsuvivatwong’s [*Analysis of
 Epidemiological Data Using R and
 Epicalc*](https://cran.r-project.org/doc/contrib/Epicalc_Book.pdf), with
 original code and wording.
@@ -178,32 +178,150 @@ as.data.frame(table1) |>
 #> 8 stage    Stage 4 29 (3.7%)         34 (12.0%)         63 (5.9%)
 ```
 
-[`knitr::kable()`](https://rdrr.io/pkg/knitr/man/kable.html) turns any
-data frame into a table that renders in HTML, PDF or Word when you knit
-an R Markdown document:
+`gt` can style the same mStats result for an HTML or PDF report:
 
 ``` r
 
-as.data.frame(table1) |>
+stage_table <- report_table(table1) |>
   filter(variable == "stage", column != "Total") |>
   mutate(cell = sprintf("%d (%.1f%%)", n, percent)) |>
   select(level, column, cell) |>
-  tidyr::pivot_wider(names_from = column, values_from = cell) |>
-  knitr::kable(col.names = c("Stage", "Public hospital", "Private hospital"))
+  tidyr::pivot_wider(names_from = column, values_from = cell)
+
+stage_table |>
+  gt::gt() |>
+  gt::tab_header(title = "Cancer stage by hospital") |>
+  gt::cols_label(level = "Stage")
 ```
 
-| Stage   | Public hospital | Private hospital |
-|:--------|:----------------|:-----------------|
-| Stage 1 | 361 (46.2%)     | 169 (59.7%)      |
-| Stage 2 | 313 (40.1%)     | 77 (27.2%)       |
-| Stage 3 | 78 (10.0%)      | 3 (1.1%)         |
-| Stage 4 | 29 (3.7%)       | 34 (12.0%)       |
+| Cancer stage by hospital |                 |                  |
+|--------------------------|-----------------|------------------|
+| Stage                    | Public hospital | Private hospital |
+| Stage 1                  | 361 (46.2%)     | 169 (59.7%)      |
+| Stage 2                  | 313 (40.1%)     | 77 (27.2%)       |
+| Stage 3                  | 78 (10.0%)      | 3 (1.1%)         |
+| Stage 4                  | 29 (3.7%)       | 34 (12.0%)       |
 
-For Word documents or journal templates, packages such as flextable or
-gt take the same data frame and handle fonts, borders and spacing.
-Writing the data frame to a file with
-[`write.csv()`](https://rdrr.io/r/utils/write.table.html) also works if
-you format the table in a spreadsheet.
+For descriptive and model tables, `gtsummary` provides a reporting layer
+above the analysis. Here `tbl_summary()` describes the data, while
+`tbl_regression()` uses the mStats fit through its broom tidier:
+
+``` r
+
+summary_table <- compaq |>
+  select(hospital, agegr, stage, ses, year, died) |>
+  gtsummary::tbl_summary(
+    by = hospital,
+    include = c(agegr, stage, ses, year, died),
+    type = list(died ~ "categorical"),
+    statistic = list(gtsummary::all_continuous() ~ "{mean} ({sd})"),
+    missing = "no"
+  ) |>
+  gtsummary::add_p() |>
+  gtsummary::modify_caption("Table 1. Participant characteristics by hospital")
+
+adjusted <- logistic(compaq, died, agegr, stage, ses, hospital)
+regression_table <- gtsummary::tbl_regression(adjusted, exponentiate = TRUE) |>
+  gtsummary::modify_caption("Table 2. Adjusted odds of death")
+#> ✖ Unable to identify the list of variables.
+#> 
+#> This is usually due to an error calling `stats::model.frame(x)`or `stats::model.matrix(x)`.
+#> It could be the case if that type of model does not implement these methods.
+#> Rarely, this error may occur if the model object was created within
+#> a functional programming framework (e.g. using `lappy()`, `purrr::map()`, etc.).
+summary_table
+```
+
+[TABLE]
+
+Table 1. Participant characteristics by hospital {.table .gt_table
+quarto-disable-processing="false" quarto-bootstrap="false"}
+
+``` r
+
+regression_table
+```
+
+| **Characteristic**                     | **exp(Beta)** | **95% CI** | **p-value** |
+|----------------------------------------|---------------|------------|-------------|
+| (Intercept)                            | 0.18          | 0.11, 0.28 | \<0.001     |
+| agegr40-49                             | 1.23          | 0.82, 1.86 | 0.3         |
+| agegr50-59                             | 1.45          | 0.94, 2.23 | 0.091       |
+| agegr60+                               | 6.93          | 4.40, 10.9 | \<0.001     |
+| stageStage 2                           | 2.76          | 2.02, 3.78 | \<0.001     |
+| stageStage 3                           | 43.2          | 17.9, 104  | \<0.001     |
+| stageStage 4                           | 7.51          | 4.01, 14.1 | \<0.001     |
+| sesHigh-middle                         | 0.95          | 0.65, 1.38 | 0.8         |
+| sesPoor-middle                         | 0.99          | 0.61, 1.63 | \>0.9       |
+| sesPoor                                | 0.79          | 0.51, 1.21 | 0.3         |
+| hospitalPrivate hospital               | 0.56          | 0.39, 0.80 | 0.002       |
+| Abbreviation: CI = Confidence Interval |               |            |             |
+
+Table 2. Adjusted odds of death {.table .gt_table
+quarto-disable-processing="false" quarto-bootstrap="false"}
+
+`flextable` and `officer` make editable Word tables and let you assemble
+them with text and figures. This example writes a temporary report; use
+a project path and a Word template when you want to keep the document:
+
+``` r
+
+word_table <- summary_table |>
+  gtsummary::as_flex_table() |>
+  flextable::set_caption("Table 1. Participant characteristics by hospital") |>
+  flextable::autofit()
+
+word_model <- regression_table |>
+  gtsummary::as_flex_table() |>
+  flextable::set_caption("Table 2. Adjusted odds of death") |>
+  flextable::autofit()
+
+doc <- officer::read_docx() |>
+  officer::body_add_par("Study results", style = "heading 1") |>
+  flextable::body_add_flextable(value = word_table) |>
+  flextable::body_add_flextable(value = word_model)
+target <- tempfile(fileext = ".docx")
+print(doc, target = target)
+file.info(target)$size
+#> [1] 17643
+unlink(target)
+```
+
+Table 1 summarizes the groups before modelling; Table 2 reports adjusted
+odds ratios from the logistic model. Figure 1 shows how well that
+model’s predicted probabilities separate patients who died from those
+who survived.
+
+The same fitted model can supply a figure. The code below uses its
+predicted probabilities to create an ROC curve with a figure caption;
+use the plot data to apply the journal’s colors, labels and dimensions:
+
+``` r
+
+roc_input <- data.frame(
+  died = compaq$died,
+  predicted = predict(adjusted, type = "pr")
+)
+roc_data <- roctab(roc_input, died, predicted, detail = TRUE) |>
+  report_table()
+
+ggplot2::ggplot(roc_data,
+                ggplot2::aes(x = 1 - specificity, y = sensitivity)) +
+  ggplot2::geom_abline(slope = 1, intercept = 0, colour = "grey70") +
+  ggplot2::geom_path(linewidth = 0.8, colour = "#203864") +
+  ggplot2::coord_equal() +
+  ggplot2::labs(x = "1 - specificity", y = "Sensitivity") +
+  ggplot2::theme_minimal()
+```
+
+![ROC curve for the adjusted model's predicted
+probabilities.](epi-manuscript-tables_files/figure-html/roc-figure-1.png)
+
+ROC curve for the adjusted model’s predicted probabilities.
+
+The tables and figure are regenerated from the analysis when the report
+is rendered. `gt` is suited to HTML and LaTeX output; use `flextable`
+with `officer` when the journal workflow needs editable Word content.
 
 ## Caveats and what to do
 
@@ -237,7 +355,10 @@ you format the table in a spreadsheet.
 | Show 0/1 variable as a category | `factor = x` |
 | Statistics for each category | `table_stat(data, row, var = y, statistic = c("n", "median"))` |
 | Numbers as a data frame | `as.data.frame(table1)` |
-| Render a table | `knitr::kable(df)` |
+| Table and model data | `report_table(x)`, `report_stats(x)`, `broom::tidy(fit)`, `broom::glance(fit)` |
+| Style HTML or LaTeX tables | `gt::gt(df)` |
+| Create editable Word reports | `flextable` + `officer` |
+| Build a regression table | `gtsummary::tbl_regression(fit)` |
 
 Next: [Sample size and
 power](https://myominnoo.github.io/mStats/articles/epi-sample-size.md).

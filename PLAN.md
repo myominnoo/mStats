@@ -203,10 +203,166 @@ benchmarked against the manuals (`benchmarks/cases/phase8.R`). `stcrreg`
 standard errors agree with Stata to 3-4 significant digits (see
 `benchmarks/known-differences.csv`).
 
-Still on the “next” list: `probit`, `oprobit`, `cloglog`, `binreg`,
-`zip`, `zinb`, `tobit`, `intreg`, `table`, `nptrend`, `symmetry`,
-`reri`, `stdescribe`, `stsum`, `stir`, `stptime`, `stmh`, `stmc`,
-`ltable`, `sts generate`, `stcurve` and `stvary`.
+The original candidate set was reduced during 4.3.0 development. Use the
+[command
+inventory](https://myominnoo.github.io/mStats/guides/command-inventory.md)
+as the current status source; `stcurve`, `stmc`, `stvary`, and
+`sts generate` have since been implemented as described in the
+remaining-command queue below.
+[`symmetry()`](https://myominnoo.github.io/mStats/reference/symmetry.md)
+now covers Bowker’s table-symmetry and Stuart-Maxwell
+marginal-homogeneity tests; Stata’s exact, alternative
+marginal-homogeneity and trend options remain unsupported.
+[`proportion()`](https://myominnoo.github.io/mStats/reference/proportion.md)
+now reports category estimates, standard errors, and supported
+confidence intervals, including grouped results. Survey weights and
+standardization remain unsupported.
+[`total()`](https://myominnoo.github.io/mStats/reference/total.md) now
+returns unweighted totals with analytic uncertainty; survey design and
+weights remain unsupported.
+[`ratio()`](https://myominnoo.github.io/mStats/reference/ratio.md) now
+estimates a single ratio of unweighted totals using delta-method
+uncertainty.
+[`expandcl()`](https://myominnoo.github.io/mStats/reference/expandcl.md)
+now duplicates whole clusters by requested counts and assigns each copy
+a distinct identifier.
+[`brier()`](https://myominnoo.github.io/mStats/reference/brier.md)
+scores binary forecasts and reports calibration and resolution
+components, ROC discrimination, and Spiegelhalter’s test.
+[`makespline()`](https://myominnoo.github.io/mStats/reference/makespline.md)
+generates linear hinge and local bases, B-splines, quadratic/cubic
+piecewise bases, restricted cubic bases, and Harrell knot placement.
+Prefixes, exact generated names, and replacement of generated columns
+are implemented, as are Stata-style range rescaling and the
+`rescale(stub | newvarlist)` equivalent for retaining rescaled input
+columns. Uniform knot placement, the `distinct(#)` threshold, and
+B-spline boundary adjustment through `bsepsilon()` are also implemented.
+[`fp_generate()`](https://myominnoo.github.io/mStats/reference/fp_generate.md),
+[`fp_search()`](https://myominnoo.github.io/mStats/reference/fp_search.md),
+and [`mfp()`](https://myominnoo.github.io/mStats/reference/mfp.md)
+handle zero/catzero values.
+[`fp_generate()`](https://myominnoo.github.io/mStats/reference/fp_generate.md)
+also handles specified power-term generation and explicit
+scaling/centering.
+[`fp_search()`](https://myominnoo.github.io/mStats/reference/fp_search.md)
+searches standard univariate FP1/FP2 forms for Gaussian, logistic,
+probit, complementary log-log, Poisson, negative-binomial, and
+non-Gaussian
+[`glm_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+families. [`mfp()`](https://myominnoo.github.io/mStats/reference/mfp.md)
+applies iterative closed-test selection to multiple numeric predictors
+for those model families. Both accept frequency weights; Gaussian
+regression also supports analytic weights, normalized as in Stata, with
+weighted centering in
+[`mfp()`](https://myominnoo.github.io/mStats/reference/mfp.md). Sampling
+weights and analytic weights for other model classes remain open;
+`fp_search(scale = "auto")` and the default
+[`mfp()`](https://myominnoo.github.io/mStats/reference/mfp.md) apply
+Stata-style scaling, and zero/catzero is implemented. Several models in
+the original candidate list are now implemented.
+
+### Remaining command queue
+
+The next command work follows this order, splitting each method into its
+own tested and benchmarked task:
+
+1.  Extend analytic/sampling weights to the remaining FP-supported Stata
+    model classes where manual examples allow independent checks.
+    [`probit()`](https://myominnoo.github.io/mStats/reference/regress.md),
+    [`cloglog()`](https://myominnoo.github.io/mStats/reference/regress.md),
+    and non-Gaussian
+    [`glm_reg()`](https://myominnoo.github.io/mStats/reference/regress.md)
+    families are now supported by
+    [`fp_search()`](https://myominnoo.github.io/mStats/reference/fp_search.md)
+    and [`mfp()`](https://myominnoo.github.io/mStats/reference/mfp.md)
+    and checked against base R GLMs. Zero/catzero is implemented for
+    [`fp_generate()`](https://myominnoo.github.io/mStats/reference/fp_generate.md),
+    [`fp_search()`](https://myominnoo.github.io/mStats/reference/fp_search.md),
+    and [`mfp()`](https://myominnoo.github.io/mStats/reference/mfp.md);
+    analytic weights for
+    [`regress()`](https://myominnoo.github.io/mStats/reference/regress.md)
+    and these two FP workflows are implemented. Sampling weights and
+    analytic weights for the other model classes remain open.
+2.  `stepwise` with explicit selection criteria and reproducible
+    retained terms. **Implemented:** forward, backward, and
+    bidirectional selection for linear, logistic, Poisson, and
+    negative-binomial models; tests, documentation, journey, and
+    independent benchmark are included.
+3.  `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods
+    and standard errors against Stata and an independent implementation.
+    **Implemented:** both support scalar and row-specific lower
+    truncation, offsets/exposure, frequency weights, and
+    robust/clustered variance; `tnbreg` supports Stata’s mean- and
+    constant-dispersion models. `tpoisson` also supports scalar or
+    row-specific upper limits, including interval truncation. Stata’s
+    `tnbreg` has no right-truncation option.
+4.  Survival workflow additions: `sts generate`, `stcurve`, and
+    `stvary`. **Implemented with documented limits:**
+    [`sts_generate()`](https://myominnoo.github.io/mStats/reference/sts.md)
+    supports the unadjusted survival-related functions, uncertainty
+    bounds, risk/event counts, and `by` groups, plus Cox-adjusted
+    survival, failure, and hazard values from a supplied
+    [`stcox()`](https://myominnoo.github.io/mStats/reference/stcox.md)
+    fit, including stratified baselines. Adjusted uncertainty bounds and
+    `by` groups remain unsupported;
+    [`stvary()`](https://myominnoo.github.io/mStats/reference/stsummary.md)
+    reports within-subject constancy and missingness;
+    [`stcurve()`](https://myominnoo.github.io/mStats/reference/stcurve.md)
+    draws survival, failure, cumulative-hazard, and smoothed hazard
+    curves after
+    [`stcox()`](https://myominnoo.github.io/mStats/reference/stcox.md)
+    and
+    [`streg()`](https://myominnoo.github.io/mStats/reference/stcox.md),
+    including separate baselines for stratified Cox models.
+5.  Interval-censored survival models: `stintreg` and `stintcox`.
+    **Partly implemented:**
+    [`stintreg()`](https://myominnoo.github.io/mStats/reference/stintreg.md)
+    fits exponential, Weibull, lognormal, and loglogistic models,
+    supports PH/AFT reporting for exponential and Weibull, and matches
+    Stata’s `cosmesis` example. Remaining `stintreg` options include
+    Gompertz/generalized gamma, strata, offsets, ancillary covariates,
+    and survey weights.
+    [`stintcox()`](https://myominnoo.github.io/mStats/reference/stintcox.md)
+    now wraps
+    [`icenReg::ic_sp()`](https://rdrr.io/pkg/icenReg/man/ic_sp.html) for
+    single-record semiparametric Cox models with bootstrap covariance;
+    its estimates are close to, but not identical to, Stata’s HIV
+    example. The method, likelihood, and standard errors differ from
+    Stata. Multiple-record data, time-varying covariates, strata, and
+    Stata’s OPG/OIM errors remain open.
+6.  Specialized methods.
+    [`stmc()`](https://myominnoo.github.io/mStats/reference/stmc.md) now
+    supports Mantel-Cox binary rate ratios, numeric trends, categorical
+    control strata, and `by` groups, checked against direct score
+    calculations. `exlogistic` remains gated on independent exact
+    conditional-likelihood checks.
+
+[`pwcompare()`](https://myominnoo.github.io/mStats/reference/pwcompare.md)
+now supports factor main effects, joint cells with `a:b`, simple effects
+via `at`/`over`, balanced reference grids, all core comparison methods,
+robust covariance where Stata permits it, exponentiated contrasts, and
+Bonferroni/Sidak `adjustall` corrections across requested terms. The
+remaining \[R\] pwcompare gaps are multiequation/survey fits and posting
+the margins as estimation results.
+
+The Stata 19 `[R] makespline` option review is complete. mStats covers
+basis families, order, local and Harrell placement, knot counts and
+shared explicit knots, uniform placement, the distinct-value threshold,
+replacement, optional rescaled columns, basis naming, and B-spline
+boundary epsilon. Remaining gaps are Stata weights (frequency, analytic,
+and importance), and float storage. Named `knots` lists now provide
+separate explicit knot vectors per variable, with output checked against
+[`splines::bs()`](https://rdrr.io/r/splines/bs.html); Stata’s
+`knotslist()`/`knotsmat()` syntax still needs separate compatibility
+review.
+
+For this work queue, each independently verifiable feature is a separate
+task with its tests, help page, benchmark or explicit documented
+limitation, NEWS entry, and clean full verification before commit. Do
+not push intermediate commits; push the accumulated branch only after
+all actionable implementation and documentation tasks are complete.
+Items explicitly awaiting maintainer review are human gates and should
+be listed as such rather than treated as implementation work.
 
 ## Future vignette series: Acock, the R way
 
@@ -247,14 +403,18 @@ lessons that need it. Multiple imputation and SEM are useful but are
 separate, substantial projects rather than prerequisites for the initial
 series.
 
-## Future vignette series: meta-analysis
+## Meta-analysis vignette series
 
 Use Chen and Peace’s *Applied Meta-Analysis with R and Stata* as a topic
 map, not as code to copy: write current, original R examples and verify
 package APIs and methods before teaching them. Before these lessons,
 review Stata 19’s dedicated \[META\] reference manual and define the
-mStats command scope; the current package has no study-level pooling
-commands.
+mStats command scope; that review and scope definition are now recorded
+in the command inventory.
+
+The first four workflows are implemented in `mStats`; their vignettes
+are written and rendered, with owner review pending. Specialist methods
+below remain deferred.
 
 Build the series in this order, after the matching analysis
 functionality is available and tested:
@@ -275,9 +435,68 @@ functionality is available and tested:
     method and supported command interface are set.
 
 Keep protocol and extraction advice brief and link to the
-data-preparation lessons. An interoperability lesson using specialist R
-packages can supplement the series, but must clearly distinguish those
-packages’ results from mStats commands.
+data-preparation lessons. The first four workflows are now represented
+by runnable vignettes: binary outcomes, continuous outcomes,
+heterogeneity/meta-regression, and publication-bias sensitivity.
+Specialist lessons on diagnostic-accuracy, rare-event, network, and
+individual-participant-data methods remain deferred. An interoperability
+lesson using specialist R packages can supplement the series, but must
+clearly distinguish those packages’ results from mStats commands.
+
+### Implemented command interface and remaining methods
+
+Use explicit, pipe-friendly objects instead of Stata’s hidden
+current-analysis state. The implemented interface includes
+[`meta_set()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+and
+[`meta_esize()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+for study effects;
+[`meta_update()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+and
+[`meta_query()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+for settings; and
+[`meta_summarize()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md),
+[`meta_subgroup()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md),
+and
+[`meta_regress()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+for pooling and moderator workflows.
+[`meta_forestplot()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+and
+[`meta_funnelplot()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+return customizable ggplot objects.
+[`meta_bias()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+offers Egger and Begg tests, and
+[`meta_trimfill()`](https://myominnoo.github.io/mStats/reference/meta-analysis.md)
+wraps the optional `metafor` sensitivity method. Reports retain
+study-level data, pooled effects, uncertainty, and heterogeneity.
+
+Before release, benchmark against printed Stata results where available
+and an established R package. The current implementation supports
+inverse-variance common/fixed models and random-effects REML or
+DerSimonian-Laird pooling; it does not claim full Stata \[META\] parity.
+Add specialist methods only as separate, validated work.
+
+## Reporting interoperability
+
+Keep mStats focused on analysis results.
+[`report_table()`](https://myominnoo.github.io/mStats/reference/reporting.md)
+and
+[`report_stats()`](https://myominnoo.github.io/mStats/reference/reporting.md)
+provide stable accessors;
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
+report tables, and optional broom methods let model terms and statistics
+feed `gtsummary` and other table packages. `augment.mstats_fit()`
+remains deferred until observation-level outputs are defined. Broom and
+rendering packages stay optional.
+
+The runnable `epi-manuscript-tables.Rmd` workflow starts with
+[`dtable()`](https://myominnoo.github.io/mStats/reference/dtable.md) and
+model results, reshapes report data with tidyverse tools, and
+demonstrates `gtsummary`/`gt` and `flextable`/`officer`. It labels and
+references two tables and a reusable ROC figure with a caption. Do not
+add mStats-specific wrappers for `gt`, `flextable` or `officer`;
+plotting commands should expose reusable plot data where possible.
+Rendering packages belong in `Suggests` only when vignettes need them.
 
 ## Vignette revision: datasets, methods, annotated output, caveats
 
@@ -496,10 +715,11 @@ categorical-tables lesson.
 ### Command work for the Epicalc series (revised priority, 3 December 2026)
 
 **Status: items 1 to 5 were implemented on 3 December 2026** (tests in
-`tests/test-epi-tools.R`). Remaining: a Stata \[PSS\] benchmark for the
-power commands and
-[`lrtest()`](https://myominnoo.github.io/mStats/reference/lrtest.md),
-and `nlcom` if needed.
+`tests/test-epi-tools.R`). Stata \[PSS\] reference checks for the power
+commands and a Stata \[R\] reference check for
+[`lrtest()`](https://myominnoo.github.io/mStats/reference/lrtest.md) are
+in `benchmarks/cases/phase9.R`. `nlcom` remains deferred unless a lesson
+needs it.
 
 Checked against the lessons:
 [`cc()`](https://myominnoo.github.io/mStats/reference/epitab.md) (with
