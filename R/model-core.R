@@ -120,6 +120,23 @@ weight_argument <- function(data, quo) {
   weight_values(data, quo)
 }
 
+analytic_weight_argument <- function(data, quo) {
+  check_data(data)
+  position <- some_columns(data, quo)
+  if (!length(position)) return(NULL)
+  if (length(position) > 1L) {
+    stop("'weight' must name one variable", call. = FALSE)
+  }
+  value <- plain_column(data[[position]])
+  if (!is.numeric(value) || is.complex(value) ||
+      any(!is.finite(value[!is.na(value)])) ||
+      any(value < 0, na.rm = TRUE) || any(value == 0, na.rm = TRUE)) {
+    stop("'weight' must contain positive finite analytic weights",
+         call. = FALSE)
+  }
+  as.numeric(value)
+}
+
 column_argument <- function(data, quo, name) {
   check_data(data)
   if (is.null(quo)) return(NULL)
@@ -140,11 +157,15 @@ vce_type <- function(vce, cluster) {
 }
 
 # sandwich estimator; `scores` has one row per observation
-sandwich_vcov <- function(bread, scores, w, cluster, small) {
+sandwich_vcov <- function(bread, scores, w, cluster, small,
+                          weight_type = "frequency") {
   if (is.null(cluster)) {
-    meat <- crossprod(scores * sqrt(w))
+    meat_scores <- if (weight_type == "analytic") scores * w else {
+      scores * sqrt(w)
+    }
+    meat <- crossprod(meat_scores)
     groups <- NULL
-    n <- sum(w)
+    n <- if (weight_type == "analytic") length(w) else sum(w)
     factor <- if (is.null(small)) n / (n - 1) else n / (n - small)
   } else {
     sums <- rowsum(scores * w, as.character(cluster))

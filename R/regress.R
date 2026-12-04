@@ -1,14 +1,24 @@
 # regress: linear regression, modelled on Stata.
 
 regress <- function(data, ..., vce = "default", cluster = NULL, weight = NULL,
-                    noconstant = FALSE, beta = FALSE, level = 95) {
+                    noconstant = FALSE, beta = FALSE, level = 95,
+                    weight_type = c("frequency", "analytic")) {
   check_flags(list(noconstant = noconstant, beta = beta))
   z_value(level)
+  weight_type <- match.arg(weight_type)
   formula <- model_formula(rlang::exprs(...), parent.frame())
   cluster <- column_argument(data, rlang::enquo(cluster), "cluster")
   type <- vce_type(vce, cluster)
   extra <- list()
-  extra$weight <- weight_argument(data, rlang::enquo(weight))
+  extra$weight <- if (weight_type == "frequency") {
+    weight_argument(data, rlang::enquo(weight))
+  } else {
+    value <- analytic_weight_argument(data, rlang::enquo(weight))
+    if (is.null(value)) {
+      stop("'weight' is required when weight_type = 'analytic'", call. = FALSE)
+    }
+    value
+  }
   extra$cluster <- cluster
   m <- drop_collinear(model_data(data, formula, extra, !noconstant))
   if (!is.numeric(m$y) && !is.logical(m$y)) {
@@ -17,7 +27,12 @@ regress <- function(data, ..., vce = "default", cluster = NULL, weight = NULL,
   y <- as.numeric(m$y)
   x <- m$x
   w <- m$w
-  n <- sum(w)
+  if (weight_type == "analytic") {
+    w <- w * length(w) / sum(w)
+    m$w <- w
+    m$extra$weight <- w
+  }
+  n <- if (weight_type == "frequency") sum(w) else length(w)
   k <- ncol(x)
   constant <- "(Intercept)" %in% colnames(x)
   if (n <= k) stop("not enough observations", call. = FALSE)
@@ -42,7 +57,8 @@ regress <- function(data, ..., vce = "default", cluster = NULL, weight = NULL,
     v <- sigma2 * bread
     f <- (mss / df_model) / sigma2
   } else {
-    robust <- sandwich_vcov(bread, x * residual, w, m$extra$cluster, small = k)
+    robust <- sandwich_vcov(bread, x * residual, w, m$extra$cluster,
+                            small = k, weight_type = weight_type)
     v <- robust$vcov
     clusters <- robust$clusters
     if (!is.null(clusters)) test_df <- clusters - 1

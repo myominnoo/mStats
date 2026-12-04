@@ -206,6 +206,43 @@ test("FP commands support automatic scaling and frequency weights", {
                               dimension = 1), "whole numbers")
 })
 
+test("FP regress searches and centers with analytic weights", {
+  d <- data.frame(x = seq(1, 9, length.out = 72),
+                  w = seq(.25, 2.5, length.out = 72))
+  d$y <- 1 + 0.6 * log(d$x) + sin(seq_len(nrow(d))) * .04
+  search <- fp_search(d, y ~ x, x, powers = c(0, 1), dimension = 1,
+                      weight = w, weight_type = "analytic")
+  generated <- fp_generate(d, x, powers = search$powers, prefix = "reference")
+  search_formula <- stats::reformulate(
+    paste0("reference_", seq_along(search$powers)), response = "y")
+  search_reference <- regress(generated, search_formula, weight = w,
+                              weight_type = "analytic")
+  selected <- mfp(d, y ~ x, x, powers = c(0, 1), scale = NULL,
+                  select = 1, weight = w, weight_type = "analytic")
+  selected_powers <- selected$powers$x
+  if (is.null(selected_powers)) {
+    selected_reference <- regress(d, y ~ x, weight = w,
+                                  weight_type = "analytic")
+  } else {
+    centered <- fp_generate(d, x, powers = selected_powers, center = TRUE,
+                            center_weights = d$w, prefix = "reference")
+    selected_formula <- stats::reformulate(
+      paste0("reference_", seq_along(selected_powers)), response = "y")
+    selected_reference <- regress(centered, selected_formula, weight = w,
+                                  weight_type = "analytic")
+  }
+  stopifnot(identical(search$weight_type, "analytic"),
+            near(search$fit$coefficients, search_reference$coefficients),
+            identical(selected$weight_type, "analytic"),
+            near(selected$fit$coefficients,
+                 selected_reference$coefficients))
+  expect_error_like(fp_search(d, y ~ x, x, method = "logistic",
+                              weight = w, weight_type = "analytic"),
+                    "only with method = 'regress'")
+  expect_error_like(mfp(d, y ~ x, x, weight_type = "analytic"),
+                    "'weight' is required")
+})
+
 test("FP searches handle zero and catzero values", {
   d <- data.frame(x = rep(c(-2, -1, 0, 1, 2, 3), 8))
   d$y <- 1 + 0.8 * log(pmax(d$x, 1)) + 1.5 * (d$x <= 0) +

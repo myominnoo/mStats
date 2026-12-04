@@ -250,7 +250,7 @@ the meta-analysis command family.
 | `exlogistic postestimation` | later |  |
 | `expoisson` | later |  |
 | `expoisson postestimation` | later |  |
-| `fp` | partial | `fp_generate()` and `fp_search()` (likelihood search, automatic scaling, frequency weights) |
+| `fp` | partial | `fp_generate()` and `fp_search()` (likelihood search, automatic scaling, frequency weights; analytic weights with Gaussian `regress`) |
 | `fp postestimation` | later |  |
 | `fracreg` | out of scope |  |
 | `fracreg postestimation` | later |  |
@@ -324,7 +324,7 @@ the meta-analysis command family.
 | `marginsplot` | mStats | `marginsplot` |
 | `mean` | R | `summ()` |
 | `mean postestimation` | later |  |
-| `mfp` | partial | `mfp()` (iterative closed tests, automatic scaling/centering, frequency weights) |
+| `mfp` | partial | `mfp()` (iterative closed tests, automatic scaling/centering, frequency weights; analytic weights with Gaussian `regress`) |
 | `mfp postestimation` | later |  |
 | `misstable` | R | `naniar` |
 | `ml` | out of scope |  |
@@ -386,7 +386,7 @@ the meta-analysis command family.
 | `ratio` | mStats | `ratio()` (one unweighted ratio; no survey design/multiple contrasts) |
 | `ratio postestimation` | later |  |
 | `reg3` | later |  |
-| `regress` | mStats | `regress` |
+| `regress` | mStats | `regress()` (frequency and analytic weights; analytic weights normalized to sample size) |
 | `regress postestimation` | mStats | `predict, estat_vif` |
 | `reri` | mStats | `reri` |
 | `roc` | later |  |

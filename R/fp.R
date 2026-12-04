@@ -1,7 +1,8 @@
 # Generate fractional-polynomial power columns, modelled on Stata's fp generate.
 
 fp_generate <- function(data, x, powers, scale = NULL, center = NULL,
-                        zero = FALSE, catzero = FALSE, prefix = NULL) {
+                        zero = FALSE, catzero = FALSE, prefix = NULL,
+                        center_weights = NULL) {
   check_data(data)
   if (!is.numeric(powers) || !length(powers) || any(!is.finite(powers))) {
     stop("'powers' must be a nonempty vector of finite numbers", call. = FALSE)
@@ -21,6 +22,14 @@ fp_generate <- function(data, x, powers, scale = NULL, center = NULL,
          call. = FALSE)
   }
   if (catzero) zero <- TRUE
+  if (!is.null(center_weights) &&
+      (!is.numeric(center_weights) || is.complex(center_weights) ||
+       length(center_weights) != nrow(data) ||
+       any(!is.finite(center_weights[!is.na(center_weights)])) ||
+       any(center_weights < 0, na.rm = TRUE))) {
+    stop("'center_weights' must contain one finite nonnegative value per row",
+         call. = FALSE)
+  }
   z <- if (is.null(scale)) raw else (raw + scale[1]) / scale[2]
   positive <- !is.na(z) & z > 0
   if (!zero && any(!is.na(z) & z <= 0)) {
@@ -29,9 +38,16 @@ fp_generate <- function(data, x, powers, scale = NULL, center = NULL,
   }
   if (!is.null(center)) {
     if (isTRUE(center)) {
-      if (!any(positive)) stop("cannot center without positive scaled values",
-                               call. = FALSE)
-      center_value <- mean(z[positive])
+      center_rows <- positive
+      if (!is.null(center_weights)) {
+        center_rows <- center_rows & !is.na(center_weights) &
+          center_weights > 0
+      }
+      if (!any(center_rows)) stop("cannot center without positive scaled values",
+                                  call. = FALSE)
+      center_value <- if (is.null(center_weights)) mean(z[center_rows]) else {
+        stats::weighted.mean(z[center_rows], center_weights[center_rows])
+      }
     } else if (is.numeric(center) && length(center) == 1L &&
                is.finite(center)) {
       center_value <- center
@@ -98,7 +114,8 @@ fp_generate <- function(data, x, powers, scale = NULL, center = NULL,
 
 # Fit a model type supported by the FP search commands.
 fp_fit_model <- function(data, formula, method, level, weight = NULL,
-                         family = NULL, link = NULL) {
+                         family = NULL, link = NULL,
+                         weight_type = "frequency") {
   if (method == "glm_reg") {
     fit_call <- rlang::call2("glm_reg", rlang::expr(data), formula,
                              family = family, link = link,
@@ -116,6 +133,12 @@ fp_fit_model <- function(data, formula, method, level, weight = NULL,
       return(eval(fit_call, envir = environment()))
     }
     return(fitter(data, formula, level = level))
+  }
+  if (method == "regress" && weight_type == "analytic") {
+    fit_call <- rlang::call2(regress, data, formula,
+                             weight = rlang::sym(weight),
+                             weight_type = "analytic", level = level)
+    return(eval(fit_call, envir = environment()))
   }
   fit_call <- rlang::call2(method, data, formula,
                            weight = rlang::sym(weight), level = level)
@@ -161,11 +184,17 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                       method = c("regress", "logistic", "probit", "cloglog",
                                  "poisson_reg", "nbreg", "glm_reg"),
                       weight = NULL, zero = FALSE, catzero = FALSE,
-                      family = NULL, link = NULL) {
+                      family = NULL, link = NULL,
+                      weight_type = c("frequency", "analytic")) {
   check_data(data)
   z_value(level)
   method <- match.arg(method)
+  weight_type <- match.arg(weight_type)
   fp_check_engine(method, family, link)
+  if (weight_type == "analytic" && method != "regress") {
+    stop("analytic weights are currently supported only with method = 'regress'",
+         call. = FALSE)
+  }
   check_flags(list(zero = zero, catzero = catzero))
   if (catzero) zero <- TRUE
   if (!is.numeric(dimension) || length(dimension) != 1L || is.na(dimension) ||
@@ -195,6 +224,9 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
     stop("'weight' must name one variable", call. = FALSE)
   }
   weight_name <- if (length(weight_position)) names(data)[weight_position] else NULL
+  if (weight_type == "analytic" && is.null(weight_name)) {
+    stop("'weight' is required when weight_type = 'analytic'", call. = FALSE)
+  }
   if (identical(scale, "auto")) scale <- fp_auto_scale(data[[variable]])
   term_labels <- attr(stats::terms(formula), "term.labels")
   if (sum(term_labels == variable) != 1L) {
@@ -256,10 +288,11 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
       extra <- if (catzero) paste0(prefix, "_0") else character()
       f <- make_formula(c(terms, extra))
       fit <- fp_fit_model(generated, f, method, level, weight_name,
-                          family, link)
+                          family, link, weight_type)
     } else {
       f <- make_formula(candidate$terms)
-      fit <- fp_fit_model(data, f, method, level, weight_name, family, link)
+      fit <- fp_fit_model(data, f, method, level, weight_name, family, link,
+                          weight_type)
     }
     candidate$fit <- fit
     candidate$deviance <- fp_deviance(fit, method)
@@ -319,6 +352,7 @@ fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                   predictor = variable, dimension = dimension, level = level,
                   method = method, family = family, link = link,
                   scale = scale, weight = weight_name,
+                  weight_type = weight_type,
                   zero = zero, catzero = catzero),
              list(list(title = "", table = tab)))
 }
@@ -342,11 +376,17 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                 method = c("regress", "logistic", "probit", "cloglog",
                            "poisson_reg", "nbreg", "glm_reg"),
                 weight = NULL, zero = FALSE, catzero = FALSE,
-                family = NULL, link = NULL) {
+                family = NULL, link = NULL,
+                weight_type = c("frequency", "analytic")) {
   check_data(data)
   z_value(level)
   method <- match.arg(method)
+  weight_type <- match.arg(weight_type)
   fp_check_engine(method, family, link)
+  if (weight_type == "analytic" && method != "regress") {
+    stop("analytic weights are currently supported only with method = 'regress'",
+         call. = FALSE)
+  }
   check_flags(list(zero = zero, catzero = catzero))
   if (catzero) zero <- TRUE
   if (!is.numeric(select) || length(select) != 1L || is.na(select) ||
@@ -380,6 +420,9 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
     stop("'weight' must name one variable", call. = FALSE)
   }
   weight_name <- if (length(weight_position)) names(data)[weight_position] else NULL
+  if (weight_type == "analytic" && is.null(weight_name)) {
+    stop("'weight' is required when weight_type = 'analytic'", call. = FALSE)
+  }
   term_labels <- attr(stats::terms(formula), "term.labels")
   if (any(!variables %in% term_labels)) {
     stop("each selected predictor must occur as an untransformed main effect in 'formula'",
@@ -469,13 +512,15 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
       generate_call <- rlang::call2(
         "fp_generate", frame, rlang::sym(name), powers = form$powers,
         scale = scales[[name]], center = TRUE, zero = zero,
-        catzero = catzero, prefix = prefix)
+        catzero = catzero, prefix = prefix,
+        center_weights = if (is.null(weight_name)) NULL else frame[[weight_name]])
       frame <- eval(generate_call, envir = environment())
       rhs <- c(rhs, paste0(prefix, "_", seq_along(form$powers)))
       if (catzero) rhs <- c(rhs, paste0(prefix, "_0"))
     }
     fit_formula <- make_formula(rhs)
-    fp_fit_model(frame, fit_formula, method, level, weight_name, family, link)
+    fp_fit_model(frame, fit_formula, method, level, weight_name, family, link,
+                 weight_type)
   }
   estimate_power_df <- function(form) {
     if (form$type != "fp") return(0L)
@@ -599,6 +644,7 @@ mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
              list(table = table, fit = final_fit, stats = stats,
                   method = method, family = family, link = link,
                   scales = scales, weight = weight_name,
+                  weight_type = weight_type,
                   zero = zero, catzero = catzero,
                   powers = lapply(forms, function(form) {
                     if (form$type == "fp") form$powers else NULL

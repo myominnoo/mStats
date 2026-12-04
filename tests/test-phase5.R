@@ -27,6 +27,32 @@ test("frequency weights equal repeated rows", {
   }
 })
 
+test("regress supports scale-invariant analytic weights", {
+  d <- mtcars
+  d$aw <- seq(0.3, 2.1, length.out = nrow(d))
+  fit <- regress(d, mpg ~ wt + factor(cyl), weight = aw,
+                 weight_type = "analytic")
+  reference <- lm(mpg ~ wt + factor(cyl), data = d, weights = aw)
+  robust <- regress(d, mpg ~ wt + factor(cyl), weight = aw,
+                    weight_type = "analytic", vce = "robust")
+  x <- model.matrix(mpg ~ wt + factor(cyl), d)
+  residual <- residuals(reference)
+  w <- d$aw * nrow(d) / sum(d$aw)
+  bread <- solve(crossprod(x * sqrt(w)))
+  score <- x * as.numeric(residual) * w
+  expected_robust <- (nrow(d) / (nrow(d) - ncol(x))) *
+    bread %*% crossprod(score) %*% bread
+  stopifnot(near(coef(fit), coef(reference)),
+            near(vcov(fit), vcov(reference)), nobs(fit) == nrow(d),
+            near(coef(robust), coef(reference)),
+            near(vcov(robust), expected_robust))
+  expect_error_like(regress(d, mpg ~ wt, weight_type = "analytic"),
+                    "'weight' is required")
+  expect_error_like(regress(transform(d, aw = 0), mpg ~ wt, weight = aw,
+                            weight_type = "analytic"),
+                    "positive finite analytic weights")
+})
+
 test("collinear and constant predictors are omitted", {
   d <- transform(mtcars, double = 2 * wt, one = 1)
   x <- regress(d, mpg, wt, double, one)

@@ -13,14 +13,14 @@ See [README.md](README.md) for the pass rules and what they do not show.
 |---|---|---|---|---|
 | Stata manual | 1794 | 1758 | 36 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 97 | 97 | 0 | 0 |
+| R package or base R | 101 | 101 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1892 | 1858 | 34 | 0 |
+| Development cases | 1896 | 1862 | 34 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -56,7 +56,7 @@ examples not used to build them.
 | `estat_vif` | Stata manual | 18 | 18 | 0 | 0 |
 | `expandcl` | Stata manual | 2 | 2 | 0 | 0 |
 | `fp_generate` | Stata manual | 3 | 3 | 0 | 0 |
-| `fp_search` | Stata manual; R package or base R | 12 | 12 | 0 | 0 |
+| `fp_search` | Stata manual; R package or base R | 16 | 16 | 0 | 0 |
 | `fp_search and mfp` | R package or base R | 9 | 9 | 0 | 0 |
 | `fp_search zero/catzero` | R package or base R | 2 | 2 | 0 | 0 |
 | `glm_reg` | Stata manual; R package or base R | 40 | 39 | 1 | 0 |
@@ -305,6 +305,7 @@ Commands checked, but not against Stata output:
 | pwcompare-1 | pwcompare | [R] pwcompare, one-way regression |
 | stintreg-1 | stintreg | [ST] stintreg, cosmesis |
 | stintcox-1 | stintcox | [ST] stintcox, idu |
+| analytic-weight-fp | fp_search | [R] weighted regress and fractional-polynomial selection |
 | stepwise-forward-1 | stepwise | base R linear-model reference |
 | tpoisson-runshoes-1 | tpoisson | [R] tpoisson, example 1 |
 | tpoisson-upper-conditional | tpoisson | independent interval-truncation likelihood |

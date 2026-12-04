@@ -11,7 +11,8 @@ fp_search(data, formula, x,
   powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3), dimension = 2,
   scale = NULL, level = 95,
   method = c("regress", "logistic", "probit", "cloglog", "poisson_reg", "nbreg", "glm_reg"),
-  weight = NULL, zero = FALSE, catzero = FALSE, family = NULL, link = NULL)
+  weight = NULL, zero = FALSE, catzero = FALSE, family = NULL, link = NULL,
+  weight_type = c("frequency", "analytic"))
 }
 \arguments{
   \item{data}{A data frame.}
@@ -28,7 +29,9 @@ fp_search(data, formula, x,
   \code{logistic()}, \code{probit()}, \code{cloglog()},
   \code{poisson_reg()}, \code{nbreg()}, or a non-Gaussian
   \code{glm_reg()} family.}
-  \item{weight}{Optional frequency-weight column.}
+  \item{weight}{Optional frequency- or analytic-weight column.}
+  \item{weight_type}{Weight interpretation. Analytic weights currently require
+  \code{method = "regress"}; all other methods use frequency weights.}
   \item{family, link}{For \code{method = "glm_reg"}, a supported
   non-Gaussian family and optional link, as in \code{glm_reg()}.}
   \item{zero, catzero}{Set fractional-polynomial terms to zero for nonpositive
@@ -49,7 +52,8 @@ chi-squared comparisons. This is the univariate
 \code{fp} search, not the closed-test simplification or multivariable
 selection performed by \code{mfp()}. The current implementation supports
 these model classes; frequency weights and \code{zero}/\code{catzero} are
-supported. Analytic and sampling weights are not supported. Predictor
+supported. Analytic weights are supported for Gaussian regression; sampling
+weights are not supported. Predictor
 transformations and interactions are not supported in the formula.
 }
 \examples{

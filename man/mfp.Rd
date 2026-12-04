@@ -9,7 +9,8 @@ Select fractional-polynomial forms for multiple numeric predictors using a close
 mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
   select = 0.05, alpha = 0.05, cycles = 5, scale = "auto", level = 95,
   method = c("regress", "logistic", "probit", "cloglog", "poisson_reg", "nbreg", "glm_reg"),
-  weight = NULL, zero = FALSE, catzero = FALSE, family = NULL, link = NULL)
+  weight = NULL, zero = FALSE, catzero = FALSE, family = NULL, link = NULL,
+  weight_type = c("frequency", "analytic"))
 }
 \arguments{
   \item{data}{A data frame.}
@@ -22,13 +23,16 @@ mfp(data, formula, x, powers = c(-2, -1, -0.5, 0, 0.5, 1, 2, 3),
   \item{scale}{Default \code{"auto"} applies Stata-style shift and
   power-of-ten scaling by predictor. Supply \code{c(a, b)} for common
   \code{(x + a) / b} scaling, a named list for predictor-specific scaling,
-  or \code{NULL} to disable scaling. FP terms are centered at the scaled mean.}
+  or \code{NULL} to disable scaling. FP terms are centered at the scaled
+  mean, weighted when \code{weight} is supplied.}
   \item{level}{Confidence level, in percent, passed to the selected regression fit.}
   \item{method}{Likelihood model: \code{regress()},
   \code{logistic()}, \code{probit()}, \code{cloglog()},
   \code{poisson_reg()}, \code{nbreg()}, or a non-Gaussian
   \code{glm_reg()} family.}
-  \item{weight}{Optional frequency-weight column.}
+  \item{weight}{Optional frequency- or analytic-weight column.}
+  \item{weight_type}{Weight interpretation. Analytic weights currently require
+  \code{method = "regress"}; all other methods use frequency weights.}
   \item{family, link}{For \code{method = "glm_reg"}, a supported
   non-Gaussian family and optional link, as in \code{glm_reg()}.}
   \item{zero, catzero}{Set fractional-polynomial terms to zero for nonpositive
@@ -46,9 +50,9 @@ non-Gaussian generalized linear models use likelihood-ratio chi-squared tests.
 Other formula
 terms remain fixed and linear. Predictors with four or more distinct
 values must be positive unless \code{scale} is supplied. Frequency weights
-are supported, as are \code{zero} and \code{catzero}; analytic and sampling
-weights, predictor-specific df/power/selection lists, and sequential
-selection are not implemented.
+are supported for every implemented method; analytic weights are supported
+for Gaussian regression only. Sampling weights, predictor-specific
+df/power/selection lists, and sequential selection are not implemented.
 }
 \examples{
 set.seed(4)

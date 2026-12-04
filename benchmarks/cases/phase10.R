@@ -375,3 +375,45 @@ block("stintcox-1", "stintcox", "[ST] stintcox, idu", {
         fit$table$estimate[match(terms, fit$table$term)])
   stata("log likelihood", "-597.56443", fit$stats$ll)
 })
+
+block("analytic-weight-fp", "fp_search",
+      "[R] weighted regress and fractional-polynomial selection", {
+  d <- stata_data("auto")
+  d$aw <- seq(.25, 2.5, length.out = nrow(d))
+  fit <- regress(d, mpg ~ weight + foreign, weight = aw,
+                 weight_type = "analytic")
+  reference <- stats::lm(mpg ~ weight + foreign, data = d, weights = aw)
+  against("analytic-weight regression coefficients",
+          stats::coef(reference), stats::coef(fit))
+  against("analytic-weight regression covariance",
+          stats::vcov(reference), stats::vcov(fit))
+
+  fp <- fp_search(d, mpg ~ weight + foreign, weight, powers = c(0, 1),
+                  dimension = 1, weight = aw, weight_type = "analytic")
+  fp_data <- fp_generate(d, weight, powers = fp$powers, prefix = "fpcheck")
+  fp_terms <- paste0("fpcheck_", seq_along(fp$powers))
+  fp_formula <- stats::as.formula(paste("mpg ~",
+                                        paste(c("foreign", fp_terms),
+                                              collapse = " + ")))
+  fp_reference <- stats::lm(fp_formula, data = fp_data, weights = aw)
+  against("analytic-weight FP coefficients", stats::coef(fp_reference),
+          stats::coef(fp$fit))
+
+  mfp <- mfp(d, mpg ~ weight + foreign, weight, powers = c(0, 1),
+             scale = NULL, select = 1, weight = aw,
+             weight_type = "analytic")
+  selected_powers <- mfp$powers$weight
+  if (is.null(selected_powers)) {
+    mfp_reference <- stats::lm(mpg ~ foreign + weight, data = d,
+                               weights = aw)
+  } else {
+    centered <- fp_generate(d, weight, powers = selected_powers, center = TRUE,
+                            center_weights = d$aw, prefix = "mfpcheck")
+    selected_terms <- paste0("mfpcheck_", seq_along(selected_powers))
+    selected_formula <- stats::as.formula(paste(
+      "mpg ~", paste(c("foreign", selected_terms), collapse = " + ")))
+    mfp_reference <- stats::lm(selected_formula, data = centered, weights = aw)
+  }
+  against("analytic-weight MFP coefficients", stats::coef(mfp_reference),
+          stats::coef(mfp$fit))
+})

@@ -21,7 +21,8 @@ models with their respective links.
 }
 \usage{
 regress(data, ..., vce = "default", cluster = NULL, weight = NULL,
-        noconstant = FALSE, beta = FALSE, level = 95)
+        noconstant = FALSE, beta = FALSE, level = 95,
+        weight_type = c("frequency", "analytic"))
 logit(data, ..., or = FALSE, vce = "default", cluster = NULL, weight = NULL,
       noconstant = FALSE, level = 95)
 logistic(data, ..., vce = "default", cluster = NULL, weight = NULL,
@@ -55,7 +56,10 @@ glm_reg(data, ..., family = "gaussian", link = NULL, trials = NULL,
     categorical predictors in \code{factor()}.}
   \item{vce}{\code{"default"} or \code{"robust"}.}
   \item{cluster}{A cluster variable.}
-  \item{weight}{A frequency-weight variable.}
+  \item{weight}{A frequency- or analytic-weight variable for \code{regress()};
+  a frequency-weight variable for the other commands.}
+  \item{weight_type}{For \code{regress()}, interpret \code{weight} as a
+  frequency or analytic weight.}
   \item{noconstant}{Leave out the constant.}
   \item{beta}{Report standardized coefficients.}
   \item{or, irr, rrr, eform}{Report exponentiated coefficients.}
@@ -70,9 +74,10 @@ glm_reg(data, ..., family = "gaussian", link = NULL, trials = NULL,
 }
 \details{
 Value labels are ignored: a labelled number is continuous unless wrapped in
-\code{factor()}. Collinear predictors are omitted. Only frequency weights are
-supported; \code{clogit_reg} has neither weights nor robust errors. Grouped
-data are not accepted.
+\code{factor()}. Collinear predictors are omitted. Analytic weights are
+supported by \code{regress()} and normalized to sum to the estimation sample
+size. Other commands support only frequency weights; \code{clogit_reg} has
+neither weights nor robust errors. Grouped data are not accepted.
 }
 \value{
 A fit with a coefficient \code{table} and model \code{stats}; \code{coef},
