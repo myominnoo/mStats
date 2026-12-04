@@ -8,7 +8,7 @@ Add hinge basis columns for a continuous piecewise-linear relationship.
 makespline(data, ..., knots = NULL, nknots = 3, basis = NULL,
            type = c("linear", "bspline", "piecewise", "rcs"), order = NULL,
            local = FALSE, harrell = FALSE, replace = FALSE, rescale = NULL,
-           rescaled = NULL)
+           rescaled = NULL, uniform = FALSE)
 }
 \arguments{
   \item{data}{A data frame.}
@@ -26,6 +26,8 @@ makespline(data, ..., knots = NULL, nknots = 3, basis = NULL,
   interval terms centered at adjacent knots.}
   \item{harrell}{For restricted cubic splines, place 3--7 knots at Harrell's
   recommended empirical percentiles.}
+  \item{uniform}{Place generated knots evenly across the observed variable
+    range instead of at empirical quantiles.}
   \item{replace}{Replace existing columns whose names match generated terms.}
   \item{rescale}{Whether to map the input range to \code{[0, 1]} before
   generating piecewise-polynomial terms. The default is \code{TRUE} for
@@ -47,7 +49,7 @@ piecewise polynomial columns use truncated-power terms. Knots are shared by
 the selected variables. Missing values propagate to generated columns.
 Use \code{rescaled} to retain the transformed input variables, as Stata's
 \code{rescale(stub | newvarlist)} option does. Other Stata options such as
-uniform knot placement remain unsupported.
+the B-spline boundary adjustment remain unsupported.
 }
 \examples{
 d <- data.frame(age = c(20, 30, 40, 50, 60), outcome = 1:5)

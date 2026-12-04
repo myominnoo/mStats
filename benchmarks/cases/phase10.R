@@ -79,6 +79,14 @@ block("makespline-rescale-1", "makespline",
   against("stored rescaled input", scaled, x$mpg_scaled1)
 })
 
+block("makespline-uniform-knots", "makespline",
+      "[R] makespline, uniformly spaced knots", {
+  d <- data.frame(x = c(0, 1, 2, 3, 4, 10))
+  fit <- makespline(d, x, nknots = 2, type = "piecewise", uniform = TRUE)
+  against("uniform knots across observed range", c(10 / 3, 20 / 3),
+          attr(fit, "spline_knots")$x)
+})
+
 block("fp-generate-1", "fp_generate", "[R] fp, example 1", {
   d <- stata_data("auto")
   d$weight <- d$weight / 1000

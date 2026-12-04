@@ -463,6 +463,7 @@
 "makespline-rescale-1","makespline","package","[R] makespline, rescaled piecewise basis","rescaled quadratic term","74 values within 1e-06","largest relative difference 0",TRUE,"match",""
 "makespline-rescale-1","makespline","package","[R] makespline, rescaled piecewise basis","rescaled first quadratic hinge","74 values within 1e-06","largest relative difference 0",TRUE,"match",""
 "makespline-rescale-1","makespline","package","[R] makespline, rescaled piecewise basis","stored rescaled input","74 values within 1e-06","largest relative difference 0",TRUE,"match",""
+"makespline-uniform-knots","makespline","package","[R] makespline, uniformly spaced knots","uniform knots across observed range","2 values within 1e-06","largest relative difference 0",TRUE,"match",""
 "fp-generate-1","fp_generate","stata","[R] fp, example 1","fractional-power coefficient","66.89665","66.8966542785",TRUE,"match",""
 "fp-generate-1","fp_generate","stata","[R] fp, example 1","foreign coefficient","-2.095622","-2.09562244408",TRUE,"match",""
 "fp-generate-1","fp_generate","stata","[R] fp, example 1","intercept","-17.58651","-17.586513952",TRUE,"match",""

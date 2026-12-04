@@ -127,4 +127,15 @@ test("makespline stores rescaled inputs with stub or exact names", {
                     "one name per input variable")
 })
 
+test("makespline places generated knots uniformly across the range", {
+  d <- data.frame(x = c(0, 1, 2, 3, 4, 10))
+  fit <- makespline(d, x, nknots = 2, type = "piecewise", uniform = TRUE)
+  stopifnot(near(attr(fit, "spline_knots")$x, c(10 / 3, 20 / 3)))
+  expect_error_like(makespline(d, x, knots = 3, uniform = TRUE),
+                    "nknots.*explicit")
+  expect_error_like(makespline(d, x, type = "rcs", harrell = TRUE,
+                               uniform = TRUE),
+                    "cannot be combined")
+})
+
 finish()

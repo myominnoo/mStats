@@ -3,9 +3,11 @@
 makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
                        type = c("linear", "bspline", "piecewise", "rcs"),
                        order = NULL, local = FALSE, harrell = FALSE,
-                       replace = FALSE, rescale = NULL, rescaled = NULL) {
+                       replace = FALSE, rescale = NULL, rescaled = NULL,
+                       uniform = FALSE) {
   check_data(data)
-  check_flags(list(local = local, harrell = harrell, replace = replace))
+  check_flags(list(local = local, harrell = harrell, replace = replace,
+                   uniform = uniform))
   type <- match.arg(type)
   if (is.null(order)) order <- if (type == "linear") 1L else 3L
   if (!is.numeric(order) || length(order) != 1L || is.na(order) ||
@@ -39,6 +41,13 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
   }
   if (harrell && !as.character(nknots) %in% names(harrell_probs)) {
     stop("'harrell' requires 3 to 7 knots", call. = FALSE)
+  }
+  if (uniform && !is.null(knots)) {
+    stop("give 'nknots' rather than explicit 'knots' with 'uniform'",
+         call. = FALSE)
+  }
+  if (uniform && harrell) {
+    stop("'uniform' and 'harrell' cannot be combined", call. = FALSE)
   }
   if (is.null(rescale)) rescale <- type != "linear" || local
   if (!is.logical(rescale) || length(rescale) != 1L || is.na(rescale)) {
@@ -111,8 +120,12 @@ makespline <- function(data, ..., knots = NULL, nknots = 3, basis = NULL,
       probs <- if (harrell) harrell_probs[[as.character(nknots)]] / 100 else {
         seq_len(nknots) / (nknots + 1)
       }
-      if (nknots) unique(unname(stats::quantile(values, probs = probs,
-                                                 type = 2))) else numeric()
+      if (!nknots) numeric() else if (uniform) {
+        seq(min(values), max(values), length.out = nknots + 2L)[
+          seq_len(nknots) + 1L]
+      } else {
+        unique(unname(stats::quantile(values, probs = probs, type = 2)))
+      }
     } else sort(unique(knots))
     if (any(current_knots <= min(values) | current_knots >= max(values))) {
       stop("knots must lie strictly inside the observed range of '",

@@ -196,7 +196,7 @@ quadratic/cubic piecewise bases, restricted cubic bases, and Harrell knot
 placement. Prefixes, exact generated names, and replacement of generated
 columns are implemented, as are Stata-style range rescaling and the
 `rescale(stub | newvarlist)` equivalent for retaining rescaled input columns.
-Uniform knot placement remains open.
+Uniform knot placement is also implemented.
 `fp_generate()`, `fp_search()`, and `mfp()` handle zero/catzero values.
 `fp_generate()` also handles specified power-term generation and explicit
 scaling/centering. `fp_search()` searches standard
