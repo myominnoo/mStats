@@ -46,6 +46,12 @@ interoperability plan, are recorded in PLAN.md. Work is now open: scope Stata
 19's [META] suite, then implement and validate methods before writing those
 lessons. Report exports should use optional ecosystem packages.
 
+The first reporting interoperability task is complete: `report_table()` and
+`report_stats()` expose report data, and optional broom methods provide tidy
+coefficient and model-level summaries. Full `verify.R` passed after clearing
+unsupported `C.UTF-8` locale variables and adding Positron's bundled Pandoc to
+`PATH`. No console output or document-rendering dependency changed.
+
 The website's navigation: `vignettes/articles/learn.Rmd` is a pkgdown-only
 index of all lessons (excluded from the package build), the navbar has a
 "Learn" item, and each lesson ends with a "Next" link along the main path.

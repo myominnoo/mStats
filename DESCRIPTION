@@ -27,6 +27,7 @@ Imports:
 Suggests:
     dplyr,
     brant,
+    broom,
     Epi,
     epiDisplay,
     ggplot2,

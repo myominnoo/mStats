@@ -112,6 +112,10 @@ reference:
   - title: Helpers
     contents:
       - reexports
+      - report_table
+      - report_stats
+      - tidy.mstats_fit
+      - glance.mstats_fit
 
 articles:
   - title: Learn

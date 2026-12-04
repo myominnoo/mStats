@@ -1,3 +1,9 @@
+# mStats (development version)
+
+- `report_table()` and `report_stats()` expose the data components of an mStats
+  report. Optional broom methods tidy model coefficients and model-level
+  statistics for downstream reporting packages.
+
 # mStats 4.3.0
 
 - All 31 older vignettes now have a data box, a one-line method summary, a
