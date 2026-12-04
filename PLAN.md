@@ -433,8 +433,9 @@ the Acock categorical-tables lesson.
 ### Command work for the Epicalc series (revised priority, 3 December 2026)
 
 **Status: items 1 to 5 were implemented on 3 December 2026** (tests in
-`tests/test-epi-tools.R`). Remaining: a Stata [PSS] benchmark for the power
-commands and `lrtest()`, and `nlcom` if needed.
+`tests/test-epi-tools.R`). Stata [PSS] reference checks for the power commands
+and a Stata [R] reference check for `lrtest()` are in
+`benchmarks/cases/phase9.R`. `nlcom` remains deferred unless a lesson needs it.
 
 Checked against the lessons: `cc()` (with `exact`, `woolf`, `cornfield`, `bd`,
 `tarone`), `cs()`, `ir()`, `mcc()`, `mhodds()`, `tabodds()`, `nptrend()`,

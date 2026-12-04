@@ -32,3 +32,34 @@ block("table-1", "table_stat", "[R] table, layout examples", {
   stata("mean price", c("4564.5", "5967.625", "6429.233", "6071.5", "5913", "6146.043"),
         p$mean)
 })
+
+# Follow-up checks for power helpers and lrtest, against Stata manual output.
+
+block("power-twomeans-1", "power_twomeans",
+      "[PSS-2] power twomeans, example 1", {
+  x <- power_twomeans(0, 1, power = 0.8)
+  stata("total sample size", "34", x$table$n)
+  stata("sample size per group", "17", x$table$n1)
+})
+
+block("power-twoproportions-1", "power_twoproportions",
+      "[PSS-2] power twoproportions, example 1", {
+  x <- power_twoproportions(0.015, 0.001, power = 0.8)
+  stata("total sample size", "1270", x$table$n)
+  stata("sample size per group", "635", x$table$n1)
+})
+
+block("power-cox-1", "power_cox", "[PSS-2] power cox, example 1", {
+  x <- power_cox(0.5, power = 0.8)
+  stata("required events", "66", x$table$events)
+})
+
+block("lrtest-1", "lrtest", "[R] lrtest, example 1", {
+  d <- stata_data("lbw")
+  full <- logistic(d, low, age, lwt, factor(race), smoke, ptl, ht, ui)
+  restricted <- logistic(d, low, factor(race), smoke, ui)
+  x <- lrtest(full, restricted)
+  stata("LR chi2", "14.42", x$table$chi2)
+  stata("p-value", "0.0061", x$table$p)
+  stata("degrees of freedom", "4", x$table$df)
+})

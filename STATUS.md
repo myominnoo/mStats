@@ -138,7 +138,7 @@ the formulas in Stata's [ST] stcrreg methods; its known difference is removed.
 | Branches | `main` only. `gh-pages` holds the built website; leave it to the pkgdown workflow |
 | Website | <https://myominnoo.github.io/mStats/>, rebuilt on every push to `main` |
 | CI | `R CMD check` on Windows, macOS and Ubuntu (release, devel, oldrel-1) |
-| Accuracy | 1827 benchmark checks: 1801 match, 26 known differences, 0 unexplained |
+| Accuracy | 1835 benchmark checks: 1809 match, 26 known differences, 0 unexplained |
 | CRAN | Not submitted. CRAN still has an old 3.x release |
 
 ## What has been done
@@ -278,8 +278,8 @@ without its speed section; run the full form before committing results.
    locally rendered, and await review. Mark approved ones with
    `python3 guides/update-learn-status.py --human-ok SLUG ...`.
 3. **Optional polish.** The new caveat sections quote numbers typed from output;
-   convert to inline `r` code if they drift. Benchmark the power commands and
-   `lrtest` against Stata's [PSS] and [R] manuals when a copy is available.
+   convert to inline `r` code if they drift. Power and `lrtest` now have
+   printed-output checks in `benchmarks/cases/phase9.R`.
 4. **More models and benchmark follow-up**: work through remaining `next`
    commands in the inventory, then audit the documented differences in
    `benchmarks/known-differences.csv` (several are Stata's looser stopping
