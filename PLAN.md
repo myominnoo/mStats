@@ -211,8 +211,10 @@ The next command work follows this order, splitting each method into its own
 tested and benchmarked task:
 
 1. Add analytic/sampling weights and additional FP-supported Stata model
-   families where manual examples allow independent checks. Zero/catzero is
-   implemented for `fp_generate()`, `fp_search()`, and `mfp()`.
+   families where manual examples allow independent checks. `probit()` is now
+   supported by `fp_search()` and `mfp()` and checked against base R's probit
+   GLM. Zero/catzero is implemented for `fp_generate()`, `fp_search()`, and
+   `mfp()`; analytic/sampling weights and other model families remain open.
 2. `stepwise` with explicit selection criteria and reproducible retained terms. **Implemented:** forward, backward, and bidirectional selection for linear, logistic, Poisson, and negative-binomial models; tests, documentation, journey, and independent benchmark are included.
 3. `tnbreg` and `tpoisson`, after checking zero-truncation likelihoods and
    standard errors against Stata and an independent implementation. **Implemented:** both support scalar and row-specific lower truncation, offsets/exposure, frequency weights, and robust/clustered variance; `tnbreg` uses Stata's mean-dispersion model. Right truncation and constant-dispersion negative binomial remain open.

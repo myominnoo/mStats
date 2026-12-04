@@ -113,6 +113,27 @@ test("fractional-polynomial search supports likelihood models", {
                     "'arg' should be one of")
 })
 
+test("FP searches and selection support probit models", {
+  set.seed(24)
+  d <- data.frame(x = seq(1, 9, length.out = 180))
+  d$y <- rbinom(180, 1, pnorm(-1.5 + 1.2 * log(d$x)))
+  fit <- fp_search(d, y ~ x, x, powers = 0, dimension = 1,
+                   method = "probit")
+  reference <- glm(y ~ log(x), data = d,
+                   family = binomial(link = "probit"))
+  stopifnot(fit$method == "probit", identical(fit$powers, 0),
+            isTRUE(all.equal(fit$fit$coefficients, coef(reference),
+                             tolerance = 5e-6, check.attributes = FALSE)),
+            near(fit$fit$stats$ll, as.numeric(logLik(reference))))
+  selected <- mfp(d, y ~ x, x, method = "probit")
+  stopifnot(selected$method == "probit", selected$converged,
+            selected$stats$n == nrow(d),
+            near(selected$stats$deviance,
+                 -2 * as.numeric(logLik(selected$fit))))
+  fits(fit)
+  fits(selected)
+})
+
 test("FP commands support automatic scaling and frequency weights", {
   d <- data.frame(x = c(1, 2, 3, 4, 5), y = c(1, 2, 4, 3, 6),
                   w = c(1, 2, 1, 3, 1))

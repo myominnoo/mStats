@@ -13,14 +13,14 @@ See [README.md](README.md) for the pass rules and what they do not show.
 |---|---|---|---|---|
 | Stata manual | 1794 | 1758 | 36 | 0 |
 | NIST certified | 158 | 158 | 0 | 0 |
-| R package or base R | 64 | 64 | 0 | 0 |
+| R package or base R | 66 | 66 | 0 | 0 |
 
 Held-out cases were written after the commands were finished, from printed
 examples not used to build them.
 
 | Set | Checks | Match | Known difference | Unexplained |
 |---|---|---|---|---|
-| Development cases | 1859 | 1825 | 34 | 0 |
+| Development cases | 1861 | 1827 | 34 | 0 |
 | Held-out cases | 157 | 155 | 2 | 0 |
 
 ## By command
@@ -57,7 +57,7 @@ examples not used to build them.
 | `expandcl` | Stata manual | 2 | 2 | 0 | 0 |
 | `fp_generate` | Stata manual | 3 | 3 | 0 | 0 |
 | `fp_search` | Stata manual; R package or base R | 10 | 10 | 0 | 0 |
-| `fp_search and mfp` | R package or base R | 4 | 4 | 0 | 0 |
+| `fp_search and mfp` | R package or base R | 6 | 6 | 0 | 0 |
 | `fp_search zero/catzero` | R package or base R | 2 | 2 | 0 | 0 |
 | `glm_reg` | Stata manual; R package or base R | 40 | 39 | 1 | 0 |
 | `inspect` | Stata manual | 3 | 3 | 0 | 0 |
@@ -237,45 +237,45 @@ which usually computes less than the mStats command.
 | merge_data | 1000 | 0.000 | 0.000 |
 | cc | 1000 | 0.000 | 0.000 |
 | ttest | 1000 | 0.000 | 0.000 |
-| ranksum | 1000 | 0.010 | 0.020 |
+| ranksum | 1000 | 0.000 | 0.000 |
 | anova_model | 1000 | 0.000 | 0.000 |
 | pwcorr | 1000 | 0.000 | 0.000 |
 | regress | 1000 | 0.000 | 0.000 |
 | logit | 1000 | 0.000 | 0.000 |
-| poisson_reg | 1000 | 0.000 | 0.000 |
-| nbreg | 1000 | 0.010 | 0.010 |
-| ologit | 1000 | 0.010 | 0.020 |
+| poisson_reg | 1000 | 0.010 | 0.000 |
+| nbreg | 1000 | 0.010 | 0.020 |
+| ologit | 1000 | 0.020 | 0.020 |
 | mlogit | 1000 | 0.000 | 0.000 |
-| clogit_reg | 1000 | 0.000 |  |
-| margins, dydx | 1000 | 0.010 |  |
-| stcox | 1000 | 0.000 | 0.000 |
-| streg | 1000 | 0.010 | 0.000 |
-| sts_test | 1000 | 0.000 | 0.010 |
+| clogit_reg | 1000 | 0.020 |  |
+| margins, dydx | 1000 | 0.000 |  |
+| stcox | 1000 | 0.010 | 0.000 |
+| streg | 1000 | 0.020 | 0.010 |
+| sts_test | 1000 | 0.000 | 0.000 |
 | sts_list | 1000 | 0.000 | 0.000 |
 | describe | 100000 | 0.000 |  |
-| codebook | 100000 | 0.120 |  |
+| codebook | 100000 | 0.140 |  |
 | summ, detail | 100000 | 0.030 | 0.000 |
 | tab | 100000 | 0.010 | 0.000 |
-| tabstat | 100000 | 0.020 |  |
-| collapse_data | 100000 | 0.020 | 0.010 |
-| merge_data | 100000 | 0.050 | 0.190 |
-| cc | 100000 | 0.160 | 0.000 |
+| tabstat | 100000 | 0.010 |  |
+| collapse_data | 100000 | 0.010 | 0.010 |
+| merge_data | 100000 | 0.060 | 0.170 |
+| cc | 100000 | 0.170 | 0.010 |
 | ttest | 100000 | 0.000 | 0.000 |
-| ranksum | 100000 | 0.020 | 0.160 |
-| anova_model | 100000 | 0.110 | 0.030 |
-| pwcorr | 100000 | 0.000 | 0.000 |
-| regress | 100000 | 0.040 | 0.010 |
-| logit | 100000 | 0.090 | 0.130 |
+| ranksum | 100000 | 0.020 | 0.140 |
+| anova_model | 100000 | 0.090 | 0.030 |
+| pwcorr | 100000 | 0.010 | 0.000 |
+| regress | 100000 | 0.030 | 0.020 |
+| logit | 100000 | 0.090 | 0.110 |
 | poisson_reg | 100000 | 0.130 | 0.140 |
-| nbreg | 100000 | 0.750 | 1.440 |
-| ologit | 100000 | 1.120 | 1.330 |
+| nbreg | 100000 | 0.770 | 1.420 |
+| ologit | 100000 | 1.110 | 1.340 |
 | mlogit | 100000 | 0.250 | 0.690 |
-| clogit_reg | 100000 | 0.640 |  |
-| margins, dydx | 100000 | 0.060 |  |
-| stcox | 100000 | 0.320 | 0.170 |
+| clogit_reg | 100000 | 0.610 |  |
+| margins, dydx | 100000 | 0.080 |  |
+| stcox | 100000 | 0.310 | 0.200 |
 | streg | 100000 | 0.440 | 0.360 |
-| sts_test | 100000 | 0.030 | 0.120 |
-| sts_list | 100000 | 0.050 | 0.130 |
+| sts_test | 100000 | 0.030 | 0.110 |
+| sts_list | 100000 | 0.030 | 0.130 |
 
 ## Cases and their sources
 
@@ -341,6 +341,7 @@ which usually computes less than the mStats command.
 | fp-search-1 | fp_search | [R] fp, example 1 |
 | mfp-gaussian-1 | mfp | [R] mfp, closed-test procedure; base R reference |
 | fp-search-logistic-1 | fp_search | base R binomial glm reference |
+| fp-search-probit-1 | fp_search and mfp | base R probit glm reference |
 | fp-frequency-1 | fp_search and mfp | base R frequency expansion reference |
 | fp-zero-catzero-1 | fp_search zero/catzero | base R regression using explicit transformed terms |
 | pwmean-1 | pwmean | [R] pwmean, example 1 |

@@ -100,7 +100,13 @@ fp_generate <- function(data, x, powers, scale = NULL, center = NULL,
 fp_fit_model <- function(data, formula, method, level, weight = NULL) {
   if (is.null(weight)) {
     fitter <- switch(method, regress = regress, logistic = logistic,
+                     probit = probit,
                      poisson_reg = poisson_reg, nbreg = nbreg)
+    if (method == "probit") {
+      fit_call <- rlang::call2(fitter, rlang::expr(data), formula,
+                               level = rlang::expr(level))
+      return(eval(fit_call, envir = environment()))
+    }
     return(fitter(data, formula, level = level))
   }
   fit_call <- rlang::call2(method, data, formula,
@@ -130,7 +136,8 @@ fp_auto_scale <- function(x) {
 # Search the standard fractional-polynomial forms for one predictor.
 fp_search <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                       dimension = 2L, scale = NULL, level = 95,
-                      method = c("regress", "logistic", "poisson_reg", "nbreg"),
+                      method = c("regress", "logistic", "probit",
+                                 "poisson_reg", "nbreg"),
                       weight = NULL, zero = FALSE, catzero = FALSE) {
   check_data(data)
   z_value(level)
@@ -306,7 +313,8 @@ print.mstats_fp_search <- function(x, ...) {
 mfp <- function(data, formula, x, powers = c(-2, -1, -.5, 0, .5, 1, 2, 3),
                 select = 0.05, alpha = 0.05, cycles = 5L, scale = "auto",
                 level = 95,
-                method = c("regress", "logistic", "poisson_reg", "nbreg"),
+                method = c("regress", "logistic", "probit",
+                           "poisson_reg", "nbreg"),
                 weight = NULL, zero = FALSE, catzero = FALSE) {
   check_data(data)
   z_value(level)

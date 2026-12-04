@@ -471,6 +471,8 @@
 "mfp-gaussian-1","mfp","package","[R] mfp, closed-test procedure; base R reference","selected FP1 power","0","0",TRUE,"match",""
 "fp-search-logistic-1","fp_search","package","base R binomial glm reference","fractional logit coefficients","2 values within 1e-06","largest relative difference 8.16e-14",TRUE,"match",""
 "fp-search-logistic-1","fp_search","package","base R binomial glm reference","fractional logit likelihood","1 values within 1e-06","largest relative difference 1.18e-16",TRUE,"match",""
+"fp-search-probit-1","fp_search and mfp","package","base R probit glm reference","probit FP coefficients","2 values within 5e-06","largest relative difference 1.05e-06",TRUE,"match",""
+"fp-search-probit-1","fp_search and mfp","package","base R probit glm reference","probit FP likelihood","1 values within 1e-06","largest relative difference 3.05e-13",TRUE,"match",""
 "fp-frequency-1","fp_search and mfp","package","base R frequency expansion reference","weighted FP coefficients","2 values within 1e-06","largest relative difference 7.15e-15",TRUE,"match",""
 "fp-frequency-1","fp_search and mfp","package","base R frequency expansion reference","weighted FP residual sum of squares","1 values within 1e-06","largest relative difference 3.69e-16",TRUE,"match",""
 "fp-frequency-1","fp_search and mfp","package","base R frequency expansion reference","weighted MFP coefficients","2 values within 1e-06","largest relative difference 7.15e-15",TRUE,"match",""

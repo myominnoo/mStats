@@ -90,6 +90,21 @@ block("fp-search-logistic-1", "fp_search", "base R binomial glm reference", {
           x$fit$stats$ll)
 })
 
+block("fp-search-probit-1", "fp_search and mfp",
+      "base R probit glm reference", {
+  set.seed(24)
+  d <- data.frame(x = seq(1, 9, length.out = 180))
+  d$y <- stats::rbinom(180, 1, stats::pnorm(-1.5 + 1.2 * log(d$x)))
+  x <- fp_search(d, y ~ x, x, powers = 0, dimension = 1,
+                 method = "probit")
+  reference <- stats::glm(y ~ log(x), data = d,
+                          family = stats::binomial(link = "probit"))
+  against("probit FP coefficients", stats::coef(reference),
+          stats::coef(x$fit), tolerance = 5e-6)
+  against("probit FP likelihood", as.numeric(stats::logLik(reference)),
+          x$fit$stats$ll)
+})
+
 block("fp-frequency-1", "fp_search and mfp", "base R frequency expansion reference", {
   d <- data.frame(x = c(1, 2, 3, 4, 5), y = c(1, 2, 4, 3, 6),
                   w = c(1, 2, 1, 3, 1))
